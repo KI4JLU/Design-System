@@ -421,6 +421,7 @@ export {
   TreeGridIndent,
   TreeGridRowExpansionTrigger,
   type TreeGridRowExpansionTriggerProps,
+  TreeGridRowExpansionSpacer,
   TreeGridRowCheckbox,
   TreeGridRowCheckboxSpacer,
   TreeGridCellButton,

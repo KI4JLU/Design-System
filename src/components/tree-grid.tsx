@@ -19,7 +19,9 @@ import { cn } from "../lib/utils";
  * - Columns are one CSS grid template for the header and every row, set once
  *   on `TreeGridTable` (`columns="minmax(0,1fr) 8rem 6rem"`).
  * - Hierarchy goes into one cell through `TreeGridIndent` (indents by level)
- *   with a `TreeGridRowExpansionTrigger` in it.
+ *   with a `TreeGridRowExpansionTrigger` in it. A row whose detail rows open
+ *   from another control (a chip in another column) uses a `bare` trigger
+ *   there and `TreeGridRowExpansionSpacer` in the hierarchy cell.
  * - Items that show data but can't be selected (e.g. sub-rows with status)
  *   come from `createTreeGridItems(data, { isSelectionDisabled })`.
  * - Base UI's built-in texts are English: give `TreeGridRowCheckbox` an
@@ -202,36 +204,56 @@ export interface TreeGridRowExpansionTriggerProps
    * ("Expand …" / "Collapse …"). The row itself announces expanded/collapsed.
    */
   labels?: { expand: string; collapse: string };
+  /**
+   * Renders the trigger without the chevron slot and the built-in styling, so
+   * it can take another shape in any cell (e.g. a chip that fans out detail
+   * rows). Style it through `className` (`data-expanded` is set while open)
+   * and give it `children`. A leaf renders nothing either way.
+   */
+  bare?: boolean;
 }
 
-function TreeGridRowExpansionTrigger({ className, children, labels, render, ...props }: TreeGridRowExpansionTriggerProps) {
+function TreeGridRowExpansionTrigger({ className, children, labels, render, bare = false, ...props }: TreeGridRowExpansionTriggerProps) {
+  const trigger = (
+    <TreeGridPrimitive.RowExpansionTrigger
+      data-slot="tree-grid-expansion-trigger"
+      className={
+        bare
+          ? className
+          : withBase(
+              cn(
+                "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-high",
+                "[&_svg]:transition-transform data-expanded:[&_svg]:rotate-90 motion-reduce:[&_svg]:transition-none",
+              ),
+              className,
+            )
+      }
+      render={
+        labels
+          ? (renderProps, state) => {
+              const named = { ...renderProps, "aria-label": state.expanded ? labels.collapse : labels.expand };
+              if (typeof render === "function") return render(named, state);
+              if (React.isValidElement(render)) return React.cloneElement(render, named);
+              return <button type="button" {...named} />;
+            }
+          : render
+      }
+      {...props}
+    >
+      {children ?? (bare ? null : <ChevronRight aria-hidden="true" className="size-4" />)}
+    </TreeGridPrimitive.RowExpansionTrigger>
+  );
+  if (bare) return trigger;
   return (
     <span data-slot="tree-grid-expansion-slot" className="inline-flex w-6 shrink-0">
-      <TreeGridPrimitive.RowExpansionTrigger
-        data-slot="tree-grid-expansion-trigger"
-        className={withBase(
-          cn(
-            "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-high",
-            "[&_svg]:transition-transform data-expanded:[&_svg]:rotate-90 motion-reduce:[&_svg]:transition-none",
-          ),
-          className,
-        )}
-        render={
-          labels
-            ? (renderProps, state) => {
-                const named = { ...renderProps, "aria-label": state.expanded ? labels.collapse : labels.expand };
-                if (typeof render === "function") return render(named, state);
-                if (React.isValidElement(render)) return React.cloneElement(render, named);
-                return <button type="button" {...named} />;
-              }
-            : render
-        }
-        {...props}
-      >
-        {children ?? <ChevronRight aria-hidden="true" className="size-4" />}
-      </TreeGridPrimitive.RowExpansionTrigger>
+      {trigger}
     </span>
   );
+}
+
+/** Keeps the expansion column in a row whose trigger sits elsewhere (e.g. a bare trigger in another cell). */
+function TreeGridRowExpansionSpacer() {
+  return <span data-slot="tree-grid-expansion-slot" aria-hidden="true" className="inline-flex w-6 shrink-0" />;
 }
 
 /**
@@ -317,6 +339,7 @@ export {
   TreeGridCell,
   TreeGridIndent,
   TreeGridRowExpansionTrigger,
+  TreeGridRowExpansionSpacer,
   TreeGridRowCheckbox,
   TreeGridRowCheckboxSpacer,
   TreeGridCellButton,

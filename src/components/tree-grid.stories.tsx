@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Check, CircleAlert, Folder, LoaderCircle, MoreHorizontal } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Folder, LoaderCircle, MoreHorizontal } from "lucide-react";
 import * as React from "react";
 import { cn } from "../lib/utils";
 import {
@@ -13,6 +13,7 @@ import {
   TreeGridRow,
   TreeGridRowCheckbox,
   TreeGridRowCheckboxSpacer,
+  TreeGridRowExpansionSpacer,
   TreeGridRowExpansionTrigger,
   TreeGridStatus,
   TreeGridTable,
@@ -23,8 +24,10 @@ import { createTreeGridItems } from "./tree-grid-items";
 
 /**
  * The file list of JustRAG's „Dateien" view (KI4JLU/Atlas#219): folders →
- * files → one sub-row per Thema link with its embedding status and the
- * actions „Erneut" / „Entfernen". Thema rows show data but can't be selected.
+ * files → one row per Thema link with its embedding status and the actions
+ * „Erneut" / „Entfernen". Folders expand with the chevron; a file's Thema rows
+ * fan out from its Themen chip (a bare expansion trigger). Thema rows show
+ * data but can't be selected.
  */
 const meta = {
   title: "Components/Lists & Filters/Tree Grid",
@@ -152,14 +155,33 @@ function StatusText({ status, progress }: { status: EmbedStatus; progress?: stri
   );
 }
 
-function TopicsSummary({ row }: { row: Row }) {
+/**
+ * The Themen chip. On a file with Themen it is the row's expansion trigger:
+ * a click fans out one row per Thema below the file. Closed, it marks a link
+ * that is still embedding or failed.
+ */
+function TopicsChip({ row }: { row: Row }) {
   const kids = row.children ?? [];
   if (row.kind === "folder") return null;
   if (!kids.length) return <span className="text-[13px] text-on-surface-variant">Kein Thema</span>;
   const w = worst(kids);
   const label = kids.length === 1 ? kids[0].label : `${kids.length} Themen`;
+  const state =
+    w === "err" ? `, ${kids.filter((k) => k.status === "err").length} fehlgeschlagen` : w === "run" ? ", wird eingebettet" : "";
   return (
-    <span className="inline-flex h-7 items-center gap-2 rounded-full bg-surface-container-low px-2.5 text-[13px] font-medium">
+    <TreeGridRowExpansionTrigger
+      bare
+      labels={{
+        expand: `${label}${state}: Einbettung je Thema anzeigen`,
+        collapse: `${label}${state}: Einbettung je Thema ausblenden`,
+      }}
+      className={cn(
+        "inline-flex h-7 items-center gap-2 rounded-full bg-surface-container-low px-2.5 text-[13px] font-medium text-on-surface",
+        "outline-none hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-focus-ring",
+        "data-expanded:bg-primary/10 data-expanded:text-primary",
+        "[&_[data-chev]]:transition-transform data-expanded:[&_[data-chev]]:rotate-180 motion-reduce:[&_[data-chev]]:transition-none",
+      )}
+    >
       <span aria-hidden="true" className="inline-flex">
         {kids.map((k, i) => (
           <i
@@ -172,12 +194,8 @@ function TopicsSummary({ row }: { row: Row }) {
       {label}
       {w === "run" && <LoaderCircle aria-hidden="true" className="size-3.5 text-info motion-safe:animate-spin" />}
       {w === "err" && <CircleAlert aria-hidden="true" className="size-3.5 text-error" />}
-      {w && w !== "done" && (
-        <span className="sr-only">
-          {w === "err" ? `, ${kids.filter((k) => k.status === "err").length} fehlgeschlagen` : ", wird eingebettet"}
-        </span>
-      )}
-    </span>
+      <ChevronDown data-chev="" aria-hidden="true" className="size-3.5 text-on-surface-variant" />
+    </TreeGridRowExpansionTrigger>
   );
 }
 
@@ -205,11 +223,16 @@ function DateienTreeGrid() {
           </TreeGridHeaderRow>
           <TreeGridCollection>
             {(row: Row) => (
-              <TreeGridRow itemId={row.id} className={row.kind === "link" ? "min-h-10" : undefined}>
+              <TreeGridRow itemId={row.id} className={row.kind === "link" ? "min-h-10 bg-primary/5" : undefined}>
                 <TreeGridCell>
                   {row.kind === "link" ? <TreeGridRowCheckboxSpacer /> : <TreeGridRowCheckbox aria-label={`${row.label} auswählen`} />}
                   <TreeGridIndent>
-                    <TreeGridRowExpansionTrigger labels={{ expand: `${row.label} aufklappen`, collapse: `${row.label} zuklappen` }} />
+                    {/* The chevron means "contains files": folders only. A file's Thema rows open from its chip. */}
+                    {row.kind === "folder" ? (
+                      <TreeGridRowExpansionTrigger labels={{ expand: `${row.label} aufklappen`, collapse: `${row.label} zuklappen` }} />
+                    ) : (
+                      <TreeGridRowExpansionSpacer />
+                    )}
                     {row.kind === "link" ? (
                       <>
                         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: row.color }} />
@@ -225,7 +248,7 @@ function DateienTreeGrid() {
                   </TreeGridIndent>
                 </TreeGridCell>
                 <TreeGridCell>
-                  {row.kind === "link" && row.status ? <StatusText status={row.status} progress={row.progress} /> : <TopicsSummary row={row} />}
+                  {row.kind === "link" && row.status ? <StatusText status={row.status} progress={row.progress} /> : <TopicsChip row={row} />}
                 </TreeGridCell>
                 <TreeGridCell muted>{row.updated}</TreeGridCell>
                 <TreeGridCell muted align="end">

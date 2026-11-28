@@ -12,6 +12,7 @@ import {
   TreeGridRow,
   TreeGridRowCheckbox,
   TreeGridRowCheckboxSpacer,
+  TreeGridRowExpansionSpacer,
   TreeGridRowExpansionTrigger,
   TreeGridStatus,
   TreeGridTable,
@@ -271,4 +272,40 @@ describe("TreeGrid", () => {
     const trigger = screen.getByRole("button", { name: "Ordnung.pdf aufklappen" });
     expect(trigger).toHaveAttribute("data-custom");
   });
+
+  it("renders a bare trigger without the chevron slot and toggles the row", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <TreeGrid defaultItems={ITEMS}>
+        <TreeGridTable aria-label="x" columns="1fr 8rem">
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id}>
+                <TreeGridCell>
+                  <TreeGridIndent>
+                    <TreeGridRowExpansionSpacer />
+                    {r.label}
+                  </TreeGridIndent>
+                </TreeGridCell>
+                <TreeGridCell>
+                  <TreeGridRowExpansionTrigger bare labels={{ expand: `${r.label} Themen zeigen`, collapse: `${r.label} Themen ausblenden` }}>
+                    Themen
+                  </TreeGridRowExpansionTrigger>
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>,
+    );
+    const chip = screen.getByRole("button", { name: "Ordnung.pdf Themen zeigen" });
+    expect(chip.parentElement?.getAttribute("data-slot")).not.toBe("tree-grid-expansion-slot");
+    expect(screen.queryByRole("button", { name: /Notiz\.txt/ })).toBeNull();
+    await user.click(chip);
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "true");
+    expect(chip).toHaveAttribute("data-expanded");
+    // One spacer per visible row: the two files and the opened Thema row.
+    expect(container.querySelectorAll('[data-slot="tree-grid-expansion-slot"]')).toHaveLength(3);
+  });
 });
+
