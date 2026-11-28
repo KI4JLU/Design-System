@@ -7,7 +7,7 @@ import { useRenderElement } from '@base-ui/react/internals/useRenderElement';
 import { useBaseUiId } from '@base-ui/react/internals/useBaseUiId';
 import { createChangeEventDetails } from '@base-ui/react/internals/createBaseUIEventDetails';
 import { REASONS } from '@base-ui/react/internals/reasons';
-import { NO_FORM_ID } from '@base-ui/react/internals/constants';
+import { NO_FORM_ID } from '../../internals/noFormId'; // JLU
 import { useTreeFilterPart } from '../filter-provider/TreeFilterContext';
 
 /**

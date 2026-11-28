@@ -73,7 +73,12 @@ export class TreeStatusPlugin {
    */
   private userSelection: SelectionModel | undefined = undefined;
 
-  constructor(private readonly store: TreeStore<any, any>) {}
+  // JLU: explicit field instead of a parameter property (erasableSyntaxOnly).
+  private readonly store: TreeStore<any, any>;
+
+  constructor(store: TreeStore<any, any>) {
+    this.store = store;
+  }
 
   /** Counts a mounted `Tree.Status`, listening while there is one. Returns the disposer. */
   public enable = (): (() => void) => {

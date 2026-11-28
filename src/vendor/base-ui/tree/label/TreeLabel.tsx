@@ -3,7 +3,8 @@ import * as React from 'react';
 import type { BaseUIComponentProps } from '@base-ui/react/internals/types';
 import { useRenderElement } from '@base-ui/react/internals/useRenderElement';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
-import { focusElementWithVisible, useLabel } from '@base-ui/react/internals/labelable-provider';
+// JLU: 1.9's useLabel predates `labelsFieldControl` and `focusElementWithVisible`; use the PR's copy.
+import { focusElementWithVisible, useLabel } from '../../internals/labelable-provider/useLabel';
 import { useTreeRootContext } from '../root/TreeRootContext';
 
 /**

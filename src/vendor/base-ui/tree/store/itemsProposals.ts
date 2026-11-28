@@ -44,10 +44,13 @@ export class TreeItemsProposals<TItem> {
   /** Whether the current task proposed a change. The changes that follow in it build on it. */
   private batchOpen = false;
 
-  constructor(
-    /** Whether `items` holds the content of `expected`, such as an equivalent copy. */
-    private readonly matches: (items: readonly TItem[], expected: readonly TItem[]) => boolean,
-  ) {}
+  // JLU: explicit field instead of a parameter property (erasableSyntaxOnly).
+  /** Whether `items` holds the content of `expected`, such as an equivalent copy. */
+  private readonly matches: (items: readonly TItem[], expected: readonly TItem[]) => boolean;
+
+  constructor(matches: (items: readonly TItem[], expected: readonly TItem[]) => boolean) {
+    this.matches = matches;
+  }
 
   /** The latest proposal, which a change about to notify builds on. */
   public get latest(): TreeItemsProposalEntry<TItem> | null {

@@ -6,13 +6,7 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { REASONS } from '@base-ui/react/internals/reasons';
-import { NO_FORM_ID } from '@base-ui/react/internals/constants';
-import {
-  DEFAULT_FIELD_ROOT_CONTEXT,
-  FieldRootContext,
-} from '@base-ui/react/internals/field-root-context';
-import { DEFAULT_FIELD_ITEM_CONTEXT, FieldItemContext } from '@base-ui/react/field';
-import { CheckboxGroupContext } from '@base-ui/react/checkbox-group';
+import { NO_FORM_ID } from '../../internals/noFormId'; // JLU
 import { LabelableProvider } from '@base-ui/react/internals/labelable-provider';
 import type { BaseUIComponentProps, NonNativeButtonProps } from '@base-ui/react/internals/types';
 import type { CheckboxRootProps, CheckboxRootState } from '@base-ui/react/checkbox';
@@ -70,12 +64,11 @@ export const TreeGridRowCheckbox = fastComponentRef(function TreeGridRowCheckbox
   const mergedRef = useMergedRefs(forwardedRef, control.ref);
 
   return (
-    // A row checkbox selects its item; it isn't the control of a field or checkbox group
-    // around the tree. The default contexts tell `Checkbox.Root` that none encloses it, so
-    // its name, validation and disabled state come from the tree only.
-    <FieldRootContext.Provider value={DEFAULT_FIELD_ROOT_CONTEXT}>
-      <FieldItemContext.Provider value={DEFAULT_FIELD_ITEM_CONTEXT}>
-        <CheckboxGroupContext.Provider value={undefined}>
+    // JLU: upstream resets the Field / FieldItem / CheckboxGroup contexts here so a field or
+    // checkbox group around the tree can't claim the row checkbox. 1.9 exports none of those
+    // contexts or their defaults, so the reset is dropped: don't put a TreeGrid with row
+    // checkboxes inside Field.Root or CheckboxGroup.
+    <>
           {/* A labelable scope per checkbox gives each hidden input its own id. */}
           <LabelableProvider>
             <Checkbox.Root
@@ -95,9 +88,7 @@ export const TreeGridRowCheckbox = fastComponentRef(function TreeGridRowCheckbox
               form={NO_FORM_ID}
             />
           </LabelableProvider>
-        </CheckboxGroupContext.Provider>
-      </FieldItemContext.Provider>
-    </FieldRootContext.Provider>
+    </>
   );
 });
 
