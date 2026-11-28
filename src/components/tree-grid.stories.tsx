@@ -12,7 +12,6 @@ import {
   TreeGridIndent,
   TreeGridRow,
   TreeGridRowCheckbox,
-  TreeGridRowCheckboxSpacer,
   TreeGridRowExpansionSpacer,
   TreeGridRowExpansionTrigger,
   TreeGridStatus,
@@ -222,64 +221,75 @@ function DateienTreeGrid() {
             </TreeGridHeaderCell>
           </TreeGridHeaderRow>
           <TreeGridCollection>
-            {(row: Row) => (
-              <TreeGridRow itemId={row.id} className={row.kind === "link" ? "min-h-10 bg-primary/5" : undefined}>
-                <TreeGridCell>
-                  {row.kind === "link" ? <TreeGridRowCheckboxSpacer /> : <TreeGridRowCheckbox aria-label={`${row.label} auswählen`} />}
-                  <TreeGridIndent>
-                    {/* The chevron means "contains files": folders only. A file's Thema rows open from its chip. */}
-                    {row.kind === "folder" ? (
-                      <TreeGridRowExpansionTrigger labels={{ expand: `${row.label} aufklappen`, collapse: `${row.label} zuklappen` }} />
-                    ) : (
-                      <TreeGridRowExpansionSpacer />
-                    )}
-                    {row.kind === "link" ? (
-                      <>
-                        <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: row.color }} />
-                        <span className="truncate text-[13px] font-medium">{row.label}</span>
-                      </>
-                    ) : (
-                      <>
-                        <TypeBadge row={row} />
-                        <span className="truncate font-medium">{row.label}</span>
-                        {row.domain && <span className="shrink-0 text-[13px] text-on-surface-variant">{row.domain}</span>}
-                      </>
-                    )}
-                  </TreeGridIndent>
-                </TreeGridCell>
-                <TreeGridCell>
-                  {row.kind === "link" && row.status ? <StatusText status={row.status} progress={row.progress} /> : <TopicsChip row={row} />}
-                </TreeGridCell>
-                <TreeGridCell muted>{row.updated}</TreeGridCell>
-                <TreeGridCell muted align="end">
-                  {row.size}
-                </TreeGridCell>
-                <TreeGridCell align="end" className="gap-1">
-                  {row.kind === "link" ? (
-                    <>
-                      {row.status === "err" && (
-                        <TreeGridCellButton variant="primary" onClick={() => note(`Erneut einbetten: ${row.id}`)}>
-                          Erneut
-                        </TreeGridCellButton>
-                      )}
-                      <TreeGridCellButton
-                        aria-label={`Aus Thema ${row.label} entfernen`}
-                        onClick={() => {
-                          note(`Entfernt: ${row.id}`);
-                          actionsRef.current?.applyTransaction((t) => t.remove(row.id));
-                        }}
-                      >
-                        Entfernen
+            {(row: Row) =>
+              row.kind === "link" ? (
+                // A Thema row hangs off the file's chip: its content starts in the Themen column,
+                // directly under the chip, in a tinted band with a rule. The name column stays
+                // empty, so the row never reads as another file.
+                <TreeGridRow itemId={row.id} className="min-h-10 hover:bg-transparent">
+                  <TreeGridCell />
+                  <TreeGridCell
+                    className="col-span-3 gap-3 self-stretch rounded-none border-s-2 border-primary/30 bg-primary/5 ps-3"
+                  >
+                    <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2 text-xs font-medium">
+                      <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: row.color }} />
+                      {row.label}
+                    </span>
+                    {row.status && <StatusText status={row.status} progress={row.progress} />}
+                  </TreeGridCell>
+                  {/* Every row keeps one cell per column header, or screen readers announce the
+                      wrong header after the gap. These two are empty and out of the grid flow, so the
+                      band above can span their columns. */}
+                  <TreeGridCell className="absolute size-px overflow-hidden" />
+                  <TreeGridCell className="absolute size-px overflow-hidden" />
+                  <TreeGridCell align="end" className="gap-1 self-stretch rounded-none bg-primary/5 pe-1">
+                    {row.status === "err" && (
+                      <TreeGridCellButton variant="primary" onClick={() => note(`Erneut einbetten: ${row.id}`)}>
+                        Erneut
                       </TreeGridCellButton>
-                    </>
-                  ) : (
+                    )}
+                    <TreeGridCellButton
+                      aria-label={`Aus Thema ${row.label} entfernen`}
+                      onClick={() => {
+                        note(`Entfernt: ${row.id}`);
+                        actionsRef.current?.applyTransaction((t) => t.remove(row.id));
+                      }}
+                    >
+                      Entfernen
+                    </TreeGridCellButton>
+                  </TreeGridCell>
+                </TreeGridRow>
+              ) : (
+                <TreeGridRow itemId={row.id}>
+                  <TreeGridCell>
+                    <TreeGridRowCheckbox aria-label={`${row.label} auswählen`} />
+                    <TreeGridIndent>
+                      {/* The chevron means "contains files": folders only. A file's Thema rows open from its chip. */}
+                      {row.kind === "folder" ? (
+                        <TreeGridRowExpansionTrigger labels={{ expand: `${row.label} aufklappen`, collapse: `${row.label} zuklappen` }} />
+                      ) : (
+                        <TreeGridRowExpansionSpacer />
+                      )}
+                      <TypeBadge row={row} />
+                      <span className="truncate font-medium">{row.label}</span>
+                      {row.domain && <span className="shrink-0 text-[13px] text-on-surface-variant">{row.domain}</span>}
+                    </TreeGridIndent>
+                  </TreeGridCell>
+                  <TreeGridCell>
+                    <TopicsChip row={row} />
+                  </TreeGridCell>
+                  <TreeGridCell muted>{row.updated}</TreeGridCell>
+                  <TreeGridCell muted align="end">
+                    {row.size}
+                  </TreeGridCell>
+                  <TreeGridCell align="end">
                     <TreeGridCellButton variant="icon" aria-label={`Weitere Aktionen für ${row.label}`} onClick={() => note(`Menü: ${row.id}`)}>
                       <MoreHorizontal />
                     </TreeGridCellButton>
-                  )}
-                </TreeGridCell>
-              </TreeGridRow>
-            )}
+                  </TreeGridCell>
+                </TreeGridRow>
+              )
+            }
           </TreeGridCollection>
         </TreeGridTable>
         <TreeGridStatus>{statusMessage}</TreeGridStatus>
