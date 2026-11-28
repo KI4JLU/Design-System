@@ -179,19 +179,16 @@ function DateienTreeGrid() {
                 // empty, so the row never reads as another file.
                 <TreeGridRow itemId={row.id} className="min-h-10 hover:bg-transparent">
                   <TreeGridCell />
-                  <TreeGridCell
-                    className="col-span-3 gap-3 self-stretch rounded-none border-s-2 border-primary/30 bg-primary/5 ps-3"
-                  >
-                    <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2 text-xs font-medium">
+                  <TreeGridCell className="self-stretch rounded-none border-s-2 border-primary/30 bg-primary/5 ps-3">
+                    <span className="inline-flex h-6 min-w-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2 text-xs font-medium">
                       <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: row.color }} />
-                      {row.label}
+                      <span className="truncate">{row.label}</span>
                     </span>
                   </TreeGridCell>
-                  {/* Every row keeps one cell per column header, or screen readers announce the
-                      wrong header after the gap. These two are empty and out of the grid flow, so the
-                      band above can span their columns. */}
-                  <TreeGridCell className="absolute size-px overflow-hidden" />
-                  <TreeGridCell className="absolute size-px overflow-hidden" />
+                  {/* One full cell per column header (screen readers announce the right header,
+                      arrows never land on a hidden cell); the band is painted across them. */}
+                  <TreeGridCell className="self-stretch rounded-none bg-primary/5" />
+                  <TreeGridCell className="self-stretch rounded-none bg-primary/5" />
                   <TreeGridCell align="end" className="gap-1 self-stretch rounded-none bg-primary/5 pe-1">
                     <TreeGridCellButton variant="primary" aria-label={`Thema ${row.label} öffnen`} onClick={() => note(`Öffnen: ${row.id}`)}>
                       Öffnen

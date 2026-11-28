@@ -307,5 +307,56 @@ describe("TreeGrid", () => {
     // One spacer per visible row: the two files and the opened Thema row.
     expect(container.querySelectorAll('[data-slot="tree-grid-expansion-slot"]')).toHaveLength(3);
   });
+
+  it("lets cell-mode arrows reach a bare trigger in another cell", async () => {
+    const user = userEvent.setup();
+    render(
+      <TreeGrid defaultItems={ITEMS} defaultExpandedItems={["a"]}>
+        <TreeGridTable aria-label="x" columns="1fr 8rem">
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id}>
+                <TreeGridCell>{r.label}</TreeGridCell>
+                <TreeGridCell>
+                  <TreeGridRowExpansionTrigger bare labels={{ expand: `${r.label} Themen zeigen`, collapse: `${r.label} Themen ausblenden` }}>
+                    Themen
+                  </TreeGridRowExpansionTrigger>
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>,
+    );
+    const chip = screen.getByRole("button", { name: "Ordnung.pdf Themen ausblenden" });
+    act(() => row("Ordnung.pdf").focus());
+    for (let i = 0; i < 4 && document.activeElement !== chip; i += 1) await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(chip);
+    await user.keyboard("{Enter}");
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps the render element's own text when the trigger has no children", () => {
+    render(
+      <TreeGrid defaultItems={ITEMS}>
+        <TreeGridTable aria-label="x" columns="1fr">
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id}>
+                <TreeGridCell>
+                  <TreeGridRowExpansionTrigger
+                    bare
+                    render={<button type="button">Themen</button>}
+                    labels={{ expand: `${r.label} zeigen`, collapse: `${r.label} ausblenden` }}
+                  />
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>,
+    );
+    expect(screen.getByRole("button", { name: "Ordnung.pdf zeigen" })).toHaveTextContent("Themen");
+  });
 });
 

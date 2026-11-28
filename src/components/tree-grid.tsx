@@ -214,6 +214,7 @@ export interface TreeGridRowExpansionTriggerProps
 }
 
 function TreeGridRowExpansionTrigger({ className, children, labels, render, bare = false, ...props }: TreeGridRowExpansionTriggerProps) {
+  const custom = labels !== undefined || bare;
   const trigger = (
     <TreeGridPrimitive.RowExpansionTrigger
       data-slot="tree-grid-expansion-trigger"
@@ -229,12 +230,30 @@ function TreeGridRowExpansionTrigger({ className, children, labels, render, bare
             )
       }
       render={
-        labels
+        custom
           ? (renderProps, state) => {
-              const named = { ...renderProps, "aria-label": state.expanded ? labels.collapse : labels.expand };
-              if (typeof render === "function") return render(named, state);
-              if (React.isValidElement(render)) return React.cloneElement(render, named);
-              return <button type="button" {...named} />;
+              const own: Record<string, unknown> = { ...renderProps };
+              if (labels) own["aria-label"] = state.expanded ? labels.collapse : labels.expand;
+              // No children of the trigger's own: keep the render element's (its visible text).
+              if (own.children == null) delete own.children;
+              const element = React.isValidElement(render) ? render : <button type="button" />;
+              if (!bare) {
+                if (typeof render === "function") return render(own as typeof renderProps, state);
+                return React.cloneElement(element, own);
+              }
+              // A bare trigger usually sits in another cell (a chip). Registered as a cell
+              // control, cell-mode arrows and Tab reach it; the grid owns its tabIndex.
+              delete own.tabIndex;
+              return (
+                <TreeGridPrimitive.CellControl
+                  {...own}
+                  render={
+                    typeof render === "function"
+                      ? (controlProps: typeof renderProps) => render(controlProps, state)
+                      : element
+                  }
+                />
+              );
             }
           : render
       }
