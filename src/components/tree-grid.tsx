@@ -1,0 +1,275 @@
+import * as React from "react";
+import { Check, ChevronRight, Minus } from "lucide-react";
+import { TreeGrid as TreeGridPrimitive } from "../vendor/base-ui/tree-grid";
+import { cn } from "../lib/utils";
+
+/**
+ * A hierarchical table that follows the W3C treegrid pattern
+ * (https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/): rows nest and expand,
+ * every row holds cells, and the keyboard works in two modes. In row mode the
+ * arrows move between rows, Right expands and Left collapses or goes to the
+ * parent; Right on an expanded row (or on a leaf) enters the cells, Escape goes
+ * back to the row. The table is one Tab stop; Space selects, Shift+arrows
+ * select a range.
+ *
+ * Built on Base UI's `TreeGrid`, which Base UI has not released yet: the
+ * component is vendored in `src/vendor/base-ui` (see its README) until it is.
+ *
+ * Usage:
+ * - Columns are one CSS grid template for the header and every row, set once
+ *   on `TreeGridTable` (`columns="minmax(0,1fr) 8rem 6rem"`).
+ * - Hierarchy goes into one cell through `TreeGridIndent` (indents by level)
+ *   with a `TreeGridRowExpansionTrigger` in it.
+ * - Items that show data but can't be selected (e.g. sub-rows with status)
+ *   come from `createTreeGridItems(data, { isSelectionDisabled })`.
+ * - Base UI's built-in texts are English: give `TreeGridRowCheckbox` an
+ *   `aria-label` and `TreeGridStatus` a message function.
+ * - Don't put a grid with row checkboxes inside `Field.Root` or a
+ *   `CheckboxGroup` (see the vendor README).
+ */
+function TreeGrid<TItem = TreeGridPrimitive.DefaultItem, Multiple extends boolean | "opt-in" | undefined = false>(
+  props: TreeGridPrimitive.Root.Props<TItem, Multiple>,
+) {
+  return <TreeGridPrimitive.Root {...props} />;
+}
+
+/** Imperative actions on the tree (`actionsRef`), e.g. `applyTransaction((t) => t.remove(id))`. */
+export type TreeGridActions<TItem = TreeGridPrimitive.DefaultItem> = TreeGridPrimitive.Root.Actions<TItem>;
+
+/** What `TreeGridStatus` gets to build its message from. */
+export type TreeGridStatusState = TreeGridPrimitive.Status.State;
+
+/** `asChild` hands the part's behaviour to its one child, as on the Radix-based components. */
+type AsChild<P> = Omit<P, "children"> & { asChild?: boolean; children?: React.ReactNode };
+
+/**
+ * Base UI accepts `className` as a string or as a function of the part's
+ * state; the library's classes go first either way.
+ */
+type StateClassName<S> = string | ((state: S) => string | undefined) | undefined;
+
+function withBase<S>(base: string, className: StateClassName<S>): StateClassName<S> {
+  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className);
+}
+
+function renderAsChild(asChild: boolean | undefined, children: React.ReactNode) {
+  return asChild && React.isValidElement(children) ? { render: children as React.ReactElement } : { children };
+}
+
+type TableProps = React.ComponentProps<typeof TreeGridPrimitive.Table>;
+
+export interface TreeGridTableProps extends Omit<TableProps, "style"> {
+  /** CSS grid template shared by the header row and every row, e.g. `"minmax(0,1fr) 10rem 6rem"`. */
+  columns: string;
+  style?: React.CSSProperties;
+}
+
+function TreeGridTable({ columns, className, style, ...props }: TreeGridTableProps) {
+  return (
+    <TreeGridPrimitive.Table
+      data-slot="tree-grid"
+      className={withBase(
+        cn(
+          "rounded-2xl border border-outline-variant bg-surface-container-lowest p-1 text-sm text-on-surface",
+        ),
+        className,
+      )}
+      style={{ ...style, "--tree-grid-columns": columns } as React.CSSProperties}
+      {...props}
+    />
+  );
+}
+
+function TreeGridHeaderRow({ className, ...props }: React.ComponentProps<typeof TreeGridPrimitive.HeaderRow>) {
+  return (
+    <TreeGridPrimitive.HeaderRow
+      data-slot="tree-grid-header-row"
+      className={withBase(
+        cn(
+          "grid grid-cols-(--tree-grid-columns) h-9 items-center border-b border-outline-variant px-2 text-xs font-medium text-on-surface-variant",
+        ),
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface TreeGridHeaderCellProps extends React.ComponentProps<typeof TreeGridPrimitive.HeaderCell> {
+  /** Text alignment; numbers read best right-aligned. Default `"start"`. */
+  align?: "start" | "end";
+}
+
+function TreeGridHeaderCell({ align = "start", className, ...props }: TreeGridHeaderCellProps) {
+  return (
+    <TreeGridPrimitive.HeaderCell
+      data-slot="tree-grid-header-cell"
+      className={withBase(cn("min-w-0 truncate", align === "end" && "text-end"), className)}
+      {...props}
+    />
+  );
+}
+
+const TreeGridCollection = TreeGridPrimitive.Collection;
+
+function TreeGridRow({ className, ...props }: React.ComponentProps<typeof TreeGridPrimitive.Row>) {
+  return (
+    <TreeGridPrimitive.Row
+      data-slot="tree-grid-row"
+      className={withBase(
+        cn(
+          "grid grid-cols-(--tree-grid-columns) min-h-12 items-center rounded-[10px] px-2 outline-none select-none",
+          "hover:bg-surface-container-low data-selected:bg-primary/10",
+          "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+        ),
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface TreeGridCellProps extends React.ComponentProps<typeof TreeGridPrimitive.Cell> {
+  /** Text alignment; numbers read best right-aligned. Default `"start"`. */
+  align?: "start" | "end";
+  /** Secondary data (dates, sizes) in the quieter text colour with tabular figures. */
+  muted?: boolean;
+}
+
+function TreeGridCell({ align = "start", muted = false, className, ...props }: TreeGridCellProps) {
+  return (
+    <TreeGridPrimitive.Cell
+      data-slot="tree-grid-cell"
+      className={withBase(
+        cn(
+          "flex min-w-0 items-center gap-2 rounded-md py-1 outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          align === "end" && "justify-end text-end",
+          muted && "text-[13px] tabular-nums text-on-surface-variant",
+        ),
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The hierarchy inside a cell: indents by the row's level and lines up leaves
+ * with expandable siblings. Put a `TreeGridRowExpansionTrigger` first in it.
+ */
+function TreeGridIndent({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="tree-grid-indent"
+      className={cn("flex min-w-0 flex-1 items-center gap-2 ps-[calc(1.5rem*(var(--tree-item-level)-1))]", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * Expands and collapses the row. A leaf renders no trigger; its slot keeps the
+ * width so names line up.
+ */
+function TreeGridRowExpansionTrigger({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof TreeGridPrimitive.RowExpansionTrigger>) {
+  return (
+    <span data-slot="tree-grid-expansion-slot" className="inline-flex w-6 shrink-0">
+      <TreeGridPrimitive.RowExpansionTrigger
+        data-slot="tree-grid-expansion-trigger"
+        className={withBase(
+          cn(
+            "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-high",
+            "[&_svg]:transition-transform data-expanded:[&_svg]:rotate-90 motion-reduce:[&_svg]:transition-none",
+          ),
+          className,
+        )}
+        {...props}
+      >
+        {children ?? <ChevronRight aria-hidden="true" className="size-4" />}
+      </TreeGridPrimitive.RowExpansionTrigger>
+    </span>
+  );
+}
+
+/** Selects the row. Base UI's default name is English ("Select …"): pass `aria-label`. */
+function TreeGridRowCheckbox({ className, ...props }: React.ComponentProps<typeof TreeGridPrimitive.RowCheckbox>) {
+  return (
+    <TreeGridPrimitive.RowCheckbox
+      data-slot="tree-grid-row-checkbox"
+      className={withBase(
+        cn(
+          "inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-outline bg-surface-container-lowest outline-none",
+          "focus-visible:ring-2 focus-visible:ring-focus-ring",
+          "data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary",
+          "data-disabled:cursor-not-allowed data-disabled:opacity-60",
+        ),
+        className,
+      )}
+      {...props}
+    >
+      <TreeGridPrimitive.RowCheckboxIndicator keepMounted className="group text-on-primary">
+        <Check aria-hidden="true" className="hidden size-3 group-data-checked:block" strokeWidth={3} />
+        <Minus aria-hidden="true" className="hidden size-3 group-data-indeterminate:block" strokeWidth={3} />
+      </TreeGridPrimitive.RowCheckboxIndicator>
+    </TreeGridPrimitive.RowCheckbox>
+  );
+}
+
+/** Keeps the checkbox column when a row has no checkbox (e.g. a sub-row that can't be selected). */
+function TreeGridRowCheckboxSpacer() {
+  return <span data-slot="tree-grid-row-checkbox-spacer" aria-hidden="true" className="w-[18px] shrink-0" />;
+}
+
+export interface TreeGridCellButtonProps extends AsChild<React.ComponentProps<typeof TreeGridPrimitive.CellButton>> {
+  /** `ghost`: a quiet text action. `primary`: the action the row asks for (e.g. retry). `icon`: icon-only, needs `aria-label`. */
+  variant?: "ghost" | "primary" | "icon";
+}
+
+/** A button inside a cell; the keyboard reaches it in cell mode. */
+function TreeGridCellButton({ variant = "ghost", asChild, children, className, ...props }: TreeGridCellButtonProps) {
+  return (
+    <TreeGridPrimitive.CellButton
+      data-slot="tree-grid-cell-button"
+      className={withBase(
+        cn(
+          "inline-flex items-center justify-center rounded-md text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          variant === "ghost" && "px-2 py-1 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface",
+          variant === "primary" && "px-2 py-1 text-primary hover:bg-primary/10",
+          variant === "icon" && "size-7 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface [&_svg]:size-4",
+        ),
+        className,
+      )}
+      {...renderAsChild(asChild, children)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * Announces selection changes politely (screen readers don't announce them
+ * reliably in a tree). Base UI's message is English: pass a function as
+ * `children` that builds it from `state.change`.
+ */
+function TreeGridStatus({ className, ...props }: React.ComponentProps<typeof TreeGridPrimitive.Status>) {
+  return <TreeGridPrimitive.Status data-slot="tree-grid-status" className={withBase(cn("sr-only"), className)} {...props} />;
+}
+
+export {
+  TreeGrid,
+  TreeGridTable,
+  TreeGridHeaderRow,
+  TreeGridHeaderCell,
+  TreeGridCollection,
+  TreeGridRow,
+  TreeGridCell,
+  TreeGridIndent,
+  TreeGridRowExpansionTrigger,
+  TreeGridRowCheckbox,
+  TreeGridRowCheckboxSpacer,
+  TreeGridCellButton,
+  TreeGridStatus,
+};

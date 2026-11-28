@@ -35,7 +35,8 @@
       "image-viewer",
       "rich-text-editor",
       "select",
-      "sidebar-filter-menu"
+      "sidebar-filter-menu",
+      "tree-grid"
     ],
     "ChevronDown": [
       "accordion",
@@ -59,7 +60,8 @@
       "dropdown-menu",
       "message",
       "prompt-suggestions",
-      "sidebar-section"
+      "sidebar-section",
+      "tree-grid"
     ],
     "ChevronUp": [
       "pdf-viewer"
@@ -180,7 +182,8 @@
       "checkbox",
       "code-block",
       "image-viewer",
-      "pdf-viewer"
+      "pdf-viewer",
+      "tree-grid"
     ],
     "PanelLeftClose": [
       "app-shell",

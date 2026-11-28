@@ -406,6 +406,28 @@ export {
   TableCaption,
 } from "./components/table";
 export {
+  TreeGrid,
+  type TreeGridActions,
+  type TreeGridStatusState,
+  TreeGridTable,
+  type TreeGridTableProps,
+  TreeGridHeaderRow,
+  TreeGridHeaderCell,
+  type TreeGridHeaderCellProps,
+  TreeGridCollection,
+  TreeGridRow,
+  TreeGridCell,
+  type TreeGridCellProps,
+  TreeGridIndent,
+  TreeGridRowExpansionTrigger,
+  TreeGridRowCheckbox,
+  TreeGridRowCheckboxSpacer,
+  TreeGridCellButton,
+  type TreeGridCellButtonProps,
+  TreeGridStatus,
+} from "./components/tree-grid";
+export { createTreeGridItems, type CreateTreeGridItemsOptions } from "./components/tree-grid-items";
+export {
   Tabs,
   TabsList,
   TabsTrigger,
