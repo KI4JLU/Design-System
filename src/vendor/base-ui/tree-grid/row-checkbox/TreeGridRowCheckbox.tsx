@@ -7,6 +7,8 @@ import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { REASONS } from '@base-ui/react/internals/reasons';
 import { NO_FORM_ID } from '../../internals/noFormId'; // JLU
+import { FieldRootContext } from '@base-ui/react/internals/field-root-context';
+import { DEFAULT_FIELD_ROOT_CONTEXT } from '../../internals/defaultFieldRootContext'; // JLU
 import { LabelableProvider } from '@base-ui/react/internals/labelable-provider';
 import type { BaseUIComponentProps, NonNativeButtonProps } from '@base-ui/react/internals/types';
 import type { CheckboxRootProps, CheckboxRootState } from '@base-ui/react/checkbox';
@@ -64,11 +66,10 @@ export const TreeGridRowCheckbox = fastComponentRef(function TreeGridRowCheckbox
   const mergedRef = useMergedRefs(forwardedRef, control.ref);
 
   return (
-    // JLU: upstream resets the Field / FieldItem / CheckboxGroup contexts here so a field or
-    // checkbox group around the tree can't claim the row checkbox. 1.9 exports none of those
-    // contexts or their defaults, so the reset is dropped: don't put a TreeGrid with row
-    // checkboxes inside Field.Root or CheckboxGroup.
-    <>
+    // JLU: upstream also resets the FieldItem and CheckboxGroup contexts here. 1.9 exports
+    // neither, so only the Field.Root reset is kept: don't put a TreeGrid with row checkboxes
+    // inside Field.Item or CheckboxGroup.
+    <FieldRootContext.Provider value={DEFAULT_FIELD_ROOT_CONTEXT}>
           {/* A labelable scope per checkbox gives each hidden input its own id. */}
           <LabelableProvider>
             <Checkbox.Root
@@ -88,7 +89,7 @@ export const TreeGridRowCheckbox = fastComponentRef(function TreeGridRowCheckbox
               form={NO_FORM_ID}
             />
           </LabelableProvider>
-    </>
+    </FieldRootContext.Provider>
   );
 });
 

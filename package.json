@@ -30,7 +30,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "vite build && npm run build:tokens",
+    "build": "vite build && npm run build:tokens && npm run build:licenses",
     "build:tokens": "cp src/tokens.css dist/tokens.css",
     "prepare": "npm run build",
     "test": "node scripts/test.mjs",
@@ -38,7 +38,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.vendor-tests.json",
     "lint": "eslint .",
     "storybook": "LAUNCH_EDITOR=code storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "build:licenses": "mkdir -p dist/vendor/base-ui && cp src/vendor/base-ui/LICENSE dist/vendor/base-ui/LICENSE"
   },
   "peerDependencies": {
     "pdfjs-dist": "^6.3.289",

@@ -14,7 +14,9 @@ private helpers they use. MIT, see `LICENSE`. Docs are not copied.
 - **Tests:** Base UI's own tests run as the vitest project `vendor` (`npm test` runs it; `npx vitest run --project
   vendor` alone). Their helpers are in `src/vendor/test` (subset of Base UI's `packages/react/test`, setup adapted to
   Vitest 4), typechecked by `tsconfig.vendor-tests.json`. They need `@mui/internal-test-utils`, pinned to the canary
-  Base UI uses. Three tests are skipped (`// JLU:`): the row checkbox no longer resets an enclosing Field or
-  CheckboxGroup.
+  Base UI uses. Two tests are skipped (`// JLU:`): 1.9 exports neither the FieldItem nor the CheckboxGroup context,
+  so the row checkbox can't reset them. The Field.Root reset is kept (`internals/defaultFieldRootContext.ts`).
+- **License:** `npm run build` copies `LICENSE` to `dist/vendor/base-ui/LICENSE`, so the published package carries the
+  MIT notice for the bundled code.
 - **Exit:** once Base UI releases `TreeGrid`, import `@base-ui/react/tree-grid`, delete this folder, and send our
   fixes upstream.

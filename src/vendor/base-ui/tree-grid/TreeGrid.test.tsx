@@ -1655,13 +1655,22 @@ describe('Tree', () => {
   });
 
   // The tree owns the selection, so only the tree can make a row unselectable.
-  // JLU: skipped — the copy drops the Field / CheckboxGroup context reset (1.9 exports none of
-  // those contexts), so an enclosing disabled Field or CheckboxGroup does reach the row checkbox.
-  it.skip.each([
+  it.each([
     {
       name: 'Field.Root',
       wrap: (tree: React.ReactNode) => <Field.Root disabled>{tree}</Field.Root>,
     },
+  ])('takes no disabled state from an enclosing disabled $name', async ({ wrap }) => {
+    await render(wrap(<CheckboxGrid multiple />));
+
+    expect(screen.getByRole('checkbox', { name: 'Select Music' })).not.toHaveAttribute(
+      'data-disabled',
+    );
+  });
+
+  // JLU: skipped — 1.9 exports neither the FieldItem nor the CheckboxGroup context, so the copy
+  // can't reset them and an enclosing disabled Field.Item or CheckboxGroup reaches the row checkbox.
+  it.skip.each([
     {
       name: 'Field.Item',
       wrap: (tree: React.ReactNode) => (
