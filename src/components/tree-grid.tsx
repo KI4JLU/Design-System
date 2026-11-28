@@ -59,13 +59,19 @@ function withBase<S>(base: string, className: StateClassName<S>): StateClassName
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className);
 }
 
-function renderAsChild(asChild: boolean | undefined, children: React.ReactNode) {
-  if (!asChild) return { children };
+function renderAsChild(asChild: boolean | undefined, children: React.ReactNode, nativeButton: boolean | undefined) {
+  if (!asChild) return { children, nativeButton };
   // A fragment can't take the part's props and ref, so the action would vanish.
   if (!React.isValidElement(children) || children.type === React.Fragment) {
     throw new Error("TreeGrid: `asChild` needs exactly one child element (not a fragment).");
   }
-  return { render: children as React.ReactElement };
+  // Base UI adds `role="button"` and Enter/Space handling only when it isn't told the element
+  // activates natively. `<button>` and `<a>` do (a link keeps its link role); any other
+  // intrinsic child (`<div>`, `<span>`) doesn't. A custom component can't be inspected: pass
+  // `nativeButton` for it.
+  const inferred =
+    typeof children.type === "string" ? children.type === "button" || children.type === "a" : undefined;
+  return { render: children as React.ReactElement, nativeButton: nativeButton ?? inferred };
 }
 
 type TableProps = React.ComponentProps<typeof TreeGridPrimitive.Table>;
@@ -211,10 +217,13 @@ function TreeGridRowExpansionTrigger({ className, children, labels, render, ...p
           className,
         )}
         render={
-          labels && !render
-            ? (renderProps, state) => (
-                <button type="button" {...renderProps} aria-label={state.expanded ? labels.collapse : labels.expand} />
-              )
+          labels
+            ? (renderProps, state) => {
+                const named = { ...renderProps, "aria-label": state.expanded ? labels.collapse : labels.expand };
+                if (typeof render === "function") return render(named, state);
+                if (React.isValidElement(render)) return React.cloneElement(render, named);
+                return <button type="button" {...named} />;
+              }
             : render
         }
         {...props}
@@ -264,8 +273,13 @@ export type TreeGridCellButtonProps = AsChild<React.ComponentProps<typeof TreeGr
   variant?: "ghost" | "primary" | "icon";
 };
 
-/** A button inside a cell; the keyboard reaches it in cell mode. */
-function TreeGridCellButton({ variant = "ghost", asChild, children, className, ...props }: TreeGridCellButtonProps) {
+/**
+ * A button inside a cell; the keyboard reaches it in cell mode. With `asChild`,
+ * a `<button>` or `<a>` child keeps its own semantics; any other element
+ * (`<div>`, `<span>`) gets button semantics and Enter/Space. For a custom
+ * component, set `nativeButton` to whether it renders a `<button>`.
+ */
+function TreeGridCellButton({ variant = "ghost", asChild, children, className, nativeButton, ...props }: TreeGridCellButtonProps) {
   return (
     <TreeGridPrimitive.CellButton
       data-slot="tree-grid-cell-button"
@@ -279,7 +293,7 @@ function TreeGridCellButton({ variant = "ghost", asChild, children, className, .
         className,
       )}
       {...props}
-      {...renderAsChild(asChild, children)}
+      {...renderAsChild(asChild, children, nativeButton)}
     />
   );
 }

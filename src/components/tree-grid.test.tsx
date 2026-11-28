@@ -218,4 +218,57 @@ describe("TreeGrid", () => {
     expect(box.querySelector('[data-testid="ind-b"]')).not.toBeNull();
     expect(box.querySelector("svg")).toBeNull();
   });
+
+  it("gives an asChild div button semantics and Enter activation", async () => {
+    const user = userEvent.setup();
+    let pressed = 0;
+    render(
+      <TreeGrid defaultItems={ITEMS}>
+        <TreeGridTable aria-label="x" columns="1fr 6rem">
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id}>
+                <TreeGridCell>{r.label}</TreeGridCell>
+                <TreeGridCell>
+                  <TreeGridCellButton asChild onClick={() => (pressed += 1)}>
+                    <div>{`Teilen ${r.label}`}</div>
+                  </TreeGridCellButton>
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>,
+    );
+    const action = screen.getByRole("button", { name: "Teilen Notiz.txt" });
+    act(() => action.focus());
+    await user.keyboard("{Enter}");
+    expect(pressed).toBe(1);
+  });
+
+  it("applies trigger labels to a custom render element too", () => {
+    render(
+      <TreeGrid defaultItems={ITEMS}>
+        <TreeGridTable aria-label="x" columns="1fr">
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id}>
+                <TreeGridCell>
+                  <TreeGridIndent>
+                    <TreeGridRowExpansionTrigger
+                      render={<button type="button" data-custom="" />}
+                      labels={{ expand: `${r.label} aufklappen`, collapse: `${r.label} zuklappen` }}
+                    />
+                    {r.label}
+                  </TreeGridIndent>
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>,
+    );
+    const trigger = screen.getByRole("button", { name: "Ordnung.pdf aufklappen" });
+    expect(trigger).toHaveAttribute("data-custom");
+  });
 });
