@@ -28,7 +28,7 @@ export default defineConfig({
   },
   plugins: [react(), tailwindcss(), dts({
     include: ["src"],
-    exclude: ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+    exclude: ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx", "src/test", "src/vendor/test"]
   })],
   build: {
     lib: {
@@ -49,7 +49,25 @@ export default defineConfig({
         globals: true,
         environment: "jsdom",
         setupFiles: ["./src/test/setup.ts"],
-        include: ["src/**/*.test.{ts,tsx}"]
+        include: ["src/**/*.test.{ts,tsx}"],
+        // The vendored Base UI tests run in their own project with Base UI's setup.
+        exclude: ["src/vendor/**", "**/node_modules/**"]
+      }
+    }, {
+      extends: true,
+      // Base UI's own Tree/TreeGrid tests for the copy in src/vendor (see its README).
+      resolve: {
+        alias: { "#test-utils": path.resolve(dirname, "./src/vendor/test/index.ts") }
+      },
+      define: { "process.env.NODE_ENV": JSON.stringify("test") },
+      test: {
+        name: 'vendor',
+        globals: true,
+        environment: "jsdom",
+        environmentOptions: { jsdom: { pretendToBeVisual: true, url: "http://localhost" } },
+        sequence: { hooks: "list" },
+        setupFiles: ["./src/vendor/test/setupVitest.ts"],
+        include: ["src/vendor/**/*.test.{ts,tsx}"]
       }
     }, {
       extends: true,

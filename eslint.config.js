@@ -9,7 +9,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 import designSystem from "./eslint-plugin/index.js";
 
-export default defineConfig([globalIgnores(["dist", "storybook-static"]), {
+export default defineConfig([globalIgnores(["dist", "storybook-static", "src/vendor"]), {
   files: ["**/*.{ts,tsx}"],
   extends: [
     js.configs.recommended,

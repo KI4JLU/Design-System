@@ -1,4 +1,4 @@
-// `npm test`. Without arguments: the unit project, then the story project, one
+// `npm test`. Without arguments: the unit project, the vendor project, then the story project, one
 // after the other — run together, the unit workers took the CPU and the slowest
 // stories ran into their timeout. With arguments (`npm test -- src/x.test.tsx`,
 // `-t name`, `--project unit`): one `vitest run` with exactly those, so a filter
@@ -22,5 +22,9 @@ function vitest(extra) {
 }
 
 if (args.length > 0) process.exit(vitest(args));
-const unit = vitest(["--project", "unit"]);
-process.exit(unit !== 0 ? unit : vitest(["--project", "storybook"]));
+// The vendored Base UI tests (src/vendor) run as their own project, with Base UI's setup.
+for (const project of ["unit", "vendor", "storybook"]) {
+  const status = vitest(["--project", project]);
+  if (status !== 0) process.exit(status);
+}
+process.exit(0);

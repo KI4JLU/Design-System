@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "es2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "esnext",
     "moduleResolution": "bundler",
     "moduleDetection": "force",
@@ -14,8 +18,23 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client"],
-    "paths": { "@/*": ["./src/*"] }
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["src", ".storybook", "vite.config.ts"]
+  "include": [
+    "src",
+    ".storybook",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "src/vendor/**/*.test.ts",
+    "src/vendor/**/*.test.tsx",
+    "src/vendor/test"
+  ]
 }

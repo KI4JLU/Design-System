@@ -1,6 +1,6 @@
 {
   "name": "@ki4jlu/design-system",
-  "version": "0.99.1",
+  "version": "0.100.0",
   "description": "JLU design system: design tokens, light/dark theming, and shared React UI components for JLU projects — consumed as a dependency for a unified look and feel.",
   "type": "module",
   "license": "UNLICENSED",
@@ -30,15 +30,16 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "vite build && npm run build:tokens",
+    "build": "vite build && npm run build:tokens && npm run build:licenses",
     "build:tokens": "cp src/tokens.css dist/tokens.css",
     "prepare": "npm run build",
     "test": "node scripts/test.mjs",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.vendor-tests.json",
     "lint": "eslint .",
     "storybook": "LAUNCH_EDITOR=code storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "build:licenses": "mkdir -p dist/vendor/base-ui && cp src/vendor/base-ui/LICENSE dist/vendor/base-ui/LICENSE"
   },
   "peerDependencies": {
     "pdfjs-dist": "^6.3.289",
@@ -46,7 +47,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "~1.9.0",
     "@base-ui/utils": "^0.5.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
@@ -102,6 +103,8 @@
     "@emnapi/runtime": "^1.11.2",
     "@emnapi/wasi-threads": "^1.2.2",
     "@eslint/js": "^10.0.1",
+    "@mui/internal-test-utils": "2.1.1-canary.6",
+    "@playwright/test": "^1.61.1",
     "@storybook/addon-a11y": "^10.6.0",
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/addon-vitest": "^10.6.0",
@@ -116,6 +119,8 @@
     "@vitejs/plugin-react": "^6.0.1",
     "@vitest/browser-playwright": "4.1.10",
     "@vitest/coverage-v8": "4.1.10",
+    "chai": "5.3.3",
+    "chai-dom": "1.12.1",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
