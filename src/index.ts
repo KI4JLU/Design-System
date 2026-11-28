@@ -420,6 +420,7 @@ export {
   type TreeGridCellProps,
   TreeGridIndent,
   TreeGridRowExpansionTrigger,
+  type TreeGridRowExpansionTriggerProps,
   TreeGridRowCheckbox,
   TreeGridRowCheckboxSpacer,
   TreeGridCellButton,

@@ -72,14 +72,20 @@ function Grid({ defaultExpanded = [] as string[] }) {
               <TreeGridCell>
                 {row.kind === "link" ? <TreeGridRowCheckboxSpacer /> : <TreeGridRowCheckbox aria-label={`${row.label} auswählen`} />}
                 <TreeGridIndent>
-                  <TreeGridRowExpansionTrigger />
+                  <TreeGridRowExpansionTrigger labels={{ expand: `${row.label} aufklappen`, collapse: `${row.label} zuklappen` }} />
                   <span>{row.label}</span>
                 </TreeGridIndent>
               </TreeGridCell>
               <TreeGridCell align="end">
-                <TreeGridCellButton variant="icon" aria-label={`Aktionen für ${row.label}`}>
-                  …
-                </TreeGridCellButton>
+                {row.kind === "link" ? (
+                  <TreeGridCellButton asChild>
+                    <a href={`#${row.id}`}>Öffnen</a>
+                  </TreeGridCellButton>
+                ) : (
+                  <TreeGridCellButton variant="icon" aria-label={`Aktionen für ${row.label}`}>
+                    …
+                  </TreeGridCellButton>
+                )}
               </TreeGridCell>
             </TreeGridRow>
           )}
@@ -144,5 +150,72 @@ describe("TreeGrid", () => {
     const slots = container.querySelectorAll('[data-slot="tree-grid-expansion-slot"]');
     expect(slots).toHaveLength(2);
     expect(row("Notiz.txt").querySelector('[data-slot="tree-grid-expansion-trigger"]')).toBeNull();
+  });
+
+  it("names the expansion trigger for both states", async () => {
+    const user = userEvent.setup();
+    render(<Grid />);
+    const trigger = screen.getByRole("button", { name: "Ordnung.pdf aufklappen" });
+    await user.click(trigger);
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Ordnung.pdf zuklappen" })).toBe(trigger);
+  });
+
+  it("renders an asChild cell button as its child element with the cell-button props", () => {
+    render(<Grid defaultExpanded={["a"]} />);
+    const link = screen.getByRole("link", { name: "Öffnen" });
+    expect(link).toHaveAttribute("href", "#a:x");
+    expect(link).toHaveAttribute("data-slot", "tree-grid-cell-button");
+  });
+
+  it("refuses asChild with a fragment instead of dropping the action", () => {
+    const err = console.error;
+    console.error = () => {};
+    try {
+      expect(() =>
+        render(
+          <TreeGrid defaultItems={ITEMS}>
+            <TreeGridTable aria-label="x" columns="1fr">
+              <TreeGridCollection>
+                {(r: Row) => (
+                  <TreeGridRow itemId={r.id}>
+                    <TreeGridCell>
+                      <TreeGridCellButton asChild>
+                        <>{r.label}</>
+                      </TreeGridCellButton>
+                    </TreeGridCell>
+                  </TreeGridRow>
+                )}
+              </TreeGridCollection>
+            </TreeGridTable>
+          </TreeGrid>,
+        ),
+      ).toThrow(/asChild/);
+    } finally {
+      console.error = err;
+    }
+  });
+
+  it("uses a row checkbox's children instead of the built-in indicator", () => {
+    render(
+      <TreeGrid defaultItems={ITEMS} multiple>
+        <TreeGridTable aria-label="x" columns="1fr">
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id}>
+                <TreeGridCell>
+                  <TreeGridRowCheckbox aria-label={`${r.label} auswählen`}>
+                    <span data-testid={`ind-${r.id}`} />
+                  </TreeGridRowCheckbox>
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>,
+    );
+    const box = screen.getByRole("checkbox", { name: "Notiz.txt auswählen" });
+    expect(box.querySelector('[data-testid="ind-b"]')).not.toBeNull();
+    expect(box.querySelector("svg")).toBeNull();
   });
 });

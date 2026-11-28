@@ -209,7 +209,7 @@ function DateienTreeGrid() {
                 <TreeGridCell>
                   {row.kind === "link" ? <TreeGridRowCheckboxSpacer /> : <TreeGridRowCheckbox aria-label={`${row.label} auswählen`} />}
                   <TreeGridIndent>
-                    <TreeGridRowExpansionTrigger />
+                    <TreeGridRowExpansionTrigger labels={{ expand: `${row.label} aufklappen`, collapse: `${row.label} zuklappen` }} />
                     {row.kind === "link" ? (
                       <>
                         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: row.color }} />
