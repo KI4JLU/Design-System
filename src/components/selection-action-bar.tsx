@@ -1,6 +1,5 @@
 import * as React from "react";
 import { X } from "lucide-react";
-import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 
@@ -9,52 +8,79 @@ import { Button } from "./button";
  * selected: how many are selected, the batch actions, and a way to clear the
  * selection. Mount it inside the scrolling content, after the list: it is
  * `sticky` to the bottom edge of the scroller, so it never covers the app
- * shell's other panes and scrolls with nothing.
+ * shell's other panes. On a narrow pane the actions wrap.
  *
  * Hand-built on the registry contract (docs/COMPONENT_GUIDELINES.md): no
- * shadcn registry has a selection bar. One element, `data-slot`, `asChild`.
- * It is a `toolbar` named by `aria-label`; the count is a polite live region,
- * so a screen reader hears the selection change. Renders nothing while
- * `count` is 0.
+ * shadcn registry has a selection bar. A named `group` (ordinary Tab order —
+ * not an APG toolbar). The count is also announced through a visually hidden
+ * `status` that stays mounted while the bar comes and goes, so the first
+ * selection and the return to none are heard. When the bar disappears with
+ * focus inside it (Clear, or an action that empties the selection), focus
+ * goes to `returnFocusRef`.
  */
-export interface SelectionActionBarProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Number of selected items. The bar renders only while it is above 0. */
+export interface SelectionActionBarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "aria-label"> {
+  /** Names the group, e.g. „Ausgewählte Dateien". */
+  "aria-label": string;
+  /** Number of selected items. The bar shows only while it is above 0. */
   count: number;
-  /** The visible count text, e.g. „3 ausgewählt". */
+  /** The count text, e.g. „3 ausgewählt". */
   countLabel: React.ReactNode;
+  /** What the status announces when the selection is emptied, e.g. „Keine Auswahl". */
+  emptyLabel?: string;
   /** Clears the selection; shows the trailing ✕ button. */
   onClear?: () => void;
   /** Accessible name of the clear button. */
   clearLabel?: string;
-  asChild?: boolean;
+  /** Where focus goes when the bar disappears while it holds focus. */
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 const SelectionActionBar = React.forwardRef<HTMLDivElement, SelectionActionBarProps>(
-  ({ count, countLabel, onClear, clearLabel = "Clear selection", asChild = false, className, children, ...props }, ref) => {
-    if (count <= 0) return null;
-    const Comp = asChild ? Slot : "div";
+  (
+    { count, countLabel, emptyLabel = "", onClear, clearLabel = "Clear selection", returnFocusRef, className, children, ...props },
+    ref,
+  ) => {
+    const focusInside = React.useRef(false);
+    const shown = count > 0;
+
+    React.useLayoutEffect(() => {
+      if (shown || !focusInside.current) return;
+      focusInside.current = false;
+      returnFocusRef?.current?.focus();
+    }, [shown, returnFocusRef]);
+
     return (
-      <Comp
-        ref={ref}
-        role="toolbar"
-        data-slot="selection-action-bar"
-        className={cn(
-          "sticky bottom-4 z-20 mx-auto flex w-fit max-w-full items-center gap-1 rounded-full border border-outline-variant bg-surface-container-high py-1 ps-4 pe-1 text-sm text-on-surface shadow-lg",
-          "animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none",
-          className,
-        )}
-        {...props}
-      >
-        <span data-slot="selection-action-bar-count" aria-live="polite" className="me-2 whitespace-nowrap font-medium">
-          {countLabel}
+      <>
+        <span role="status" className="sr-only" data-slot="selection-action-bar-status">
+          {shown ? countLabel : emptyLabel}
         </span>
-        {children}
-        {onClear && (
-          <Button type="button" variant="ghost" size="icon" className="size-8 rounded-full" aria-label={clearLabel} onClick={onClear}>
-            <X aria-hidden="true" className="size-4" />
-          </Button>
+        {shown && (
+          <div
+            ref={ref}
+            role="group"
+            data-slot="selection-action-bar"
+            onFocus={() => { focusInside.current = true; }}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focusInside.current = false;
+            }}
+            className={cn(
+              "sticky bottom-4 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1 rounded-3xl border border-outline-variant bg-surface-container-high py-1 ps-4 pe-1 text-sm text-on-surface shadow-overlay",
+              className,
+            )}
+            {...props}
+          >
+            <span aria-hidden="true" data-slot="selection-action-bar-count" className="me-2 whitespace-nowrap font-medium">
+              {countLabel}
+            </span>
+            {children}
+            {onClear && (
+              <Button type="button" variant="ghost" size="icon" className="size-8 rounded-full" aria-label={clearLabel} onClick={onClear}>
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            )}
+          </div>
         )}
-      </Comp>
+      </>
     );
   },
 );

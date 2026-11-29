@@ -15,7 +15,8 @@ import { Skeleton } from "./skeleton";
  * the tile's width follows the grid column. One root element, `data-slot`,
  * state as data attributes (`data-selected`). Opening is a real button over
  * the whole tile (the name is its label); the selection checkbox sits on top
- * of it and shows on hover, focus or while anything is selected.
+ * of it and shows on hover, focus, while anything is selected, and always on
+ * devices without hover.
  */
 export interface FileTileProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** The file name; the tile's accessible name. */
@@ -123,8 +124,11 @@ const FileTile = React.forwardRef<HTMLDivElement, FileTileProps>(
             checked={selected}
             onCheckedChange={(v) => onSelectedChange?.(v === true)}
             className={cn(
-              "absolute start-2 top-2 bg-surface-container-lowest",
-              !selected && !selectionMode && "opacity-0 focus-visible:opacity-100 group-hover/file-tile:opacity-100",
+              // A touch-sized hit area around the 20px box.
+              "absolute start-2 top-2 bg-surface-container-lowest after:absolute after:-inset-3 after:content-['']",
+              // Without hover (touch) it is always shown: an invisible box would still take taps.
+              !selected && !selectionMode &&
+                "opacity-0 focus-visible:opacity-100 group-hover/file-tile:opacity-100 [@media(hover:none)]:opacity-100",
             )}
           />
         )}

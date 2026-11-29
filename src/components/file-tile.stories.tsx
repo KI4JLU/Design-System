@@ -65,6 +65,7 @@ export const Raster: Story = {
           count={sel.size}
           countLabel={`${sel.size} ausgewählt`}
           aria-label="Ausgewählte Dateien"
+          emptyLabel="Keine Auswahl"
           onClear={() => setSel(new Set())}
           clearLabel="Auswahl aufheben"
         >
