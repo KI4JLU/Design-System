@@ -45,6 +45,26 @@ describe("FileDropzone dataType", () => {
     expect(zone).toHaveTextContent("Quellen hinzufügen");
   });
 
+  // Oracle: the HTML DnD model — the requested dropEffect must be one the
+  // source's effectAllowed permits, or no drop happens.
+  it("requests an operation the drag source allows", () => {
+    render(<FileDropzone onFiles={vi.fn()} dataType={T} onData={vi.fn()} title="Z" />);
+    const zone = screen.getByText("Z").closest("[data-slot=file-dropzone]") as HTMLElement;
+    for (const [allowed, want] of [["copy", "copy"], ["link", "link"], ["copyLink", "copy"], ["move", "move"]] as const) {
+      const transfer = { ...dt([], [T]), effectAllowed: allowed, dropEffect: "none" };
+      fireEvent.dragOver(zone, { dataTransfer: transfer });
+      expect(transfer.dropEffect).toBe(want);
+    }
+  });
+
+  it("does not highlight for a drag it would not accept", () => {
+    render(<FileDropzone onFiles={vi.fn()} dataType={T} onData={vi.fn()} title="Z" overTitle="Loslassen" />);
+    const zone = screen.getByText("Z").closest("[data-slot=file-dropzone]") as HTMLElement;
+    fireEvent.dragEnter(zone, { dataTransfer: dt([], ["text/plain"]) });
+    expect(zone).not.toHaveAttribute("data-over");
+    expect(zone).toHaveTextContent("Z");
+  });
+
   it("still takes OS files when a dataType is set", () => {
     const onFiles = vi.fn();
     render(<FileDropzone onFiles={onFiles} dataType={T} onData={vi.fn()} title="Ablegen" />);
@@ -94,11 +114,22 @@ describe("useWindowFileDrag", () => {
     expect(result.current).toBe(false);
   });
 
-  it("also counts the in-app drag types it is given", () => {
+  it("also counts the in-app drag types it is given, but never cancels their drop", () => {
     const { result } = renderHook(() => useWindowFileDrag(true, ["Files", "application/x-jlu-library-file"]));
     fire("dragenter", ["application/x-jlu-library-file"]);
     expect(result.current).toBe(true);
-    fire("dragend", ["application/x-jlu-library-file"]);
+    expect(fire("dragover", ["application/x-jlu-library-file"]).defaultPrevented).toBe(false);
+    expect(fire("drop", ["application/x-jlu-library-file"]).defaultPrevented).toBe(false);
+    expect(result.current).toBe(false);
+  });
+
+  it("starts over when the types change mid-drag", () => {
+    const { result, rerender } = renderHook(({ types }) => useWindowFileDrag(true, types), {
+      initialProps: { types: ["Files", "application/x-a"] },
+    });
+    fire("dragenter", ["application/x-a"]);
+    expect(result.current).toBe(true);
+    rerender({ types: ["Files"] });
     expect(result.current).toBe(false);
   });
 });

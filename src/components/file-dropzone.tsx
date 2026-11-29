@@ -43,10 +43,22 @@ export interface FileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElem
  * only while files are being dragged. Radius follows the Style
  * (`--ui-radius-box`).
  */
+/** The drop operation to request: one the drag source allows (copy, else link, else move). */
+function effectFor(allowed: DataTransfer["effectAllowed"]): DataTransfer["dropEffect"] {
+  if (allowed === "link" || allowed === "linkMove") return "link";
+  if (allowed === "move") return "move";
+  return "copy";
+}
+
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
   ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", className, ...props }, ref) => {
     const [over, setOver] = React.useState(false);
     const depth = React.useRef(0);
+    const types = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []);
+    const isData = (e: React.DragEvent) => !!dataType && !!onData && types(e).includes(dataType);
+    // Without `dataType` every drag highlights, as before; with it only OS
+    // files and that type do, so a text drag never promises a drop.
+    const accepts = (e: React.DragEvent) => !dataType || isData(e) || types(e).includes("Files");
     return (
       <div
         ref={ref}
@@ -78,19 +90,23 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
           className,
         )}
         onDragEnter={(e) => {
+          if (!accepts(e)) return;
           e.preventDefault();
           depth.current += 1;
           setOver(true);
         }}
         onDragOver={(e) => {
+          if (!accepts(e)) return;
           e.preventDefault();
-          e.dataTransfer.dropEffect = "copy";
+          e.dataTransfer.dropEffect = isData(e) ? effectFor(e.dataTransfer.effectAllowed) : "copy";
         }}
-        onDragLeave={() => {
+        onDragLeave={(e) => {
+          if (!accepts(e)) return;
           depth.current = Math.max(0, depth.current - 1);
           if (depth.current === 0) setOver(false);
         }}
         onDrop={(e) => {
+          if (!accepts(e)) return;
           e.preventDefault();
           depth.current = 0;
           setOver(false);

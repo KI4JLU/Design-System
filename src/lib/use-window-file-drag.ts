@@ -16,11 +16,14 @@ const FILES = ["Files"] as const;
  */
 export function useWindowFileDrag(enabled = true, types: readonly string[] = FILES): boolean {
   const [dragging, setDragging] = React.useState(false);
-  const key = types.join("\n");
+  const key = JSON.stringify(types);
   React.useEffect(() => {
     if (!enabled) return;
-    const wanted = key.split("\n");
+    const wanted: string[] = JSON.parse(key);
     const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).some((t) => wanted.includes(t));
+    // Only an OS file drop is cancelled outside any target (it would open the
+    // file); an in-app drag dropped on blank space must stay a failed drop.
+    const isOsFile = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
     // dragenter/dragleave fire per element crossed; a depth counter tells the
     // pointer leaving the window from moving between children.
     let depth = 0;
@@ -35,10 +38,10 @@ export function useWindowFileDrag(enabled = true, types: readonly string[] = FIL
       if (depth === 0) setDragging(false);
     };
     const over = (e: DragEvent) => {
-      if (hasFiles(e)) e.preventDefault();
+      if (isOsFile(e)) e.preventDefault();
     };
     const end = (e: DragEvent) => {
-      if (e.type === "drop" && hasFiles(e)) e.preventDefault();
+      if (e.type === "drop" && isOsFile(e)) e.preventDefault();
       depth = 0;
       setDragging(false);
     };
@@ -53,6 +56,8 @@ export function useWindowFileDrag(enabled = true, types: readonly string[] = FIL
       window.removeEventListener("dragover", over);
       window.removeEventListener("drop", end);
       window.removeEventListener("dragend", end);
+      // A new listener set starts outside any drag.
+      setDragging(false);
     };
   }, [enabled, key]);
   return enabled && dragging;

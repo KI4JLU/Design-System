@@ -101,12 +101,14 @@ const [leftWidth, setLeftWidth] = usePersistedWidth("justrag.kb.leftWidth", {
   throws (Safari private mode, a full quota) falls back to plain state.
 - `storage` replaces `localStorage` — tests and stories pass an in-memory one.
 
-### `useWindowFileDrag(enabled?)`
+### `useWindowFileDrag(enabled?, types?)`
 
 `true` while files from the operating system are dragged anywhere over the
 window — so a dropzone can appear before the pointer reaches it (JLURAG shows
-its sources dropzone this way). Text or element drags do not count. While on,
-it also stops the browser from opening a file dropped outside any target.
+its sources dropzone this way). Text or element drags do not count, unless
+their drag type is in `types` (default `["Files"]`), e.g. an in-app list's own
+type. While on, it also stops the browser from opening an OS file dropped
+outside any target; an in-app drag dropped on blank space stays a failed drop.
 
 ### `useSidebarCollapsed()`
 
