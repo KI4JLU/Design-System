@@ -423,7 +423,9 @@ describe("SidePanel", () => {
  * `Node.compareDocumentPosition` (oracle 4 above).
  */
 describe("SidePanel headerActions", () => {
-  const bell = <button type="button">Benachrichtigungen</button>;
+  // A stable id: a second mount — even inside the hidden body — would show up as a second node.
+  const bell = <button type="button" id="bell">Benachrichtigungen</button>;
+  const mounted = () => document.querySelectorAll("#bell").length;
 
   it("sits between the header and the collapse toggle while expanded", () => {
     render(
@@ -432,7 +434,7 @@ describe("SidePanel headerActions", () => {
       </SidePanel>,
     );
     const actions = screen.getAllByRole("button", { name: "Benachrichtigungen" });
-    expect(actions).toHaveLength(1);
+    expect(mounted()).toBe(1);
     const toggle = screen.getByRole("button", { name: LABELS.collapseLabel });
     expect(screen.getByText("Logo").compareDocumentPosition(actions[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(actions[0].compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -445,7 +447,7 @@ describe("SidePanel headerActions", () => {
       </SidePanel>,
     );
     const actions = screen.getAllByRole("button", { name: "Benachrichtigungen" });
-    expect(actions).toHaveLength(1);
+    expect(mounted()).toBe(1);
     const expand = screen.getByRole("button", { name: LABELS.expandLabel });
     const nav = screen.getByRole("button", { name: "Nav" });
     expect(expand.compareDocumentPosition(actions[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

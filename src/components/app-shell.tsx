@@ -15,7 +15,9 @@ import { ResizeHandle } from "./resize-handle";
 import { SidePanel } from "./side-panel";
 import { SidebarCollapsedContext } from "./sidebar-context";
 import { PANE_TOGGLE_CLASS, SIDE_PANEL_RAIL_WIDTH } from "./side-panel-variants";
-import { CARD_START, DEFAULT_COLUMN_WIDTH, TITLEBAR_LEFT_MIN_WIDTH, cardStep, frameLayout, type CardEvent } from "./app-shell-frame";
+import {
+  CARD_START, DEFAULT_COLUMN_WIDTH, TITLEBAR_HEADER_ACTIONS_WIDTH, TITLEBAR_LEFT_MIN_WIDTH, cardStep, frameLayout, type CardEvent,
+} from "./app-shell-frame";
 
 /** `useSyncExternalStore` subscription for a value that never changes. */
 const subscribeNothing = () => () => {};
@@ -971,6 +973,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
       remPx,
       titlebar,
       titlebarControls: Boolean(titlebarControls),
+      headerActions: Boolean(leftProp?.headerActions),
       left: leftProp
         ? { width: leftProp.width, open: leftProp.isOpen, heldOpen: leftHeldOpen, resize: leftProp.resize }
         : null,
@@ -1140,7 +1143,9 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
     // The floor is the separator's too: its bounds and its value are what the
     // column really measures, so a drag below the floor reports the floor and
     // `aria-valuenow` never leaves `aria-valuemin`…`-max`.
-    const leftFloor = left && controlsInLeft && controls ? TITLEBAR_LEFT_MIN_WIDTH : 0;
+    const leftFloor = left && controlsInLeft && controls
+      ? TITLEBAR_LEFT_MIN_WIDTH + (left.headerActions ? TITLEBAR_HEADER_ACTIONS_WIDTH : 0)
+      : 0;
     const leftWidth = frame.leftWidth;
 
     // What the left column takes of the row right now, and from it rule 1:

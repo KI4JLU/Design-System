@@ -585,7 +585,7 @@ Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
 - **0.103.0** — **A place for the column's own controls, and `CountBadge`** (JustRAG's notification bell).
-  - **`SidePanel.headerActions` / `AppShellPanel.headerActions` / `AppShellLayout.sidebarHeaderActions`**: one or two icon buttons beside the toggle in the left column's header row; in the collapsed rail directly under the expand button; in the narrow drawer beside its close button.
+  - **`SidePanel.headerActions` / `AppShellPanel.headerActions` / `AppShellLayout.sidebarHeaderActions`**: one or two icon buttons beside the toggle in the left column's header row; in the collapsed rail directly under the expand button; in the narrow drawer beside its close button. Under a native title bar the column's floor grows by the actions (`TITLEBAR_HEADER_ACTIONS_WIDTH`, 42px). In the rail they take a row of their own, so the icon strip starts one row lower than the expanded nav — the one documented exception to the rail mirroring the expanded rows.
   - **`CountBadge`**: an unread count (or a dot) over an icon's corner, "99+" above 99.
   - **`FilterChipsOption.count`**: a muted count after a chip's label.
 - **0.102.0** — **In-app drags onto `FileDropzone`.**

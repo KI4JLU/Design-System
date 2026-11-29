@@ -86,6 +86,11 @@ export interface SidePanelProps extends React.HTMLAttributes<HTMLElement> {
    * place on every view, in both states. Keep it to one or two icon buttons:
    * the rail is `SIDE_PANEL_RAIL_WIDTH` (60px) wide. Moved, not copied,
    * between the two places, like `footer`: mounted once.
+   *
+   * The one exception to the rail mirroring the expanded rows: expanded, the
+   * actions share the header row; in the rail they take a row of their own
+   * under the toggle, so the icon strip below starts that much lower. A 60px
+   * rail has no room beside the toggle, and the actions belong at the top.
    */
   headerActions?: React.ReactNode;
   /** Optional icon strip shown in the collapsed rail below the expand button. */
