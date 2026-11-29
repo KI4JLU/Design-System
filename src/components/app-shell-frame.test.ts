@@ -117,3 +117,14 @@ describe("cardStep", () => {
     expect(cardStep(state, event)).toEqual(expected);
   });
 });
+
+// Oracle: the floor's documented parts — the window controls row (296) plus
+// one 36px action and its gap (42) once the header row holds `headerActions`.
+describe("frameLayout title-bar floor with headerActions", () => {
+  it("widens the expanded column by the actions under a native title bar only", () => {
+    const native = { ...base, titlebar: true, titlebarControls: true, card: null, left: left(200) };
+    expect(frameLayout(native).leftTaken).toBe(296);
+    expect(frameLayout({ ...native, headerActions: true }).leftTaken).toBe(338);
+    expect(frameLayout({ ...base, card: null, left: left(200), headerActions: true }).leftTaken).toBe(200);
+  });
+});

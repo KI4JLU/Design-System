@@ -31,6 +31,12 @@ import { SIDE_PANEL_RAIL_WIDTH as RAIL_WIDTH } from "./side-panel-variants";
  * two icon buttons and the toggle.
  */
 export const TITLEBAR_LEFT_MIN_WIDTH = 296;
+/**
+ * What the column's own `headerActions` (a notification bell) add to that
+ * floor: one 36px icon button and the row's gap, so they never reach over
+ * the window controls (0.103.0).
+ */
+export const TITLEBAR_HEADER_ACTIONS_WIDTH = 42;
 /** Largest share of the frame's width a side panel takes. */
 export const SIDE_PANEL_MAX_FRACTION = 0.7;
 
@@ -45,6 +51,8 @@ export interface FrameInput {
   titlebar: boolean;
   /** The app put controls in it (`titlebarControls`), so the left header row holds them. */
   titlebarControls: boolean;
+  /** The left column's header row also holds `headerActions` (0.103.0). */
+  headerActions?: boolean;
   left: null | {
     /** The consumer's width; `undefined` = the default. */
     width: number | undefined;
@@ -100,11 +108,13 @@ export interface FrameLayout {
 }
 
 export function frameLayout(input: FrameInput): FrameLayout {
-  const { isDesktop, rowWidth: row, remPx, titlebar, titlebarControls, left, sidePanel, card } = input;
+  const { isDesktop, rowWidth: row, remPx, titlebar, titlebarControls, headerActions, left, sidePanel, card } = input;
 
   // The expanded column as rendered: its width, never below the title bar's
   // floor while its header row holds the window's controls.
-  const floor = titlebar && titlebarControls && isDesktop && left ? TITLEBAR_LEFT_MIN_WIDTH : 0;
+  const floor = titlebar && titlebarControls && isDesktop && left
+    ? TITLEBAR_LEFT_MIN_WIDTH + (headerActions ? TITLEBAR_HEADER_ACTIONS_WIDTH : 0)
+    : 0;
   const leftWidth = Math.max(left?.width ?? DEFAULT_COLUMN_WIDTH, floor);
   // Rule 1's floor: the page stays as wide as the expanded left column.
   const mainFloor = left ? leftWidth : 0;

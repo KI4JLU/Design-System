@@ -15,7 +15,9 @@ import { ResizeHandle } from "./resize-handle";
 import { SidePanel } from "./side-panel";
 import { SidebarCollapsedContext } from "./sidebar-context";
 import { PANE_TOGGLE_CLASS, SIDE_PANEL_RAIL_WIDTH } from "./side-panel-variants";
-import { CARD_START, DEFAULT_COLUMN_WIDTH, TITLEBAR_LEFT_MIN_WIDTH, cardStep, frameLayout, type CardEvent } from "./app-shell-frame";
+import {
+  CARD_START, DEFAULT_COLUMN_WIDTH, TITLEBAR_HEADER_ACTIONS_WIDTH, TITLEBAR_LEFT_MIN_WIDTH, cardStep, frameLayout, type CardEvent,
+} from "./app-shell-frame";
 
 /** `useSyncExternalStore` subscription for a value that never changes. */
 const subscribeNothing = () => () => {};
@@ -96,6 +98,12 @@ export interface AppShellPanel {
    * and `collapsedPreview`.
    */
   header?: React.ReactNode;
+  /**
+   * Compact controls of the column (a notification bell): beside the toggle
+   * in the header row while expanded, under the expand button in the rail,
+   * beside the close button in the narrow drawer (`SidePanel.headerActions`).
+   */
+  headerActions?: React.ReactNode;
   /**
    * Pinned to the bottom of the column, below the scrolling `content` (a user
    * menu). Forwarded to `SidePanel.footer`, so it stays reachable in the
@@ -965,6 +973,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
       remPx,
       titlebar,
       titlebarControls: Boolean(titlebarControls),
+      headerActions: Boolean(leftProp?.headerActions),
       left: leftProp
         ? { width: leftProp.width, open: leftProp.isOpen, heldOpen: leftHeldOpen, resize: leftProp.resize }
         : null,
@@ -1134,7 +1143,9 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
     // The floor is the separator's too: its bounds and its value are what the
     // column really measures, so a drag below the floor reports the floor and
     // `aria-valuenow` never leaves `aria-valuemin`…`-max`.
-    const leftFloor = left && controlsInLeft && controls ? TITLEBAR_LEFT_MIN_WIDTH : 0;
+    const leftFloor = left && controlsInLeft && controls
+      ? TITLEBAR_LEFT_MIN_WIDTH + (left.headerActions ? TITLEBAR_HEADER_ACTIONS_WIDTH : 0)
+      : 0;
     const leftWidth = frame.leftWidth;
 
     // What the left column takes of the row right now, and from it rule 1:
@@ -1658,6 +1669,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
             panel.header
           )
         }
+        headerActions={panel.headerActions}
         collapsedPreview={renderSlot(panel.collapsedPreview, { inRail: !panel.isOpen })}
         footer={panel.footer}
         titlebarInset={side === "left" && cornerOwner === "left"}
@@ -1756,6 +1768,11 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
                 {/* The column's header row, with the toggle that closes the drawer. */}
                 <div className="flex h-14 shrink-0 items-center gap-stack-sm pr-2 pl-4">
                   <span className="flex min-w-0 flex-1 items-center">{left.header}</span>
+                  {left.headerActions ? (
+                    <span data-slot="side-panel-header-actions" className="flex shrink-0 items-center gap-1">
+                      {left.headerActions}
+                    </span>
+                  ) : null}
                   <Button
                     variant="ghost"
                     size="icon"

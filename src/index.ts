@@ -30,6 +30,7 @@ export {
 export { alertVariants, type AlertLayout, type AlertTone } from "./components/alert-variants";
 export { Avatar, type AvatarProps } from "./components/avatar";
 export { Badge, type BadgeProps } from "./components/badge";
+export { CountBadge, type CountBadgeProps } from "./components/count-badge";
 export { badgeVariants } from "./components/badge-variants";
 export {
   BottomTabBar,

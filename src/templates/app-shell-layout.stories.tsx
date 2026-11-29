@@ -1,10 +1,11 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { LayoutGrid, Menu } from "lucide-react";
+import { Bell, LayoutGrid, Menu } from "lucide-react";
 import { AppShellLayout } from "./app-shell-layout";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "../components/alert";
 import { Button } from "../components/button";
+import { CountBadge } from "../components/count-badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/dialog";
 import { Toaster, toast } from "../components/sonner";
 import { Logo } from "../components/logo";
@@ -681,6 +682,54 @@ export const WithCollapsibleColumns: Story = {
     await expect(column().getBoundingClientRect().width).toBe(
       tokenWidth("--width-sidebar"),
     );
+  },
+};
+
+/**
+ * **`sidebarHeaderActions`: the column's own controls** — a notification bell
+ * with a `CountBadge`. Expanded it stands in the header row between the brand
+ * and the collapse toggle; collapsed, in the rail directly under the expand
+ * button, above the navigation's icons — the same control in both, mounted
+ * once.
+ *
+ * `play` (Chromium), oracles in brackets: the bell is left of the toggle on
+ * the toggle's row [the layout engine's boxes]; collapsed, it is below the
+ * expand button and above the first nav row [boxes], one instance
+ * [ARIA `button` names].
+ */
+export const WithSidebarHeaderActions: Story = {
+  tags: CHECK_ONLY,
+  render: () => (
+    <AppShellFixture
+      context="overview"
+      bar={false}
+      sidebarHeaderActions={(
+        <Button variant="ghost" size="icon" aria-label="Benachrichtigungen, 3 ungelesen">
+          <CountBadge count={3}>
+            <Bell className="size-5" aria-hidden />
+          </CountBadge>
+        </Button>
+      )}
+    >
+      <MeinWissen />
+    </AppShellFixture>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const bell = () => canvas.getByRole("button", { name: "Benachrichtigungen, 3 ungelesen" });
+    const toggle = canvas.getByRole("button", { name: "Navigation einklappen" });
+    const b = bell().getBoundingClientRect();
+    const t = toggle.getBoundingClientRect();
+    await expect(b.right).toBeLessThanOrEqual(t.left + EDGE_SLACK);
+    await expect(Math.abs((b.top + b.bottom) / 2 - (t.top + t.bottom) / 2)).toBeLessThanOrEqual(EDGE_SLACK);
+
+    await userEvent.click(toggle);
+    await expect(canvas.getAllByRole("button", { name: "Benachrichtigungen, 3 ungelesen" })).toHaveLength(1);
+    const expand = canvas.getByRole("button", { name: "Navigation ausklappen" }).getBoundingClientRect();
+    const railBell = bell().getBoundingClientRect();
+    const firstRow = canvas.getByRole("button", { name: "Mein Wissen" }).getBoundingClientRect();
+    await expect(railBell.top).toBeGreaterThanOrEqual(expand.bottom - EDGE_SLACK);
+    await expect(railBell.bottom).toBeLessThanOrEqual(firstRow.top + EDGE_SLACK);
+    await userEvent.click(canvas.getByRole("button", { name: "Navigation ausklappen" }));
   },
 };
 

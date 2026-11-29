@@ -55,6 +55,11 @@ export interface FilterChipsOption {
    * a colour that would vanish on the surface is inverted (`legibleColor`).
    */
   color?: string;
+  /**
+   * A count after the label (0.103.0) — how many items the chip would show.
+   * Muted, tabular figures; part of the chip's name ("Themen 3").
+   */
+  count?: number;
 }
 
 export interface FilterChipsProps
@@ -127,6 +132,13 @@ const FilterChips = React.forwardRef<HTMLDivElement, FilterChipsProps>(
               />
             )}
             {option.label}
+            {/* The space keeps the name "Themen 3", not "Themen3"; a flex row drops it visually. */}
+            {option.count !== undefined && " "}
+            {option.count !== undefined && (
+              <span data-slot="filter-chip-count" className="text-on-surface-variant tabular-nums">
+                {option.count}
+              </span>
+            )}
           </button>
         );
       })}
