@@ -29,6 +29,8 @@ export const gridVariants = cva("grid", {
       3: "grid-cols-1 md:grid-cols-2 xl:grid-cols-3",
       4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
       auto: "grid-cols-[repeat(auto-fill,minmax(min(17.5rem,100%),1fr))]",
+      // Like `auto` for small portrait tiles (FileTile, 9.5rem / 152px).
+      tiles: "grid-cols-[repeat(auto-fill,minmax(min(9.5rem,100%),1fr))]",
     },
     gap: {
       sm: "gap-stack-sm",

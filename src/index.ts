@@ -134,6 +134,8 @@ export {
 } from "./components/item";
 export { itemVariants, itemMediaVariants } from "./components/item-variants";
 export { IconTile, type IconTileProps } from "./components/icon-tile";
+export { FileTile, type FileTileProps } from "./components/file-tile";
+export { SelectionActionBar, type SelectionActionBarProps } from "./components/selection-action-bar";
 export { iconTileVariants } from "./components/icon-tile-variants";
 export {
   DropdownMenu,

@@ -257,6 +257,7 @@
       "dialog",
       "prompt-input",
       "prompt-suggestions",
+      "selection-action-bar",
       "settings-dialog",
       "sonner",
       "token-input"
