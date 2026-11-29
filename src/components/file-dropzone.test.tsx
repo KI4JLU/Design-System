@@ -28,6 +28,51 @@ describe("FileDropzone", () => {
   });
 });
 
+// Oracle: the HTML drag-and-drop model — an in-app drag carries its payload
+// under its own type, read with getData(type).
+describe("FileDropzone dataType", () => {
+  const T = "application/x-jlu-library-file";
+  it("hands an in-app drag's payload to onData, not onFiles, and swaps in overTitle while over", () => {
+    const onFiles = vi.fn();
+    const onData = vi.fn();
+    render(<FileDropzone onFiles={onFiles} dataType={T} onData={onData} title="Quellen hinzufügen" overTitle="Loslassen, um hinzuzufügen" />);
+    const zone = screen.getByText("Quellen hinzufügen").closest("[data-slot=file-dropzone]") as HTMLElement;
+    fireEvent.dragEnter(zone, { dataTransfer: dt([], [T]) });
+    expect(zone).toHaveTextContent("Loslassen, um hinzuzufügen");
+    fireEvent.drop(zone, { dataTransfer: { ...dt([], [T]), getData: (t: string) => (t === T ? '{"id":"f1"}' : "") } });
+    expect(onData).toHaveBeenCalledWith('{"id":"f1"}');
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(zone).toHaveTextContent("Quellen hinzufügen");
+  });
+
+  // Oracle: the HTML DnD model — the requested dropEffect must be one the
+  // source's effectAllowed permits, or no drop happens.
+  it("requests an operation the drag source allows", () => {
+    render(<FileDropzone onFiles={vi.fn()} dataType={T} onData={vi.fn()} title="Z" />);
+    const zone = screen.getByText("Z").closest("[data-slot=file-dropzone]") as HTMLElement;
+    for (const [allowed, want] of [["copy", "copy"], ["link", "link"], ["copyLink", "copy"], ["move", "move"]] as const) {
+      const transfer = { ...dt([], [T]), effectAllowed: allowed, dropEffect: "none" };
+      fireEvent.dragOver(zone, { dataTransfer: transfer });
+      expect(transfer.dropEffect).toBe(want);
+    }
+  });
+
+  it("does not highlight for a drag it would not accept", () => {
+    render(<FileDropzone onFiles={vi.fn()} dataType={T} onData={vi.fn()} title="Z" overTitle="Loslassen" />);
+    const zone = screen.getByText("Z").closest("[data-slot=file-dropzone]") as HTMLElement;
+    fireEvent.dragEnter(zone, { dataTransfer: dt([], ["text/plain"]) });
+    expect(zone).not.toHaveAttribute("data-over");
+    expect(zone).toHaveTextContent("Z");
+  });
+
+  it("still takes OS files when a dataType is set", () => {
+    const onFiles = vi.fn();
+    render(<FileDropzone onFiles={onFiles} dataType={T} onData={vi.fn()} title="Ablegen" />);
+    fireEvent.drop(screen.getByText("Ablegen"), { dataTransfer: { ...dt([file]), getData: () => "" } });
+    expect(onFiles).toHaveBeenCalledWith([file]);
+  });
+});
+
 describe("FileDropzone onBrowse", () => {
   it("is a button that opens the picker by click, Enter and Space", () => {
     const onBrowse = vi.fn();
@@ -66,6 +111,25 @@ describe("useWindowFileDrag", () => {
   it("ignores drags that carry no files", () => {
     const { result } = renderHook(() => useWindowFileDrag());
     fire("dragenter", ["text/plain"]);
+    expect(result.current).toBe(false);
+  });
+
+  it("also counts the in-app drag types it is given, but never cancels their drop", () => {
+    const { result } = renderHook(() => useWindowFileDrag(true, ["Files", "application/x-jlu-library-file"]));
+    fire("dragenter", ["application/x-jlu-library-file"]);
+    expect(result.current).toBe(true);
+    expect(fire("dragover", ["application/x-jlu-library-file"]).defaultPrevented).toBe(false);
+    expect(fire("drop", ["application/x-jlu-library-file"]).defaultPrevented).toBe(false);
+    expect(result.current).toBe(false);
+  });
+
+  it("starts over when the types change mid-drag", () => {
+    const { result, rerender } = renderHook(({ types }) => useWindowFileDrag(true, types), {
+      initialProps: { types: ["Files", "application/x-a"] },
+    });
+    fire("dragenter", ["application/x-a"]);
+    expect(result.current).toBe(true);
+    rerender({ types: ["Files"] });
     expect(result.current).toBe(false);
   });
 });
