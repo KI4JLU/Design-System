@@ -79,6 +79,15 @@ export interface SidePanelProps extends React.HTMLAttributes<HTMLElement> {
    * off the row.
    */
   header?: React.ReactNode;
+  /**
+   * Compact controls of the column itself (a notification bell), beside the
+   * toggle: in the header row between `header` and the toggle while expanded,
+   * and in the collapsed rail directly under the expand button — the same
+   * place on every view, in both states. Keep it to one or two icon buttons:
+   * the rail is `SIDE_PANEL_RAIL_WIDTH` (60px) wide. Moved, not copied,
+   * between the two places, like `footer`: mounted once.
+   */
+  headerActions?: React.ReactNode;
   /** Optional icon strip shown in the collapsed rail below the expand button. */
   collapsedPreview?: React.ReactNode;
   /**
@@ -123,6 +132,7 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
       expandLabel,
       collapseLabel,
       header,
+      headerActions,
       collapsedPreview,
       footer,
       titlebarInset = false,
@@ -263,6 +273,14 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
                   stays as the empty spacer that keeps the icons below it. */}
               {railToggleContainer ? createPortal(expandToggle, railToggleContainer) : expandToggle}
             </div>
+            {/* The column's own controls, directly under the toggle and above
+                the icon strip: their place in the expanded header row, turned
+                vertical. */}
+            {headerActions && (
+              <div data-slot="side-panel-header-actions" className="flex shrink-0 flex-col items-center gap-1">
+                {headerActions}
+              </div>
+            )}
             {/* `py-2` is the rail's counterpart to the padding a pane body
                 brings with it (`p-2` on `AppShellLayout`'s nav), which is what
                 puts the first icon on the same line as the first row.
@@ -351,6 +369,18 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
                 ? "pl-[max(0px,calc(0.625rem-var(--titlebar-inset-start)))]"
                 : "pl-2.5"))}>
                 {header}
+              </span>
+            )}
+            {/* Between the header and the toggle on a left pane; after the
+                header on a right one. `ml-auto` keeps them at the trailing end
+                when there is no header to fill the row; the toggle's own
+                `ml-auto` then has nothing left to take. */}
+            {isOpen && headerActions && (
+              <span
+                data-slot="side-panel-header-actions"
+                className={cn("flex shrink-0 items-center gap-1", !header && "ml-auto")}
+              >
+                {headerActions}
               </span>
             )}
             {side === "left" && collapseToggle}

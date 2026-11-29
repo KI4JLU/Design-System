@@ -78,6 +78,13 @@ export interface AppShellLayoutProps
   logo: React.ReactNode;
   /** Navigation content, typically a list of <NavItem>s. */
   nav: React.ReactNode;
+  /**
+   * Compact controls of the left column itself — a notification bell: in its
+   * header row between the logo and the collapse toggle, in the collapsed
+   * rail directly under the expand button, in the narrow drawer beside its
+   * close button. One or two icon buttons (see `SidePanel.headerActions`).
+   */
+  sidebarHeaderActions?: React.ReactNode;
   /** Pinned bottom of the left column (user menu). */
   sidebarFooter?: React.ReactNode;
   /**
@@ -250,6 +257,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
       logo,
       nav,
       sidebarFooter,
+      sidebarHeaderActions,
       sidebarNarrowAction,
       navLabel = "Hauptnavigation",
       pageLabel,
@@ -510,6 +518,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
             </nav>
           ),
           header: logo,
+          headerActions: sidebarHeaderActions,
           footer: sidebarFooter ? <div className="p-2">{sidebarFooter}</div> : undefined,
           narrowAction: sidebarNarrowAction,
           label: navLabel,

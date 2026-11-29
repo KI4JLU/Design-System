@@ -34,7 +34,7 @@ export const SIDE_PANEL_RAIL_WIDTH = 60;
  * pointer drag, and an animated width lags the pointer.
  */
 export const sidePanelVariants = cva(
-  "flex h-full shrink-0 flex-col overflow-hidden bg-sidebar",
+  "flex h-full shrink-0 flex-col overflow-hidden bg-sidebar [--count-badge-ring:var(--color-sidebar)]",
   {
     variants: {
       side: {

@@ -97,6 +97,12 @@ export interface AppShellPanel {
    */
   header?: React.ReactNode;
   /**
+   * Compact controls of the column (a notification bell): beside the toggle
+   * in the header row while expanded, under the expand button in the rail,
+   * beside the close button in the narrow drawer (`SidePanel.headerActions`).
+   */
+  headerActions?: React.ReactNode;
+  /**
    * Pinned to the bottom of the column, below the scrolling `content` (a user
    * menu). Forwarded to `SidePanel.footer`, so it stays reachable in the
    * collapsed rail — a `SidebarUserMenu` there renders as its avatar alone.
@@ -1658,6 +1664,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
             panel.header
           )
         }
+        headerActions={panel.headerActions}
         collapsedPreview={renderSlot(panel.collapsedPreview, { inRail: !panel.isOpen })}
         footer={panel.footer}
         titlebarInset={side === "left" && cornerOwner === "left"}
@@ -1756,6 +1763,11 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
                 {/* The column's header row, with the toggle that closes the drawer. */}
                 <div className="flex h-14 shrink-0 items-center gap-stack-sm pr-2 pl-4">
                   <span className="flex min-w-0 flex-1 items-center">{left.header}</span>
+                  {left.headerActions ? (
+                    <span data-slot="side-panel-header-actions" className="flex shrink-0 items-center gap-1">
+                      {left.headerActions}
+                    </span>
+                  ) : null}
                   <Button
                     variant="ghost"
                     size="icon"

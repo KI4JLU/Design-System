@@ -415,3 +415,40 @@ describe("SidePanel", () => {
     },
   );
 });
+
+/**
+ * `headerActions`. Oracle: the prop's documented contract — in the header row
+ * before the toggle while expanded, in the rail after the expand button while
+ * collapsed, mounted once in either state; order via
+ * `Node.compareDocumentPosition` (oracle 4 above).
+ */
+describe("SidePanel headerActions", () => {
+  const bell = <button type="button">Benachrichtigungen</button>;
+
+  it("sits between the header and the collapse toggle while expanded", () => {
+    render(
+      <SidePanel side="left" isOpen width={320} onExpand={() => {}} onCollapse={() => {}} header={<span>Logo</span>} headerActions={bell} {...LABELS}>
+        <p>Inhalt</p>
+      </SidePanel>,
+    );
+    const actions = screen.getAllByRole("button", { name: "Benachrichtigungen" });
+    expect(actions).toHaveLength(1);
+    const toggle = screen.getByRole("button", { name: LABELS.collapseLabel });
+    expect(screen.getByText("Logo").compareDocumentPosition(actions[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(actions[0].compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("moves into the rail, directly after the expand button, while collapsed", () => {
+    render(
+      <SidePanel side="left" isOpen={false} width={320} onExpand={() => {}} onCollapse={() => {}} header={<span>Logo</span>} headerActions={bell} collapsedPreview={<button type="button">Nav</button>} {...LABELS}>
+        <p>Inhalt</p>
+      </SidePanel>,
+    );
+    const actions = screen.getAllByRole("button", { name: "Benachrichtigungen" });
+    expect(actions).toHaveLength(1);
+    const expand = screen.getByRole("button", { name: LABELS.expandLabel });
+    const nav = screen.getByRole("button", { name: "Nav" });
+    expect(expand.compareDocumentPosition(actions[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(actions[0].compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
