@@ -28,6 +28,31 @@ describe("FileDropzone", () => {
   });
 });
 
+// Oracle: the HTML drag-and-drop model — an in-app drag carries its payload
+// under its own type, read with getData(type).
+describe("FileDropzone dataType", () => {
+  const T = "application/x-jlu-library-file";
+  it("hands an in-app drag's payload to onData, not onFiles, and swaps in overTitle while over", () => {
+    const onFiles = vi.fn();
+    const onData = vi.fn();
+    render(<FileDropzone onFiles={onFiles} dataType={T} onData={onData} title="Quellen hinzufügen" overTitle="Loslassen, um hinzuzufügen" />);
+    const zone = screen.getByText("Quellen hinzufügen").closest("[data-slot=file-dropzone]") as HTMLElement;
+    fireEvent.dragEnter(zone, { dataTransfer: dt([], [T]) });
+    expect(zone).toHaveTextContent("Loslassen, um hinzuzufügen");
+    fireEvent.drop(zone, { dataTransfer: { ...dt([], [T]), getData: (t: string) => (t === T ? '{"id":"f1"}' : "") } });
+    expect(onData).toHaveBeenCalledWith('{"id":"f1"}');
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(zone).toHaveTextContent("Quellen hinzufügen");
+  });
+
+  it("still takes OS files when a dataType is set", () => {
+    const onFiles = vi.fn();
+    render(<FileDropzone onFiles={onFiles} dataType={T} onData={vi.fn()} title="Ablegen" />);
+    fireEvent.drop(screen.getByText("Ablegen"), { dataTransfer: { ...dt([file]), getData: () => "" } });
+    expect(onFiles).toHaveBeenCalledWith([file]);
+  });
+});
+
 describe("FileDropzone onBrowse", () => {
   it("is a button that opens the picker by click, Enter and Space", () => {
     const onBrowse = vi.fn();
@@ -66,6 +91,14 @@ describe("useWindowFileDrag", () => {
   it("ignores drags that carry no files", () => {
     const { result } = renderHook(() => useWindowFileDrag());
     fire("dragenter", ["text/plain"]);
+    expect(result.current).toBe(false);
+  });
+
+  it("also counts the in-app drag types it is given", () => {
+    const { result } = renderHook(() => useWindowFileDrag(true, ["Files", "application/x-jlu-library-file"]));
+    fire("dragenter", ["application/x-jlu-library-file"]);
+    expect(result.current).toBe(true);
+    fire("dragend", ["application/x-jlu-library-file"]);
     expect(result.current).toBe(false);
   });
 });

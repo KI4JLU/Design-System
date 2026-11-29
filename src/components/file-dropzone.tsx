@@ -5,6 +5,15 @@ import { cn } from "../lib/utils";
 export interface FileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onDrop" | "title"> {
   /** The dropped files (never empty). */
   onFiles: (files: File[]) => void;
+  /**
+   * A drag type from inside the app (e.g. `application/x-jlu-library-file`)
+   * the zone also accepts; its data goes to `onData` instead of `onFiles`.
+   */
+  dataType?: string;
+  /** The dropped `dataType` payload (`dataTransfer.getData(dataType)`). */
+  onData?: (data: string) => void;
+  /** Main line while something hovers over the zone („Loslassen, um …"). Default: `title`. */
+  overTitle?: React.ReactNode;
   /** Main line ("Dateien hier ablegen"). */
   title: React.ReactNode;
   /** Second line (accepted types). */
@@ -26,14 +35,16 @@ export interface FileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElem
 }
 
 /**
- * A drop target for files: dashed frame, icon, title and hint, highlighted
- * while files hover over it. Dropping is pointer-only — pass `onBrowse` (or
+ * A drop target for files — and, with `dataType`, for one kind of in-app
+ * drag (an item dragged from a list): dashed frame, icon, title and hint,
+ * highlighted while something hovers over it (`overTitle` then replaces the
+ * title). Dropping is pointer-only — pass `onBrowse` (or
  * keep an upload button beside it) for the keyboard path. Pair with `useWindowFileDrag` to show it
  * only while files are being dragged. Radius follows the Style
  * (`--ui-radius-box`).
  */
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
-  ({ onFiles, title, hint, icon, onBrowse, variant = "surface", className, ...props }, ref) => {
+  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", className, ...props }, ref) => {
     const [over, setOver] = React.useState(false);
     const depth = React.useRef(0);
     return (
@@ -83,6 +94,11 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
           e.preventDefault();
           depth.current = 0;
           setOver(false);
+          const data = dataType ? e.dataTransfer.getData(dataType) : "";
+          if (data && onData) {
+            onData(data);
+            return;
+          }
           const files = Array.from(e.dataTransfer.files);
           if (files.length > 0) onFiles(files);
         }}
@@ -91,7 +107,7 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         <span aria-hidden="true" className="flex text-primary [&>svg]:size-8">
           {icon ?? <UploadCloud />}
         </span>
-        <p className="m-0 text-sm font-medium text-on-surface">{title}</p>
+        <p className="m-0 text-sm font-medium text-on-surface">{over && overTitle != null ? overTitle : title}</p>
         {hint != null && <p className="m-0 text-xs">{hint}</p>}
       </div>
     );
