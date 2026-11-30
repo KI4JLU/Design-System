@@ -67,7 +67,8 @@
       "pdf-viewer"
     ],
     "Circle": [
-      "context-menu"
+      "context-menu",
+      "dropdown-menu"
     ],
     "CircleAlert": [
       "prompt-input"
