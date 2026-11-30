@@ -201,6 +201,12 @@ export {
   PopoverClose,
   PopoverContent,
 } from "./components/popover";
+export {
+  FloatingToolbar,
+  FloatingToolbarSeparator,
+  type FloatingToolbarProps,
+  type FloatingToolbarAnchor,
+} from "./components/floating-toolbar";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
 export {
