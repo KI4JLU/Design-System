@@ -8,7 +8,7 @@ import { useSidebarCollapsed } from "./sidebar-context";
  * `role="group"` whose accessible name is its heading (`aria-labelledby`), so
  * a screen reader announces "Verwaltung, Gruppe" when entering the rows.
  *
- * **Heading.** Label typography, muted, inset `px-4` — the same inset as a
+ * **Heading.** Label typography, muted, inset `px-2.5` — the same inset as a
  * top-level `NavItem`'s padding, so the heading starts on the axis where the
  * rows' icons start. Built for `level="top"` rows.
  *
@@ -59,7 +59,7 @@ const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(
           className={
             collapsed
               ? "sr-only"
-              : "m-0 px-4 pt-2 font-label-sm text-label-sm text-on-surface-variant"
+              : "m-0 px-2.5 pt-2 font-label-sm text-label-sm text-on-surface-variant"
           }
         >
           {title}

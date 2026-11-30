@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   Combobox,
@@ -144,6 +144,8 @@ describe("Combobox", () => {
     expect(onSelect).toHaveBeenCalledWith("Prüfungsordnung");
     await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
     expect(input).toHaveAttribute("aria-expanded", "false");
+    // Closed again, nothing may point at the unmounted listbox.
+    expect(input).not.toHaveAttribute("aria-controls");
     expect(input).toHaveValue("p");
     expect(document.activeElement).toBe(input);
   });
@@ -284,5 +286,197 @@ describe("Combobox", () => {
       "<ComboboxInput> must be rendered inside <Combobox>.",
     );
     spy.mockRestore();
+  });
+});
+
+/*
+ * The joined panel. Oracle, as above: the DOM as assistive technology sees it
+ * plus the fixture's literals. The joined geometry itself (boxes, radii,
+ * colours) needs a layout engine — it is asserted in Chromium by the
+ * `Default` and `Invalid` stories; here only what jsdom can observe
+ * without reading the component's own class strings: attributes, roles,
+ * focus, structure. Keyboard, Escape and outside-click behaviour run on the
+ * panel in the tests above (there is no other look).
+ */
+describe("Combobox panel", () => {
+  const panelOf = (listbox: HTMLElement) => listbox.closest('[data-slot="combobox-content"]');
+
+  it("marks the field data-panel=open only while the list is open", async () => {
+    render(<Fixture />);
+    const input = field();
+    expect(input).not.toHaveAttribute("data-panel");
+    await userEvent.type(input, "{ArrowDown}");
+    await screen.findByRole("listbox");
+    expect(input).toHaveAttribute("data-panel", "open");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).not.toHaveAttribute("data-panel");
+  });
+
+  it("renders one portalled panel: a hidden window onto the field, then the list", async () => {
+    const { container } = render(<Fixture />);
+    await userEvent.type(field(), "{ArrowDown}");
+    const listbox = await screen.findByRole("listbox");
+    const panel = panelOf(listbox);
+    expect(panel).not.toBeNull();
+    expect(container.contains(panel)).toBe(false); // portalled to <body>
+    const [window, body] = Array.from(panel!.children);
+    expect(window).toHaveAttribute("aria-hidden", "true");
+    expect(window).toBeEmptyDOMElement();
+    expect(body).toContainElement(listbox);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("still calls the consumer's onFocus and onBlur", async () => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    render(
+      <>
+        <Combobox>
+          <ComboboxInput aria-label="Suchen" onFocus={onFocus} onBlur={onBlur} />
+        </Combobox>
+        <button type="button">Weiter</button>
+      </>,
+    );
+    await userEvent.click(field());
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    await userEvent.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});
+
+/*
+ * Palette rows. Oracle: the accessible name as dom-accessibility-api computes
+ * it from the DOM, `aria-hidden`, and the fixture's literals — the label a
+ * handler must receive and the strings typed.
+ */
+describe("ComboboxItem description and shortcutHint", () => {
+  function Palette({ onSelect = () => {} }: { onSelect?: (value: string) => void }) {
+    return (
+      <Combobox>
+        <ComboboxInput aria-label="Suchen" />
+        <ComboboxContent>
+          <ComboboxEmpty>Keine Treffer</ComboboxEmpty>
+          <ComboboxList>
+            <ComboboxItem onSelect={onSelect} description="Heute" shortcutHint={<kbd>⌘ 1</kbd>}>
+              <svg aria-hidden="true" />
+              <span>Semesterplanung</span>
+            </ComboboxItem>
+            <ComboboxItem onSelect={onSelect} value="explicit" description="Gestern">
+              Modulhandbuch
+            </ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    );
+  }
+
+  it("names the option after label and description, never the shortcut, which is hidden", async () => {
+    render(<Palette />);
+    await userEvent.type(field(), "{ArrowDown}");
+    // jsdom has no layout, so it joins the inline spans without a space; the
+    // exact spaced name is asserted in Chromium (`Default`, palette rows).
+    const first = await screen.findByRole("option", { name: /^Semesterplanung\s?Heute$/ });
+    const shortcut = within(first).getByText("⌘ 1").parentElement;
+    expect(shortcut).toHaveAttribute("aria-hidden", "true");
+    expect(within(first).getByText("Heute")).not.toHaveAttribute("aria-hidden");
+  });
+
+  it("passes the label (not description or keys) to onSelect; an explicit value wins", async () => {
+    const onSelect = vi.fn();
+    render(<Palette onSelect={onSelect} />);
+    await userEvent.type(field(), "{ArrowDown}");
+    await screen.findByRole("listbox");
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenLastCalledWith("Semesterplanung");
+    await userEvent.keyboard("{ArrowDown}{End}{Enter}");
+    expect(onSelect).toHaveBeenLastCalledWith("explicit");
+  });
+
+  it("keeps the label as the value for a row cmdk filters out and then shows", async () => {
+    // "Sem" opens the list with this row filtered out (cmdk renders nothing
+    // for it); clearing the query makes cmdk mount it before ArrowDown /
+    // Enter reach it — the filtered-then-visible path.
+    const onSelect = vi.fn();
+    render(
+      <Combobox>
+        <ComboboxInput aria-label="Suchen" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem onSelect={onSelect}>Semesterplanung</ComboboxItem>
+            <ComboboxItem onSelect={onSelect} description="Gestern" shortcutHint={<kbd>⌘ 2</kbd>}>
+              Prüfungsordnung
+            </ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    // jsdom joins label and description without a space (see above).
+    const row = () => screen.queryByRole("option", { name: /^Prüfungsordnung\s?Gestern$/ });
+    await userEvent.type(field(), "Sem");
+    await screen.findByRole("option", { name: "Semesterplanung" });
+    expect(row()).toBeNull();
+    await userEvent.clear(field());
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    await userEvent.keyboard("{ArrowDown}");
+    expect(row()).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith("Prüfungsordnung");
+  });
+
+  it("leaves a plain row's classes exactly as before the palette props existed", async () => {
+    // Oracle: the class attribute a plain `ComboboxItem` renders on the
+    // MenuItem row of the one Style (the claim base 86aa39c plus the menu-row
+    // geometry), copied literally — not derived from this code.
+    const before =
+      "flex min-h-9 w-full items-center gap-2.5 px-2.5 py-1.5 text-left font-body-base text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring [&_svg]:shrink-0 text-on-surface hover:bg-hover cursor-default rounded-lg select-none data-[selected=true]:bg-surface-container-high data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60 [&_svg]:size-4";
+    render(<Fixture />);
+    await userEvent.type(field(), "{ArrowDown}");
+    expect(await screen.findByRole("option", { name: "Semesterplanung" })).toHaveAttribute(
+      "class",
+      before,
+    );
+  });
+
+  it("filters on the label: typing the description alone matches nothing", async () => {
+    render(<Palette />);
+    await userEvent.type(field(), "heute");
+    expect(await screen.findByText("Keine Treffer")).toBeInTheDocument();
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+});
+
+/*
+ * Ref forwarding. Oracle: the option element found in the live DOM by role
+ * and accessible name, and `Node.isConnected` — not the component's state.
+ */
+describe("ComboboxItem ref", () => {
+  it("tracks the live option after cmdk filters the row out and back in", async () => {
+    const itemRef = createRef<HTMLDivElement>();
+    render(
+      <Combobox>
+        <ComboboxInput aria-label="Suchen" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem ref={itemRef}>Semesterplanung</ComboboxItem>
+            <ComboboxItem>Modulhandbuch</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    // Open on an empty query first, so the row is mounted before the filter
+    // removes it — the state in which a stale ref would hold a detached node.
+    await userEvent.type(field(), "{ArrowDown}");
+    expect(itemRef.current).toBe(await screen.findByRole("option", { name: "Semesterplanung" }));
+    await userEvent.type(field(), "modul");
+    await waitFor(() => expect(screen.queryByRole("option", { name: "Semesterplanung" })).toBeNull());
+    // While cmdk renders nothing for the row, the ref holds no node — not a
+    // detached one left over from the earlier mount.
+    expect(itemRef.current).toBeNull();
+    await userEvent.clear(field());
+    const visible = await screen.findByRole("option", { name: "Semesterplanung" });
+    expect(itemRef.current).toBe(visible);
+    expect(itemRef.current?.isConnected).toBe(true);
   });
 });

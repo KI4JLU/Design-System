@@ -66,7 +66,7 @@ describe("NavGroup", () => {
     inSidePanel(false, group());
     const heading = screen.getByRole("heading", { name: "Verwaltung" });
     expect(heading).not.toHaveClass("sr-only");
-    expect(heading).toHaveClass("m-0", "px-4");
+    expect(heading).toHaveClass("m-0", "px-2.5");
     expect(document.querySelector("[data-slot=nav-group-separator]")).toBeNull();
   });
 

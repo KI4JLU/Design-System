@@ -32,6 +32,84 @@ describe("Alert", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Speichern fehlgeschlagen");
   });
 
+  it("marks its layout, box by default and banner on request", () => {
+    const { container, rerender } = render(
+      <Alert>
+        <AlertDescription>Hinweis</AlertDescription>
+      </Alert>,
+    );
+    expect(container.firstElementChild).toHaveAttribute("data-layout", "box");
+    rerender(
+      <Alert layout="banner" tone="warning">
+        <AlertDescription>Wartung</AlertDescription>
+        <AlertAction>
+          <Button>Mehr</Button>
+        </AlertAction>
+      </Alert>,
+    );
+    expect(container.firstElementChild).toHaveAttribute("data-layout", "banner");
+    // Same content, no role: the banner is still a static notice by default.
+    expect(container.firstElementChild).not.toHaveAttribute("role");
+    expect(screen.getByRole("button", { name: "Mehr" })).toBeInTheDocument();
+  });
+
+  it("gives a banner the tone's solid colour and a pill its container", () => {
+    const { container, rerender } = render(
+      <Alert tone="error" layout="banner">
+        <AlertTitle>Dienst nicht verfügbar</AlertTitle>
+        <AlertDescription>Wir arbeiten an der Behebung.</AlertDescription>
+      </Alert>,
+    );
+    const root = container.firstElementChild!;
+    expect(root).toHaveClass("bg-error", "text-on-error", "justify-center", "text-center");
+    expect(root).not.toHaveClass("bg-error-container");
+    expect(root).toHaveAttribute("data-flow", "inline");
+
+    rerender(
+      <Alert tone="warning" layout="pill">
+        <AlertDescription>x</AlertDescription>
+      </Alert>,
+    );
+    expect(container.firstElementChild).toHaveClass(
+      "bg-warning-container",
+      "border-warning/40",
+      "w-fit",
+    );
+
+    rerender(<Alert>x</Alert>);
+    expect(container.firstElementChild).not.toHaveAttribute("data-flow");
+  });
+
+  // The corner card: the pill's floating surface, the box's flow (title over
+  // text, no inline run).
+  it("gives a toast the toasts' surface — no visible frame — and the box's flow", () => {
+    const { container } = render(
+      <Alert tone="warning" layout="toast">
+        <AlertTitle>Wartung</AlertTitle>
+        <AlertDescription>Heute ab 18 Uhr.</AlertDescription>
+      </Alert>,
+    );
+    const root = container.firstElementChild!;
+    expect(root).toHaveAttribute("data-layout", "toast");
+    expect(root).not.toHaveAttribute("data-flow");
+    expect(root).toHaveClass("bg-warning-container", "border-transparent", "shadow-overlay", "w-full", "items-start");
+    expect(root).not.toHaveClass("border-warning/40");
+    expect(screen.getByText("Wartung").parentElement).toHaveClass("flex-col");
+  });
+
+  it("keeps a description's paragraphs inline in a banner", () => {
+    render(
+      <Alert layout="banner">
+        <AlertDescription>
+          <p>Erster Satz.</p>
+          <p>Zweiter Satz.</p>
+        </AlertDescription>
+      </Alert>,
+    );
+    const description = screen.getByText("Erster Satz.").parentElement!;
+    expect(description.className).toContain("[[data-flow=inline]_&_p]:inline");
+  });
+
   it("applies the tone's container tokens", () => {
     const { container } = render(<Alert tone="warning">x</Alert>);
     expect(container.firstElementChild).toHaveClass(
@@ -124,6 +202,48 @@ describe("Alert", () => {
     );
     expect(screen.getByRole("heading", { level: 3, name: "Titel" })).toHaveClass("m-0");
     expect(screen.getByText("Text")).toHaveClass("m-0");
+  });
+
+  it("shows the creation time at the end of the title row", () => {
+    const at = new Date();
+    at.setHours(9, 5, 0, 0);
+    render(
+      <Alert tone="info" layout="toast">
+        <AlertTitle time={at}>Neue Version</AlertTitle>
+        <AlertDescription>Text</AlertDescription>
+      </Alert>,
+    );
+    const time = screen.getByText("09:05").closest("time")!;
+    expect(time).toHaveAttribute("dateTime", at.toISOString());
+    const row = time.closest("[data-slot=alert-title-row]");
+    expect(row).toContainElement(screen.getByText("Neue Version"));
+    expect(row?.lastElementChild).toBe(time);
+  });
+
+  it("dates a time from another day", () => {
+    const at = new Date();
+    at.setDate(at.getDate() - 2);
+    at.setHours(14, 32, 0, 0);
+    render(
+      <Alert>
+        <AlertTitle time={at}>Wartung</AlertTitle>
+      </Alert>,
+    );
+    const dd = String(at.getDate()).padStart(2, "0");
+    const mm = String(at.getMonth() + 1).padStart(2, "0");
+    expect(screen.getByText(`${dd}.${mm}., 14:32`)).toBeInTheDocument();
+    // Read out with the year, the same before and after midnight.
+    expect(screen.getByText(`${dd}.${mm}.${at.getFullYear()}, 14:32`)).toHaveClass("sr-only");
+  });
+
+  it("renders no title row without a time", () => {
+    const { container } = render(
+      <Alert>
+        <AlertTitle>Titel</AlertTitle>
+      </Alert>,
+    );
+    expect(container.querySelector("[data-slot=alert-title-row]")).toBeNull();
+    expect(container.querySelector("time")).toBeNull();
   });
 
   it("passes className through and forwards the ref", () => {

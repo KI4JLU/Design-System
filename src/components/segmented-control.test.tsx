@@ -129,4 +129,110 @@ describe("SegmentedControl", () => {
       expect(onValueChange).toHaveBeenCalledWith("list");
     });
   });
+
+  /* Icon + visible label (`showLabel`).
+   *
+   * ORACLE: the same accessible-name computation, plus the rendered text — the
+   * label must be both the name AND visible (not inside an sr-only span), and
+   * an icon-only segment in the same row must stay icon-only.
+   */
+  describe("icon + label segments", () => {
+    const MIXED = [
+      { value: "single", label: "Einzeln", icon: <LayoutGrid aria-hidden />, showLabel: true },
+      { value: "list", label: "Liste", icon: <List aria-hidden /> },
+    ];
+
+    it("shows the label next to the icon and keeps it as the name", () => {
+      render(
+        <SegmentedControl options={MIXED} value="single" onValueChange={() => {}} aria-label="Modus" />,
+      );
+      const labelled = screen.getByRole("button", { name: "Einzeln" });
+      expect(labelled).toHaveAttribute("aria-pressed", "true");
+      expect(labelled.querySelector("svg")).not.toBeNull();
+      const text = Array.from(labelled.querySelectorAll("span")).find((el) => el.textContent === "Einzeln");
+      expect(text).toBeDefined();
+      expect(text).not.toHaveClass("sr-only");
+      expect(labelled).not.toHaveClass("size-8");
+    });
+
+    it("leaves an icon-only segment in the same row icon-only", () => {
+      render(
+        <SegmentedControl options={MIXED} value="single" onValueChange={() => {}} aria-label="Modus" />,
+      );
+      const iconOnly = screen.getByRole("button", { name: "Liste" });
+      expect(iconOnly.querySelector(".sr-only")).toHaveTextContent("Liste");
+      expect(iconOnly).toHaveClass("size-8");
+    });
+
+    it("has no effect without an icon", () => {
+      render(
+        <SegmentedControl
+          options={[{ value: "a", label: "Alpha", showLabel: true }]}
+          value="a"
+          onValueChange={() => {}}
+          aria-label="X"
+        />,
+      );
+      const button = screen.getByRole("button", { name: "Alpha" });
+      expect(button).toHaveClass("h-8", "px-3");
+      expect(button.querySelector(".sr-only")).toBeNull();
+    });
+
+    it("reports the value when pressed", async () => {
+      const onValueChange = vi.fn();
+      render(
+        <SegmentedControl options={MIXED} value="list" onValueChange={onValueChange} aria-label="Modus" />,
+      );
+      await userEvent.click(screen.getByRole("button", { name: "Einzeln" }));
+      expect(onValueChange).toHaveBeenCalledWith("single");
+    });
+  });
+});
+
+// Oracle: NavItem's active/inactive tokens (nav-item-variants.ts) — the nav
+// variant reuses them, so a mode choice reads like the sidebar.
+describe("SegmentedControl variant=nav", () => {
+  it("has no track and marks the chosen segment like an active NavItem", () => {
+    render(
+      <SegmentedControl
+        variant="nav"
+        aria-label="Chat-Start"
+        value="input"
+        onValueChange={() => undefined}
+        options={[{ value: "input", label: "Eingabefeld" }, { value: "upload", label: "Datei-Upload" }]}
+      />,
+    );
+    const group = screen.getByRole("group", { name: "Chat-Start" });
+    expect(group.className).not.toContain("bg-surface-container-low");
+    expect(screen.getByRole("button", { name: "Eingabefeld" })).toHaveClass("bg-primary/10", "text-primary", "font-medium");
+    expect(screen.getByRole("button", { name: "Datei-Upload" })).toHaveClass("hover:bg-primary/5", "hover:text-primary");
+  });
+});
+
+describe("SegmentedControl variant=tile", () => {
+  it("draws equal framed tiles, icon above a visible label, the chosen one primary", async () => {
+    const onValueChange = vi.fn();
+    render(
+      <SegmentedControl
+        variant="tile"
+        aria-label="Startet mit"
+        value="input"
+        onValueChange={onValueChange}
+        options={[
+          { value: "input", label: "Eingabefeld", icon: <List aria-hidden="true" /> },
+          { value: "file", label: "Datei", icon: <LayoutGrid aria-hidden="true" /> },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Startet mit" })).toHaveClass("grid", "auto-cols-fr");
+    const chosen = screen.getByRole("button", { name: "Eingabefeld" });
+    expect(chosen).toHaveAttribute("aria-pressed", "true");
+    expect(chosen).toHaveClass("flex-col", "border-primary", "bg-primary/10");
+    // The label stays visible although the option has an icon.
+    expect(screen.getByText("Datei")).not.toHaveClass("sr-only");
+    // …and wraps rather than being cut off in a narrow tile.
+    expect(screen.getByText("Datei")).not.toHaveClass("truncate");
+    await userEvent.click(screen.getByRole("button", { name: "Datei" }));
+    expect(onValueChange).toHaveBeenCalledWith("file");
+  });
 });

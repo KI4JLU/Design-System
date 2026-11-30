@@ -8,38 +8,78 @@ import {
   DialogDescription,
   DialogFooter,
   DialogClose,
-  DialogBody,
+  DialogEyebrow,
 } from "./dialog";
 import { Button } from "./button";
+import { Badge } from "./badge";
+import { IconTile } from "./icon-tile";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "./item";
+import { Eye, Link2Off, Mail, TriangleAlert } from "lucide-react";
 import { Input } from "./input";
-import { FormItem, FormLabel, FormControl } from "./form";
-import { expect, screen, userEvent, waitFor } from "storybook/test";
-
-/** Open-by-default stories render in their own iframe on the docs page, so their modals don't stack. */
-const OPEN_IN_IFRAME = { docs: { story: { inline: false, iframeHeight: 560 } } };
-
-const TERMS = [
-  ["Vorlesung", "lecture"],
-  ["Übung", "tutorial"],
-  ["Prüfungsamt", "examinations office"],
-  ["Studiengang", "degree programme"],
-  ["Modulhandbuch", "module handbook"],
-  ["Leistungspunkte", "credit points"],
-  ["Hörsaal", "lecture hall"],
-  ["Rückmeldung", "re-registration"],
-  ["Lehrstuhl", "chair"],
-  ["Fachbereich", "faculty"],
-];
+import { Label } from "./label";
+import { expect, waitFor, within } from "storybook/test";
 
 const meta = {
-  title: "Components/Dialog",
+  title: "Components/Overlays/Dialog",
   component: Dialog,
 } satisfies Meta<typeof Dialog>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Radix liefert Fokus-Falle, Esc-zum-Schließen, Scroll-Lock und ARIA gratis. */
+/**
+ * **A form in a dialog** — the most common dialog in JLURAG („Neues Thema",
+ * „Umbenennen …"): title, one or two fields, Abbrechen and the primary action
+ * in the footer.
+ *
+ * `play` (Chromium), oracles in brackets:
+ * 1. the dialog is named by its title and described by its description
+ *    [ARIA `dialog` name and description];
+ * 2. focus starts in the first field, so the user can type at once [focus];
+ * 3. Escape closes it and focus returns to the button that opened it [the
+ *    dialog gone; focus].
+ */
+export const Form: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Neues Thema</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Neues Thema</DialogTitle>
+          <DialogDescription>Gib deinem Thema einen Namen. Du kannst ihn später ändern.</DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="new-topic-name">Name</Label>
+          <Input id="new-topic-name" placeholder="z. B. Prüfungsordnung" />
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Abbrechen</Button>
+          </DialogClose>
+          <Button>Erstellen</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const opener = canvas.getByRole("button", { name: "Neues Thema" });
+    await userEvent.click(opener);
+    const dialog = await body.findByRole("dialog", { name: "Neues Thema" });
+    await expect(dialog).toHaveAccessibleDescription(
+      "Gib deinem Thema einen Namen. Du kannst ihn später ändern.",
+    );
+    await waitFor(() => expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveFocus());
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+    await expect(opener).toHaveFocus();
+  },
+};
+
+/** Radix provides the focus trap, Esc to close, scroll lock and ARIA for free. */
 export const Confirm: Story = {
   render: () => (
     <Dialog>
@@ -66,147 +106,139 @@ export const Confirm: Story = {
   ),
 };
 
-const SIZES = [
-  ["sm", 384],
-  ["default", 512],
-  ["lg", 672],
-  ["xl", 768],
-] as const;
-
 /**
- * `size` setzt die Breite: `sm` 384px · `default` 512px · `lg` 672px ·
- * `xl` 768px (z. B. die Vorlagen-Bibliothek der Transkription).
+ * A status label on the line of the close button (`DialogEyebrow`) and two
+ * equally wide actions (`DialogFooter layout="fill"`), e.g. accepting or
+ * declining an invitation.
  */
-export const Sizes: Story = {
+export const EyebrowAndFillFooter: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-2">
-      {SIZES.map(([size]) => (
-        <Dialog key={size}>
-          <DialogTrigger asChild>
-            <Button variant="outline">Größe {size}</Button>
-          </DialogTrigger>
-          <DialogContent size={size} aria-describedby={undefined}>
-            <DialogHeader>
-              <DialogTitle>Dialog in Größe {size}</DialogTitle>
-            </DialogHeader>
-            <p className="m-0 text-sm text-on-surface-variant">
-              Die Breite folgt der Größe; auf schmalen Bildschirmen nutzt jeder Dialog die volle Breite.
-            </p>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button>Schließen</Button>
-              </DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      ))}
-    </div>
-  ),
-  play: async ({ canvas }) => {
-    for (const [size, px] of SIZES) {
-      await userEvent.click(canvas.getByRole("button", { name: `Größe ${size}` }));
-      const dialog = await screen.findByRole("dialog");
-      await expect(dialog.getBoundingClientRect().width).toBe(px);
-      await userEvent.keyboard("{Escape}");
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    }
-  },
-};
-
-/**
- * Langer Inhalt: `DialogBody` scrollt allein, Kopf und Fußzeile bleiben
- * sichtbar. Der Dialog ist auf die Fensterhöhe begrenzt.
- */
-export const LongScrollingBody: Story = {
-  parameters: OPEN_IN_IFRAME,
-  render: () => (
-    <Dialog defaultOpen>
+    <Dialog>
       <DialogTrigger asChild>
-        <Button>Glossar bearbeiten</Button>
+        <Button>Einladung öffnen</Button>
       </DialogTrigger>
-      <DialogContent size="lg">
-        <DialogHeader>
-          <DialogTitle>Glossar bearbeiten</DialogTitle>
-          <DialogDescription>Begriffe, die der Übersetzer immer gleich überträgt.</DialogDescription>
+      <DialogContent className="max-w-xl">
+        <DialogEyebrow>
+          <Badge tone="primary"><Mail className="size-3.5" aria-hidden />Einladung</Badge>
+        </DialogEyebrow>
+        <DialogHeader className="items-center text-center sm:text-center">
+          <DialogTitle className="pr-0 text-2xl">FAQ Test 3</DialogTitle>
+          <DialogDescription>
+            AI-Tests und Prüfverfahren für Studien- und Prüfungsordnungen.
+          </DialogDescription>
         </DialogHeader>
-        <DialogBody data-testid="body">
-          <div className="grid grid-cols-2 gap-4">
-            {TERMS.map(([de, en]) => (
-              <div key={de} className="contents">
-                <FormItem>
-                  <FormLabel>Deutsch</FormLabel>
-                  <FormControl>
-                    <Input defaultValue={de} />
-                  </FormControl>
-                </FormItem>
-                <FormItem>
-                  <FormLabel>Englisch</FormLabel>
-                  <FormControl>
-                    <Input defaultValue={en} />
-                  </FormControl>
-                </FormItem>
-              </div>
-            ))}
-          </div>
-        </DialogBody>
-        <DialogFooter data-testid="footer">
+        <Item variant="muted">
+          <ItemMedia>
+            <IconTile tone="tint" size="lg"><Eye /></IconTile>
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>Dein Zugang: Leser</ItemTitle>
+            <ItemDescription>
+              Du stellst Fragen an das Thema und liest die Antworten.
+            </ItemDescription>
+          </ItemContent>
+        </Item>
+        <DialogFooter layout="fill">
           <DialogClose asChild>
-            <Button variant="secondary">Abbrechen</Button>
+            <Button variant="outline">Ablehnen</Button>
           </DialogClose>
           <DialogClose asChild>
-            <Button>Speichern</Button>
+            <Button>Beitreten</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   ),
-  play: async () => {
-    const dialog = await screen.findByRole("dialog");
-    const body = screen.getByTestId("body");
-    const footer = screen.getByTestId("footer");
-    // With a DialogBody the frame is a flex column with pinned header/footer.
-    await expect(getComputedStyle(dialog).display).toBe("flex");
-    await expect(getComputedStyle(dialog).flexDirection).toBe("column");
-    // The body scrolls, the frame does not, and the whole dialog fits the window.
-    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
-    await expect(dialog.scrollHeight).toBeLessThanOrEqual(dialog.clientHeight);
-    const rect = dialog.getBoundingClientRect();
-    await expect(rect.top).toBeGreaterThanOrEqual(0);
-    await expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight);
-    await expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(rect.bottom);
-  },
 };
 
-/** Ein langer Titel bricht um, statt unter den Schließen-Knopf zu laufen. */
-export const LongTitle: Story = {
-  parameters: OPEN_IN_IFRAME,
+/** A single action in `layout="fill"` takes the right half. */
+export const FillFooterSingleAction: Story = {
   render: () => (
-    <Dialog defaultOpen>
+    <Dialog>
       <DialogTrigger asChild>
-        <Button>Nutzer anzeigen</Button>
+        <Button>Öffnen</Button>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            Prof. Dr. Maximiliane Musterfrau-Beispielhausen
-          </DialogTitle>
-          <DialogDescription>
-            maximiliane.musterfrau-beispielhausen@uni-giessen.de
-          </DialogDescription>
+      <DialogContent className="max-w-xl" aria-describedby="revoked-text">
+        <DialogEyebrow>
+          <Badge tone="caution"><Link2Off className="size-3.5" aria-hidden />Link zurückgezogen</Badge>
+        </DialogEyebrow>
+        <DialogHeader className="items-center text-center sm:text-center">
+          <DialogTitle className="pr-0 text-2xl">FAQ Test 3</DialogTitle>
         </DialogHeader>
-        <p className="m-0 text-sm text-on-surface">Rolle: Administratorin</p>
+        <Item variant="muted">
+          <ItemMedia>
+            <IconTile tone="caution" size="lg"><TriangleAlert /></IconTile>
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>Einladung nicht mehr gültig</ItemTitle>
+            <ItemDescription id="revoked-text">Bitte die Verantwortlichen um einen neuen Link.</ItemDescription>
+          </ItemContent>
+        </Item>
+        <DialogFooter layout="fill">
+          <DialogClose asChild>
+            <Button>Schließen</Button>
+          </DialogClose>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   ),
-  play: async () => {
-    const title = await screen.findByRole("heading", { name: /Musterfrau/ });
-    // Without a DialogBody the frame keeps the original grid.
-    const dialog = screen.getByRole("dialog");
-    await expect(getComputedStyle(dialog).display).toBe("grid");
-    await expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth);
-    const close = screen.getByRole("button", { name: "Schließen" });
-    await expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(
-      close.getBoundingClientRect().left,
-    );
+};
+
+/**
+ * **`size`** names how wide the dialog may be: `md` (32rem, the default), `lg` (36rem) and `xl`
+ * (42rem, a form with lists). Never set the width with a `max-w-*` class at the call site.
+ */
+export const WideForm: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent size="xl" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>Glossar bearbeiten</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="glossary-name">Name</Label>
+          <Input id="glossary-name" defaultValue="Fachbegriffe Chemie" />
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Glossar bearbeiten" });
+    // 42rem, not the default 32rem.
+    await expect(Math.round(dialog.getBoundingClientRect().width)).toBe(42 * 16);
+  },
+};
+
+/**
+ * **`scrollable`**: content taller than 90% of the viewport scrolls inside the dialog instead of
+ * leaving the screen, and the content has one column that can shrink, so an unbreakable word (a
+ * long name) does not widen the dialog.
+ */
+export const ScrollableForm: Story = {
+  parameters: { viewport: { defaultViewport: "mobile1" } },
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent scrollable size="lg" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>Lange Liste</DialogTitle>
+        </DialogHeader>
+        <p className="m-0 truncate">Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichenverleihungsurkunde</p>
+        {Array.from({ length: 24 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-1.5">
+            <Label htmlFor={`field-${index}`}>Feld {index + 1}</Label>
+            <Input id={`field-${index}`} />
+          </div>
+        ))}
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Lange Liste" });
+    const box = dialog.getBoundingClientRect();
+    // It stays inside the screen and scrolls, instead of growing past it.
+    await expect(box.height).toBeLessThanOrEqual(window.innerHeight * 0.9 + 1);
+    await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+    // The long unbreakable word did not push the dialog wider than the viewport.
+    await expect(box.width).toBeLessThanOrEqual(window.innerWidth);
   },
 };

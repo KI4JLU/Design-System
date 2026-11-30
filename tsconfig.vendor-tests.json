@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "types": [
+      "vite/client",
+      "vitest/globals",
+      "node"
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "#test-utils": [
+        "./src/vendor/test/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/vendor"
+  ],
+  "exclude": []
+}

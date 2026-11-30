@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+import { useWindowFileDrag } from "../lib/use-window-file-drag";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
 import {
   InputGroup,
@@ -27,12 +28,11 @@ import {
   InputGroupTextarea,
 } from "./input-group";
 import { FilePreview } from "./file-preview";
-import { useUiShape } from "./ui-shape-context";
+import { HoverPreview, HoverPreviewGroup } from "./hover-preview";
 import { usePdfPreviewImage } from "../lib/use-pdf-preview";
 import {
   promptInputControlShape,
   promptInputFrameVariants,
-  type PromptInputShape,
 } from "./prompt-input-variants";
 import {
   Select,
@@ -44,6 +44,7 @@ import {
 import { cn } from "../lib/utils";
 import type { ChatStatus, FileUIPart } from "ai";
 import {
+  AlertCircleIcon,
   AudioLinesIcon,
   CornerDownLeftIcon,
   ImageIcon,
@@ -73,6 +74,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -291,48 +293,164 @@ export const usePromptInputAttachments = () => {
   return context;
 };
 
+/**
+ * Where a consumer's handling of an attached file stands, when it does
+ * something with the file before the message is sent (e.g. uploads it).
+ * Absent = nothing to report: the plain chip.
+ */
+export type PromptInputAttachmentStatus = "uploading" | "error";
+
 export type PromptInputAttachmentProps = HTMLAttributes<HTMLDivElement> & {
   data: FileUIPart & { id: string };
   className?: string;
+  /** `uploading`: spinner in place of the file glyph, `aria-busy`.
+   *  `error`: error-toned chip with an alert glyph; the reason is
+   *  `statusMessage`. */
+  status?: PromptInputAttachmentStatus;
+  /** What the status means, in the consumer's language: read out with the
+   *  chip and shown above the preview in the hover card (e.g. the upload
+   *  error). Defaults: "Uploading" / "Upload failed". */
+  statusMessage?: string;
 };
 
 export function PromptInputAttachment({
   data,
   className,
+  status,
+  statusMessage,
   ...props
 }: PromptInputAttachmentProps) {
   const attachments = usePromptInputAttachments();
+  return (
+    <AttachmentChip
+      filename={data.filename || ""}
+      mediaType={data.mediaType}
+      url={data.url}
+      status={status}
+      statusMessage={statusMessage}
+      onRemove={() => attachments.remove(data.id)}
+      className={className}
+      {...props}
+    />
+  );
+}
 
-  const filename = data.filename || "";
+export type AttachmentChipProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
+  filename: string;
+  mediaType?: string;
+  /** The file itself (blob:, data: or http(s)): an image's thumbnail and the
+   *  preview. Without it the chip shows the paperclip and the preview
+   *  the file glyph with its type badge. */
+  url?: string;
+  status?: PromptInputAttachmentStatus;
+  statusMessage?: string;
+  /** Shows the remove button (top right, on hover / focus). Absent: a
+   *  read-only chip, e.g. on a sent message. */
+  onRemove?: () => void;
+  /** Where the preview opens. Default `top`, clear of a composer below. */
+  previewSide?: "top" | "bottom" | "left" | "right";
+};
 
+/**
+ * A file chip: the type glyph or image thumbnail, the file name and a
+ * preview (`FilePreview` in a `HoverPreview`: it opens when the pointer rests
+ * on the chip, not while it passes over). The composer's attachments use it
+ * with a remove button (`PromptInputAttachment`); a sent message shows the
+ * same chips read-only, so an attachment looks the same before and after
+ * sending. Several chips in a `HoverPreviewGroup` share one preview card.
+ *
+ * It takes no `title`: a tooltip would show together with the preview. A
+ * name the chip cuts off is written out under the preview instead. The chip
+ * itself is not a focus stop; a consumer that gives it an action makes it a
+ * button (`role`, `tabIndex`), and keyboard focus then opens the preview.
+ */
+export function AttachmentChip({
+  filename,
+  mediaType: fileType,
+  url,
+  className,
+  status,
+  statusMessage,
+  onRemove,
+  previewSide = "top",
+  ...rest
+}: AttachmentChipProps) {
+  // Dropped at runtime too (the type already refuses it): a title's tooltip
+  // would show together with the preview.
+  const { title: _title, ...props } = rest as typeof rest & { title?: string };
+  void _title;
   const mediaType =
-    data.mediaType?.startsWith("image/") && data.url ? "image" : "file";
+    fileType?.startsWith("image/") && url ? "image" : "file";
   const isImage = mediaType === "image";
   const attachmentLabel = filename || (isImage ? "Image" : "Attachment");
-  // A PDF's first page is rendered when the chip mounts, so the hover card
+  const statusText = status
+    ? statusMessage || (status === "uploading" ? "Uploading" : "Upload failed")
+    : undefined;
+  // A PDF's first page is rendered when the chip mounts, so the preview
   // shows a ready bitmap instead of decoding the PDF while it opens.
-  const pdfImage = usePdfPreviewImage(data.url, data.mediaType);
+  const pdfImage = usePdfPreviewImage(url, fileType);
+  const labelRef = useRef<HTMLSpanElement>(null);
 
   return (
-    <PromptInputHoverCard>
-      <HoverCardTrigger asChild>
+    // JLU: the preview opens above the chip by default, so it does not cover
+    // the composer; Radix still flips it when there is no room.
+    <HoverPreview
+      side={previewSide}
+      content={
+        <>
+          {statusText && (
+            <p
+              className={cn(
+                "m-0 mb-2 max-w-40 font-medium text-xs",
+                status === "error" ? "text-error" : "text-on-surface-variant",
+              )}
+            >
+              {statusText}
+            </p>
+          )}
+          {/* Fixed-size card regardless of filename (FilePreview): the picture,
+              first PDF page, or a file glyph with a filetype badge. */}
+          {pdfImage !== undefined ? (
+            <FilePreview filename={filename} loading={pdfImage === null} mediaType={pdfImage ? "image/png" : undefined} url={pdfImage ?? undefined} />
+          ) : (
+            <FilePreview filename={filename} mediaType={fileType} url={url} />
+          )}
+          <AttachmentChipFullName labelRef={labelRef} name={filename} />
+        </>
+      }
+    >
         <div
+          data-slot="attachment-chip"
           className={cn(
-            "group relative flex h-8 cursor-pointer select-none items-center gap-1.5 border border-outline-variant px-1.5 font-medium text-sm transition-all hover:bg-surface-container-high hover:text-on-surface",
+            "group relative flex h-8 cursor-pointer select-none items-center gap-1.5 border border-outline-variant px-1.5 font-medium text-sm transition-all hover:bg-hover hover:text-on-surface",
+            status === "uploading" && "text-on-surface-variant",
+            status === "error" && "border-error text-error hover:text-error",
             promptInputControlShape,
             className,
           )}
-          key={data.id}
+          aria-busy={status === "uploading" || undefined}
+          data-status={status}
           {...props}
         >
           <div className="relative size-5 shrink-0">
-            <div className="absolute inset-0 flex size-5 items-center justify-center overflow-hidden rounded bg-surface">
-              {isImage ? (
+            {/* JLU: only an image thumbnail gets the rounded frame; the file,
+                spinner and alert glyphs sit on the chip without a box. */}
+            <div
+              className={cn(
+                "absolute inset-0 flex size-5 items-center justify-center",
+                isImage && !status && "overflow-hidden rounded bg-surface",
+              )}
+            >
+              {status === "uploading" ? (
+                <Loader2Icon aria-hidden="true" className="size-3 animate-spin text-on-surface-variant" />
+              ) : status === "error" ? (
+                <AlertCircleIcon aria-hidden="true" className="size-3 text-error" />
+              ) : isImage ? (
                 <img
                   alt={filename || "attachment"}
                   className="size-5 object-cover"
                   height={20}
-                  src={data.url}
+                  src={url}
                   width={20}
                 />
               ) : (
@@ -343,33 +461,44 @@ export function PromptInputAttachment({
             </div>
           </div>
 
-          <span className="flex-1 truncate">{attachmentLabel}</span>
-          <Button
-            aria-label="Remove attachment"
-            className="absolute -top-2 -right-2 z-10 size-5 cursor-pointer rounded-full border border-outline-variant bg-surface-container-lowest p-0 text-on-surface shadow-card opacity-0 transition-opacity hover:bg-surface-container-high focus-visible:opacity-100 group-hover:opacity-100 [&>svg]:size-3"
-            onClick={(e) => {
-              e.stopPropagation();
-              attachments.remove(data.id);
-            }}
-            type="button"
-            variant="ghost"
-          >
-            <XIcon />
-            <span className="sr-only">Remove</span>
-          </Button>
+          <span ref={labelRef} className="flex-1 truncate">{attachmentLabel}</span>
+          {statusText && <span className="sr-only">{`: ${statusText}`}</span>}
+          {onRemove && (
+            <Button
+              aria-label="Remove attachment"
+              className="absolute -top-2 -right-2 z-10 size-5 cursor-pointer rounded-full border border-outline-variant bg-surface-container-lowest p-0 shadow-card opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [&>svg]:size-3"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemove();
+              }}
+              type="button"
+              // JLU: removing is a delete action — red like every other (KI-915).
+              variant="ghost-destructive"
+            >
+              <XIcon />
+              <span className="sr-only">Remove</span>
+            </Button>
+          )}
         </div>
-      </HoverCardTrigger>
-      <PromptInputHoverCardContent className="w-auto p-2">
-        {/* Fixed-size card regardless of filename (FilePreview): the picture,
-            first PDF page, or a file glyph with a filetype badge — nothing
-            else, so a long name never resizes it. The name is the chip's text. */}
-        {pdfImage !== undefined ? (
-          <FilePreview filename={filename} loading={pdfImage === null} mediaType={pdfImage ? "image/png" : undefined} url={pdfImage ?? undefined} />
-        ) : (
-          <FilePreview filename={filename} mediaType={data.mediaType} url={data.url} />
-        )}
-      </PromptInputHoverCardContent>
-    </PromptInputHoverCard>
+    </HoverPreview>
+  );
+}
+
+/**
+ * The whole file name under the preview, only when the chip cuts it off:
+ * a name that fits is already readable right next to the card.
+ */
+function AttachmentChipFullName({ labelRef, name }: { labelRef: RefObject<HTMLSpanElement | null>; name: string }) {
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => {
+    const label = labelRef.current;
+    setCut(Boolean(label && label.scrollWidth > label.clientWidth));
+  }, [labelRef, name]);
+  if (!cut || !name) return null;
+  return (
+    <p data-slot="attachment-chip-full-name" className="m-0 mt-2 w-40 text-xs text-on-surface [overflow-wrap:anywhere]">
+      {name}
+    </p>
   );
 }
 
@@ -397,9 +526,12 @@ export function PromptInputAttachments({
       className={cn("flex flex-wrap items-center gap-2 p-3 w-full", className)}
       {...props}
     >
-      {attachments.files.map((file) => (
-        <Fragment key={file.id}>{children(file)}</Fragment>
-      ))}
+      {/* One preview card for the row: it moves from chip to chip. */}
+      <HoverPreviewGroup>
+        {attachments.files.map((file) => (
+          <Fragment key={file.id}>{children(file)}</Fragment>
+        ))}
+      </HoverPreviewGroup>
     </div>
   );
 }
@@ -442,6 +574,14 @@ export type PromptInputProps = Omit<
   multiple?: boolean;
   // When true, accepts drops anywhere on document. Default false (opt-in).
   globalDrop?: boolean;
+  // DS: shown over the composer while files are dragged over it (the drop
+  // zone). Default „Dateien hier ablegen".
+  dropLabel?: string;
+  // DS: where a file drag lights the drop zone up. `self` (default): over the
+  // composer (the drop target). `page`: anywhere in the window, so the
+  // composer announces itself as soon as a file enters the app — the drop
+  // itself still lands only on the composer (unless `globalDrop`).
+  dropZoneScope?: "self" | "page";
   // Render a hidden input with given name and keep it in sync for native form posts. Default false.
   syncHiddenInput?: boolean;
   // Minimal constraints
@@ -455,17 +595,15 @@ export type PromptInputProps = Omit<
     message: PromptInputMessage,
     event: FormEvent<HTMLFormElement>,
   ) => void | Promise<void>;
-  /** Frame + control radius — see prompt-input-variants.ts. Default: the
-   *  app-wide Style (`useUiShape`), else "rounded". */
-  shape?: PromptInputShape;
 };
 
 export const PromptInput = ({
   className,
-  shape: shapeProp,
   accept,
   multiple,
   globalDrop,
+  dropLabel = "Dateien hier ablegen",
+  dropZoneScope = "self",
   syncHiddenInput,
   maxFiles,
   maxFileSize,
@@ -474,8 +612,6 @@ export const PromptInput = ({
   children,
   ...props
 }: PromptInputProps) => {
-  const uiShape = useUiShape().shape;
-  const shape = shapeProp ?? uiShape;
   // Try to use a provider controller if present
   const controller = useOptionalPromptInputController();
   const usingProvider = !!controller;
@@ -614,6 +750,52 @@ export const PromptInput = ({
       inputRef.current.value = "";
     }
   }, [files, syncHiddenInput]);
+
+  // DS: the composer as a drop zone, in two steps like a side panel's
+  // FileDropzone. *Armed* while files are dragged over the area that lights it
+  // up — the form, or with `globalDrop` / `dropZoneScope="page"` the whole
+  // window (`useWindowFileDrag`) — and *over* while they are directly above
+  // the composer, where the drop lands. dragenter/dragleave fire for every
+  // child crossed, so a depth counter tells "still inside" from "left"; a
+  // drop or a drag ending elsewhere resets.
+  const pageScope = globalDrop || dropZoneScope === "page";
+  const windowDrag = useWindowFileDrag(pageScope);
+  const [overForm, setOverForm] = useState(false);
+  const dropState: "armed" | "over" | undefined = overForm ? "over" : pageScope && windowDrag ? "armed" : undefined;
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    let depth = 0;
+    const hasFiles = (e: Event) => !!(e as DragEvent).dataTransfer?.types?.includes("Files");
+    const onEnter = (e: Event) => {
+      if (!hasFiles(e)) return;
+      depth += 1;
+      setOverForm(true);
+    };
+    const onLeave = (e: Event) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setOverForm(false);
+    };
+    const reset = () => {
+      depth = 0;
+      setOverForm(false);
+    };
+    form.addEventListener("dragenter", onEnter);
+    form.addEventListener("dragleave", onLeave);
+    form.addEventListener("drop", reset);
+    document.addEventListener("dragend", reset);
+    document.addEventListener("drop", reset);
+    window.addEventListener("blur", reset);
+    return () => {
+      form.removeEventListener("dragenter", onEnter);
+      form.removeEventListener("dragleave", onLeave);
+      form.removeEventListener("drop", reset);
+      document.removeEventListener("dragend", reset);
+      document.removeEventListener("drop", reset);
+      window.removeEventListener("blur", reset);
+    };
+  }, []);
 
   // Attach drop handlers on nearest form and document (opt-in)
   useEffect(() => {
@@ -798,10 +980,27 @@ export const PromptInput = ({
         {...props}
       >
         <InputGroup
-          data-shape={shape}
-          className={promptInputFrameVariants({ shape })}
+          className={promptInputFrameVariants()}
+          data-dragging={dropState}
         >
           {children}
+          {dropState && (
+            <div
+              data-slot="prompt-input-dropzone"
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-[inherit] text-sm font-medium transition-colors",
+                // Armed: the card surface, like an idle FileDropzone; over: the
+                // primary tint FileDropzone takes under the pointer.
+                dropState === "over"
+                  ? "bg-[color-mix(in_oklab,var(--color-primary)_10%,var(--color-surface-container-lowest))] text-primary"
+                  : "bg-surface-container-lowest/90 text-on-surface-variant",
+              )}
+            >
+              <PaperclipIcon className="size-4" />
+              {dropLabel}
+            </div>
+          )}
         </InputGroup>
       </form>
     </>
@@ -913,7 +1112,14 @@ export const PromptInputTextarea = ({
 
   return (
     <InputGroupTextarea
-      className={cn("field-sizing-content max-h-48 min-h-16", className)}
+      // Never a horizontal scrollbar: text always wraps, an unbroken run
+      // (a URL) included. Classic (always-visible) scrollbars — Safari with a
+      // mouse — would otherwise draw a bar under the text. Vertical
+      // scrolling stays for long drafts.
+      className={cn(
+        "field-sizing-content max-h-48 min-h-16 overflow-x-hidden wrap-anywhere",
+        className,
+      )}
       name="message"
       onCompositionEnd={() => setIsComposing(false)}
       onCompositionStart={() => setIsComposing(true)}
@@ -1278,7 +1484,7 @@ export const PromptInputSelectTrigger = ({
   <SelectTrigger
     className={cn(
       "border-none bg-transparent font-medium text-on-surface-variant shadow-none transition-colors",
-      "hover:bg-surface-container-high hover:text-on-surface aria-expanded:bg-surface-container-high aria-expanded:text-on-surface",
+      "hover:bg-hover hover:text-on-surface aria-expanded:bg-hover aria-expanded:text-on-surface",
       className,
     )}
     {...props}
@@ -1389,7 +1595,7 @@ export const PromptInputTabItem = ({
 }: PromptInputTabItemProps) => (
   <div
     className={cn(
-      "flex items-center gap-2 px-3 py-2 text-xs hover:bg-surface-container-high",
+      "flex items-center gap-2 px-3 py-2 text-xs hover:bg-hover",
       className,
     )}
     {...props}

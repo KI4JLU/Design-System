@@ -1,37 +1,46 @@
 import { cva } from "class-variance-authority";
 
 /**
- * DialogContent frame (cva). `size` picks the max width; `default` is the
- * original `max-w-lg`. The frame is capped at the viewport height; a taller
- * dialog scrolls as a whole.
- *
- * Without a `DialogBody` the frame is the original grid, so existing layouts
- * (`grid-cols-2`, `self-*` on children) render as before. With a `DialogBody`
- * it becomes a flex column: only the body scrolls (it is the one part allowed
- * to shrink, `min-h-0`) while header and footer stay in view.
+ * DialogFooter layouts (cva). `end`: actions at their own width, right-aligned.
+ * `fill`: a two-column row of equal halves; a lone action takes the right
+ * one, where the primary action of a pair sits.
  */
-export const dialogContentVariants = cva(
-  [
-    "fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto",
-    "has-[[data-slot=dialog-body]]:flex has-[[data-slot=dialog-body]]:flex-col",
-    "rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface shadow-modal",
-    "focus:outline-none",
-  ],
-  {
-    variants: {
-      size: {
-        /** 384px — a short confirmation. */
-        sm: "max-w-sm",
-        /** 512px — the original width. */
-        default: "max-w-lg",
-        /** 672px — a form with two columns, a list with long names. */
-        lg: "max-w-2xl",
-        /** 768px — a library or table to choose from. */
-        xl: "max-w-3xl",
-      },
-    },
-    defaultVariants: {
-      size: "default",
+export const dialogFooterVariants = cva("flex flex-col-reverse gap-2", {
+  variants: {
+    layout: {
+      end: "sm:flex-row sm:justify-end",
+      fill: "gap-3 sm:grid sm:grid-cols-2 [&>*]:w-full sm:[&>:only-child]:col-start-2",
     },
   },
-);
+  defaultVariants: {
+    layout: "end",
+  },
+});
+
+/**
+ * DialogContent size and scrolling (cva). `size` names how wide the dialog may be, as `Container`
+ * names a page's width: `md` (default, 32rem), `lg` (36rem, a few fields or an invitation) and
+ * `xl` (42rem, a form with lists). Never set the width with a `max-w-*` class at the call site.
+ *
+ * `scrollable`: content taller than 90% of the viewport scrolls inside the dialog instead of
+ * leaving the screen. The content grid then has one column that can shrink (`minmax(0, 1fr)`), so
+ * an unbreakable word (a long name) is cut or wrapped by its own element instead of widening the
+ * dialog past its size.
+ */
+export const dialogContentVariants = cva("", {
+  variants: {
+    size: {
+      md: "max-w-lg",
+      lg: "max-w-xl",
+      xl: "max-w-2xl",
+    },
+    scrollable: {
+      true: "max-h-9/10 grid-cols-[minmax(0,1fr)] overflow-y-auto",
+      false: "",
+    },
+  },
+  defaultVariants: {
+    size: "md",
+    scrollable: false,
+  },
+});

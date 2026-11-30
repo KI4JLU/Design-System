@@ -5,7 +5,7 @@ import { FileText, History, MessageSquare } from "lucide-react";
 import { SidePanel } from "./side-panel";
 
 const meta = {
-  title: "Layout/SidePanel",
+  title: "Primitives/SidePanel",
   component: SidePanel,
   args: {
     side: "left",
@@ -45,9 +45,9 @@ const panelBody = (
 );
 
 /**
- * Titel-Knoten für den `header`-Slot. `truncate` steht am Knoten des
- * Konsumenten, nicht im Rahmen: der Slot ist `min-w-0`, entscheiden muss die
- * Anwendung, ob ihr Titel kürzt, umbricht oder gar nicht schrumpft.
+ * Title node for the `header` slot. `truncate` sits on the consumer's node,
+ * not in the frame: the slot is `min-w-0`, and the application has to decide
+ * whether its title truncates, wraps or doesn't shrink at all.
  */
 const paneTitle = (text: string) => (
   <h2 className="truncate font-body-base text-body-base text-on-surface">{text}</h2>
@@ -106,30 +106,30 @@ const Interactive = ({
 };
 
 /**
- * Kontrolliert: `isOpen` und `width` liegen beim Konsumenten. Der
- * Einklapp-Knopf gehört zum Rahmen — er ist im zugeklappten Zustand das
- * einzige Bedienelement. Links steht er am **nachlaufenden** Rand, also dem
- * zum Inhalt zeigenden; `header` füllt den Rest der Zeile.
+ * Controlled: `isOpen` and `width` live with the consumer. The collapse button
+ * belongs to the frame — in the collapsed state it is the only control. On the
+ * left it sits at the **trailing** edge, i.e. the one facing the content;
+ * `header` fills the rest of the row.
  */
 export const Playground: Story = {
   render: () => <Interactive side="left" />,
 };
 
 /**
- * Rechte Leiste: Rand und Chevron spiegeln sich über `side` — und der
- * Umschalter wandert mit. Er steht **vor** dem `header`, wieder am zum Inhalt
- * zeigenden Rand, so dass die beiden Kopfzeilen eines Workspace zur Mitte hin
- * spiegelsymmetrisch sind.
+ * Right panel: border and chevron mirror via `side` — and the toggle moves
+ * along. It sits **before** the `header`, again at the edge facing the
+ * content, so the two header rows of a view with two panels mirror each other
+ * toward the middle.
  */
 export const RightSide: Story = {
   render: () => <Interactive side="right" />,
 };
 
 /**
- * Langer Titel: Der `header`-Slot ist `min-w-0`, ein `truncate`-Knoten kürzt
- * deshalb mit Ellipse, statt den Umschalter aus der Zeile zu drängen. Die
- * Zeile ist in beiden Richtungen `h-16` hoch — dieselbe Chrome-Einheit wie die
- * Leiste von `AppShellLayout`, damit die Kopfzeilen auf einer Linie liegen.
+ * Long title: the `header` slot is `min-w-0`, so a `truncate` node shortens
+ * with an ellipsis instead of pushing the toggle out of the row. The row is
+ * `h-16` tall in both directions — the same chrome unit as the
+ * `AppShellLayout` bar, so the header rows line up.
  */
 export const LongHeaderTitle: Story = {
   render: () => (
@@ -141,11 +141,11 @@ export const LongHeaderTitle: Story = {
 };
 
 /**
- * Zugeklappt: 60px-Schiene mit Ausklapp-Knopf und optionaler
- * `collapsedPreview`. Der Inhalt bleibt montiert, ist aber ausgeblendet —
- * Scrollposition und halb getippte Eingaben überleben das Einklappen. Der
- * `header` dagegen wird **gar nicht** gerendert: in der Schiene ist Platz für
- * genau ein Bedienelement (hier mit gesetztem `header`, der trotzdem fehlt).
+ * Collapsed: a 60px rail with the expand button and an optional
+ * `collapsedPreview`. The content stays mounted but hidden — scroll position
+ * and half-typed input survive collapsing. The `header`, on the other hand, is
+ * **not rendered at all**: the rail has room for exactly one control (here
+ * with `header` set, and it is still missing).
  */
 export const Collapsed: Story = {
   args: {
@@ -164,7 +164,7 @@ export const Collapsed: Story = {
   ),
 };
 
-/** Ohne `collapsedPreview` bleibt nur der Ausklapp-Knopf in der Schiene. */
+/** Without `collapsedPreview`, only the expand button stays in the rail. */
 export const CollapsedWithoutPreview: Story = {
   args: { isOpen: false, children: panelBody },
   render: (args) => (
@@ -178,27 +178,26 @@ export const CollapsedWithoutPreview: Story = {
 };
 
 /**
- * **Header-row geometry: the toggle sits on the body's first control.** The
- * row is inset `px-4` (16px) and the button is 32px wide (`p-1.5` + a 20px
- * icon), so its centre is 32px from the column's edge. A `p-4`-padded body
- * (how `AppShellLayout` pads its navigation) puts a 32px control at the
- * trailing end of its first row on the same centre: 16px padding + 16px half
- * width. (The 10px miss this fixed: Changelog, 0.39.0.)
+ * **Header-row geometry.** The row is inset `px-2` (8px), like the `p-2` body
+ * `AppShellLayout` gives its navigation, and the toggle is a 36px ghost square
+ * (20px icon) with a 4px gap to the edge it sits on — so its right edge is
+ * 12px from the column's edge, where the ⋯ menus of the `p-2` body's rows end
+ * (8px body padding + the row's 4px end inset).
  *
  * **The oracle is the body control's rectangle, not a number in the test.**
- * The `play` function measures both centres in the same browser layout and
- * compares them: swapping `px-4` for another measure, or setting the button
- * back to `p-2`, fails the comparison. Only the button's width (32px) and the
- * row's padding (16px) are also pinned as numbers, because otherwise two
- * measures moved together would look valid.
+ * The body here is a `p-2` box whose 36px control carries the row's `mr-1`
+ * end inset; the `play` function compares both right edges in the same
+ * browser layout. The button's width (36px) and the row's padding (8px) are
+ * also pinned as numbers, because otherwise two measures moved together would
+ * look valid.
  */
 export const ToggleAlignsWithBodyControl: Story = {
   args: {
     header: paneTitle("Verlauf"),
     children: (
-      <div className="p-4">
+      <div className="p-2">
         <div className="flex">
-          <button className="ml-auto h-8 w-8" data-testid="body-control" />
+          <button className="mr-1 ml-auto size-9" data-testid="body-control" />
         </div>
       </div>
     ),
@@ -214,27 +213,11 @@ export const ToggleAlignsWithBodyControl: Story = {
   play: async ({ canvas }) => {
     const toggle = await canvas.findByRole("button", { name: "Verlauf einklappen" });
     const bodyControl = await canvas.findByTestId("body-control");
-    const glyph = toggle.querySelector("svg") as SVGSVGElement;
-
-    // The actual assertion: the DRAWN outer edge of the glyph lies on the
-    // outer edge of the filled button below it. That is what the eye reads as
-    // flush on a ghost button with no visible box. Not the svg box: lucide
-    // draws 3..21 of 24, i.e. 2.5px inside the 20px box, and that remainder
-    // is exactly the step that used to show. The drawn edge comes from
-    // `getBBox()` (user units), scaled to the rendered box.
-    const box = glyph.getBoundingClientRect();
-    const bbox = glyph.getBBox();
-    const scale = box.width / glyph.viewBox.baseVal.width;
-    const drawnRight = box.left + (bbox.x + bbox.width) * scale;
-    await expect(Math.abs(drawnRight - bodyControl.getBoundingClientRect().right)).toBeLessThan(1);
-
-    // Und die beiden Maße, aus denen sich das ergibt — ohne sie wären zwei
-    // gemeinsam verschobene Werte (etwa `px-6` plus ein 48px-Knopf) genauso
-    // grün.
-    await expect(toggle.getBoundingClientRect().width).toBeCloseTo(32, 0);
-    // Der Elternknoten des Umschalters IST die Kopfzeile — `SidePanel` rendert
-    // ihn direkt in die `h-16`-Zeile.
+    await expect(Math.abs(toggle.getBoundingClientRect().right - bodyControl.getBoundingClientRect().right)).toBeLessThan(1);
+    await expect(toggle.getBoundingClientRect().width).toBeCloseTo(36, 0);
+    // The toggle's parent node IS the header row — `SidePanel` renders it
+    // directly into the `h-14` row.
     const headerRow = toggle.parentElement as HTMLElement;
-    await expect(getComputedStyle(headerRow).paddingLeft).toBe("16px");
+    await expect(getComputedStyle(headerRow).paddingLeft).toBe("8px");
   },
 };

@@ -4,7 +4,7 @@ import { Switch } from "./switch";
 import { Label } from "./label";
 
 const meta = {
-  title: "Components/Switch",
+  title: "Components/Forms/Switch",
   component: Switch,
 } satisfies Meta<typeof Switch>;
 
@@ -32,7 +32,7 @@ const WithLabelExample = () => {
   );
 };
 
-/** Typischer Einsatz: Label + Beschreibung links, Switch rechts. */
+/** Typical use: label + description on the left, the switch on the right. */
 export const WithLabel: Story = {
   render: () => <WithLabelExample />,
 };

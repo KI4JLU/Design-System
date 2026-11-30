@@ -17,7 +17,7 @@ import { FormControl, FormItem, FormLabel } from "./form";
 import { Input } from "./input";
 
 const meta = {
-  title: "Components/Alert",
+  title: "Components/Feedback/Alert",
   component: Alert,
   parameters: { a11y: { test: "error" } },
   args: {
@@ -53,9 +53,9 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 /**
- * Die fünf Töne. Jeder Status-Ton bringt sein Icon mit (Status nicht nur über
- * Farbe, WCAG 1.4.1); `neutral` hat keins, wie beim Toast — es gibt keinen
- * Status zu signalisieren.
+ * The five tones. Every status tone brings its icon (status not by color
+ * alone, WCAG 1.4.1); `neutral` has none, as with the toast — there is no
+ * status to signal.
  */
 export const Tones: Story = {
   render: () => (
@@ -93,7 +93,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Der häufigste Fall in der App: eine Zeile, kein Titel. */
+/** The most common case in the app: one line, no title. */
 export const DescriptionOnly: Story = {
   render: () => (
     <Alert tone="error">
@@ -103,9 +103,9 @@ export const DescriptionOnly: Story = {
 };
 
 /**
- * Mit Aktion: DS-Buttons in `AlertAction`, auf eigener Zeile unter dem Text —
- * so wird weder Text noch Button gestaucht. Die Buttons liegen in der normalen
- * Tab-Reihenfolge.
+ * With an action: DS buttons in `AlertAction`, on their own line below the
+ * text — so neither text nor button is squeezed. The buttons are in the normal
+ * tab order.
  */
 export const WithAction: Story = {
   render: () => (
@@ -147,9 +147,9 @@ function DismissibleDemo() {
 }
 
 /**
- * `onDismiss` rendert einen Schließen-Button („Schließen", per `dismissLabel`
- * überschreibbar). Das Ausblenden übernimmt die Aufrufstelle — und sie setzt
- * den Fokus neu, weil der fokussierte Button mit dem Alert verschwindet.
+ * `onDismiss` renders a close button ("Schließen", overridable via
+ * `dismissLabel`). The call site does the hiding — and it moves focus,
+ * because the focused button disappears with the alert.
  */
 export const Dismissible: Story = {
   render: () => <DismissibleDemo />,
@@ -163,8 +163,56 @@ export const Dismissible: Story = {
 };
 
 /**
- * In einer Karte: der Alert bringt seine getönte Fläche mit und braucht keine
- * eigene Karte (Ersatz für die Card-+-Badge-Komposition der Transkription).
+ * `AlertTitle time`: when the message was raised, at the end of the title
+ * row, as the toasts show theirs — the time today, date and time before.
+ */
+export const WithTime: Story = {
+  render: () => {
+    const today = new Date();
+    today.setHours(9, 5, 0, 0);
+    const earlier = new Date(today);
+    earlier.setDate(earlier.getDate() - 1);
+    earlier.setHours(14, 32);
+    return (
+      <div className="flex max-w-sm flex-col gap-3">
+        <Alert tone="info" layout="toast">
+          <AlertTitle time={today}>Neue Version verfügbar</AlertTitle>
+          <AlertDescription>Laden Sie neu, um sie zu verwenden.</AlertDescription>
+          <AlertAction>
+            <Button variant="outline" size="sm">
+              Neu laden
+            </Button>
+          </AlertAction>
+        </Alert>
+        <Alert tone="warning" layout="toast" onDismiss={() => {}}>
+          <AlertTitle time={earlier}>Wartung</AlertTitle>
+          <AlertDescription>Heute ab 18 Uhr ist der Dienst kurz nicht erreichbar.</AlertDescription>
+        </Alert>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    // Formatted for <html lang>: compare against the same formatter.
+    const lang = document.documentElement.lang || "de";
+    const [today, earlier] = Array.from(canvasElement.querySelectorAll("time"));
+    const at = (el: Element) => new Date(el.getAttribute("dateTime") ?? "");
+    await expect(today).toHaveTextContent(
+      new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(at(today)),
+    );
+    await expect(earlier).toHaveTextContent(
+      new Intl.DateTimeFormat(lang, {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(at(earlier)),
+    );
+  },
+};
+
+/**
+ * In a card: the alert brings its tinted surface and needs no card of its own
+ * (replaces the card + badge composition of the transcription view).
  */
 export const InCard: Story = {
   render: () => (
@@ -185,8 +233,8 @@ export const InCard: Story = {
 };
 
 /**
- * Im Formulardialog: die Fehlermeldung nach einem fehlgeschlagenen Speichern
- * steht über den Feldern und wird mit `live="assertive"` sofort angesagt.
+ * In a form dialog: the error message after a failed save sits above the
+ * fields and is announced immediately with `live="assertive"`.
  */
 export const InFormDialog: Story = {
   render: () => (
@@ -225,5 +273,47 @@ export const InFormDialog: Story = {
     await expect(within(dialog).getByRole("alert")).toHaveTextContent(
       "Die Vorlage konnte nicht gespeichert werden.",
     );
+  },
+};
+
+/**
+ * Banner and pill run title · text on one line; the dot belongs between a
+ * title and the text. A banner without a title has its icon right before the
+ * text in that line — and no dot after it. Oracle: the computed `::before`
+ * content of each description.
+ */
+export const InlineSeparator: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Alert tone="info" layout="banner" data-testid="untitled">
+        <AlertDescription>Dieses Angebot befindet sich im Testbetrieb.</AlertDescription>
+      </Alert>
+      <Alert tone="info" layout="banner" data-testid="titled">
+        <AlertTitle>Testbetrieb</AlertTitle>
+        <AlertDescription>Antworten können Fehler enthalten.</AlertDescription>
+      </Alert>
+      <Alert tone="warning" layout="pill" data-testid="pill">
+        <AlertDescription>Antworten können länger dauern.</AlertDescription>
+      </Alert>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dot = (text: string) =>
+      getComputedStyle(canvas.getByText(text), "::before").content;
+    await expect(dot("Dieses Angebot befindet sich im Testbetrieb.")).not.toContain("·");
+    await expect(dot("Antworten können Fehler enthalten.")).toContain("·");
+    await expect(dot("Antworten können länger dauern.")).not.toContain("·");
+
+    // The banner's icon is centred on the text's first line. Oracle: the
+    // line box of the text's first glyph run (a Range over its text node).
+    for (const id of ["untitled", "titled"]) {
+      const banner = canvas.getByTestId(id);
+      const icon = banner.querySelector("svg")!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(banner.querySelector("[data-flow=inline] > div")!.lastElementChild!.firstChild!);
+      const line = range.getClientRects()[0];
+      await expect(icon.top + icon.height / 2).toBeCloseTo(line.top + line.height / 2, 0);
+    }
   },
 };

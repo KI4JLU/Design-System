@@ -7,11 +7,17 @@
  *   @source "../node_modules/@ki4jlu/design-system";
  * (see README for full consumer setup, fonts, and the no-flash theme script)
  */
+// `AppShell` itself is internal since 0.93.0: apps get the frame through
+// `AppShellLayout`. What stays exported here is part of that template's API.
 export {
-  AppShell,
-  type AppShellProps,
+  AppShellSidePanel,
+  type AppShellSidePanelProps,
+  type AppShellSidePanelTab,
+  type AppShellSidePanelLauncher,
   type AppShellPanel,
   type AppShellPanelResize,
+  type AppShellPanelSlot,
+  type AppShellPanelState,
 } from "./components/app-shell";
 export {
   Alert,
@@ -21,9 +27,10 @@ export {
   AlertDescription,
   AlertAction,
 } from "./components/alert";
-export { alertVariants, type AlertTone } from "./components/alert-variants";
+export { alertVariants, type AlertLayout, type AlertTone } from "./components/alert-variants";
 export { Avatar, type AvatarProps } from "./components/avatar";
 export { Badge, type BadgeProps } from "./components/badge";
+export { CountBadge, type CountBadgeProps } from "./components/count-badge";
 export { badgeVariants } from "./components/badge-variants";
 export {
   BottomTabBar,
@@ -36,20 +43,50 @@ export {
   bottomTabBarIconVariants,
 } from "./components/bottom-tab-bar-variants";
 export { Button, type ButtonProps } from "./components/button";
+export { IconAction, type IconActionProps } from "./components/icon-action";
+export {
+  CopyButton,
+  type CopyButtonProps,
+  type CopyButtonLabels,
+} from "./components/copy-button";
 export { buttonVariants } from "./components/button-variants";
+export {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+} from "./components/button-group";
+export { buttonGroupVariants } from "./components/button-group-variants";
+export { ScrollingText, type ScrollingTextProps } from "./components/scrolling-text";
 export {
   Card,
   type CardProps,
+  CardBand,
+  CardHairline,
   CardHeader,
+  CardMeta,
+  CardMetaList,
+  CardMetaItem,
+  type CardMetaItemProps,
+  CardMetaLabel,
+  CardMetaValue,
   CardTitle,
   type CardTitleProps,
   CardDescription,
   CardContent,
   CardFooter,
 } from "./components/card";
+export { cardAccentStyle, cardNeutralAccent } from "./components/card-variants";
+/** A card the user picks: a radio in a SelectableCardGroup, a toggle on its own. */
+export {
+  SelectableCard,
+  SelectableCardGroup,
+  type SelectableCardProps,
+  type SelectableCardGroupProps,
+} from "./components/selectable-card";
+export { selectableCardClassName } from "./components/selectable-card-variants";
 export { ChatBubble, type ChatBubbleProps } from "./components/chat-bubble";
 export { chatBubbleVariants } from "./components/chat-bubble-variants";
-export { Checkbox } from "./components/checkbox";
+export { Checkbox, type CheckboxProps, type CheckboxTone } from "./components/checkbox";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
 export { ColorSwatch, type ColorSwatchProps } from "./components/color-swatch";
 export { colorSwatchVariants } from "./components/color-swatch-variants";
@@ -64,6 +101,27 @@ export {
 } from "./components/description-list";
 export { descriptionListVariants, descriptionItemVariants } from "./components/description-list-variants";
 export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogOverlay,
+  AlertDialogPortal,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "./components/alert-dialog";
+export {
+  NoticeDialog,
+  NoticeDialogLink,
+  type NoticeDialogLinkItem,
+  type NoticeDialogLinkProps,
+  type NoticeDialogProps,
+} from "./components/notice-dialog";
+export {
   Dialog,
   DialogPortal,
   DialogOverlay,
@@ -71,23 +129,47 @@ export {
   DialogClose,
   DialogContent,
   DialogHeader,
-  DialogBody,
+  DialogEyebrow,
   DialogFooter,
   DialogTitle,
   DialogDescription,
   type DialogContentProps,
+  type DialogFooterProps,
 } from "./components/dialog";
 export { dialogContentVariants } from "./components/dialog-variants";
+export { dialogFooterVariants } from "./components/dialog-variants";
+export {
+  Item,
+  ItemMedia,
+  ItemContent,
+  ItemActions,
+  ItemGroup,
+  ItemSeparator,
+  ItemTitle,
+  ItemDescription,
+  ItemHeader,
+  ItemFooter,
+} from "./components/item";
+export { itemVariants, itemMediaVariants } from "./components/item-variants";
+export { IconTile, type IconTileProps } from "./components/icon-tile";
+export { FileTile, type FileTileProps } from "./components/file-tile";
+export { SelectionActionBar, type SelectionActionBarProps } from "./components/selection-action-bar";
+export { iconTileVariants } from "./components/icon-tile-variants";
 export {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuPortal,
   DropdownMenuGroup,
+  DropdownMenuRadioGroup,
   DropdownMenuContent,
   DropdownMenuItem,
   type DropdownMenuItemProps,
+  DropdownMenuRadioItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 } from "./components/dropdown-menu";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export {
@@ -96,6 +178,23 @@ export {
   emptyStateTitleVariants,
   emptyStateDescriptionVariants,
 } from "./components/empty-state-variants";
+export {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuGroup,
+  ContextMenuPortal,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuRadioGroup,
+} from "./components/context-menu";
 export { fieldVariants } from "./components/field-variants";
 export {
   Fieldset,
@@ -121,6 +220,7 @@ export { formActionBarVariants } from "./components/form-action-bar-variants";
 export { Highlight, type HighlightProps } from "./components/highlight";
 export { highlightVariants } from "./components/highlight-variants";
 export { Input, type InputProps } from "./components/input";
+export { Kbd, KbdGroup } from "./components/kbd";
 export { Label } from "./components/label";
 export { ListToolbar, type ListToolbarProps } from "./components/list-toolbar";
 export { Logo, type LogoProps } from "./components/logo";
@@ -130,6 +230,7 @@ export { menuItemVariants } from "./components/menu-item-variants";
 export { NavItem, type NavItemProps } from "./components/nav-item";
 export { navItemVariants, navItemDescriptionVariants } from "./components/nav-item-variants";
 export { NavGroup, type NavGroupProps } from "./components/nav-group";
+export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export {
   Popover,
@@ -146,6 +247,22 @@ export {
 } from "./components/progress-variants";
 export { Prose, type ProseProps } from "./components/prose";
 export { proseVariants } from "./components/prose-variants";
+export {
+  FloatingToolbar,
+  FloatingToolbarSeparator,
+  type FloatingToolbarProps,
+  type FloatingToolbarAnchor,
+} from "./components/floating-toolbar";
+export {
+  SplitBoard,
+  SplitBoardPane,
+  SplitBoardBody,
+  SplitBoardCorner,
+  SplitBoardFooter,
+  type SplitBoardCornerProps,
+} from "./components/split-board";
+export { splitBoardInsetClassName, splitBoardCornerVariants } from "./components/split-board-variants";
+export { PersonList, PersonRow, type PersonRowProps } from "./components/person-list";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
 export {
@@ -159,13 +276,12 @@ export {
   SelectItem,
   SelectSeparator,
 } from "./components/select";
-export { selectTriggerVariants } from "./components/select-variants";
 export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from "./components/segmented-control";
-export { Separator, type SeparatorProps } from "./components/separator";
+export { Separator } from "./components/separator";
 // The read side of the collapsed state `SidePanel` publishes, for a consumer's
 // own header/footer node. The context object itself stays internal: writing
 // it would let an app claim a column is collapsed while its width says
@@ -180,9 +296,159 @@ export {
   SIDE_PANEL_RAIL_WIDTH,
   sidePanelVariants,
 } from "./components/side-panel-variants";
+export {
+  MessageScrollerProvider,
+  MessageScroller,
+  MessageScrollerViewport,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerButton,
+  type MessageScrollerButtonProps,
+} from "./components/message-scroller";
+export {
+  useMessageScroller,
+  useMessageScrollerScrollable,
+  useMessageScrollerVisibility,
+} from "@shadcn/react/message-scroller";
+export {
+  RichTextEditor,
+  type RichTextEditorProps,
+  type RichTextEditorLabels,
+} from "./components/rich-text-editor";
+export { Shimmer, type ShimmerProps } from "./components/shimmer";
+export {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "./components/collapsible";
+export {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "./components/accordion";
+export {
+  Carousel,
+  type CarouselProps,
+  CarouselContent,
+  type CarouselContentProps,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+  CarouselDots,
+  type CarouselDotsProps,
+} from "./components/carousel";
+export {
+  useCarousel,
+  useCarouselSlides,
+  type CarouselApi,
+  type CarouselSlides,
+} from "./components/carousel-context";
+export {
+  Reasoning,
+  type ReasoningProps,
+  ReasoningTrigger,
+  type ReasoningTriggerProps,
+  ReasoningContent,
+  type ReasoningContentProps,
+} from "./components/reasoning";
+export { useReasoning } from "./components/reasoning-context";
+export {
+  ChainOfThought,
+  type ChainOfThoughtProps,
+  ChainOfThoughtHeader,
+  type ChainOfThoughtHeaderProps,
+  ChainOfThoughtContent,
+  type ChainOfThoughtContentProps,
+  ChainOfThoughtStep,
+  type ChainOfThoughtStepProps,
+  ChainOfThoughtSearchResults,
+  type ChainOfThoughtSearchResultsProps,
+  ChainOfThoughtSearchResult,
+  type ChainOfThoughtSearchResultProps,
+  ChainOfThoughtImage,
+  type ChainOfThoughtImageProps,
+} from "./components/chain-of-thought";
+export {
+  Task,
+  type TaskProps,
+  TaskTrigger,
+  type TaskTriggerProps,
+  TaskContent,
+  type TaskContentProps,
+  TaskItem,
+  type TaskItemProps,
+  TaskItemFile,
+  type TaskItemFileProps,
+} from "./components/task";
+export {
+  Message,
+  type MessageProps,
+  MessageContent,
+  type MessageContentProps,
+  MessageActions,
+  type MessageActionsProps,
+  MessageAction,
+  type MessageActionProps,
+  MessageBranch,
+  type MessageBranchProps,
+  MessageBranchContent,
+  type MessageBranchContentProps,
+  MessageBranchSelector,
+  type MessageBranchSelectorProps,
+  MessageBranchPrevious,
+  type MessageBranchPreviousProps,
+  MessageBranchNext,
+  type MessageBranchNextProps,
+  MessageBranchPage,
+  type MessageBranchPageProps,
+  MessageResponse,
+  type MessageResponseProps,
+  MessageToolbar,
+  type MessageToolbarProps,
+} from "./components/message";
+export {
+  Sources,
+  type SourcesProps,
+  SourcesTrigger,
+  type SourcesTriggerProps,
+  SourcesContent,
+  type SourcesContentProps,
+  Source,
+  type SourceProps,
+} from "./components/sources";
+export {
+  InlineCitation,
+  type InlineCitationProps,
+  InlineCitationText,
+  type InlineCitationTextProps,
+  InlineCitationCard,
+  type InlineCitationCardProps,
+  InlineCitationCardTrigger,
+  type InlineCitationCardTriggerProps,
+  InlineCitationCardBody,
+  type InlineCitationCardBodyProps,
+  InlineCitationSource,
+  type InlineCitationSourceProps,
+  InlineCitationQuote,
+  type InlineCitationQuoteProps,
+} from "./components/inline-citation";
+export {
+  Drawer,
+  DrawerPortal,
+  DrawerOverlay,
+  DrawerTrigger,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerFooter,
+  DrawerBody,
+  DrawerTitle,
+  DrawerDescription,
+} from "./components/drawer";
+export { BottomSheet, type BottomSheetProps } from "./components/bottom-sheet";
+export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
-export { Skeleton, type SkeletonProps } from "./components/skeleton";
-export { skeletonVariants } from "./components/skeleton-variants";
 export { Slider, type SliderProps } from "./components/slider";
 export { Stack, type StackProps } from "./components/stack";
 export { stackVariants } from "./components/stack-variants";
@@ -190,40 +456,88 @@ export { Switch } from "./components/switch";
 export {
   Table,
   type TableProps,
+  type TableDensity,
   TableHeader,
   TableBody,
   TableFooter,
   TableHead,
+  type TableHeadProps,
   TableRow,
   TableCell,
+  type TableCellProps,
+  type TableCellWrap,
+  type TableMutedEdge,
+  type TableMutedJoin,
+  type TableSection,
   TableCaption,
 } from "./components/table";
+export {
+  TreeGrid,
+  type TreeGridActions,
+  type TreeGridStatusState,
+  TreeGridTable,
+  type TreeGridTableProps,
+  TreeGridHeaderRow,
+  TreeGridHeaderCell,
+  type TreeGridHeaderCellProps,
+  TreeGridCollection,
+  TreeGridRow,
+  TreeGridCell,
+  type TreeGridCellProps,
+  TreeGridIndent,
+  TreeGridRowExpansionTrigger,
+  type TreeGridRowExpansionTriggerProps,
+  TreeGridRowExpansionSpacer,
+  TreeGridRowCheckbox,
+  TreeGridRowCheckboxSpacer,
+  TreeGridCellButton,
+  type TreeGridCellButtonProps,
+  TreeGridStatus,
+} from "./components/tree-grid";
+export { createTreeGridItems, type CreateTreeGridItemsOptions } from "./components/tree-grid-items";
 export {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
+  type TabsListProps,
+  type TabsListVariant,
 } from "./components/tabs";
+export {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  BreadcrumbEllipsis,
+  BreadcrumbBack,
+  type BreadcrumbBackProps,
+  type BreadcrumbBackLabels,
+} from "./components/breadcrumb";
 export { Textarea, type TextareaProps } from "./components/textarea";
-/** App-wide appearance: Style (rounded / pill), contrast, accent colour. */
+export { OutputField, type OutputFieldProps } from "./components/output-field";
+/** App-wide appearance: contrast, accent colour, colours. */
 export {
   AppearanceProvider,
-  UiShapeProvider,
   type AppearanceProviderProps,
-  type UiShapeProviderProps,
-} from "./components/ui-shape-provider";
+} from "./components/appearance-provider";
 export {
   useContrast,
   useAccent,
+  useColors,
   ACCENT_COLORS,
   type AccentColor,
+  type ColorsChoice,
   type ContrastChoice,
   type ResolvedContrast,
   type ContrastContextValue,
   type AccentContextValue,
+  type ColorsContextValue,
 } from "./components/appearance-context";
 export { AccentSwatch, type AccentSwatchProps } from "./components/accent-swatch";
-export { useUiShape, type UiShape, type UiShapeContextValue } from "./components/ui-shape-context";
+export { ColorField, type ColorFieldLabels, type ColorFieldProps } from "./components/color-field";
+export { normalizeHex } from "./lib/hex-color";
 /** Side-panel building blocks: row card, selection bar, collapsed rail. */
 export {
   SidebarCard,
@@ -232,15 +546,61 @@ export {
   type SidebarCardProps,
   type SidebarCardListProps,
   type SidebarCardAction,
+  type SidebarSelectionTone,
   type SidebarSelectionBarProps,
 } from "./components/sidebar-card";
 export { sidebarCardVariants, sidebarIconTileVariants, sidebarRowInset, sidebarRowInsetX } from "./components/sidebar-card-variants";
 export { SidebarAction, type SidebarActionProps } from "./components/sidebar-action";
+/** A named, foldable section of a side panel's list, with its heading controls and in-place rename. */
+export {
+  SidebarSection,
+  SidebarSectionButton,
+  SidebarCardGroup,
+  SidebarCardPreview,
+  type SidebarSectionProps,
+  type SidebarSectionButtonProps,
+  type SidebarCardGroupProps,
+  type SidebarCardPreviewProps,
+} from "./components/sidebar-section";
+export { sidebarSectionButtonClasses } from "./components/sidebar-section-variants";
+export { SidebarFilterMenu, type SidebarFilter, type SidebarFilterMenuProps } from "./components/sidebar-filter-menu";
+/** Drag-to-reorder in groups: sort inside a group, outline the other group, commit on drop. */
+export {
+  Sortable,
+  SortableGroup,
+  SortableGroupHandle,
+  SortableItem,
+  SortableItemHandle,
+  SortableDropZone,
+  SortableOverlay,
+  type SortableProps,
+  type SortableCommitMeta,
+  type SortableGroupProps,
+  type SortableGroupHandleProps,
+  type SortableItemProps,
+  type SortableItemHandleProps,
+  type SortableDropZoneProps,
+  type SortableOverlayProps,
+} from "./components/sortable";
+/** Edit a short text in place (imported from the Dice UI registry). */
+export {
+  Editable,
+  EditableArea,
+  EditableCancel,
+  EditableInput,
+  EditableLabel,
+  EditablePreview,
+  EditableSubmit,
+  EditableToolbar,
+  EditableTrigger,
+  type EditableProps,
+} from "./components/editable";
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./components/action-menu";
 /** File drop target, and the window-wide "files are being dragged" signal that reveals it. */
 export { FileDropzone, type FileDropzoneProps } from "./components/file-dropzone";
 export { useWindowFileDrag } from "./lib/use-window-file-drag";
-export { categoryColor, CATEGORY_COLOR_COUNT } from "./lib/category-color";
+export { categoryColor, categoryTone, CATEGORY_COLOR_COUNT, CATEGORY_PALETTE, COLOR_PRESETS } from "./lib/category-color";
+export { legibleColor, onColor } from "./lib/legible-color";
 export { SidebarRail, SidebarRailItem, type SidebarRailItemProps } from "./components/sidebar-rail";
 export { SidebarScrollArea, type SidebarScrollAreaProps } from "./components/sidebar-scroll-area";
 /** One frame for both side columns: fixed head + the list that scrolls. */
@@ -250,9 +610,10 @@ export { useScrollbarGutter } from "./lib/use-scrollbar-gutter";
 /** Fade a scroller's content out at the edges that have more to scroll. */
 export { useScrollFade } from "./lib/use-scroll-fade";
 /** A panel that replaces a content area, and its titled sections. */
-export { ContentPanel, PanelSection, type ContentPanelProps, type PanelSectionProps } from "./components/content-panel";
+export { PanelSection, type PanelSectionProps } from "./components/panel-section";
 /** The settings window (section nav + search + rows). */
 export { SettingsDialog, SettingsRow, type SettingsDialogProps, type SettingsSection, type SettingsRowProps } from "./components/settings-dialog";
+export { useSettingsSearch, type SettingsSearch } from "./components/settings-search-context";
 /** The appearance rows of a settings section: colour scheme, contrast, accent, Style — wired to their providers. */
 export {
   AppearanceSettings,
@@ -260,25 +621,18 @@ export {
   type AppearanceSettingsLabels,
 } from "./components/appearance-settings";
 export {
-  Toast,
-  ToastAction,
-  ToastClose,
-  ToastDescription,
-  ToastProvider,
-  ToastTitle,
-  ToastViewport,
-  type ToastProps,
-} from "./components/toast";
-export {
-  TOAST_DURATIONS,
-  type ToastVariant,
-} from "./components/toast-variants";
+  Toaster,
+  toast,
+  type ExternalToast,
+  type ToasterProps,
+} from "./components/sonner";
 export {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
 } from "./components/tooltip";
+export { TitleTooltips, type TitleTooltipsProps } from "./components/title-tooltips";
 export {
   ThemeProvider,
   useTheme,
@@ -292,12 +646,12 @@ export {
 } from "./templates/app-shell-layout";
 export { AuthLayout, type AuthLayoutProps } from "./templates/auth-layout";
 export { authLayoutVariants } from "./templates/auth-layout-variants";
-export { ChatLayout, type ChatLayoutProps } from "./templates/chat-layout";
+export { WidgetChatLayout, type WidgetChatLayoutProps } from "./templates/widget-chat-layout";
 export {
   DashboardLayout,
   type DashboardLayoutProps,
 } from "./templates/dashboard-layout";
-export { FormLayout, type FormLayoutProps } from "./templates/form-layout";
+export { GridLayout, type GridLayoutGroup, type GridLayoutProps } from "./templates/grid-layout";
 export {
   SectionedGridLayout,
   type SectionedGridLayoutProps,
@@ -342,10 +696,15 @@ export * from "./components/prompt-input";
 export {
   promptInputFrameVariants,
   promptInputControlShape,
-  type PromptInputShape,
 } from "./components/prompt-input-variants";
 /** The column of a full-page chat: content, composer, pinned footer; centred while empty. */
-export { ChatStage, type ChatStageProps } from "./components/chat-stage";
+export {
+  ChatStage,
+  ChatStageColumn,
+  type ChatStageColumnProps,
+  type ChatStageProps,
+  type ChatStageWidth,
+} from "./components/chat-stage";
 /** Starter prompts beneath the composer of an empty chat. */
 export { PromptSuggestions, type PromptSuggestionsProps } from "./components/prompt-suggestions";
 export {
@@ -375,6 +734,7 @@ export {
  * A text field with a filterable, grouped listbox anchored under it (WAI-ARIA
  * APG combobox, list autocomplete) — cmdk for the list and keyboard model,
  * Radix Popover for anchoring and dismissal. Client- or server-filtered.
+ * Single-line only; several values in one field are `TokenInput`.
  */
 export {
   Combobox,
@@ -386,15 +746,52 @@ export {
   ComboboxEmpty,
   ComboboxLoading,
   ComboboxSeparator,
+  ComboboxFooter,
   type ComboboxProps,
   type ComboboxInputProps,
   type ComboboxContentProps,
   type ComboboxListProps,
   type ComboboxLoadingProps,
+  type ComboboxItemProps,
+  type ComboboxFooterProps,
+  type ComboboxFooterLabels,
 } from "./components/combobox";
+/**
+ * Several values in one field: removable chips plus a text input that wraps
+ * onto new lines, with suggestions joined under it. Built on `Combobox`'s
+ * engine — the suggestions are `ComboboxList` / `ComboboxItem` in its
+ * `suggestions` slot. Replaces `ComboboxChipsInput` + `ComboboxChip`.
+ */
+export {
+  TokenInput,
+  TokenInputChip,
+  type TokenInputProps,
+  type TokenInputChipProps,
+  type TokenInputChipLabels,
+  type TokenInputChipTone,
+} from "./components/token-input";
 export { HoverCard, HoverCardTrigger, HoverCardContent } from "./components/hover-card";
+export {
+  HoverPreview,
+  HoverPreviewGroup,
+  type HoverPreviewProps,
+  type HoverPreviewGroupProps,
+} from "./components/hover-preview";
 export { PdfThumbnail, type PdfThumbnailProps } from "./components/pdf-thumbnail";
-export { preloadPdfjs, renderPdfFirstPage, type RenderPdfFirstPageOptions } from "./lib/pdf-render";
+export { preloadPdfjs, renderPdfFirstPage, setPdfWorkerSrc, type RenderPdfFirstPageOptions } from "./lib/pdf-render";
 export { usePdfPreviewImage } from "./lib/use-pdf-preview";
 export { FilePreview, type FilePreviewProps } from "./components/file-preview";
-export { PdfViewer, type PdfViewerProps, type PdfViewerLabels } from "./components/pdf-viewer";
+export { PdfViewer, type PdfViewerProps, type PdfViewerLabels, type PdfHighlight } from "./components/pdf-viewer";
+export { ImageViewer, type ImageViewerProps, type ImageViewerLabels } from "./components/image-viewer";
+export {
+  PreviewBackLink,
+  PreviewDialog,
+  PreviewHeader,
+  PreviewHeaderBand,
+  type PreviewDialogProps,
+  type PreviewHeaderProps,
+  type PreviewHeaderBandProps,
+  type PreviewBack,
+  type PreviewBackLinkProps,
+  type PreviewLabels,
+} from "./components/preview-dialog";

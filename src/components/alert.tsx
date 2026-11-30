@@ -1,10 +1,11 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
+import { CreatedTime } from "../lib/created-time";
 import { cn } from "../lib/utils";
-import { alertVariants, type AlertTone } from "./alert-variants";
+import { alertVariants, type AlertLayout, type AlertTone } from "./alert-variants";
 
-/** No default icon for `neutral` — like `Toast`, there is no status to signal. */
+/** No default icon for `neutral` — like a plain toast, there is no status to signal. */
 const TONE_ICONS: Record<
   AlertTone,
   React.ComponentType<React.SVGProps<SVGSVGElement>> | null
@@ -16,6 +17,8 @@ const TONE_ICONS: Record<
   error: CircleX,
 };
 
+const ICON_SIZE = "[&_svg]:h-5 [&_svg]:w-5";
+
 const LIVE_ROLES = {
   off: undefined,
   polite: "status",
@@ -25,6 +28,16 @@ const LIVE_ROLES = {
 export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Status the alert reports: fill, text colour and default icon. */
   tone?: AlertTone;
+  /**
+   * `box` (default): a rounded block in the page. `banner`: a solid,
+   * full-width, centred row of app chrome for `AppShell`'s `notice` slot
+   * (outage, maintenance). `pill`: a small floating message for `AppShell`'s
+   * `status` slot (reduced operation). In `banner` and `pill` the title, the
+   * text and an `AlertAction` flow on one line — „**Titel** · Text Aktion" —
+   * and wrap on a narrow screen. `toast`: a floating card for the `status`
+   * slot at the bottom end, laid out like `box`.
+   */
+  layout?: AlertLayout;
   /**
    * Whether the alert is a live region. `off` (default): a static notice, no
    * role. `polite`: `role="status"`. `assertive`: `role="alert"`.
@@ -41,11 +54,16 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * Inline, persistent status message in the page flow — a failed load, a form
  * that did not save, a notice about the service. The transient corner message
- * is `Toast`. Compose it from `AlertTitle` / `AlertDescription` (+ optional
+ * is a toast (`toast()`, `Toaster`). Compose it from `AlertTitle` / `AlertDescription` (+ optional
  * `AlertAction`); a one-liner is just an `AlertDescription`.
  *
- * **Icon.** Each status tone brings a lucide icon (`aria-hidden`), so the
- * status is not told by colour alone (WCAG 1.4.1); `icon` replaces it.
+ * **Icon.** Each status tone brings a lucide icon, so the status is not told
+ * by colour alone (WCAG 1.4.1); `icon` replaces it, `icon={null}` drops it.
+ * The icon slot is `aria-hidden`: the text must say everything.
+ *
+ * **One component.** Alert also covers the static hint („Eigentümer und Admin
+ * haben immer alle Rechte."), which used to be `Notice` — now a deprecated
+ * wrapper over Alert.
  *
  * **Announcing.** `live` defaults to `off`: a notice that is there when the
  * page renders needs no announcement, and `role="alert"` on every message
@@ -64,6 +82,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     {
       className,
       tone = "neutral",
+      layout = "box",
       live = "off",
       icon,
       onDismiss,
@@ -81,26 +100,64 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         <FallbackIcon aria-hidden="true" />
       ) : null;
 
+    const hasIcon = iconNode != null && iconNode !== false;
+    // Title over text, actions on their own row; banner and pill run inline.
+    const blockFlow = layout === "box" || layout === "toast";
+
     return (
       <div
         ref={ref}
         role={LIVE_ROLES[live]}
-        className={cn(alertVariants({ tone }), className)}
+        data-layout={layout}
+        data-flow={blockFlow ? undefined : "inline"}
+        className={cn(
+          alertVariants({ tone, layout }),
+          // Symmetric room for the pinned close button keeps the text centred.
+          layout === "banner" && onDismiss && "px-12",
+          className,
+        )}
         {...props}
       >
-        {iconNode != null && iconNode !== false ? (
-          <span className="flex h-5 shrink-0 items-center [&_svg]:h-5 [&_svg]:w-5">
+        {hasIcon && layout !== "banner" ? (
+          <span aria-hidden="true" className={cn("flex h-5 shrink-0 items-center", ICON_SIZE)}>
             {iconNode}
           </span>
         ) : null}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
+        <div
+          className={cn(
+            "min-w-0",
+            // Inline flow: title, text and action are inline boxes, so a
+            // long message wraps like a sentence (and stays centred in a
+            // banner) instead of breaking into columns.
+            blockFlow ? "flex flex-1 flex-col gap-1" : "block",
+          )}
+        >
+          {/* In a banner the icon is part of the centred line: wrapped on a
+              narrow screen, it stays with the text instead of at the edge.
+              One line tall (`1lh`) and aligned to the line's top, so it is
+              centred on the first line of text, whatever the font's metrics
+              (`text-bottom` sat it 1.5px high). */}
+          {hasIcon && layout === "banner" ? (
+            <span
+              aria-hidden="true"
+              data-slot="alert-icon"
+              className={cn("mr-2 inline-flex h-[1lh] items-center align-top", ICON_SIZE)}
+            >
+              {iconNode}
+            </span>
+          ) : null}
+          {children}
+        </div>
         {onDismiss ? (
           <button
             type="button"
             aria-label={dismissLabel}
             onClick={onDismiss}
             className={cn(
-              "-my-0.5 -mr-1 shrink-0 rounded-action p-1 text-current transition-colors hover:bg-current/10",
+              "shrink-0 rounded-action p-1 text-current transition-colors hover:bg-current/10",
+              layout === "banner"
+                ? "absolute top-1/2 right-3 -translate-y-1/2"
+                : "-my-0.5 -mr-1",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             )}
           >
@@ -116,22 +173,43 @@ Alert.displayName = "Alert";
 export interface AlertTitleProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Render the single child element instead of a `div` (e.g. an `<h3>`). */
   asChild?: boolean;
+  /**
+   * When the message was raised. Shown at the end of the title row as the
+   * toasts show theirs — `14:32` today, `25.11., 14:32` before — formatted
+   * for `<html lang>`. In a banner or pill it follows the title on its line.
+   */
+  time?: Date;
 }
 
 /**
  * The short headline. A `div` by default — an alert is not a section of the
  * outline; `asChild` gives it a heading level where it is one. `m-0` covers
- * that path (a heading's user-agent margin).
+ * that path (a heading's user-agent margin). `time` adds the creation time
+ * at the end of its row.
  */
 const AlertTitle = React.forwardRef<HTMLDivElement, AlertTitleProps>(
-  ({ className, asChild = false, ...props }, ref) => {
+  ({ className, asChild = false, time, ...props }, ref) => {
     const Comp = asChild ? Slot : "div";
-    return (
+    const title = (
       <Comp
         ref={ref}
-        className={cn("m-0 font-semibold wrap-anywhere", className)}
+        className={cn(
+          "m-0 font-semibold wrap-anywhere [[data-flow=inline]_&]:inline",
+          time && "min-w-0",
+          className,
+        )}
         {...props}
       />
+    );
+    if (!time) return title;
+    return (
+      <div
+        data-slot="alert-title-row"
+        className="flex items-baseline justify-between gap-3 [[data-flow=inline]_&]:inline"
+      >
+        {title}
+        <CreatedTime at={time} className="[[data-flow=inline]_&]:ml-2" />
+      </div>
     );
   },
 );
@@ -149,6 +227,12 @@ const AlertDescription = React.forwardRef<
     ref={ref}
     className={cn(
       "m-0 wrap-anywhere [&_a]:underline [&_a]:underline-offset-2 [&_p]:m-0 [&_p+p]:mt-2",
+      // Inline flow (banner, pill): „**Titel** · Text" — the dot only when
+      // a title precedes the text. Not after the banner's icon, which sits
+      // in the same line: without a title the text follows it directly.
+      "[[data-flow=inline]_&]:inline [[data-flow=inline]_:not([data-slot=alert-icon])+&]:before:mx-1.5 [[data-flow=inline]_:not([data-slot=alert-icon])+&]:before:content-['·']",
+      // …and so do its paragraphs: one sentence after the other, not blocks.
+      "[[data-flow=inline]_&_p]:inline [[data-flow=inline]_&_p+p]:mt-0 [[data-flow=inline]_&_p+p]:before:content-['_']",
       className,
     )}
     {...props}
@@ -168,7 +252,12 @@ const AlertAction = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("mt-2 flex flex-wrap items-center gap-2", className)}
+    // Inline flow (banner, pill): the actions follow the text on its line.
+    className={cn(
+      "mt-2 flex flex-wrap items-center gap-2",
+      "[[data-flow=inline]_&]:mt-0 [[data-flow=inline]_&]:ml-3 [[data-flow=inline]_&]:inline-flex [[data-flow=inline]_&]:align-baseline",
+      className,
+    )}
     {...props}
   />
 ));

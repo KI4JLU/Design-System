@@ -27,9 +27,9 @@ import type { MobilePaneTab } from "../lib/pane-layout";
  *    anything this template writes; no assertion below reads a class name.
  * 2. **`Node.compareDocumentPosition`** for the order of the bar's three
  *    regions — the DOM's own answer, and the order a keyboard user meets.
- *    *Where* the centre region sits on the screen is measured in Chromium by
- *    `app-shell-layout.stories.tsx` (`WithCenteredSearch`), because jsdom
- *    applies no stylesheet and every box is 0×0.
+ *    *Where* the centre region sits on the screen was measured in Chromium by
+ *    the story `WithCenteredSearch` until 0.93.0, when it went with the
+ *    deprecated `search` slot (jsdom applies no stylesheet; every box is 0×0).
  * 3. **The bar's own accessibility tree** for „the template mounted a
  *    control": with `headerActions` empty, the `banner` holds no `button` and
  *    no `group` at all. Until KI-846 the fingerprint was `ThemeToggle`'s
@@ -40,9 +40,8 @@ import type { MobilePaneTab } from "../lib/pane-layout";
  *    and **React's controlled-component contract**: the column re-renders only
  *    from the `leftOpen` it is given, so the round trip below goes through
  *    consumer state.
- * 5. **The two shipped call sites** (JustRAG `AppChrome.tsx`, CampusAgents
- *    `AppLayout.tsx`, both read 2026-09-17), which is why the labelled bar is
- *    re-asserted next to the new behaviour.
+ * 5. **The shipped call site** (JustRAG `AppChrome.tsx`, read 2026-09-17),
+ *    which is why the labelled bar is re-asserted next to the new behaviour.
  *
  * jsdom implements neither `matchMedia` (which `useIsDesktop` and
  * `ThemeProvider` both ask) nor layout, so the viewport is stubbed per test.
@@ -55,7 +54,7 @@ function stubViewport(isDesktop: boolean): void {
     "matchMedia",
     (query: string) =>
       ({
-        matches: isDesktop && query === "(min-width: 64rem)",
+        matches: isDesktop && query === "(min-width: 48rem)",
         media: query,
         onchange: null,
         addEventListener: () => {},
@@ -204,8 +203,8 @@ describe("AppShellLayout — the optional pageLabel (0.29.0)", () => {
 
 /**
  * The centre region (0.30.0). What it *contains* is checkable here; that it is
- * centred **on the bar** is a layout fact and is measured in Chromium by the
- * stories `WithCenteredSearch` (with a label) and `Overview` (without one).
+ * centred **on the bar** is a layout fact; its Chromium stories went with the
+ * slot's deprecation in 0.93.0.
  */
 describe("AppShellLayout — the centred search slot (0.30.0)", () => {
   it("holds the node it is given, reachable by its accessible name", () => {
@@ -634,15 +633,15 @@ describe("AppShellLayout — the left column's width (0.36.0)", () => {
  * changes. There is no accessibility-tree fact and no jsdom box that can
  * distinguish 24px from 40px — jsdom applies no stylesheet and every box is
  * 0×0 — so the choice is a class assertion here or no jsdom coverage at all.
- * The *measured* half lives in Chromium (`BarInsetIsTheColumnGutter` in
+ * The *measured* half lives in Chromium (`TopicView` in
  * `app-shell-layout.stories.tsx`), where the rendered inset is compared
  * against the `--spacing-gutter` token read back from the CSSOM rather than
  * against a number typed into the test. This block pins the four utilities
  * that decide it; the story pins the pixels.
  */
 describe("AppShellLayout — the bar takes the column gutter (0.37.0)", () => {
-  /** The bar's own row: the single child of the `banner` landmark. */
-  const row = () => bar().firstElementChild as HTMLElement;
+  /** The bar's own row: the `banner`'s one `div` (the shell's toggles beside it are buttons and spans). */
+  const row = () => bar().querySelector(":scope > div") as HTMLElement;
 
   it.each([
     ["wide", true],
@@ -714,23 +713,23 @@ describe("AppShellLayout — showRight forwarding (0.37.0)", () => {
       mobileTabs: [...TABS, { id: "sources", icon: <Home />, label: "Quellen", pane: "right" }],
       activeMobileTab: "sources",
     });
-    expect(screen.getByRole("complementary", { name: "Quellen" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Quellen" })).toBeInTheDocument();
   });
 });
 
 describe("AppShellLayout — below lg", () => {
-  it("shows the brand in the bar, a tab bar, and no dialog anywhere", () => {
+  it("shows the brand in the bar with the navigation toggle before it, and no tab bar", () => {
     stubViewport(false);
     renderLayout({ pageLabel: "Dashboard", nav: collapsibleNav });
 
     expect(bar()).toHaveTextContent("Marke");
-    expect(
-      screen.getByRole("navigation", { name: "Bereichswechsel" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Bereichswechsel" })).toBeNull();
+    const toggle = within(bar()).getByRole("button", { name: COLUMN_LABELS.expand });
+    expect(precedes(toggle, within(bar()).getByText("Marke"))).toBe(true);
+    // Closed until asked for.
     expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
-    // The wide bar's other two regions are not on a 360px screen…
+    // The wide bar's other two regions are not on a 360px screen.
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
-    // …and the nav column is reached through its tab, not through a burger.
     expect(screen.getByRole("main")).toHaveTextContent("Inhalt");
     expect(screen.queryAllByRole("complementary")).toHaveLength(0);
   });
@@ -743,23 +742,50 @@ describe("AppShellLayout — below lg", () => {
     expect(bar()).toContainElement(screen.getByRole("searchbox", { name: "Suche" }));
   });
 
-  it("shows the nav column, without a collapse control, when its tab is active", () => {
+  it("shows the nav in a drawer when its area is active, whatever the wide screen's collapse state", async () => {
     stubViewport(false);
     renderLayout({ nav: collapsibleNav, leftOpen: false, activeMobileTab: "nav" });
 
-    const column = screen.getByRole("complementary", { name: "Hauptnavigation" });
-    expect(within(column).getByRole("navigation")).toBeInTheDocument();
-    expect(within(column).getByRole("button", { name: "Team" })).toBeInTheDocument();
-    for (const name of Object.values(COLUMN_LABELS)) {
-      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
-    }
+    const drawer = await screen.findByRole("dialog", { name: "Hauptnavigation" });
+    expect(within(drawer).getByRole("navigation")).toBeInTheDocument();
+    // In full, not as the rail's icons.
+    expect(within(drawer).getByRole("button", { name: "Team" })).toHaveTextContent("Team");
+    expect(within(drawer).getByRole("button", { name: COLUMN_LABELS.collapse })).toBeInTheDocument();
   });
 
-  it("reports a tab change to the consumer", async () => {
+  it("reports the area the navigation toggle asks for to the consumer", async () => {
     stubViewport(false);
     const onMobileTabChange = vi.fn();
     renderLayout({ onMobileTabChange });
-    await userEvent.click(screen.getByRole("button", { name: "Bereiche" }));
+    await userEvent.click(screen.getByRole("button", { name: COLUMN_LABELS.expand }));
     expect(onMobileTabChange).toHaveBeenCalledWith("nav");
+  });
+});
+
+/**
+ * `bar={false}`. Oracle: the `banner` landmark (HTML-AAM: a `header` outside
+ * sectioning content) — „no bar" is „no banner", read through the role, not a
+ * class — and the prop's own contract: the view has no bar in either
+ * arrangement, and by default every view has one.
+ */
+describe("AppShellLayout — bar", () => {
+  it.each([
+    ["a wide screen", true],
+    ["a narrow screen", false],
+  ] as const)("has the bar by default on %s", (_name, isDesktop) => {
+    stubViewport(isDesktop);
+    renderLayout();
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["a wide screen", true],
+    ["a narrow screen", false],
+  ] as const)("has no bar at all on %s when the view opts out", (_name, isDesktop) => {
+    stubViewport(isDesktop);
+    renderLayout({ bar: false });
+    expect(screen.queryByRole("banner")).toBeNull();
+    // The page is still there, as the one main landmark.
+    expect(screen.getByRole("main")).toHaveTextContent("Inhalt");
   });
 });

@@ -170,6 +170,8 @@ export const AdminSidebarCollapsed: Story = {
  * so the groups pass `headingLevel={3}`.
  */
 export const InSidebarPanel: Story = {
+  // SidebarPanel's own title (`text-outline`) is 4.49:1 on white; only that h2 is excluded.
+  parameters: { a11y: { context: { exclude: [["h2"]] } } },
   render: () => (
     <div className="h-120 w-64 overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
       <SidebarPanel

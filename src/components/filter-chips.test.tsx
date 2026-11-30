@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Star } from "lucide-react";
 import { FilterChips } from "./filter-chips";
+import { legibleColor } from "../lib/legible-color";
 
 /**
  * Oracles, all outside the component:
@@ -143,9 +144,26 @@ describe("FilterChips colour-coding", () => {
     );
     const dots = container.querySelectorAll<HTMLElement>('[data-slot="filter-chip-dot"]');
     expect(dots).toHaveLength(2);
-    expect(dots[0].style.backgroundColor).toBe("rgb(238, 69, 137)");
+    expect(dots[0].style.backgroundColor).toBe(legibleColor("rgb(238, 69, 137)"));
     const [lehre, forschung] = screen.getAllByRole("button");
-    expect(lehre.style.borderColor).toBe("rgb(238, 69, 137)");
+    expect(lehre.style.borderColor).toBe(legibleColor("rgb(238, 69, 137)"));
     expect(forschung.style.borderColor).toBe("");
+  });
+});
+
+// Oracle: the `count` prop's contract — shown after the label, part of the
+// chip's accessible name, absent when not given.
+describe("FilterChips count", () => {
+  it("adds the count to the chip's name, only where given", () => {
+    render(
+      <FilterChips
+        aria-label="Typ"
+        value="all"
+        onValueChange={() => {}}
+        options={[{ value: "all", label: "Alle" }, { value: "topics", label: "Themen", count: 3 }]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Themen 3" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Alle" })).toBeInTheDocument();
   });
 });

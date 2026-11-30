@@ -1,14 +1,17 @@
+import * as React from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./dialog";
-import type { DialogContentProps } from "./dialog";
+import { Dialog, DialogContent, DialogEyebrow, DialogFooter, DialogTitle } from "./dialog";
+
+function renderSized(props: React.ComponentProps<typeof DialogContent>) {
+  return render(
+    <Dialog open>
+      <DialogContent aria-describedby={undefined} {...props}>
+        <DialogTitle>Titel</DialogTitle>
+      </DialogContent>
+    </Dialog>,
+  );
+}
 
 function renderDialog(closeLabel?: string) {
   return render(
@@ -37,120 +40,71 @@ describe("DialogContent", () => {
   });
 });
 
-describe("DialogContent size", () => {
-  const renderSized = (size?: DialogContentProps["size"]) =>
-    render(
+describe("DialogContent showClose", () => {
+  it("renders the close button by default and leaves it out on request", () => {
+    const { rerender } = render(
       <Dialog open>
-        <DialogContent aria-describedby={undefined} size={size}>
+        <DialogContent aria-describedby={undefined}>
           <DialogTitle>Titel</DialogTitle>
         </DialogContent>
       </Dialog>,
     );
-
-  it.each([
-    [undefined, "max-w-lg"],
-    ["sm", "max-w-sm"],
-    ["default", "max-w-lg"],
-    ["lg", "max-w-2xl"],
-    ["xl", "max-w-3xl"],
-  ] as const)("size=%s → %s", (size, cls) => {
-    renderSized(size);
-    const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveClass(cls);
-    for (const other of ["max-w-sm", "max-w-lg", "max-w-2xl", "max-w-3xl"].filter((c) => c !== cls)) {
-      expect(dialog).not.toHaveClass(other);
-    }
-  });
-
-  it("caps the height at the viewport and scrolls as a whole by default", () => {
-    renderSized();
-    expect(screen.getByRole("dialog")).toHaveClass(
-      "max-h-[calc(100dvh-2rem)]",
-      "overflow-y-auto",
-    );
-  });
-
-  it("keeps the original grid without a DialogBody, so grid classes still apply", () => {
-    render(
+    expect(screen.getByRole("button", { name: "Schließen" })).toBeInTheDocument();
+    rerender(
       <Dialog open>
-        <DialogContent aria-describedby={undefined} className="grid-cols-2">
+        <DialogContent aria-describedby={undefined} showClose={false}>
           <DialogTitle>Titel</DialogTitle>
         </DialogContent>
       </Dialog>,
     );
-    const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveClass("grid", "grid-cols-2");
-    expect(dialog).not.toHaveClass("flex", "flex-col");
-  });
-
-  it("lets a className override win (layout exception)", () => {
-    render(
-      <Dialog open>
-        <DialogContent aria-describedby={undefined} className="max-w-xl">
-          <DialogTitle>Titel</DialogTitle>
-        </DialogContent>
-      </Dialog>,
-    );
-    const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveClass("max-w-xl");
-    expect(dialog).not.toHaveClass("max-w-lg");
+    expect(screen.queryByRole("button", { name: "Schließen" })).toBeNull();
   });
 });
 
-describe("DialogBody", () => {
-  it("renders between header and footer as the shrinkable scrolling part", () => {
+describe("DialogFooter layout", () => {
+  it("defaults to end and switches to the equal-halves grid with fill", () => {
     render(
       <Dialog open>
         <DialogContent aria-describedby={undefined}>
-          <DialogHeader>
-            <DialogTitle>Glossar bearbeiten</DialogTitle>
-          </DialogHeader>
-          <DialogBody data-testid="body">Inhalt</DialogBody>
-          <DialogFooter>Aktionen</DialogFooter>
+          <DialogTitle>T</DialogTitle>
+          <DialogEyebrow>Status</DialogEyebrow>
+          <DialogFooter data-testid="end">a</DialogFooter>
+          <DialogFooter data-testid="fill" layout="fill">b</DialogFooter>
         </DialogContent>
       </Dialog>,
     );
-    const body = screen.getByTestId("body");
-    expect(body).toHaveAttribute("data-slot", "dialog-body");
-    expect(body).toHaveClass("min-h-0", "overflow-y-auto", "-mx-6", "px-6");
-    expect(screen.getByRole("dialog")).toContainElement(body);
-  });
-
-  it("switches the frame to a flex column only when a DialogBody is inside", () => {
-    render(
-      <Dialog open>
-        <DialogContent aria-describedby={undefined}>
-          <DialogTitle>Glossar bearbeiten</DialogTitle>
-          <DialogBody>Inhalt</DialogBody>
-        </DialogContent>
-      </Dialog>,
-    );
-    // jsdom cannot evaluate :has(); the computed layout is asserted in the
-    // Chromium story tests (LongScrollingBody, LongTitle).
-    expect(screen.getByRole("dialog")).toHaveClass(
-      "grid",
-      "has-[[data-slot=dialog-body]]:flex",
-      "has-[[data-slot=dialog-body]]:flex-col",
-    );
+    expect(screen.getByTestId("end")).toHaveAttribute("data-layout", "end");
+    expect(screen.getByTestId("fill")).toHaveAttribute("data-layout", "fill");
+    expect(screen.getByTestId("fill")).toHaveClass("sm:grid-cols-2");
+    expect(screen.getByText("Status")).toHaveAttribute("data-slot", "dialog-eyebrow");
   });
 });
 
-describe("DialogHeader", () => {
-  it("leaves room for the close button inside DialogContent", () => {
-    render(
-      <Dialog open>
-        <DialogContent aria-describedby={undefined}>
-          <DialogHeader data-testid="header">
-            <DialogTitle>Ein sehr langer Titel, der bis an den Schließen-Knopf reicht</DialogTitle>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>,
-    );
-    expect(screen.getByTestId("header")).toHaveClass("px-8", "sm:pl-0");
+describe("DialogContent size and scrollable", () => {
+  it("is 32rem wide and does not scroll by default, as before", () => {
+    renderSized({});
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveClass("max-w-lg");
+    expect(dialog).not.toHaveClass("overflow-y-auto");
   });
 
-  it("adds no padding outside DialogContent, where no close button is rendered", () => {
-    render(<DialogHeader data-testid="header">Titel</DialogHeader>);
-    expect(screen.getByTestId("header")).not.toHaveClass("px-8");
+  it("names its width with size", () => {
+    const { unmount } = renderSized({ size: "lg" });
+    expect(screen.getByRole("dialog")).toHaveClass("max-w-xl");
+    expect(screen.getByRole("dialog")).not.toHaveClass("max-w-lg");
+    unmount();
+    renderSized({ size: "xl" });
+    expect(screen.getByRole("dialog")).toHaveClass("max-w-2xl");
+  });
+
+  it("scrolls inside the viewport and keeps one shrinkable column when scrollable", () => {
+    renderSized({ scrollable: true });
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveClass("max-h-9/10", "overflow-y-auto", "grid-cols-[minmax(0,1fr)]");
+  });
+
+  it("lets a call site's className win over the size, as the other props do", () => {
+    renderSized({ size: "lg", className: "sm:max-w-3xl" });
+    expect(screen.getByRole("dialog")).toHaveClass("sm:max-w-3xl");
   });
 });

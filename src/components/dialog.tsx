@@ -1,25 +1,32 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { type VariantProps } from "class-variance-authority";
+import { keepOpenOnToast } from "../lib/toast-outside";
 import { cn } from "../lib/utils";
-import { dialogContentVariants } from "./dialog-variants";
+import { buttonVariants } from "./button-variants";
+import { dialogContentVariants, dialogFooterVariants } from "./dialog-variants";
+import type { VariantProps } from "class-variance-authority";
 
 /**
  * Accessible modal dialog built on Radix. Provides focus trap, Escape-to-close,
  * scroll lock, and correct ARIA roles out of the box — the plan's a11y bar for
  * dialogs. Colors reference semantic tokens only.
+ *
+ * The one look: a 24px inset on every side, the box radius (16px), a 17px
+ * semibold title whose line sits on the centre of the close button — a 36px
+ * ghost icon button in the top-right corner, the same control as every other
+ * icon button. Actions go in `DialogFooter`.
+ *
+ * Optional parts: `DialogEyebrow` puts a status badge on the close button's
+ * line, top left; `DialogFooter layout="fill"` gives a dialog's two actions
+ * equal halves. The box is its own stacking context (`isolate`), so a
+ * decorative layer inside it (`absolute inset-0 -z-10`, e.g. a colour glow)
+ * stays behind the content and inside the box.
  */
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogPortal = DialogPrimitive.Portal;
 const DialogClose = DialogPrimitive.Close;
-
-/**
- * True inside a `DialogContent`, which always renders its close button in the
- * top-right corner — `DialogHeader` reads it to keep its text clear of it.
- */
-const DialogCloseButtonContext = React.createContext(false);
 
 const DialogOverlay = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Overlay>,
@@ -34,51 +41,81 @@ const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 export interface DialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
+    VariantProps<typeof dialogContentVariants> {
   /** Accessible name of the built-in close ("X") button. Default "Schließen". */
   closeLabel?: string;
-  /** Max width: `sm` 384px · `default` 512px · `lg` 672px · `xl` 768px. */
-  size?: VariantProps<typeof dialogContentVariants>["size"];
+  /**
+   * Render the built-in close ("X") button. Default `true`. `false` only for
+   * a dialog that is one field and its results — a command palette — where
+   * Escape and a click outside are the way out and a button would sit on the
+   * field. A dialog with content to read keeps its button.
+   */
+  showClose?: boolean;
 }
 
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, size, closeLabel = "Schließen", ...props }, ref) => (
+>(({ className, children, closeLabel = "Schließen", showClose = true, size, scrollable, onInteractOutside, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
-      className={cn(dialogContentVariants({ size }), className)}
+      onInteractOutside={keepOpenOnToast(onInteractOutside)}
+      className={cn(
+        "fixed left-1/2 top-1/2 z-50 isolate grid w-full -translate-x-1/2 -translate-y-1/2 gap-4",
+        dialogContentVariants({ size, scrollable }),
+        "rounded-[var(--ui-radius-box)] border border-outline-variant bg-surface-container-lowest p-6 text-on-surface shadow-modal",
+        "focus:outline-none",
+        // The close button's geometry as custom properties, so content can
+        // align with it: `--dialog-close-inset` (its distance from the top and
+        // right edge) and `--dialog-close-size`. A toolbar ends its last
+        // control at `pr-[var(--dialog-close-inset)]` — the close button's
+        // right edge — and a header row keeps `--dialog-close-reserve` (inset
+        // + size) clear for it. Changing the button changes them with it.
+        "[--dialog-close-inset:18px] [--dialog-close-size:2.25rem] [--dialog-close-reserve:calc(var(--dialog-close-inset)_+_var(--dialog-close-size))]",
+        className,
+      )}
       {...props}
     >
-      <DialogCloseButtonContext.Provider value={true}>
-        {children}
-      </DialogCloseButtonContext.Provider>
-      <DialogPrimitive.Close
-        className="absolute right-4 top-4 rounded-md p-1 text-on-surface-variant opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:pointer-events-none"
+      {children}
+      {/* 36px, its centre 36px from the top — on the title's line (24px inset + half its 24px line). */}
+      {showClose && <DialogPrimitive.Close
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "icon" }),
+          "absolute top-[var(--dialog-close-inset)] right-[var(--dialog-close-inset)] size-[var(--dialog-close-size)] p-0 text-on-surface-variant active:scale-100 [&_svg]:size-5",
+        )}
         aria-label={closeLabel}
       >
-        <X className="h-5 w-5" />
-      </DialogPrimitive.Close>
+        <X aria-hidden="true" />
+      </DialogPrimitive.Close>}
     </DialogPrimitive.Content>
   </DialogPortal>
 ));
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
-/**
- * Title and description. Inside `DialogContent` it keeps its text clear of the
- * close button (right padding; symmetric while the text is centred on narrow
- * screens), so a long title wraps instead of running under the "X".
- */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  const besideCloseButton = React.useContext(DialogCloseButtonContext);
   return (
     <div
-      data-slot="dialog-header"
+      className={cn("flex flex-col gap-1.5 text-center sm:text-left", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A label on the close button's line, top left — a status `Badge` naming what
+ * the dialog is about ("Einladung", "Link zurückgezogen"). Goes first in the
+ * content; it keeps the close button's corner clear, and its line is the
+ * button's (24px, centred on it), so badge and close sit on one axis.
+ */
+function DialogEyebrow({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-eyebrow"
       className={cn(
-        "flex flex-col gap-1.5 text-center sm:text-left",
-        besideCloseButton && "px-8 sm:pl-0",
+        "flex min-h-6 items-center gap-2 pr-[calc(var(--dialog-close-reserve)_-_1.5rem)]",
         className,
       )}
       {...props}
@@ -86,36 +123,22 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/**
- * The part of a long dialog that scrolls on its own, between `DialogHeader`
- * and `DialogFooter`, which stay in view. It reaches out to the dialog's edges
- * (`-mx-6`, padded back in) so the scrollbar sits at the edge and focus rings
- * inside are not clipped — this assumes the default `p-6` of `DialogContent`.
- * If it holds no focusable element, give it `tabIndex={0}` and an
- * `aria-label` so keyboard users can scroll it.
- */
-const DialogBody = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="dialog-body"
-      className={cn(
-        "-mx-6 -my-1 min-h-0 overflow-y-auto px-6 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
-        className,
-      )}
-      {...props}
-    />
-  ),
-);
-DialogBody.displayName = "DialogBody";
+export interface DialogFooterProps
+  extends React.ComponentProps<"div">,
+    VariantProps<typeof dialogFooterVariants> {}
 
-function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * The dialog's actions. `layout="end"` (default): right-aligned, at their own
+ * width. `layout="fill"`: two actions as equal halves of the row, the primary
+ * one last (right); a single action takes the right half. On narrow screens
+ * both stack, the primary on top.
+ */
+function DialogFooter({ className, layout = "end", ...props }: DialogFooterProps) {
   return (
     <div
-      className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className,
-      )}
+      data-slot="dialog-footer"
+      data-layout={layout}
+      className={cn(dialogFooterVariants({ layout }), className)}
       {...props}
     />
   );
@@ -128,7 +151,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "m-0 font-headline-md text-headline-md font-semibold text-on-surface",
+      "m-0 pr-10 text-[17px] leading-6 font-semibold text-on-surface",
       className,
     )}
     {...props}
@@ -156,7 +179,7 @@ export {
   DialogClose,
   DialogContent,
   DialogHeader,
-  DialogBody,
+  DialogEyebrow,
   DialogFooter,
   DialogTitle,
   DialogDescription,

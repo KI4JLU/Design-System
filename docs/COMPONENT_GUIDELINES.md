@@ -40,7 +40,8 @@ governance.
 | Success / online | `bg-success` / `text-success`; soft badge: `bg-success-container text-on-success-container` |
 | Info / pending | `text-info` / `bg-info-container text-on-info-container` |
 | Warning | `text-warning` / `bg-warning-container text-on-warning-container` |
-| Error / destructive | `text-error`; button: `<Button variant="destructive">` |
+| Caution (ended, revoked, expired) | `text-caution` / `bg-caution-container text-on-caution-container` |
+| Error / destructive | `text-error`; button: a destructive variant — every delete/remove action uses one ([Delete and remove actions](#delete-and-remove-actions)) |
 | Brand wordmark (use `<Logo>`) | `text-brand-wordmark` (prefix) + `bg-brand text-on-brand` (badge); badge is theme-invariant |
 | Elevation | `shadow-card`, `hover:shadow-card-hover`, `shadow-overlay` |
 
@@ -55,6 +56,77 @@ into `src/components/`). What it emits is **shadcn's** vocabulary, not ours —
 generated files are normalised before merge. This section is the canonical
 reference for that normalisation; DESIGN_SYSTEM.md §4/§6 point here rather than
 restating it.
+
+### Premade components first — a standing rule
+
+**If a premade component exists in a shadcn registry (shadcn/ui, AI Elements
+at `elements.ai-sdk.dev`, ReUI at `reui.io`, or another free registry), the DS takes it as
+published. It does not write its own.** This holds whether or not a card
+mentions it. A component is built from scratch only when no registry has one,
+and the card says so.
+
+1. **Import, don't port.** Install with `npx shadcn@latest add <name or registry
+   URL>`. For AI Elements that URL is
+   `https://elements.ai-sdk.dev/api/registry/<name>.json`, the current source
+   (the older `registry.ai-sdk.dev/<name>.json` serves a stale revision).
+   `components.json` registers it as `@ai-elements`, so `npx shadcn@latest add
+   @ai-elements/<name>` installs from the same URL, and the shadcn MCP can
+   search it. The `ai-elements` CLI does the same, but it is announced as deprecated, and
+   `npx ai-elements` without `add <name>` installs **every** component. ReUI is
+   registered as `@reui`, pinned to its Radix build (`/r/styles/radix-vega/`):
+   ReUI has no `new-york` style and redirects it to `base-nova`, its Base UI
+   build. Its Pro blocks need a licence and return 401. Copying the registry JSON and
+   rewriting the code by hand is not an import. If the CLI fails, report it as a
+   blocker. Don't work around it. Neither CLI may overwrite an existing DS file
+   (`badge.tsx`, `shimmer.tsx`, …); revert any it touched.
+2. **Change only what this checklist requires.** The allowed changes are the
+   [post-generation checklist](#post-generation-checklist) steps (JLU tokens,
+   the reverted `tokens.css` injection, the `@radix-ui/react-*` import, the
+   sibling `*-variants.ts`, stories and tests), plus:
+   - pointing a registry dependency at the **existing DS primitive** of the
+     same name (Shimmer, Badge, CodeBlock, …) instead of a second copy;
+   - dropping a heavy runtime the DS deliberately does not ship (`motion`,
+     `streamdown`), with the smallest change that keeps the component working;
+   - default labels translated to German, as a change to the string literals
+     only (the logic that picks them stays upstream's);
+   - a change a gate forces (e.g. moving a hook into a `*-context.ts` file for
+     `react-refresh`), named in the PR.
+3. **Everything else stays upstream.** That covers the component structure,
+   behaviour, prop names and types, which elements are rendered, `asChild`, and
+   function vs `forwardRef`. A bug or a11y defect in upstream is not fixed
+   inside the import. It gets its own commit after the import,
+   so the fix is visible against the original.
+4. **Prove fidelity.** The PR lists the registry URL of every imported item.
+   Diff each file against the registry source; every remaining hunk must map to
+   an allowed change from step 2. The review checks this diff, not only the
+   behaviour.
+
+### Hand-built components follow the registry contract
+
+When no registry has the component and the DS builds it itself, it is built
+**on the API a registry component of that kind has** — so it reads like the
+rest of the library, and a registry component can replace it later without
+rewriting its consumers. Before writing one, read the closest registry
+relatives (shadcn/ui, ReUI, Dice UI, …) and take their contract:
+
+- **Compound parts, named after the registry family** — `Sortable` ·
+  `SortableGroup` · `SortableItem` · `SortableItemHandle` · `SortableOverlay`,
+  not one component with render props.
+- **State through `value`** (plus `defaultValue` where uncontrolled makes
+  sense) and `onValueChange` / `onValueCommit(value, meta)`; items identified
+  by `getItemValue`, parts by a `value` prop.
+- **`asChild`** (Radix `Slot`) to render onto the consumer's own element
+  instead of a wrapper. A part rendered `asChild` leaves the child's own
+  `data-slot` alone.
+- **`data-slot`** on every part and **state as data attributes**
+  (`data-dragging`, `data-drop-target`, `data-state`), styled with
+  `data-[…]:` utilities — no state class names, no injected `className`.
+- `forwardRef`, `className` merged with `cn`, remaining props spread onto the
+  element; variant maps in a sibling `*-variants.ts`.
+- The file's header comment names the registry components whose contract it
+  follows, and why none of them could be imported.
+
+[`sortable.tsx`](../src/components/sortable.tsx) is the reference.
 
 ### shadcn → JLU token mapping
 
@@ -173,23 +245,76 @@ Run these in order on every file `shadcn add` produced, before the PR:
 
 ```tsx
 import { Button } from "@ki4jlu/design-system";
+import { Menu } from "lucide-react";
 
 <Button onClick={save}>Speichern</Button>                 // primary
 <Button variant="secondary">Abbrechen</Button>
 <Button variant="outline" size="sm">Filter</Button>
-<Button variant="ghost" size="icon" aria-label="Menü"><Icon name="menu" /></Button>
-<Button variant="destructive">Löschen</Button>
+<Button variant="ghost" size="icon" aria-label="Menü"><Menu size={20} /></Button>  // icons: Foundations/Icons
+// Delete in a footer / toolbar:
+<Button variant="ghost-destructive">Löschen</Button>
 
 // Render a router Link with button styling:
 <Button asChild variant="outline">
   <Link to="/widgets/1">Öffnen</Link>
 </Button>
 ```
-- Variants: `default` (primary) · `secondary` · `outline` · `ghost` · `destructive` · `link`.
-- Sizes: `default` · `sm` · `lg` · `icon` · `icon-sm` (square 32px, compact tile headers).
+- Variants: `default` (primary) · `secondary` · `outline` · `ghost` · `primary-outline` ·
+  `destructive` · `destructive-outline` · `ghost-destructive` · `link`.
+- Sizes: `default` · `sm` · `lg` · `field` (matches a framed field in the same row) · `icon` · `icon-sm` (square 32px, compact tile headers).
 - Icon-only buttons **must** have an `aria-label`.
 - To style variants elsewhere, import `buttonVariants` from
   `@ki4jlu/design-system-variants` (not from `button.tsx`).
+
+### Delete and remove actions
+
+**Every action that deletes or removes something uses a destructive variant.**
+Never a neutral `ghost` or `outline` with a trash icon: next to Abbrechen and
+Speichern it does not look dangerous, not even on hover. Which one fits where:
+
+| Where | Variant |
+|-------|---------|
+| Dialog footer, toolbar, selection bar, table or list row (also icon-only) | `ghost-destructive` — red text, error container on hover |
+| A secondary danger standing next to other actions ("Deaktivieren", "Zugriff widerrufen") | `destructive-outline` — red border and text, fills red on hover |
+| The confirm step ("Wirklich löschen?") | `destructive` — filled red |
+
+Menus follow the same rule: `<DropdownMenuItem variant="destructive">`, or
+`destructive: true` on an `ActionMenu` action.
+
+```tsx
+// SettingsDialog footer: delete + status left, Abbrechen + Speichern right.
+// The footer spreads its two children apart, so delete and status share one wrapper.
+footer={(
+  <>
+    <div className="flex items-center gap-3">
+      <Button variant="ghost-destructive" onClick={() => setConfirming(true)}>
+        <Trash2 aria-hidden="true" className="size-4" />
+        Löschen
+      </Button>
+      <span className="text-sm text-on-surface-variant">{status}</span>
+    </div>
+    <div className="flex gap-2">
+      <Button variant="outline" onClick={close}>Abbrechen</Button>
+      <Button onClick={save}>Speichern</Button>
+    </div>
+  </>
+)}
+
+// The confirm step it opens:
+<DialogFooter>
+  <DialogClose asChild><Button variant="outline">Abbrechen</Button></DialogClose>
+  <Button variant="destructive" onClick={remove}>Endgültig löschen</Button>
+</DialogFooter>
+```
+
+The remove `×` on a `PromptInputAttachment` or `TokenInputChip` is a remove
+action too, so it is red at rest. On hover the attachment `×` lays the error
+container under itself (`ghost-destructive`); the chip `×` fills red
+(`error` with `on-error`), because the error chip's own background is the
+error container.
+
+Live: Storybook `Components/Actions/Button → Delete Actions` and
+`Components/Overlays/SettingsDialog → Delete In Footer`.
 
 ## Card
 
@@ -256,6 +381,30 @@ Radix gives focus trap, Escape-to-close, scroll lock, and ARIA roles for free �
 **always** use this instead of a hand-rolled modal. Every dialog needs a
 `DialogTitle` (screen-reader requirement); a close "X" is included automatically.
 
+## Back navigation
+
+A view that has a parent level — a dialog's second view, a sub-page — goes back
+with **`BreadcrumbBack`**, never a bare ← icon button:
+
+```tsx
+<DialogHeader>
+  <BreadcrumbBack trail={["Tetris", "Mitglieder"]} onClick={backToMembers} />
+  <DialogTitle>Mitglieder hinzufügen</DialogTitle>
+</DialogHeader>
+```
+
+- It sits **above the title**, left-aligned with it: "‹ Tetris · Mitglieder",
+  the path to the parent level, as one link back one level.
+- In a dialog, every other exit agrees with it: **"Abbrechen" and a tab's
+  "Fertig" return to the parent view**, they do not close the dialog — only the
+  ✕ does. Otherwise "Abbrechen" duplicates the ✕, and a tab without
+  "Abbrechen" has no way back.
+- The view's actions stay in the `DialogFooter` (see Dialog).
+
+For a page inside a deeper hierarchy, use the full trail (`Breadcrumb` >
+`BreadcrumbList` > `BreadcrumbItem` / `BreadcrumbSeparator`, the current page
+as `BreadcrumbPage`).
+
 ## Tooltip
 
 ```tsx
@@ -281,7 +430,7 @@ see the „DisabledTrigger" story.
 ```tsx
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "@ki4jlu/design-system";
 
-<Table containerClassName="max-h-72">        {/* Höhe = vertikales Scrollen */}
+<Table containerClassName="max-h-72">        {/* height = vertical scrolling */}
   <TableCaption>Zugriffsschlüssel</TableCaption>
   <TableHeader>
     <TableRow>
@@ -313,7 +462,7 @@ one row with `colSpan` across all columns, header kept. `Table` is the table,
 ```tsx
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@ki4jlu/design-system";
 
-<Tabs defaultValue="einzeln">                 {/* oder value + onValueChange */}
+<Tabs defaultValue="einzeln">                 {/* or value + onValueChange */}
   <TabsList aria-label="Freigabe">
     <TabsTrigger value="einzeln">Einzeln</TabsTrigger>
     <TabsTrigger value="link">Einladungslink</TabsTrigger>
@@ -338,34 +487,30 @@ turns the strip and swaps the arrow keys.
 ## Toast
 
 ```tsx
-import { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastAction, ToastClose } from "@ki4jlu/design-system";
+import { Toaster, toast } from "@ki4jlu/design-system";
 
-<ToastProvider>
+<>
   <App />
-  {toasts.map((t) => (                      {/* die Liste gehört der App */}
-    <Toast key={t.id} variant={t.variant} onOpenChange={(o) => !o && remove(t.id)}>
-      <ToastTitle>{t.message}</ToastTitle>
-      <ToastClose />
-    </Toast>
-  ))}
-  <ToastViewport />                          {/* genau einer, App-Wurzel */}
-</ToastProvider>
+  <Toaster />                               {/* exactly one, at the app root */}
+</>
+
+toast.success("Gespeichert");               // anywhere, no provider or hook
+toast.error("Speichern fehlgeschlagen", { description: "Der Dienst antwortet nicht." });
 ```
-Ersetzt handgebaute Meldungsstapel (JustRAGs `ToastContainer.tsx` + `Toast.css`).
-**Drei Teile müssen stehen** — Provider, *ein* Viewport, ein `Toast` je Meldung;
-ohne gemounteten Viewport rendert ein `Toast` still gar nichts. `variant`
-(`neutral` · `success` · `error` · `warning` · `info`) steuert Akzentkante, Icon,
-Standarddauer **und** Dringlichkeit der Screenreader-Ansage (`error` assertiv,
-sonst höflich; `type` übersteuert). Der Toast **stiehlt keinen Fokus**; der Timer
-pausiert bei Hover und bei Fokus (F8 springt in den Viewport) — das ist die
-Antwort auf WCAG 2.2.1, zusammen mit `ToastClose` und `duration={Infinity}`.
-`duration={0}` schaltet Auto-Dismiss **nicht** ab (Radix behandelt `0` als „nicht
-gesetzt"). Ein Toast mit `ToastAction` bekommt immer `duration={Infinity}` — eine
-Aktion, die sich nach vier Sekunden wegräumt, ist unbenutzbar; `altText` an der
-Aktion ist Pflicht und ersetzt die Beschriftung in der Ansage. Warteschlange,
-Obergrenze und Entdopplung bleiben in der App; das Paket liefert keinen
-`toast()`-Singleton. Nichts Essenzielles nur im Toast — er verschwindet und ist
-danach nicht mehr auffindbar.
+The shadcn `sonner` component, normalised: Sonner owns the queue, the timers,
+the pile and the motion. **Mount one `Toaster`**; without it `toast()` shows
+nothing. `toast` · `toast.success` · `info` · `warning` · `error` pick the
+surface and icon (the `Alert` tones) and stamp the creation time in the title
+row. Pass an `id` to update a toast in place instead of stacking a second one
+(how an app de-duplicates). The toast **doesn't steal focus**; hovering or
+focusing the pile opens it and pauses every timer, and every typed toast but
+`loading` has a close button — that is the answer to WCAG 2.2.1, together with
+`duration: Infinity`. A toast with an `action` gets `duration: Infinity` — an
+action that clears itself away after four seconds is unusable. Announcements
+are polite (Sonner's region), errors too. Nothing essential only in a toast — it
+disappears and can't be found afterwards. A shell card that piles with the
+toasts (`AppShell` `status` at `top-end`) shows its creation time the same way:
+`<AlertTitle time={raisedAt}>`.
 
 ## Layout & Templates
 
@@ -394,11 +539,11 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
 ```
 
 - **Use the templates** (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
-  `FormLayout`, `ChatLayout`, `TableLayout`, `SectionedGridLayout`) for their
+  `WidgetChatLayout`, `TableLayout`, `SectionedGridLayout`) for their
   page category — never rebuild a page skeleton in the app. Missing slot/variant?
   Extend the template in the design system (owner review), don't fork the
   layout.
-- **Three-pane workspaces** (side pane | content | side pane, one area at a
+- **Three-pane screens** (side pane | content | side pane, one area at a
   time on narrow screens) are `AppShellLayout` with a `rightPanel`: pass each
   column's open state and width and the current mobile tab in as controlled
   props — never a breakpoint check or a pane frame of your own. Hiding the
@@ -415,14 +560,16 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
   column: pass `collapsedPreview` on the panel if you want icons in it. Do
   **not** put your own minimise button into `logo` — the column renders its
   own toggle in the header row, on the edge facing the content, with the
-  `aria-expanded`/`aria-controls` wiring already done. Below `lg` the shell
-  shows **one area at a time** plus a `BottomTabBar`, so the four tab props
-  (`mobileTabs`, `activeMobileTab`, `onMobileTabChange`, `mobileTabBarLabel`)
-  are required and the call site still writes no breakpoint check: which tab
-  shows which area is data. There is no drawer and no burger button any more.
-  A second column on the right is `rightPanel` (an `AppShellPanel`, the same
-  shape `AppShell.left`/`.right` take). Do not compose `AppShell` +
-  `SidePanel` by hand to get any of this. Every nav row that should collapse
+  `aria-expanded`/`aria-controls` wiring already done. Below `md` the page
+  stays on screen and the columns open over it — the navigation as a drawer,
+  the right panel as a `BottomSheet`. The props `mobileTabs`,
+  `activeMobileTab` and `onMobileTabChange` name what is open there, and the
+  call site still writes no breakpoint check: which id shows which area is
+  data. There is no tab bar.
+  A second column on the right is `rightPanel` (an `AppShellPanel`). The frame
+  underneath, `AppShell`, is internal since 0.93.0 — there is no other way to
+  this frame than `AppShellLayout`; do not compose `SidePanel`s by hand to get
+  any of this. Every nav row that should collapse
   into the rail needs a `label` on its `NavItem`. (The legacy standalone
   `Sidebar` was removed in KI-846; there is no nav column outside the
   shell any more.)
@@ -443,8 +590,8 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
 - **The page width is a `Container` `size`, never a class at the call site.**
   Three named roles: `page` (1440px, the page maximum — dashboards, wide
   tables, editor views), `content` (1000px — the ordinary page of cards,
-  grids and sections) and `reading` (672px — running text or form fields;
-  `FormLayout` uses it). A new page starts at `content`. `max-w-[1000px]` or
+  grids and sections) and `reading` (672px — running text or form fields).
+  A new page starts at `content`. `max-w-[1000px]` or
   any `max-w-*` on a `Container` is a review FAIL and **lint cannot catch
   it**: `layout-only-classname` only checks `DS_CONTROLS`, which contains no
   composition components (KI-711). If the width you need has no name, add a
@@ -455,8 +602,7 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
   `title` as a real heading, `headingLevel` picks its level (default `1`), and a
   template nested in a page that already has an `<h1>` passes `headingLevel={2}`.
 - Templates carry **no business logic**: routing lives in the injected
-  `NavItem`s, form state in the app (`FormLayout` renders no `<form>` — wrap
-  your own around it), chat state in the widget.
+  `NavItem`s, form state in the app, chat state in the widget.
 - Storybook group `Templates/` documents each template's slots, responsive
   behavior, and do's/don'ts.
 
@@ -496,7 +642,7 @@ fresh WCAG 1.3.1 failure created by using the library as documented.
    contradict each other. Two independent hardcoded levels was the bug.
 4. **A template with no `title` prop contributes no heading, and its text slots
    are not the page heading.** `AppShellLayout.pageLabel` is a chrome location
-   label and stays a `<p>`; `ChatLayout.header` and the shell's side columns
+   label and stays a `<p>`; `WidgetChatLayout.header` and the shell's side columns
    (`rightPanel`) are free-form slots. The page heading belongs to the content template hung
    inside the shell, or to the call site. An `<h1>` in the shell's page-label
    bar would sit next to the one every content template already renders.
@@ -534,12 +680,11 @@ additive everywhere.
 |---|---|---|
 | `PageHeader` | `<h1>` title (+ `<p>` description) | default `1` |
 | `DashboardLayout` | `<h1>` via `PageHeader` | forwarded, default `1` |
-| `FormLayout` | `<h1>` via `PageHeader` | forwarded, default `1` |
 | `TableLayout` | `<h1>` via `PageHeader` | forwarded, default `1` |
 | `SectionedGridLayout` | `<h1>` title (when `title` is set) + one `<h2>` per section | default `1`; sections are `+1` |
 | `AuthLayout` | **no heading** — `title` is styled text in `CardTitle` | **omitted** by default; set it to opt in |
 | `AppShellLayout` | no heading (`pageLabel` is a `<p>`; optional since 0.29.0, and omitted it renders no element at all) | none — no `title` prop |
-| `ChatLayout` | no heading | none — no `title` prop |
+| `WidgetChatLayout` | no heading | none — no `title` prop |
 
 `AuthLayout` is the one template whose default looks like it contradicts part 1
 of the rule, and the reason is a real call site rather than a preference: a
@@ -587,9 +732,9 @@ component means adding the utility in the same commit.
   [`ThemeProvider`](../src/theme/ThemeContext.tsx) and a no-flash script in
   `index.html`. Users switch it in the settings window (next point); the
   standalone `ThemeToggle` was removed in KI-846.
-- Contrast, accent colour and Style sit beside it on `<html data-contrast
-  data-accent data-ui-shape>`, held by `AppearanceProvider`. A settings window
-  offers all four with [`AppearanceSettings`](../src/components/appearance-settings.tsx)
+- Contrast and accent colour sit beside it on `<html data-contrast
+  data-accent>`, held by `AppearanceProvider` (there is one Style; the
+  rounded / pill switch is gone). A settings window offers all three with [`AppearanceSettings`](../src/components/appearance-settings.tsx)
   inside a `SettingsDialog` section — never rebuild those rows in the app.
 - Because tokens carry the theme, **components need no theme awareness** — style
   with tokens and both themes work. Verify new screens in **both** themes.

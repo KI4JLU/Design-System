@@ -9,6 +9,11 @@ import dts from "vite-plugin-dts";
  * cva/clsx/tailwind-merge, lucide) stay external — consumers install them via
  * the package's dependencies/peerDependencies. Tailwind classes ship as plain
  * strings; consumers compile them with their own Tailwind 4 setup (see README).
+ *
+ * pdfjs-dist is external too (a peer dependency): library mode inlines every
+ * `?url` asset as a data: URL, and pdf.js turns a data: worker into a blob:
+ * worker, both of which a strict script-src CSP blocks. The consuming app sets
+ * `GlobalWorkerOptions.workerSrc` from its own build instead (see README).
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +28,7 @@ export default defineConfig({
   },
   plugins: [react(), tailwindcss(), dts({
     include: ["src"],
-    exclude: ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+    exclude: ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx", "src/test", "src/vendor/test"]
   })],
   build: {
     lib: {
@@ -32,18 +37,37 @@ export default defineConfig({
       fileName: "index"
     },
     rollupOptions: {
-      external: [/^react($|\/)/, /^react-dom($|\/)/, /^@radix-ui\//, /^radix-ui($|\/)/, "class-variance-authority", "clsx", "tailwind-merge", /^lucide-react($|\/)/]
+      external: [/^react($|\/)/, /^react-dom($|\/)/, /^@radix-ui\//, /^radix-ui($|\/)/, "class-variance-authority", "clsx", "tailwind-merge", /^lucide-react($|\/)/, /^@shadcn\/react($|\/)/, /^@tiptap\//, /^pdfjs-dist($|\/)/, /^@base-ui\//]
     }
   },
   test: {
     projects: [{
       extends: true,
       test: {
+        name: 'unit',
         // globals: needed for @testing-library/react's automatic DOM cleanup
         globals: true,
         environment: "jsdom",
         setupFiles: ["./src/test/setup.ts"],
-        include: ["src/**/*.test.{ts,tsx}"]
+        include: ["src/**/*.test.{ts,tsx}"],
+        // The vendored Base UI tests run in their own project with Base UI's setup.
+        exclude: ["src/vendor/**", "**/node_modules/**"]
+      }
+    }, {
+      extends: true,
+      // Base UI's own Tree/TreeGrid tests for the copy in src/vendor (see its README).
+      resolve: {
+        alias: { "#test-utils": path.resolve(dirname, "./src/vendor/test/index.ts") }
+      },
+      define: { "process.env.NODE_ENV": JSON.stringify("test") },
+      test: {
+        name: 'vendor',
+        globals: true,
+        environment: "jsdom",
+        environmentOptions: { jsdom: { pretendToBeVisual: true, url: "http://localhost" } },
+        sequence: { hooks: "list" },
+        setupFiles: ["./src/vendor/test/setupVitest.ts"],
+        include: ["src/vendor/**/*.test.{ts,tsx}"]
       }
     }, {
       extends: true,
@@ -60,6 +84,8 @@ export default defineConfig({
       },
       test: {
         name: 'storybook',
+        // Parks the real pointer before every story — see the file.
+        setupFiles: ['./src/test/storybook-setup.ts'],
         browser: {
           enabled: true,
           headless: true,
@@ -74,6 +100,15 @@ export default defineConfig({
           // sees. 1280x800 is a desktop window; a story that wants the narrow
           // arrangement says so per story.
           viewport: { width: 1280, height: 800 },
+          commands: {
+            // Moves Playwright's real mouse off the page. A story that hovers
+            // with the real pointer (`realHover`) leaves it where it was, and
+            // the next story — in another file, at the same spot — would
+            // start under a pointer it never moved: `:hover` styles at rest.
+            parkPointer: async ({ page }) => {
+              await page.mouse.move(-1, -1);
+            },
+          },
           instances: [{
             browser: 'chromium'
           }]

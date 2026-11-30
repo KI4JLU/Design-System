@@ -1,20 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import * as React from "react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { SidebarCard, SidebarSelectionBar } from "./sidebar-card";
+import { SidebarCard, SidebarCardList, SidebarSelectionBar } from "./sidebar-card";
 import { SidebarRailItem } from "./sidebar-rail";
 import { SidebarAction } from "./sidebar-action";
-import { UiShapeProvider } from "./ui-shape-provider";
-import { useUiShape } from "./ui-shape-context";
-
 beforeEach(() => {
   window.localStorage.clear();
-  delete document.documentElement.dataset.uiShape;
 });
 
 const card = (props: Partial<React.ComponentProps<typeof SidebarCard>> = {}) => (
   <ul>
-    <SidebarCard title="Budget" onOpen={props.onOpen ?? (() => {})} {...props} />
+    <SidebarCard title="Budget" onOpen={"onOpen" in props ? props.onOpen : () => {}} {...props} />
   </ul>
 );
 
@@ -59,56 +56,219 @@ describe("SidebarCard", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it("takes its shape from the app-wide Style unless told otherwise", () => {
-    window.localStorage.setItem("ui-shape", "pill");
-    render(
-      <UiShapeProvider>
-        {card()}
-        <ul><SidebarCard title="Fix" shape="rounded" onOpen={() => {}} /></ul>
-      </UiShapeProvider>,
-    );
-    const [fromContext, fixed] = screen.getAllByRole("listitem");
-    expect(fromContext).toHaveAttribute("data-shape", "pill");
-    expect(fixed).toHaveAttribute("data-shape", "rounded");
+  // Oracle: the prop's contract — dimmed content, controls at full strength,
+  // behaviour unchanged. `opacity-50` is the muted SidebarRailItem's class,
+  // asserted by name so the two cannot drift apart unnoticed.
+  it("muted dims tile, title and meta, but not the checkbox or menu, and still opens", async () => {
+    const onOpen = vi.fn();
+    const { container } = render(card({
+      onOpen, muted: true, meta: <span>Ausgeschlossen</span>,
+      selectable: true, selectLabel: "Auswählen", actions: [{ label: "Umbenennen", onSelect: () => {} }], actionsLabel: "Aktionen für",
+    }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    expect(li).toHaveAttribute("data-muted");
+    expect(li).not.toHaveClass("opacity-50");
+    expect(screen.getByRole("button", { name: "Budget" }).closest(".opacity-50")).not.toBeNull();
+    expect(screen.getByText("Ausgeschlossen").closest(".opacity-50")).not.toBeNull();
+    expect(li.querySelector("[aria-hidden=true]")).toHaveClass("opacity-50");
+    expect(screen.getByRole("checkbox", { name: "Auswählen Budget" }).closest(".opacity-50")).toBeNull();
+    expect(screen.getByRole("button", { name: "Aktionen für Budget" }).closest(".opacity-50")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Budget" }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  // Oracle: the variant classes by name — the colours themselves are checked
+  // in the DeleteSelection story, where tokens resolve.
+  it("selectionTone destructive marks a ticked card and its checkbox in the error colour", () => {
+    const { container } = render(card({
+      selectable: true, selectionMode: true, selected: true, onSelectedChange: () => {},
+      selectionTone: "destructive", selectLabel: "Auswählen",
+    }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    expect(li).toHaveClass("bg-error/10");
+    expect(li).not.toHaveClass("bg-primary/10");
+    expect(screen.getByRole("checkbox", { name: "Auswählen Budget" }).className).toContain("data-[state=checked]:bg-error");
+  });
+
+  it("selectionTone destructive leaves an unticked card and the default tone as before", () => {
+    const { container, rerender } = render(card({
+      selectable: true, selectionMode: true, selected: false, onSelectedChange: () => {}, selectionTone: "destructive",
+    }));
+    expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveClass("bg-error/10");
+    // Outside selection mode the tone does nothing — neither card nor checkbox.
+    rerender(card({ selectable: true, selected: true, onSelectedChange: () => {}, selectionTone: "destructive" }));
+    expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveClass("bg-error/10");
+    expect(screen.getByRole("checkbox").className).not.toContain("bg-error");
+    rerender(card({ selectable: true, selectionMode: true, selected: true, onSelectedChange: () => {} }));
+    expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-primary/10");
+    expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveClass("bg-error/10");
+  });
+
+  // Oracle: the documented error signals — tint class by name, the native
+  // tooltip, the accessible description — and a selection tint winning.
+  it("error tints the row and carries the message as its description", () => {
+    const { container, rerender } = render(card({ error: "Zeitüberschreitung" }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    expect(li).toHaveAttribute("data-error");
+    expect(li).toHaveClass("bg-error/10");
+    expect(screen.getByText("Zeitüberschreitung")).toHaveClass("sr-only");
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Zeitüberschreitung");
+    rerender(card({ error: "Zeitüberschreitung", selectable: true, selectionMode: true, selected: true, onSelectedChange: () => {} }));
+    expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-primary/10");
+  });
+
+  // Oracle: the documented busy signals — aria-busy, the spinner in place of
+  // the type badge, the text as description — and error winning over busy.
+  it("busy swaps the tile for a spinner and describes the row", () => {
+    const { container, rerender } = render(card({ iconText: "PDF", busy: "3/4 Embeddings" }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    expect(li).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText("PDF")).toBeNull();
+    expect(li.querySelector(".animate-spin")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("3/4 Embeddings");
+    // A status change keeps the row mounted: focus on the title survives.
+    const titleButton = screen.getByRole("button", { name: "Budget" });
+    titleButton.focus();
+    rerender(card({ iconText: "PDF" }));
+    expect(screen.getByRole("button", { name: "Budget" })).toBe(titleButton);
+    expect(titleButton).toHaveFocus();
+    rerender(card({ iconText: "PDF", busy: "3/4 Embeddings", error: "Fehler" }));
+    expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveAttribute("aria-busy");
+    expect(screen.getByText("PDF")).toBeInTheDocument();
+  });
+
+  it("without muted carries no data-muted and no dimming", () => {
+    const { container } = render(card());
+    expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveAttribute("data-muted");
+    expect(container.querySelector(".opacity-50")).toBeNull();
+  });
+
+  it("with onOpen, the title is a focusable button", async () => {
+    render(card());
+    const title = screen.getByRole("button", { name: "Budget" });
+    await userEvent.tab();
+    expect(title).toHaveFocus();
+    expect(screen.getByRole("listitem")).not.toHaveAttribute("data-static");
+    expect(screen.getByRole("listitem")).toHaveClass("cursor-pointer", "hover:bg-hover");
+  });
+
+  it("without onOpen, the title is plain text: no button, not focusable, no click affordance", async () => {
+    const onSelect = vi.fn();
+    const onSelectedChange = vi.fn();
+    const onClick = vi.fn();
+    render(card({
+      onOpen: undefined,
+      onClick,
+      titleTestId: "title",
+      selectable: true,
+      selectLabel: "Auswählen",
+      onSelectedChange,
+      actionsLabel: "Aktionen für",
+      actions: [{ label: "Umbenennen", onSelect }],
+    }));
+
+    expect(screen.queryByRole("button", { name: "Budget" })).not.toBeInTheDocument();
+    const title = screen.getByTestId("title");
+    expect(title.tagName).toBe("SPAN");
+    expect(title).toHaveTextContent("Budget");
+    // No native tooltip: a row shows its full name in the app's own preview or tooltip.
+    expect(title).not.toHaveAttribute("title");
+    expect(title).not.toHaveAttribute("tabindex");
+
+    const item = screen.getByRole("listitem");
+    expect(item).toHaveAttribute("data-static", "");
+    expect(item).toHaveClass("cursor-default");
+    expect(item).not.toHaveClass("cursor-pointer", "hover:bg-hover");
+
+    // A click on the card reaches the consumer's onClick and nothing else.
+    await userEvent.click(item);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onSelectedChange).not.toHaveBeenCalled();
+
+    // Tab skips the title and lands on the card's own controls.
+    await userEvent.tab();
+    expect(screen.getByRole("checkbox", { name: "Auswählen Budget" })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Aktionen für Budget" })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Auswählen Budget" }));
+    expect(onSelectedChange).toHaveBeenCalledWith(true);
+    await userEvent.click(screen.getByRole("button", { name: "Aktionen für Budget" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Umbenennen" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("without onOpen, selection mode still toggles on a card click", async () => {
+    const onSelectedChange = vi.fn();
+    render(card({ onOpen: undefined, selectable: true, selectionMode: true, onSelectedChange }));
+    expect(screen.queryByRole("button", { name: "Budget" })).not.toBeInTheDocument();
+    expect(screen.getByRole("listitem")).toHaveClass("cursor-pointer");
+    await userEvent.click(screen.getByText("Budget"));
+    expect(onSelectedChange).toHaveBeenCalledWith(true);
+  });
+
+  it("without onOpen or a checkbox, a toggling card keeps the title button as its keyboard path", async () => {
+    const onSelectedChange = vi.fn();
+    render(card({ onOpen: undefined, selectionMode: true, onSelectedChange }));
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    const title = screen.getByRole("button", { name: "Budget" });
+    title.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onSelectedChange).toHaveBeenCalledWith(true);
   });
 });
 
-/**
- * The provider on its own, without a switch component. `UiShapeToggle` was
- * the switch until it was removed (KI-846); the user-facing control is now
- * `AppearanceSettings`' Style row (covered in `appearance-settings.test.tsx`).
- * This probe is the smallest consumer of the context: it prints the shape and
- * requests `pill`.
- *
- * Oracles: the `<html data-ui-shape>` attribute and the `ui-shape`
- * localStorage key, both documented outputs of the provider that the probe
- * never writes itself.
- */
-function ShapeProbe() {
-  const { shape, setShape } = useUiShape();
-  return (
-    <button type="button" onClick={() => setShape("pill")}>
-      {shape}
-    </button>
-  );
-}
+// Oracle: the prop's contract — the indicator is the row's trailing mark at
+// rest and the ⋯ trigger stands on it; an extra or a checkbox holds that
+// column instead. Geometry is measured in the story (Chromium), not here.
+describe("SidebarCard indicator", () => {
+  const mark = <span role="img" aria-label="Geteiltes Wissen">g</span>;
+  const slot = () => document.querySelector('[data-slot="sidebar-card-indicator"]');
+  const actions = [{ label: "Umbenennen", onSelect: () => {} }];
 
-describe("UiShapeProvider", () => {
-  it("defaults to rounded, mirrors to <html>, and remembers the switch", async () => {
-    const { unmount } = render(<UiShapeProvider><ShapeProbe /></UiShapeProvider>);
-    expect(document.documentElement.dataset.uiShape).toBe("rounded");
-    expect(screen.getByRole("button")).toHaveTextContent("rounded");
+  it("shows the mark in the trailing column, and the menu trigger stands over it", () => {
+    render(card({ indicator: mark, actions, actionsLabel: "Aktionen für" }));
+    expect(slot()).toContainElement(screen.getByRole("img", { name: "Geteiltes Wissen" }));
+    // Same 32px box as every trailing control, last in the row.
+    expect(slot()).toHaveClass("size-8");
+    expect(screen.getByRole("listitem").lastElementChild).toBe(slot());
+    // The trigger is out of the flow, on the row's end inset — where the mark is.
+    expect(screen.getByRole("button", { name: "Aktionen für Budget" })).toHaveClass("absolute", "right-1");
+    expect(screen.getByRole("listitem")).toHaveClass("relative");
+    // And the mark gives way while the trigger shows.
+    expect(slot()?.className).toContain("group-hover/sidebar-card:opacity-0");
+    expect(slot()?.className).toContain("group-focus-within/sidebar-card:opacity-0");
+    // …and never takes the trigger's clicks while it is under it.
+    expect(slot()?.className).toContain("pointer-events-none");
+  });
 
-    await userEvent.click(screen.getByRole("button"));
-    expect(document.documentElement.dataset.uiShape).toBe("pill");
-    expect(window.localStorage.getItem("ui-shape")).toBe("pill");
-    unmount();
+  it("keeps the title clear of the mark: no fade, the column is reserved", () => {
+    render(card({ indicator: mark, actions, actionsLabel: "Aktionen für" }));
+    expect(screen.getByRole("button", { name: "Budget" }).className).not.toContain("mask-image");
+    expect(screen.getByRole("listitem")).not.toHaveAttribute("data-menu");
+  });
 
-    // A fresh mount reads the stored choice back.
-    delete document.documentElement.dataset.uiShape;
-    render(<UiShapeProvider><ShapeProbe /></UiShapeProvider>);
-    expect(screen.getByRole("button")).toHaveTextContent("pill");
-    expect(document.documentElement.dataset.uiShape).toBe("pill");
+  it("stays visible on a row without a menu", () => {
+    render(card({ indicator: mark }));
+    expect(slot()).not.toBeNull();
+    expect(slot()?.className).not.toContain("opacity-0");
+  });
+
+  it.each([
+    ["an extra", { extra: <button type="button">Erneut</button> }],
+    ["a checkbox", { selectable: true, onSelectedChange: () => {}, selectLabel: "Auswählen" }],
+    ["selection mode", { selectionMode: true, selectable: true, onSelectedChange: () => {} }],
+  ])("leaves the trailing column to %s", (_name, props) => {
+    render(card({ indicator: mark, actions, actionsLabel: "Aktionen für", ...props }));
+    expect(slot()).toBeNull();
+  });
+
+  it("opens the menu from the trigger over the mark", async () => {
+    const onSelect = vi.fn();
+    render(card({ indicator: mark, actionsLabel: "Aktionen für", actions: [{ label: "Umbenennen", onSelect }] }));
+    await userEvent.click(screen.getByRole("button", { name: "Aktionen für Budget" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Umbenennen" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -118,6 +278,46 @@ describe("SidebarRailItem / SidebarSelectionBar", () => {
     expect(screen.getByRole("button", { name: "a.pdf" })).toHaveAttribute("aria-current", "true");
     expect(screen.getByRole("button", { name: "a.pdf" })).toHaveTextContent("PDF");
     expect(screen.getByRole("button", { name: "b" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("is a focusable button by default", async () => {
+    const onClick = vi.fn();
+    render(<SidebarRailItem aria-label="a.pdf" iconText="PDF" onClick={onClick} />);
+    const item = screen.getByRole("button", { name: "a.pdf" });
+    await userEvent.tab();
+    expect(item).toHaveFocus();
+    await userEvent.click(item);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("interactive={false} is a named, unfocusable image with no button affordance", async () => {
+    render(
+      <>
+        <SidebarRailItem aria-label="a.pdf" iconText="PDF" interactive={false} muted active aria-pressed type="button" />
+        <button type="button">danach</button>
+      </>,
+    );
+    expect(screen.queryByRole("button", { name: "a.pdf" })).not.toBeInTheDocument();
+    const item = screen.getByRole("img", { name: "a.pdf" });
+    expect(item.tagName).toBe("SPAN");
+    expect(item).toHaveAttribute("data-static", "");
+    expect(item).toHaveAttribute("aria-current", "true");
+    expect(item).not.toHaveAttribute("aria-pressed");
+    expect(item).not.toHaveAttribute("type");
+    expect(item).not.toHaveAttribute("tabindex");
+    expect(item).toHaveTextContent("PDF");
+    expect(item).toHaveClass("opacity-50");
+    expect(item.className).not.toMatch(/hover:|focus-visible:/);
+
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "danach" })).toHaveFocus();
+  });
+
+  it("interactive={false} without a name stays out of the role tree", () => {
+    const { container } = render(<SidebarRailItem interactive={false}>x</SidebarRailItem>);
+    const item = container.querySelector('[data-slot="sidebar-rail-item"]') as HTMLElement;
+    expect(item).not.toHaveAttribute("role");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("names its count and cancels", async () => {
@@ -285,15 +485,165 @@ describe("SidebarPanel nav slot", () => {
   });
 });
 
-// Oracle: the shared row inset (sidebarRowInsetX) — the action row must carry
-// the same side padding as a card of the same shape, so both icons share an axis.
+// Oracle: the shared row inset (sidebarRowInset) — the action row carries the
+// same side padding as a card row, so both icons share an axis.
 describe("SidebarAction", () => {
-  it("left-aligns its label and uses the card rows' side inset per shape", () => {
-    const { rerender } = render(<SidebarAction icon={<svg />} shape="pill">Neuer Chat</SidebarAction>);
+  it("left-aligns its label and uses the card rows' side inset", () => {
+    render(<SidebarAction icon={<svg />}>Neuer Chat</SidebarAction>);
     const button = screen.getByRole("button", { name: "Neuer Chat" });
-    expect(button).toHaveClass("justify-start", "px-[7px]", "border");
-    rerender(<SidebarAction icon={<svg />} shape="rounded">Neuer Chat</SidebarAction>);
-    expect(button).toHaveClass("px-3");
+    expect(button).toHaveClass("justify-start", "px-2.5");
     expect(button).not.toHaveClass("justify-center");
+  });
+
+  // Oracle: Button's own variant classes — the ghost row colours must not
+  // paint over a filled variant.
+  it("keeps a filled variant's colours", () => {
+    render(<SidebarAction icon={<svg />} variant="default">Neuer Chat</SidebarAction>);
+    const button = screen.getByRole("button", { name: "Neuer Chat" });
+    expect(button).toHaveClass("text-on-primary");
+    expect(button).not.toHaveClass("text-on-surface", "hover:bg-hover");
+  });
+});
+
+/**
+ * Keyboard navigation (`useRovingRows`). Oracle: the WAI-ARIA APG's roving
+ * tabindex — a composite widget is ONE Tab stop, arrow keys move inside it,
+ * and exactly one of its elements has `tabindex="0"` at any time — plus the
+ * card's own promise that every control of a row stays reachable.
+ */
+describe("SidebarCardList — keyboard navigation", () => {
+  const menu = [{ label: "Umbenennen", onSelect: () => {} }];
+  const rows = (
+    <>
+      <SidebarCard title="Alpha" onOpen={() => {}} actions={menu} actionsLabel="Aktionen für" />
+      <SidebarCard title="Beta" onOpen={() => {}} actions={menu} actionsLabel="Aktionen für" active />
+      <SidebarCard title="Gamma" onOpen={() => {}} actions={menu} actionsLabel="Aktionen für" />
+    </>
+  );
+  const title = (name: string) => screen.getByRole("button", { name });
+  const tabStops = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll<HTMLElement>("button, a, input")).filter((el) => el.tabIndex === 0);
+
+  it("is one Tab stop: the current row's title, the active row first", async () => {
+    const { container } = render(
+      <>
+        <button type="button">davor</button>
+        <SidebarCardList>{rows}</SidebarCardList>
+        <button type="button">danach</button>
+      </>,
+    );
+    const list = container.querySelector("ul")!;
+    expect(tabStops(list)).toEqual([title("Beta")]);
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(title("Beta")).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "danach" })).toHaveFocus();
+  });
+
+  it("moves between rows with the arrow keys, Home and End, without wrapping", async () => {
+    render(<SidebarCardList>{rows}</SidebarCardList>);
+    title("Beta").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(title("Gamma")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(title("Gamma")).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    expect(title("Alpha")).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(title("Alpha")).toHaveFocus();
+    await userEvent.keyboard("{End}");
+    expect(title("Gamma")).toHaveFocus();
+  });
+
+  it("reaches a row's own controls with the right and left arrow", async () => {
+    render(<SidebarCardList>{rows}</SidebarCardList>);
+    title("Alpha").focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Aktionen für Alpha" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(title("Alpha")).toHaveFocus();
+  });
+
+  it("keeps the Tab stop on the row that last had focus", async () => {
+    const { container } = render(<SidebarCardList>{rows}</SidebarCardList>);
+    title("Beta").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(tabStops(container.querySelector("ul")!)).toEqual([title("Gamma")]);
+  });
+
+  // Rows that come and go inside a child with its own state: the list itself
+  // does not render again.
+  it("stays one Tab stop when rows change without the list rendering again", async () => {
+    let setNames: (names: string[]) => void = () => {};
+    const Rows = () => {
+      const [names, set] = React.useState(["Alpha", "Beta"]);
+      setNames = set;
+      return names.map((name) => (
+        <SidebarCard key={name} title={name} onOpen={() => {}} actions={menu} actionsLabel="Aktionen für" />
+      ));
+    };
+    const { container } = render(<SidebarCardList><Rows /></SidebarCardList>);
+    const list = container.querySelector("ul")!;
+    expect(tabStops(list)).toEqual([title("Alpha")]);
+
+    act(() => setNames(["Alpha", "Beta", "Gamma"]));
+    await waitFor(() => expect(tabStops(list)).toEqual([title("Alpha")]));
+
+    // The row holding the Tab stop goes: the list must keep an entry point.
+    act(() => setNames(["Beta", "Gamma"]));
+    await waitFor(() => expect(tabStops(list)).toEqual([title("Beta")]));
+  });
+
+  // A Radix checkbox inside a <form> renders a hidden proxy <input> beside
+  // its button; it is not a control a user can be on.
+  it("skips a checkbox's hidden form input", async () => {
+    render(
+      <form>
+        <SidebarCardList>
+          <SidebarCard title="Quelle" onOpen={() => {}} selectable selectLabel="Auswählen" actions={menu} actionsLabel="Aktionen für" />
+        </SidebarCardList>
+      </form>,
+    );
+    title("Quelle").focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("checkbox", { name: "Auswählen Quelle" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Aktionen für Quelle" })).toHaveFocus();
+  });
+
+  // A list in a collapsed pane is mounted but hidden; opening the pane does
+  // not render the list again.
+  it("is one Tab stop the moment a hidden list is shown, without rendering again", () => {
+    const { container } = render(
+      <div hidden data-testid="pane">
+        <SidebarCardList>{rows}</SidebarCardList>
+      </div>,
+    );
+    screen.getByTestId("pane").hidden = false;
+    expect(tabStops(container.querySelector("ul")!)).toEqual([title("Beta")]);
+  });
+
+  it("runs through the rows of several lists as one inside `data-sidebar-card-groups`", async () => {
+    const { container } = render(
+      <ul data-sidebar-card-groups="">
+        <li>
+          <SidebarCardList>
+            <SidebarCard title="Heute 1" onOpen={() => {}} />
+            <SidebarCard title="Heute 2" onOpen={() => {}} />
+          </SidebarCardList>
+        </li>
+        <li>
+          <SidebarCardList>
+            <SidebarCard title="Gestern 1" onOpen={() => {}} />
+          </SidebarCardList>
+        </li>
+      </ul>,
+    );
+    expect(tabStops(container)).toEqual([title("Heute 1")]);
+    title("Heute 1").focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    expect(title("Gestern 1")).toHaveFocus();
+    expect(tabStops(container)).toEqual([title("Gestern 1")]);
   });
 });

@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { expect } from "storybook/test";
 import { Checkbox } from "./checkbox";
 import { Label } from "./label";
 
 const meta = {
-  title: "Components/Checkbox",
+  title: "Components/Forms/Checkbox",
   component: Checkbox,
 } satisfies Meta<typeof Checkbox>;
 
@@ -15,7 +16,7 @@ export const Playground: Story = {
   args: { "aria-label": "Aktivieren" },
 };
 
-/** Typischer Einsatz: Checkbox + klickbares Label. */
+/** Typical use: a checkbox + a clickable label. */
 export const WithLabel: Story = {
   render: () => (
     <div className="flex items-center gap-2">
@@ -57,7 +58,7 @@ const IndeterminateExample = () => {
   );
 };
 
-/** `checked="indeterminate"` für Teilauswahl (Alle-auswählen-Muster). */
+/** `checked="indeterminate"` for a partial selection (select-all pattern). */
 export const Indeterminate: Story = {
   render: () => <IndeterminateExample />,
 };
@@ -69,4 +70,40 @@ export const Disabled: Story = {
       <Checkbox disabled defaultChecked aria-label="An, deaktiviert" />
     </div>
   ),
+};
+
+/**
+ * `locked`: a fixed value set by something else (a role, a policy). Neutral
+ * gray instead of faded like `disabled`, not operable, announced as
+ * disabled — the accessible name says why it is fixed. Next to it, `disabled`
+ * for comparison.
+ */
+export const Locked: Story = {
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-4">
+        <Checkbox locked checked aria-label="Gewährt (fest durch die Rolle)" />
+        <Checkbox locked checked={false} aria-label="Nicht gewährt (fest durch die Rolle)" />
+        <span className="text-sm text-on-surface-variant">locked</span>
+      </div>
+      <div className="flex items-center gap-4">
+        <Checkbox disabled defaultChecked aria-label="An, deaktiviert" />
+        <Checkbox disabled aria-label="Aus, deaktiviert" />
+        <span className="text-sm text-on-surface-variant">disabled</span>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const on = canvas.getByRole("checkbox", { name: "Gewährt (fest durch die Rolle)" });
+    const off = canvas.getByRole("checkbox", { name: "Nicht gewährt (fest durch die Rolle)" });
+    for (const box of [on, off]) {
+      await expect(box).toBeDisabled();
+      await expect(box).toHaveAttribute("data-locked");
+      await expect(getComputedStyle(box).opacity).toBe("1");
+    }
+    await userEvent.click(on);
+    await expect(on).toHaveAttribute("aria-checked", "true");
+    await expect(off).toHaveAttribute("aria-checked", "false");
+    await expect(getComputedStyle(canvas.getByRole("checkbox", { name: "Aus, deaktiviert" })).opacity).toBe("0.6");
+  },
 };

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import {
   PanelLeftClose,
   PanelLeftOpen,
@@ -7,14 +8,14 @@ import {
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
-import { SIDE_PANEL_RAIL_WIDTH, sidePanelVariants } from "./side-panel-variants";
+import { PANE_TOGGLE_CLASS, SIDE_PANEL_RAIL_WIDTH, sidePanelVariants } from "./side-panel-variants";
 import { SidebarCollapsedContext } from "./sidebar-context";
 
 /**
  * Collapsible pane frame: width, collapsed state and border edge for a
- * workspace side pane (history on the left, sources on the right, …).
+ * side pane beside the main area (history on the left, sources on the right, …).
  *
- * **Controlled only.** `isOpen` and `width` are consumer state — a workspace
+ * **Controlled only.** `isOpen` and `width` are consumer state — an app
  * usually keeps both in a context and persists them, and two panes plus a
  * template have to agree on them. The frame keeps no open/width state of its
  * own, so there is one source of truth.
@@ -27,7 +28,7 @@ import { SidebarCollapsedContext } from "./sidebar-context";
  * faces the content.** A left pane reads `[header … toggle]`, a right pane
  * `[toggle … header]` — mirrored, so both panes put their control next to the
  * main column rather than against the window edge, and so the two headers plus
- * the main column's bar line up as one `h-16` chrome row. `header` is
+ * the main column's bar line up as one `h-14` chrome row. `header` is
  * expanded-only; `footer` is **not** — it is pinned under the body when
  * expanded and moves into the rail when collapsed, because it is typically the
  * only route to sign-out and a control that vanished on collapse would strand
@@ -43,7 +44,7 @@ import { SidebarCollapsedContext } from "./sidebar-context";
  * While collapsed the pane shrinks to a `SIDE_PANEL_RAIL_WIDTH` rail showing
  * the expand button, the optional `collapsedPreview` and — since 0.30.0 — the
  * `footer`. **The rail is the expanded column's vertical mirror** (0.35.0): the
- * same `h-16` chrome row for the toggle, then the slot, then the pinned footer
+ * same `h-14` chrome row for the toggle, then the slot, then the pinned footer
  * — so nothing jumps to a different height when the pane collapses. `children`
  * stay mounted but hidden (attribute `hidden` + `display:none`), so scroll
  * position and half-typed input survive a collapse. All labels are props — a consumer
@@ -78,6 +79,20 @@ export interface SidePanelProps extends React.HTMLAttributes<HTMLElement> {
    * off the row.
    */
   header?: React.ReactNode;
+  /**
+   * Compact controls of the column itself (a notification bell), beside the
+   * toggle: in the header row between `header` and the toggle while expanded,
+   * and in the collapsed rail directly under the expand button — the same
+   * place on every view, in both states. Keep it to one or two icon buttons:
+   * the rail is `SIDE_PANEL_RAIL_WIDTH` (60px) wide. Moved, not copied,
+   * between the two places, like `footer`: mounted once.
+   *
+   * The one exception to the rail mirroring the expanded rows: expanded, the
+   * actions share the header row; in the rail they take a row of their own
+   * under the toggle, so the icon strip below starts that much lower. A 60px
+   * rail has no room beside the toggle, and the actions belong at the top.
+   */
+  headerActions?: React.ReactNode;
   /** Optional icon strip shown in the collapsed rail below the expand button. */
   collapsedPreview?: React.ReactNode;
   /**
@@ -87,8 +102,29 @@ export interface SidePanelProps extends React.HTMLAttributes<HTMLElement> {
    * `SIDE_PANEL_RAIL_WIDTH` (60px) wide.
    */
   footer?: React.ReactNode;
+  /**
+   * This pane is the top-left corner of a window whose title bar the host
+   * hides (`<html data-titlebar>`, see Storybook „Native shell"), so its
+   * header row is the window's title bar: the row starts after the window
+   * controls (`--titlebar-inset-start`), so the brand stands right beside
+   * them and the toggle at the pane's far edge, as on the web. Collapsed, the
+   * rail takes the page's colour. `AppShell` sets it for its left column
+   * under that attribute, and never on the web.
+   */
+  titlebarInset?: boolean;
+  /**
+   * Where the collapsed rail's expand toggle renders instead of in the rail.
+   * Under a hidden title bar the rail starts below the window's title row, so
+   * the frame around it (`AppShell`) hands over a place in that row; the
+   * toggle stays this pane's control (label, `aria-expanded`,
+   * `aria-controls`). Without it the toggle is in the rail, as on the web.
+   */
+  railToggleContainer?: HTMLElement | null;
   children: React.ReactNode;
 }
+
+/** The collapse / expand toggle — shared with `AppShell`'s title-bar toggle. */
+const toggleClass = PANE_TOGGLE_CLASS;
 
 const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
   (
@@ -101,8 +137,11 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
       expandLabel,
       collapseLabel,
       header,
+      headerActions,
       collapsedPreview,
       footer,
+      titlebarInset = false,
+      railToggleContainer,
       className,
       style,
       children,
@@ -156,13 +195,30 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
       <Button
         variant="ghost"
         size="icon"
-        className={cn("shrink-0 p-1.5", side === "left" ? "ml-auto -mr-2" : "-ml-2")}
+        className={cn(
+          toggleClass,
+          side === "left" ? "mr-1 ml-auto" : "ml-0.5",
+        )}
         aria-label={collapseLabel}
         aria-expanded={true}
         aria-controls={bodyId}
         onClick={onCollapse}
       >
         <CollapseIcon className="h-5 w-5" aria-hidden />
+      </Button>
+    );
+
+    const expandToggle = (
+      <Button
+        variant="ghost"
+        size="icon"
+        className={toggleClass}
+        aria-label={expandLabel}
+        aria-expanded={false}
+        aria-controls={bodyId}
+        onClick={onExpand}
+      >
+        <ExpandIcon className="h-5 w-5" aria-hidden />
       </Button>
     );
 
@@ -176,7 +232,16 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
         // Merged, not spread over: a consumer adding an unrelated style (a
         // z-index, say) must not silently drop the width.
         style={{ width: isOpen ? width : SIDE_PANEL_RAIL_WIDTH, ...style }}
-        className={cn(sidePanelVariants({ side }), className)}
+        className={cn(
+          sidePanelVariants({ side }),
+          // Under a hidden title bar the bar above carries the brand and the
+          // toggle while this pane is collapsed; the rail that is left reads
+          // as part of the page, so it takes the page's colour.
+          titlebarInset && !isOpen && "bg-canvas",
+          className,
+        )}
+        data-slot="side-panel"
+        data-side={side}
         {...props}
       >
         {!isOpen && (
@@ -191,52 +256,42 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
           // toggle centre 34 vs 32, first nav row top 68 vs 80, footer bottom
           // 32 vs 16, each relative to the column's own box).
           //
-          // Three boxes, matching the expanded body's three: the `h-16` chrome
+          // Three boxes, matching the expanded body's three: the `h-14` chrome
           // row, the scrolling slot, the pinned footer. The footer is separate
           // rather than an `mt-auto` child of the scroll box because it would
           // otherwise ride off the end of a long preview strip — and it is the
           // sign-out route, the one thing in the rail that must stay reachable.
-          <div className="flex min-h-0 flex-1 flex-col items-center">
-            {/* The same `h-16` row the expanded header uses, so the toggle is
+          // `data-tooltip-side`: the rail stands against the window's edge, so
+          // a `title` hint on one of its icons opens into the page
+          // (`TitleTooltips`), like `NavItem`'s own tooltip does.
+          <div
+            data-tooltip-side={side === "left" ? "right" : "left"}
+            className="flex min-h-0 flex-1 flex-col items-center"
+          >
+            {/* The same `h-14` row the expanded header uses, so the toggle is
                 one control that stays put rather than two that nearly line up.
                 The height is the ROW's, not the button's — exactly as below. */}
-            <div className="flex h-16 shrink-0 items-center justify-center">
-              {/* `p-1.5` for the same reason as the collapse toggle (0.39.0):
-                  the two are one control in two placements and must not differ
-                  in size — the rail is 60px wide, so a 36px button here and a
-                  32px one there would also sit on different centres.
-
-                  `layout-only-classname` flags a positive padding on a control
-                  as a shrink-to-fit hack, and normally it is right. Here the
-                  32px IS the specified geometry (developer decision,
-                  21.09.2026): the toggle has to land on the same vertical line
-                  as a 32px control in a `p-4` body, and no label can stop
-                  fitting — the button's only child is a fixed 20px icon and
-                  its accessible name is the `aria-label`. It stays a
-                  `className` rather than a new `size` variant because the same
-                  4px would then have to be right for every icon button in the
-                  library, which is not this card's decision to make.
-                  TODO: if a second call site wants 32px, promote this to a
-                  `size="icon-sm"` variant instead of repeating the override. */}
-              <Button
-                variant="ghost"
-                size="icon"
-                /* eslint-disable-next-line design-system/layout-only-classname -- specified geometry, reasoned above */
-                className="p-1.5"
-                aria-label={expandLabel}
-                aria-expanded={false}
-                aria-controls={bodyId}
-                onClick={onExpand}
-              >
-                <ExpandIcon className="h-5 w-5" aria-hidden />
-              </Button>
+            <div data-app-region="drag" className="flex h-14 shrink-0 items-center justify-center">
+              {/* The same toggle as the expanded header's: one control in two
+                  placements — or three: under a hidden title bar the frame
+                  hands over a place in the window's title row, and this row
+                  stays as the empty spacer that keeps the icons below it. */}
+              {railToggleContainer ? createPortal(expandToggle, railToggleContainer) : expandToggle}
             </div>
-            {/* `py-stack-md` is the rail's counterpart to the padding a pane
-                body brings with it (`p-4` on `AppShellLayout`'s nav), which is
-                what puts the first icon on the same line as the first row.
+            {/* The column's own controls, directly under the toggle and above
+                the icon strip: their place in the expanded header row, turned
+                vertical. */}
+            {headerActions && (
+              <div data-slot="side-panel-header-actions" className="flex shrink-0 flex-col items-center gap-1">
+                {headerActions}
+              </div>
+            )}
+            {/* `py-2` is the rail's counterpart to the padding a pane body
+                brings with it (`p-2` on `AppShellLayout`'s nav), which is what
+                puts the first icon on the same line as the first row.
                 `gap-stack-md` spaces the preview's own children — a consumer
                 may pass a bare fragment of icons. */}
-            <div className="flex min-h-0 flex-1 flex-col items-center gap-stack-md overflow-y-auto py-stack-md">
+            <div className="flex min-h-0 flex-1 flex-col items-center gap-stack-md overflow-y-auto py-2">
               {collapsedPreview}
             </div>
             {/* No padding of the rail's own, for the same reason the expanded
@@ -262,7 +317,7 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
           className={cn("min-h-0 flex-1 flex-col", isOpen ? "flex" : "hidden")}
         >
           {/*
-            One fixed-height chrome row, `h-16` like `AppShellLayout`'s bar, so
+            One fixed-height chrome row, `h-14` like `AppShellLayout`'s bar, so
             the left pane's header, the main
             column's bar and the right pane's header sit on one baseline. The
             height is on the row, not derived from the button, so it does not
@@ -284,7 +339,17 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
             `SidePanel` → `ToggleAlignsWithBodyControl`, whose expectation is
             read off the body control's own rect.
           */}
-          <div className="flex h-16 items-center gap-stack-sm px-4">
+          <div
+            // The window's top row: it drags the window where the host hides
+            // the title bar. The inset is added to the row's own 8px, so the
+            // row is unchanged while the token is 0.
+            data-app-region="drag"
+            data-titlebar-inset={titlebarInset && isOpen ? "start" : undefined}
+            className={cn(
+              "flex h-14 shrink-0 items-center gap-1.5 px-2",
+              titlebarInset && "pl-[max(0.5rem,var(--titlebar-inset-start))]",
+            )}
+          >
             {/* The toggle sits on the edge that FACES THE CONTENT, in both
                 directions: a left pane's row reads [header … toggle], a right
                 pane's [toggle … header]. DOM order carries it — on a right
@@ -302,8 +367,25 @@ const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
                 collapsed rail carries no title — only the expand button,
                 `collapsedPreview` and the pinned `footer`. */}
             {isOpen && header && (
-              <span className="flex min-w-0 flex-1 items-center gap-stack-sm">
+              <span className={cn("flex min-w-0 flex-1 items-center gap-stack-sm", side === "left" && (titlebarInset
+                // Beside the window controls the brand needs no inset of its
+                // own; without them (full screen) it takes the 10px it has on
+                // the web, on the line of the rows below.
+                ? "pl-[max(0px,calc(0.625rem-var(--titlebar-inset-start)))]"
+                : "pl-2.5"))}>
                 {header}
+              </span>
+            )}
+            {/* Between the header and the toggle on a left pane; after the
+                header on a right one. `ml-auto` keeps them at the trailing end
+                when there is no header to fill the row; the toggle's own
+                `ml-auto` then has nothing left to take. */}
+            {isOpen && headerActions && (
+              <span
+                data-slot="side-panel-header-actions"
+                className={cn("flex shrink-0 items-center gap-1", !header && "ml-auto")}
+              >
+                {headerActions}
               </span>
             )}
             {side === "left" && collapseToggle}

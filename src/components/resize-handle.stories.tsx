@@ -7,7 +7,7 @@ const MIN = 150;
 const MAX = 600;
 
 const meta = {
-  title: "Layout/ResizeHandle",
+  title: "Primitives/ResizeHandle",
   component: ResizeHandle,
   args: {
     side: "left",
@@ -41,8 +41,8 @@ const Pane = ({ label, width, id }: { label: string; width?: number; id?: string
 const SingleHandle = ({ side }: { side: "left" | "right" }) => {
   const [width, setWidth] = useState(320);
   // `controls` points at the pane being resized — the APG splitter's
-  // `aria-controls`. Standalone the consumer provides the id; in the
-  // workspace template the wiring is built in.
+  // `aria-controls`. Standalone the consumer provides the id; in
+  // `AppShellLayout` the wiring is built in.
   const paneId = `resize-handle-story-${side}`;
   const pane = <Pane id={paneId} label={`${width}px`} width={width} />;
   return (
@@ -63,21 +63,21 @@ const SingleHandle = ({ side }: { side: "left" | "right" }) => {
 };
 
 /**
- * Ziehen mit der Maus **und** Tastatur: ←/→ (und ↑/↓ als Alias) um `step`,
- * Home/End auf `min`/`max`. Die Richtung hängt an `side` — die linke Leiste
- * wächst mit → bzw. ↑, die rechte mit ← bzw. ↓. Den Zieh-Vorgang besitzt die
- * Komponente, den Wert der Konsument.
+ * Drag with the mouse **and** the keyboard: ←/→ (and ↑/↓ as aliases) by
+ * `step`, Home/End to `min`/`max`. The direction depends on `side` — the left
+ * panel grows with → or ↑, the right one with ← or ↓. The component owns the
+ * drag, the consumer owns the value.
  */
 export const Playground: Story = {
   render: () => <SingleHandle side="left" />,
 };
 
-/** Rechte Leiste: gespiegelte Richtung, gleicher Wertebereich. */
+/** Right panel: mirrored direction, same value range. */
 export const RightPane: Story = {
   render: () => <SingleHandle side="right" />,
 };
 
-const Workspace = () => {
+const TwoPanes = () => {
   const [leftWidth, setLeftWidth] = useState(280);
   const [rightWidth, setRightWidth] = useState(320);
   const [leftOpen, setLeftOpen] = useState(true);
@@ -86,7 +86,7 @@ const Workspace = () => {
   return (
     <div className="flex h-120 overflow-hidden rounded-xl border border-outline-variant bg-surface">
       <SidePanel
-        id="workspace-story-verlauf"
+        id="panes-story-verlauf"
         side="left"
         isOpen={leftOpen}
         width={leftWidth}
@@ -107,7 +107,7 @@ const Workspace = () => {
           min={MIN}
           max={MAX}
           label="Breite der Verlaufsleiste ändern"
-          controls="workspace-story-verlauf"
+          controls="panes-story-verlauf"
           onValueChange={setLeftWidth}
         />
       )}
@@ -121,12 +121,12 @@ const Workspace = () => {
           min={MIN}
           max={MAX}
           label="Breite der Quellenleiste ändern"
-          controls="workspace-story-quellen"
+          controls="panes-story-quellen"
           onValueChange={setRightWidth}
         />
       )}
       <SidePanel
-        id="workspace-story-quellen"
+        id="panes-story-quellen"
         side="right"
         isOpen={rightOpen}
         width={rightWidth}
@@ -145,12 +145,12 @@ const Workspace = () => {
 };
 
 /**
- * Zusammenspiel beider Primitive: zwei `SidePanel` mit je einem
- * `ResizeHandle`. Jede Leiste zeichnet genau **eine** Randlinie (über `side`),
- * das Handle zeichnet keine — deshalb gibt es hier keine doppelten 1px-Linien
- * und keine negativen Margins. Das Zusammensetzen zu einer Seite ist Aufgabe
- * des Workspace-Templates, nicht dieser Story.
+ * Both primitives together: two `SidePanel`s, each with a `ResizeHandle`.
+ * Every panel draws exactly **one** border line (via `side`), the handle draws
+ * none — so there are no double 1px lines here and no negative margins.
+ * Composing them into a page is the job of `AppShellLayout`, not of this
+ * story.
  */
-export const InAWorkspace: Story = {
-  render: () => <Workspace />,
+export const BetweenTwoPanes: Story = {
+  render: () => <TwoPanes />,
 };

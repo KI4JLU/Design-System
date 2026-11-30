@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Logo } from "./logo";
 
 const meta = {
-  title: "Components/Logo",
+  title: "Components/Data Display/Logo",
   component: Logo,
   args: { product: "App" },
   argTypes: {
-    size: { control: "select", options: ["sm", "default", "lg"] },
+    size: { control: "select", options: ["sm", "default", "lg", "xl", "xxl"] },
   },
 } satisfies Meta<typeof Logo>;
 
@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Die JLU-Plattformen — ein Wortmarken-Muster, Produktname als Badge. */
+/** The JLU platforms — one wordmark pattern, the product name as a badge. */
 export const Platforms: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-stack-md">
@@ -26,13 +26,15 @@ export const Platforms: Story = {
   ),
 };
 
-/** `sm` für Sidebar/Top-Bar, `lg` für Auth-/Marketing-Seiten. */
+/** `sm` for sidebar/top bar, `lg` for marketing pages, `xl`/`xxl` above the card of an auth page. */
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-stack-md">
       <Logo product="App" size="sm" />
       <Logo product="App" />
       <Logo product="App" size="lg" />
+      <Logo product="App" size="xl" />
+      <Logo product="App" size="xxl" />
     </div>
   ),
 };

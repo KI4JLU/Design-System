@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { CheckCheck, ExternalLink, ListFilter, Trash2 } from "lucide-react";
+import { ListFilter, Trash2 } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import { Button } from "./button";
+import { resolvedColor } from "../test/fixtures/combobox-panel";
+import { Input } from "./input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 
 const meta = {
-  title: "Components/Button",
+  title: "Components/Actions/Button",
   component: Button,
   args: { children: "Speichern" },
   argTypes: {
@@ -25,7 +28,7 @@ const meta = {
     },
     size: {
       control: "select",
-      options: ["default", "sm", "lg", "icon", "icon-sm"],
+      options: ["default", "sm", "lg", "field", "icon", "icon-sm"],
     },
     asChild: { control: false },
   },
@@ -34,7 +37,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Spielwiese: Variante/Größe über die Controls unten umschalten. */
+/** Playground: switch variant/size with the controls below. */
 export const Playground: Story = {};
 
 export const Variants: Story = {
@@ -74,19 +77,19 @@ const ActiveTriggerExample = () => {
 };
 
 /**
- * Toggle/aktiver Trigger: `outline` und `ghost` stylen sich selbst, sobald die
- * Aufrufstelle `aria-pressed` setzt (Filter-Toggles) oder ein Radix-Trigger
- * `data-state="open"` trägt (Dropdown offen). Das ARIA-Attribut ist die API —
- * kein zusätzliches Prop.
+ * Toggle/active trigger: `outline` and `ghost` style themselves as soon as the
+ * call site sets `aria-pressed` (filter toggles) or a Radix trigger carries
+ * `data-state="open"` (dropdown open). The ARIA attribute is the API — no
+ * extra prop.
  */
 export const ActiveTrigger: Story = {
   render: () => <ActiveTriggerExample />,
 };
 
 /**
- * Semantische Outline-Toggles: Aktivieren (`primary-outline`) /
- * Deaktivieren (`destructive-outline`) — plus `ghost-destructive` für
- * destruktive Icon-Aktionen in Zeilen (z. B. Vorlage löschen).
+ * Semantic outline toggles: activate (`primary-outline`) / deactivate
+ * (`destructive-outline`) — plus `ghost-destructive` for destructive icon
+ * actions in rows (e.g. deleting a template).
  */
 export const SemanticOutlines: Story = {
   render: () => (
@@ -105,47 +108,57 @@ export const SemanticOutlines: Story = {
 };
 
 /**
- * Größen. `icon-sm` ist ein quadratischer Icon-Button in der Höhe von `sm`
- * (32 px) — etwa für die Aktionen im Kopf einer Dashboard-Kachel
- * („Als gelesen markieren", Website öffnen).
+ * Delete and remove are always destructive — never `ghost` or `outline` with
+ * a trash can. Which variant goes where:
+ *
+ * - `ghost-destructive` in dialog footers, toolbars and rows
+ *   (red text, the error container on hover),
+ * - `destructive-outline` for a secondary danger next to other actions,
+ * - `destructive` for the confirmation step ("Wirklich löschen?").
  */
-export const Sizes: Story = {
+export const DeleteActions: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button size="sm">Small</Button>
-        <Button size="default">Default</Button>
-        <Button size="lg">Large</Button>
-        <Button size="icon" aria-label="Icon">
-          <span aria-hidden>★</span>
-        </Button>
-        <Button size="icon-sm" variant="outline" aria-label="Icon klein">
-          <span aria-hidden>★</span>
-        </Button>
-      </div>
-      <div className="flex max-w-xs items-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2">
-        <p className="m-0 min-w-0 flex-1 text-sm font-semibold text-on-surface">Uni-News</p>
-        <Button size="icon-sm" variant="ghost" aria-label="Uni-News als gelesen markieren">
-          <CheckCheck aria-hidden />
-        </Button>
-        <Button size="icon-sm" variant="ghost" aria-label="Website von Uni-News öffnen" asChild>
-          <a href="https://www.uni-giessen.de" target="_blank" rel="noreferrer">
-            <ExternalLink aria-hidden />
-          </a>
-        </Button>
-      </div>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="ghost-destructive">
+        <Trash2 aria-hidden className="h-4 w-4" />
+        Löschen
+      </Button>
+      <Button variant="ghost-destructive" size="icon" aria-label="Quelle entfernen">
+        <Trash2 aria-hidden className="h-4 w-4" />
+      </Button>
+      <Button variant="destructive-outline">Zugriff widerrufen</Button>
+      <Button variant="destructive">Endgültig löschen</Button>
     </div>
   ),
-  play: async ({ canvas }) => {
-    const iconSm = canvas.getByRole("button", { name: "Icon klein" });
-    const sm = canvas.getByRole("button", { name: "Small" });
-    const box = iconSm.getBoundingClientRect();
-    await expect(box.height).toBe(sm.getBoundingClientRect().height);
-    await expect(box.width).toBe(box.height);
+  // ORACLE: the browser — each button's computed colours against the
+  // `--color-error` / `--color-on-error` tokens resolved on a probe element,
+  // never the variants' class strings. Both themes resolve their own value.
+  play: async ({ canvas, canvasElement }) => {
+    const error = resolvedColor(canvasElement, "var(--color-error)");
+    const onError = resolvedColor(canvasElement, "var(--color-on-error)");
+    for (const name of ["Löschen", "Quelle entfernen", "Zugriff widerrufen"]) {
+      await expect(getComputedStyle(canvas.getByRole("button", { name })).color).toBe(error);
+    }
+    const confirm = getComputedStyle(canvas.getByRole("button", { name: "Endgültig löschen" }));
+    await expect(confirm.backgroundColor).toBe(error);
+    await expect(confirm.color).toBe(onError);
   },
 };
 
-/** Interaktionstest: Klick löst onClick aus, Tastatur (Enter) ebenso. */
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button size="sm">Small</Button>
+      <Button size="default">Default</Button>
+      <Button size="lg">Large</Button>
+      <Button size="icon" aria-label="Icon">
+        <span aria-hidden>★</span>
+      </Button>
+    </div>
+  ),
+};
+
+/** Interaction test: a click fires onClick, and so does the keyboard (Enter). */
 export const ClickInteraction: Story = {
   args: { children: "Absenden", onClick: fn() },
   play: async ({ args, canvas, userEvent }) => {
@@ -168,4 +181,35 @@ export const Disabled: Story = {
       </Button>
     </div>
   ),
+};
+
+/**
+ * `size="field"`: a button in the same row as framed fields (e.g. "Titel",
+ * "Rolle", "Erstellen") takes their height and body text, so the row reads
+ * as one control group. Pair it with `items-end` when the fields have labels.
+ */
+export const FieldRow: Story = {
+  render: () => (
+    <div className="flex max-w-xl items-end gap-2">
+      <Input aria-label="Titel" placeholder="z. B. Kurs oder Gruppe" />
+      <Select defaultValue="read">
+        <SelectTrigger aria-label="Rolle" className="w-36 shrink-0"><SelectValue /></SelectTrigger>
+        <SelectContent><SelectItem value="read">Lesen</SelectItem></SelectContent>
+      </Select>
+      <Button size="field">Erstellen</Button>
+      <Button size="field" variant="outline">Abbrechen</Button>
+    </div>
+  ),
+  // ORACLE: the browser's layout — the framed Input's rendered height and
+  // font size, measured, not the class string.
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Titel" }).getBoundingClientRect().height;
+    const inputFont = getComputedStyle(canvas.getByRole("textbox", { name: "Titel" })).fontSize;
+    for (const name of ["Erstellen", "Abbrechen"]) {
+      const button = canvas.getByRole("button", { name });
+      await expect(Math.round(button.getBoundingClientRect().height)).toBe(Math.round(input));
+      await expect(getComputedStyle(button).fontSize).toBe(inputFont);
+    }
+    await expect(Math.round(canvas.getByRole("combobox", { name: "Rolle" }).getBoundingClientRect().height)).toBe(Math.round(input));
+  },
 };

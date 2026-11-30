@@ -17,10 +17,8 @@ import { cva } from "class-variance-authority";
  * consumer's px width) — a token would have to be re-read from CSS to be used
  * in the same expression.
  *
- * TODO: not aligned with the AppShell header's `h-16` (64px) — one shared
- * "chrome unit" token across AppShell, SidePanel and BottomTabBar would be
- * the tidier system, but that changes existing components and needs owner
- * sign-off; not confirmed as wanted.
+ * Not the AppShell header's `h-14` (56px): the rail is a width, the bar a
+ * height, and the two need not agree.
  */
 export const SIDE_PANEL_RAIL_WIDTH = 60;
 
@@ -36,7 +34,7 @@ export const SIDE_PANEL_RAIL_WIDTH = 60;
  * pointer drag, and an animated width lags the pointer.
  */
 export const sidePanelVariants = cva(
-  "flex h-full shrink-0 flex-col overflow-hidden bg-surface-container-lowest",
+  "flex h-full shrink-0 flex-col overflow-hidden bg-sidebar [--count-badge-ring:var(--color-sidebar)]",
   {
     variants: {
       side: {
@@ -49,3 +47,12 @@ export const sidePanelVariants = cva(
     },
   },
 );
+
+/**
+ * A pane toggle, wherever it stands — the pane's header row, the rail, the
+ * title bar: a 36px ghost square around a 20px icon. One class for all of
+ * them, so the icon has one size and with it one line weight (a lucide icon's
+ * 2-unit stroke scales with its size: 24px draws visibly heavier lines than
+ * the 20px icons beside it).
+ */
+export const PANE_TOGGLE_CLASS = "size-9 shrink-0 p-0 text-on-surface-variant [&_svg]:size-5";

@@ -6,12 +6,12 @@ import { BottomTabBar, type BottomTabBarItem } from "./bottom-tab-bar";
 const ITEMS: BottomTabBarItem[] = [
   { id: "history", icon: <History />, label: "Verlauf" },
   { id: "chat", icon: <MessageSquare />, label: "Chat" },
-  { id: "workspace", icon: <Sparkles />, label: "Workspace" },
+  { id: "assistant", icon: <Sparkles />, label: "Assistent" },
   { id: "files", icon: <FolderOpen />, label: "Quellen" },
 ];
 
 const meta = {
-  title: "Layout/BottomTabBar",
+  title: "Components/Navigation/BottomTabBar",
   component: BottomTabBar,
   args: {
     items: ITEMS,
@@ -55,15 +55,15 @@ const Interactive = () => {
 };
 
 /**
- * Der mobile Bereichswechsel: `<nav>`-Landmark, N Reiter aus Icon + Label, der
- * aktive trägt `aria-current="page"`. Welcher Bereich zu einer Id gehört,
- * entscheidet der Konsument.
+ * The mobile area switch: a `<nav>` landmark, N tabs of icon + label, the
+ * active one carries `aria-current="page"`. Which area belongs to an id is
+ * the consumer's decision.
  */
 export const Playground: Story = {
   render: () => <Interactive />,
 };
 
-/** Zwei Reiter — die Leiste verteilt gleichmäßig, unabhängig von der Anzahl. */
+/** Two tabs — the bar distributes them evenly, whatever their number. */
 export const TwoTabs: Story = {
   args: { items: ITEMS.slice(0, 2), activeId: "history" },
   render: (args) => (

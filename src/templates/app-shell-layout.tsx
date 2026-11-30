@@ -45,7 +45,7 @@ import { useIsDesktop } from "../lib/pane-layout";
  * which is what makes the centre region centred on the row rather than in the
  * space the label leaves — the difference to 0.29.0's `mx-auto` recipe, which
  * centred the content of `headerActions` only when there was no label at all.
- * The row's height is `AppShell`'s: 64px in every state.
+ * The row's height is `AppShell`'s: 56px in every state.
  *
  * **On a short bar the search gives way first** (0.44.1, KI-842): it shrinks
  * from 28rem to an 8rem floor while each side keeps an 11rem floor, and only
@@ -59,7 +59,7 @@ import { useIsDesktop } from "../lib/pane-layout";
  * columns, not page content, so it takes the plain column gutter rather than a
  * page measure, and the visible gap between the bar and the columns is gone.
  * **It is not a mirror of the column header's inset**: since 0.39.0 a
- * `SidePanel`'s `h-16` header row is `px-4` (16px), because its toggle is
+ * `SidePanel`'s `h-14` header row is `px-4` (16px), because its toggle is
  * aligned on the pane BODY's first control and not on this bar. The bar is
  * inset for its own content; the two numbers are independent by decision.
  */
@@ -78,8 +78,21 @@ export interface AppShellLayoutProps
   logo: React.ReactNode;
   /** Navigation content, typically a list of <NavItem>s. */
   nav: React.ReactNode;
+  /**
+   * Compact controls of the left column itself — a notification bell: in its
+   * header row between the logo and the collapse toggle, in the collapsed
+   * rail directly under the expand button, in the narrow drawer beside its
+   * close button. One or two icon buttons (see `SidePanel.headerActions`).
+   */
+  sidebarHeaderActions?: React.ReactNode;
   /** Pinned bottom of the left column (user menu). */
   sidebarFooter?: React.ReactNode;
+  /**
+   * The navigation's primary action below `lg` („Neuer Chat"): a button in
+   * the drawer's bottom row, beside `sidebarFooter`. See
+   * `AppShellPanel.narrowAction`.
+   */
+  sidebarNarrowAction?: React.ReactNode;
   /** Accessible name of the navigation landmark, and of the column around it. */
   navLabel?: string;
   /**
@@ -92,10 +105,10 @@ export interface AppShellLayoutProps
    * since 0.30.0 it is that empty region which keeps `search` centred on the
    * row.
    *
-   * The bar itself stays either way: `h-16` / 64px with a label, with only
+   * The bar itself stays either way: `h-14` / 56px with a label, with only
    * actions, with both, and with neither. It is chrome above the page content,
    * and consumers derive overlay offsets from that height (JustRAG's
-   * `Toast.css`: `top: 76px` = 64 + 12), so a bar that collapsed when empty
+   * `Toast.css`: `top: 68px` = 56 + 12), so a bar that collapsed when empty
    * would move their toasts, not just this template's markup.
    */
   pageLabel?: React.ReactNode;
@@ -112,8 +125,19 @@ export interface AppShellLayoutProps
    * changes is the bug that recipe could not avoid. Pass the node itself; the
    * template supplies the width cap and the centring.
    *
+   * A DS `ComboboxInput` here reads the slot's palette widths (0.56.0): 24rem
+   * closed (capped by the slot), 40rem while its list is open — an overlay
+   * centred on the slot, capped at the bar row, that moves nothing. Override
+   * them by setting `--combobox-width` / `--combobox-open-width` on your own
+   * wrapper inside the slot.
+   *
    * Chrome, like `pageLabel` and `headerActions`: no heading element belongs
    * here.
+   *
+   * @deprecated 0.93.0 — no view puts a search in the bar any more: JustRAG's
+   * search is a „Suchen" row of the column that opens a palette. Still
+   * rendered for existing call sites; it will be removed. Its Chromium stories
+   * went with it (0.93.0); `app-shell-layout.test.tsx` still covers the slot.
    */
   search?: React.ReactNode;
   /**
@@ -194,6 +218,37 @@ export interface AppShellLayoutProps
    * column each time the view came back.
    */
   showRight?: boolean;
+  /**
+   * Forwarded to `AppShell` verbatim: a message for everyone (typically an
+   * `Alert`), under the chrome bar and above the page content, across the
+   * main column, on every screen and in both arrangements. Omitted, nothing
+   * renders. See `AppShellProps.notice`.
+   */
+  notice?: AppShellProps["notice"];
+  /**
+   * Window-level controls (history back/forward) for the title bar of a
+   * native shell; nothing renders on the web. See
+   * `AppShellProps.titlebarControls`.
+   */
+  titlebarControls?: AppShellProps["titlebarControls"];
+  /**
+   * `false`: this view has no chrome bar — not on a wide screen, not on a
+   * narrow one. The page starts at the top of the main column, and
+   * `pageLabel`, `search` and `headerActions` have nowhere to render, so do
+   * not pass them. For a view whose navigation and search live in the left
+   * column. Default `true`.
+   */
+  bar?: boolean;
+  /** Accessible name of the region around `notice`. Default „Systemmeldung". */
+  noticeLabel?: AppShellProps["noticeLabel"];
+  /**
+   * A floating status message (reduced operation, a waiting update), fixed
+   * to the viewport above everything: at the top centre or — `statusPosition`
+   * — in the top- or bottom-right corner. See `AppShellProps.status`.
+   */
+  status?: AppShellProps["status"];
+  /** Where `status` floats. Default `top`. See `AppShellProps.statusPosition`. */
+  statusPosition?: AppShellProps["statusPosition"];
 }
 
 const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
@@ -202,6 +257,8 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
       logo,
       nav,
       sidebarFooter,
+      sidebarHeaderActions,
+      sidebarNarrowAction,
       navLabel = "Hauptnavigation",
       pageLabel,
       search,
@@ -214,6 +271,12 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
       leftResize,
       rightPanel,
       showRight,
+      notice,
+      titlebarControls,
+      bar = true,
+      noticeLabel,
+      status,
+      statusPosition,
       mobileTabs,
       activeMobileTab,
       onMobileTabChange,
@@ -229,7 +292,8 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
     // a different composition, not the same one with utilities on top.
     const isDesktop = useIsDesktop();
 
-    /* A `<p>`, deliberately, and not a heading: this bar is chrome — it names
+    /* A `<p>` for words — a `<div>` for a node, which may be a breadcrumb,
+       and a `<p>` may not hold its `nav` — deliberately, and never a heading: this bar is chrome — it names
        the current location, while the page's heading belongs to the content
        template hung in as `children` (see `docs/COMPONENT_GUIDELINES.md` →
        „Page headings: who owns them"). An `<h1>` here would collide with the
@@ -246,10 +310,14 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
        is one of two equal halves, so a label longer than its half has to clip
        instead of pushing the centred `search` off the bar's centre. The
        accessible text is unchanged — clipping is visual. */
+    const LabelTag = typeof pageLabel === "string" ? "p" : "div";
     const label = pageLabel ? (
-      <p className="m-0 truncate font-headline-md text-headline-md-mobile font-bold text-on-surface md:text-headline-md">
+      <LabelTag
+        data-slot="app-shell-page-label"
+        className="m-0 truncate font-headline-md text-headline-md-mobile font-bold text-on-surface md:text-headline-md"
+      >
         {pageLabel}
-      </p>
+      </LabelTag>
     ) : null;
 
     /* The narrow bar's right-hand region — the wide bar builds its own below,
@@ -281,7 +349,8 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
        0.44.0 the centre was `w-full max-w-md min-w-0` and the sides had no
        floor, so the centre kept its full 28rem and the two sides absorbed the
        whole shortfall. Measured in Chromium (JustRAG KI-838, both columns open
-       at 320px, a 560px bar; reproduced by `NarrowBarKeepsTheLabel`): the
+       at 320px, a 560px bar; the story that reproduced it went with the
+       deprecated `search` in 0.93.0): the
        label's region was 16px, a back button plus topic title in it got 0px
        of title, and the back button and the gear each reached 4px into the
        field, which stayed at 448px. Now the order is:
@@ -304,7 +373,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
           search stays usable and centred.
        4. Below a row of search-min + 2 × gap (a 208px bar), the sides are 0
           and the search overflows — not reachable with two open columns on an
-          `lg` window. `BarGivesWayInOrder` measures steps 1–3.
+          `lg` window. (`BarGivesWayInOrder` measured steps 1–3 until 0.93.0.)
 
        So the search is on the row's exact centre at every width down to that
        last step. Known limit: the floor is a length, not the content's own
@@ -326,21 +395,55 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
        `mx-auto`: the three-region flex below is what centres `search`, so the
        row wants the full width of its column.
 
+       **The row is an inline-size container (`@container`), and the search
+       slot sets the Combobox's palette widths.** A `ComboboxInput` in the slot is
+       `--combobox-width` (24rem, capped by the slot) wide while closed —
+       narrower than the 28rem slot — and widens to `--combobox-open-width`
+       (40rem) while its list is open, as an overlay centred on the slot: the
+       slot, the side regions and the 56px row do not move (see
+       `fieldGrowClassName` in `combobox.tsx`). The container is what caps
+       that growth at the row's content box (`100cqw`), so the open field
+       never reaches past the row's gutters into a column. Container units
+       are the only CSS way for a descendant to read this row's width.
+       `container-type: inline-size` adds layout containment (the row
+       becomes the containing block of `position: fixed` descendants, and a
+       stacking context) and makes the row's own min-content width 0; the row
+       is `w-full` and everything this bar shows that floats is portalled, so
+       neither changes what it renders (measured by `BarGivesWayInOrder` until 0.93.0).
+       Other content in the slot (a plain `Input`, a `TokenInput`)
+       ignores both variables.
+
        **This is the bar's own inset, not a copy of the column header's**
        (0.39.0). It used to be justified as "the inset of a `SidePanel`'s
-       `h-16` header row"; that row is `px-4` (16px) now, because the pane's
+       `h-14` header row"; that row is `px-4` (16px) now, because the pane's
        toggle is aligned on the pane BODY's first control (`side-panel.tsx`).
        The gutter stays here on its own merit — this row holds page-level
        chrome, not a pane's body — so the two insets are deliberately
        different and neither follows the other. */
     const wideBar = (
-      <div className="flex w-full items-center gap-4 px-gutter [--bar-search-min:8rem] [--bar-side-min:11rem]">
+      <div className="@container flex w-full items-center gap-4 px-gutter [--bar-search-min:8rem] [--bar-side-min:11rem]">
         <div className="flex min-w-[min(var(--bar-side-min),(100%_-_var(--bar-search-min)_-_2rem)/2)] flex-1 items-center">
           {label}
         </div>
-        {search ? <div className="w-md min-w-(--bar-search-min)">{search}</div> : null}
+        {search ? (
+          // The bar's search is drawn as a pill: the slot re-points the control
+          // radius for whatever field the consumer hangs in it, and gives an
+          // open Combobox the radius its portalled panel has (combobox.tsx).
+          <div className="w-md min-w-(--bar-search-min) [--combobox-open-width:40rem] [--combobox-width:24rem] [--ui-radius-control:9999px] [--combobox-open-radius:var(--ui-radius-row)]">
+            {search}
+          </div>
+        ) : null}
         <div className="flex min-w-[min(var(--bar-side-min),(100%_-_var(--bar-search-min)_-_2rem)/2)] flex-1 items-center justify-end gap-2">
           {headerActions}
+          {/* The floating card's toggle lies over the bar's end
+              (`topBarClearsToggle`); this keeps the region's last control
+              clear of it. A spacer and not padding: a `flex-1` region's base
+              size is floored at its padding, which would make this side
+              wider than the other and move the search off the centre. With
+              the region's `gap-2` it is the reserve the shell publishes. */}
+          {rightPanel && showRight !== false ? (
+            <span aria-hidden className="w-[calc(var(--app-shell-bar-end-reserve,0.5rem)-0.5rem)] shrink-0" />
+          ) : null}
         </div>
       </div>
     );
@@ -351,7 +454,8 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
        is no rail and no toggle there), so a stored "minimised" must not empty
        it. Without the guard a user who had minimised the column on a desktop
        got a narrow screen whose navigation tab showed nothing at all. */
-    const railNav = isDesktop && !leftOpen;
+    // (Decided per render by the frame — `inRail` — not from `leftOpen`: the
+    // frame also folds an open column beside a side panel.)
 
     /* The narrow bar: brand, plus whatever chrome controls the app placed. No
        burger button — there is no drawer to open since 0.30.0; the areas are
@@ -366,7 +470,8 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
     return (
       <AppShell
         ref={ref}
-        topBar={isDesktop ? wideBar : narrowBar}
+        topBar={!bar ? undefined : isDesktop ? wideBar : narrowBar}
+        topBarClearsToggle={isDesktop}
         left={{
           /* THE NAV MOVES INTO THE RAIL WHEN THE COLUMN COLLAPSES; it is not
              rendered in both places, and it is not dropped.
@@ -395,17 +500,17 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
              exactly as it had inside `Sidebar`; the column around it is the
              `complementary` landmark `SidePanel` renders, named by the same
              string so a screen-reader user meets one name for one column. */
-          content: railNav ? null : (
+          content: ({ inRail }) => (inRail && isDesktop) ? null : (
             // A `SidebarPanel` brings its own insets (same frame as the right
             // column's), so the nav adds none around it and lets it fill.
             <nav
               aria-label={navLabel}
-              className="flex flex-col gap-2 p-4 has-[>[data-slot=sidebar-panel]]:h-full has-[>[data-slot=sidebar-panel]]:gap-0 has-[>[data-slot=sidebar-panel]]:p-0"
+              className="flex flex-col gap-0.5 p-2 has-[>[data-slot=sidebar-panel]]:h-full has-[>[data-slot=sidebar-panel]]:gap-0 has-[>[data-slot=sidebar-panel]]:p-0"
             >
               {nav}
             </nav>
           ),
-          collapsedPreview: !railNav ? undefined : (
+          collapsedPreview: ({ inRail }) => !(inRail && isDesktop) ? undefined : (
             // No horizontal padding: the rail is 60px and already centres its
             // children, so the rows get the full width to sit an icon in.
             <nav aria-label={navLabel} className="flex w-full flex-col items-center gap-2">
@@ -413,7 +518,9 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
             </nav>
           ),
           header: logo,
-          footer: sidebarFooter ? <div className="p-4">{sidebarFooter}</div> : undefined,
+          headerActions: sidebarHeaderActions,
+          footer: sidebarFooter ? <div className="p-2">{sidebarFooter}</div> : undefined,
+          narrowAction: sidebarNarrowAction,
           label: navLabel,
           isOpen: leftOpen,
           onOpenChange: onLeftOpenChange,
@@ -431,6 +538,11 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
            `true` default applies and no call site written before 0.37.0
            changes. */
         showRight={showRight}
+        notice={notice}
+        titlebarControls={titlebarControls}
+        noticeLabel={noticeLabel}
+        status={status}
+        statusPosition={statusPosition}
         mobileTabs={mobileTabs}
         activeMobileTab={activeMobileTab}
         onMobileTabChange={onMobileTabChange}

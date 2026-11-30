@@ -1,18 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
-import { Badge } from "./badge";
-import { Card, CardContent, CardHeader, CardTitle } from "./card";
-import { Skeleton } from "./skeleton";
-import { Spinner } from "./spinner";
+import { expect } from "storybook/test";
+import { Skeleton, SkeletonText } from "./skeleton";
 
 const meta = {
-  title: "Components/Skeleton",
+  title: "Components/Feedback/Skeleton",
   component: Skeleton,
-  parameters: { a11y: { test: "error" } },
-  args: { variant: "text", className: "w-64" },
-  argTypes: {
-    variant: { control: "inline-radio", options: ["text", "block", "circle"] },
-  },
+  args: { className: "h-4 w-64" },
 } satisfies Meta<typeof Skeleton>;
 
 export default meta;
@@ -20,103 +13,78 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/**
- * Die drei Formen: `text` (eine Zeile in Texthöhe), `block` (Fläche mit
- * Kartenradius), `circle` (Avatar, Icon). Breite und Höhe kommen per
- * `className`.
- */
-export const Variants: Story = {
-  render: () => (
-    <div className="flex max-w-md flex-col gap-stack-lg">
-      <div className="flex items-center gap-stack-md text-sm">
-        <Skeleton variant="circle" className="size-10" />
-        <div className="flex flex-1 flex-col">
-          <Skeleton className="w-1/2" />
-          <Skeleton className="w-1/3" />
-        </div>
+/** A light sweeps across the bar; the default pulses. */
+export const Shimmer: Story = { args: { shimmer: true } };
+
+/** A card's shape: size and radius come from `className`. */
+export const Shapes: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-4">
+      <Skeleton {...args} className="size-10 rounded-full" />
+      <div className="flex flex-col gap-2">
+        <Skeleton {...args} className="h-4 w-48" />
+        <Skeleton {...args} className="h-4 w-32" />
       </div>
-      <Skeleton variant="block" className="h-32" />
+      <Skeleton {...args} className="h-24 w-40 rounded-xl" />
     </div>
   ),
 };
 
 /**
- * Ein Absatz aus Textzeilen. Jede Zeile ist genau eine Zeilenhöhe hoch und
- * malt den Balken in ihre Mitte — gestapelt brauchen die Zeilen keinen
- * Abstand und so viel Platz wie der Text, der sie ersetzt. Die Zeilenhöhe
- * kommt aus dem umgebenden Text (`text-sm` hier).
+ * `delay`: nothing for that long, then the skeleton. A load that is over
+ * sooner never shows one.
  */
-export const Paragraph: Story = {
-  render: () => (
-    <div className="max-w-md text-sm">
-      <Skeleton className="w-full" />
-      <Skeleton className="w-full" />
-      <Skeleton className="w-11/12" />
-      <Skeleton className="w-2/3" />
-    </div>
-  ),
-};
-
-/** Drei Textzeilen neben drei Skelettzeilen: gleiche Höhe, kein Sprung beim Austausch. */
-export const MatchesTextHeight: Story = {
-  render: () => (
-    <div className="grid max-w-2xl grid-cols-2 items-start gap-stack-lg text-base">
-      <p data-testid="text" className="m-0">
-        Die Aufnahme wurde transkribiert.
-        <br />
-        Die Zusammenfassung folgt gleich.
-        <br />
-        Drei Zeilen Text.
-      </p>
-      <div data-testid="skeleton">
-        <Skeleton className="w-full" />
-        <Skeleton className="w-5/6" />
-        <Skeleton className="w-1/2" />
-      </div>
+export const Delayed: Story = {
+  args: { delay: 600, shimmer: true },
+  render: (args) => (
+    <div className="flex flex-col gap-2">
+      <Skeleton {...args} data-testid="late" />
+      {/* After the delay a skeleton's visibility is its own again. */}
+      <div className="invisible"><Skeleton {...args} delay={1} data-testid="in-hidden" /></div>
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const text = canvas.getByTestId("text").getBoundingClientRect().height;
-    const skeleton = canvas.getByTestId("skeleton").getBoundingClientRect().height;
-    await expect(text).toBeGreaterThan(0);
-    await expect(Math.abs(text - skeleton)).toBeLessThan(1);
+    const late = canvasElement.querySelector<HTMLElement>('[data-testid="late"]')!;
+    const inHidden = canvasElement.querySelector<HTMLElement>('[data-testid="in-hidden"]')!;
+    await expect(getComputedStyle(late).visibility).toBe("hidden");
+    await new Promise((r) => setTimeout(r, 800));
+    await expect(getComputedStyle(late).visibility).toBe("visible");
+    await expect(getComputedStyle(inHidden).visibility).toBe("hidden");
   },
 };
 
-const HEADLINES = ["Kernaussagen", "Offene Fragen", "Nächste Schritte"];
-const WIDTHS = ["w-full", "w-1/2", "w-2/3"];
+const text = (
+  <>
+    <h2 className="m-0 text-2xl font-semibold">Promotionsordnung</h2>
+    <p className="m-0 mt-2 text-xs">12 Dokumente · Stand 03.11.2026</p>
+    <p className="m-0 mt-3 text-sm leading-6">
+      Fragen zur Promotion am Fachbereich: Zulassung, Betreuung, Einreichung und Disputation.
+    </p>
+  </>
+);
 
 /**
- * Ladezustand einer Karte: die Region, die ersetzt wird, trägt
- * `aria-busy="true"`, die Skelette sind `aria-hidden`, und **ein** Status
- * (hier ein `Spinner` mit `label`) sagt, was lädt — außerhalb der
- * `aria-busy`-Region, weil Screenreader Änderungen darin zurückhalten dürfen.
+ * `SkeletonText` around the real text: every heading and paragraph is a bar
+ * as long as its text, so the block is exactly as high as the loaded one.
  */
-export const CardLoading: Story = {
+export const Text: Story = {
   render: () => (
-    <Card className="max-w-md">
-      <CardHeader className="flex-row items-center justify-between">
-        <CardTitle>Zusammenfassung</CardTitle>
-        <Spinner size="sm" label="Zusammenfassung wird erstellt …" className="text-on-surface-variant" />
-      </CardHeader>
-      <CardContent aria-busy="true" className="flex flex-col gap-stack-md text-sm">
-        {HEADLINES.map((headline, index) => (
-          <div key={headline} className="flex flex-col gap-stack-sm">
-            <Badge tone="neutral" appearance="text">
-              {headline}
-            </Badge>
-            <div>
-              <Skeleton className={WIDTHS[index % 3]} />
-              {index % 2 === 0 ? <Skeleton className="w-2/3" /> : null}
-            </div>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+    <div className="flex w-96 flex-col gap-8 text-center">
+      <SkeletonText data-testid="pending" shimmer align="center">{text}</SkeletonText>
+      <div data-testid="loaded">{text}</div>
+    </div>
   ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("Zusammenfassung wird erstellt …");
+    const pending = canvasElement.querySelector<HTMLElement>('[data-testid="pending"]')!;
+    const loaded = canvasElement.querySelector<HTMLElement>('[data-testid="loaded"]')!;
+    await expect(pending.getBoundingClientRect().height).toBe(loaded.getBoundingClientRect().height);
+    const bar = pending.querySelector("h2")!;
+    const shown = loaded.querySelector("h2")!;
+    // The bar is as long as the text, not as the line.
+    await expect(bar.getBoundingClientRect().width).toBeLessThan(shown.getBoundingClientRect().width);
+    await expect(getComputedStyle(bar).color).toBe("rgba(0, 0, 0, 0)");
+    // And it is drawn: a filled bar with the highlight over it.
+    await expect(getComputedStyle(bar).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(bar).backgroundImage).toContain("linear-gradient");
   },
 };

@@ -1,15 +1,20 @@
 import type { Preview, Decorator } from '@storybook/react-vite';
 import { useEffect } from 'react';
 import { ThemeProvider, useTheme, type Theme } from '../src/theme/ThemeContext';
-import { AppearanceProvider } from '../src/components/ui-shape-provider';
+import { AppearanceProvider } from '../src/components/appearance-provider';
 import {
   useAccent,
   useContrast,
   type AccentColor,
   type ContrastChoice,
 } from '../src/components/appearance-context';
-import { useUiShape, type UiShape } from '../src/components/ui-shape-context';
 import './preview.css';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { setPdfWorkerSrc } from '../src/lib/pdf-render';
+
+// The DS leaves the pdf.js worker to the app (pdfjs-dist is a peer); Storybook
+// is the app here.
+setPdfWorkerSrc(pdfWorkerUrl);
 
 /** Bridges the Storybook toolbar selection into the real ThemeProvider, so
  * stories exercise the same runtime (data-theme on <html>) as the apps. */
@@ -19,26 +24,22 @@ function ThemeSync({ theme }: { theme: Theme }) {
   return null;
 }
 
-/** The same bridge for the three AppearanceProvider axes (data-contrast,
- * data-accent, data-ui-shape on <html>). One-way like ThemeSync: the toolbar
+/** The same bridge for the two AppearanceProvider axes (data-contrast and
+ * data-accent on <html>). One-way like ThemeSync: the toolbar
  * sets the value whenever it changes; a control inside a story (e.g.
  * AppearanceSettings) may change it afterwards, and the toolbar's next change
  * wins again. */
 function AppearanceSync({
   contrast,
   accent,
-  shape,
 }: {
   contrast: ContrastChoice;
   accent: AccentColor;
-  shape: UiShape;
 }) {
   const { setContrast } = useContrast();
   const { setAccent } = useAccent();
-  const { setShape } = useUiShape();
   useEffect(() => setContrast(contrast), [contrast, setContrast]);
   useEffect(() => setAccent(accent), [accent, setAccent]);
-  useEffect(() => setShape(shape), [shape, setShape]);
   return null;
 }
 
@@ -49,15 +50,18 @@ const withTheme: Decorator = (Story, context) => (
       <AppearanceSync
         contrast={context.globals.contrast as ContrastChoice}
         accent={context.globals.accent as AccentColor}
-        shape={context.globals.shape as UiShape}
       />
       {/* Full-page templates (parameters.layout: "fullscreen") render edge-to-edge;
-          component stories keep the padded canvas. */}
+          component stories keep the padded canvas. A component story fills the
+          screen on its own page only: on a Docs page every example is inline,
+          and a screen-high canvas each made a page of examples screens long. */}
       <div
         className={
           context.parameters.layout === "fullscreen"
             ? "bg-surface text-on-surface min-h-screen"
-            : "bg-surface text-on-surface min-h-screen p-8"
+            : context.viewMode === "docs"
+              ? "bg-surface text-on-surface p-8"
+              : "bg-surface text-on-surface min-h-screen p-8"
         }
       >
         <Story />
@@ -87,8 +91,9 @@ const preview: Preview = {
         title: 'Kontrast',
         icon: 'contrast',
         items: [
-          { value: 'normal', title: 'Kontrast: Normal' },
-          { value: 'more', title: 'Kontrast: Erhöht' },
+          { value: 'normal', title: 'Kontrast: Standard' },
+          { value: 'medium', title: 'Kontrast: Mittel' },
+          { value: 'more', title: 'Kontrast: Hoch' },
           { value: 'system', title: 'Kontrast: System' },
         ],
         dynamicTitle: true,
@@ -111,18 +116,6 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    shape: {
-      description: 'Stil (abgerundet eckig / Pille)',
-      toolbar: {
-        title: 'Stil',
-        icon: 'circlehollow',
-        items: [
-          { value: 'rounded', title: 'Stil: Abgerundet eckig' },
-          { value: 'pill', title: 'Stil: Pille' },
-        ],
-        dynamicTitle: true,
-      },
-    },
   },
   // Deterministic defaults — the design as drawn, like `theme: 'light'`.
   // `normal` rather than `system` contrast, so a story test does not depend
@@ -131,25 +124,43 @@ const preview: Preview = {
     theme: 'light',
     contrast: 'normal',
     accent: 'standard',
-    shape: 'rounded',
   },
   decorators: [withTheme],
   parameters: {
     // Sidebar order. Without it Storybook keeps the index in import order,
-    // which put `Layout/BottomTabBar` first and the landing page `Einführung`
-    // third. Keep it a plain object literal: Storybook reads `storySort`
-    // statically when it builds the index.
+    // which put `Layout/BottomTabBar` first and the landing page `Introduction`
+    // third. `Components` is grouped by purpose, in the order a page is
+    // usually built; a new group must be added here or it sorts last. Keep it
+    // a plain object literal: Storybook reads `storySort` statically when it
+    // builds the index.
     options: {
       storySort: {
         order: [
-          "Einführung",
+          "Introduction",
           "Theming",
           "Tokens",
           "Foundations",
           "Templates",
-          "Layout",
+          // The building blocks templates are made of (Stack, Grid, Container,
+          // the shell's frame pieces) — not „Layout", which read as the
+          // templates' `…Layout` components.
+          "Primitives",
           "Components",
+          [
+            "Actions",
+            "Forms",
+            "Feedback",
+            "Overlays",
+            "Navigation",
+            "Lists & Filters",
+            "Data Display",
+            "Files",
+            "AI",
+          ],
           "*",
+          // Parts of the DS that are not exported (`AppShell`): for work on
+          // the DS itself, last in the sidebar.
+          "Internals",
         ],
       },
     },

@@ -7,3 +7,4 @@ coverage/
 *.tsbuildinfo
 
 *storybook.log
+*.tgz
