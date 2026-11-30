@@ -201,6 +201,15 @@ export {
   PopoverClose,
   PopoverContent,
 } from "./components/popover";
+export {
+  SplitBoard,
+  SplitBoardPane,
+  SplitBoardBody,
+  SplitBoardCorner,
+  SplitBoardFooter,
+  type SplitBoardCornerProps,
+} from "./components/split-board";
+export { splitBoardInsetClassName, splitBoardCornerVariants } from "./components/split-board-variants";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
 export {
