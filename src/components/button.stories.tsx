@@ -28,7 +28,7 @@ const meta = {
     },
     size: {
       control: "select",
-      options: ["default", "sm", "lg", "field", "icon"],
+      options: ["default", "sm", "lg", "field", "icon", "icon-sm"],
     },
     asChild: { control: false },
   },
