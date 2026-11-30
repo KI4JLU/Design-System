@@ -30,7 +30,7 @@ describe("CopyButton", () => {
   });
 
   it("hides the confirmation again after confirmDuration", async () => {
-    render(<CopyButton text="Hallo" confirmDuration={30} />);
+    render(<CopyButton text="Hallo" confirmDuration={400} />);
     await userEvent.click(screen.getByRole("button", { name: "Kopieren" }));
     await waitFor(() => expect(liveRegion()).toHaveTextContent("Kopiert!"));
     await waitFor(() => expect(liveRegion()).toHaveTextContent(""));
