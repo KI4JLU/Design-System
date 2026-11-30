@@ -1,11 +1,14 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ExternalLink, FileText, LifeBuoy, LogOut, Pencil, Settings, ShieldCheck, Trash2, User } from "lucide-react";
+import { ChevronDown, ExternalLink, FileText, LifeBuoy, LogOut, Pencil, Settings, ShieldCheck, Trash2, User } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -178,5 +181,55 @@ export const HelpSubmenu: Story = {
     await expect(help).toHaveAttribute("aria-expanded", "false");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(body.queryByRole("menu")).toBeNull());
+  },
+};
+
+const LANGUAGES = [
+  { code: "de", name: "Deutsch" },
+  { code: "en", name: "Englisch" },
+  { code: "uk", name: "Ukrainisch" },
+  { code: "fr", name: "Französisch" },
+];
+
+function LanguagePicker() {
+  const [value, setValue] = React.useState("de");
+  const current = LANGUAGES.find((language) => language.code === value)?.name ?? value;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" aria-label={`Zielsprache: ${current}`}>
+          {current}
+          <ChevronDown aria-hidden className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" aria-label="Zielsprache">
+        <DropdownMenuRadioGroup value={value} onValueChange={setValue}>
+          {LANGUAGES.map((language) => (
+            <DropdownMenuRadioItem key={language.code} value={language.code}>
+              {language.name}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * One-of-many choice (a language picker): `DropdownMenuRadioGroup` + `DropdownMenuRadioItem`.
+ * Radix sets `role="menuitemradio"` and `aria-checked`; the chosen row is primary and ends in
+ * a dot. Choosing closes the menu and returns focus to the trigger.
+ */
+export const RadioChoice: Story = {
+  render: () => <LanguagePicker />,
+  play: async ({ canvas, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Zielsprache: Deutsch" }));
+    const menu = await body.findByRole("menu");
+    const items = within(menu).getAllByRole("menuitemradio");
+    await expect(items.map((item) => item.getAttribute("aria-checked"))).toEqual(["true", "false", "false", "false"]);
+    await userEvent.click(within(menu).getByRole("menuitemradio", { name: "Ukrainisch" }));
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull());
+    await expect(canvas.getByRole("button", { name: "Zielsprache: Ukrainisch" })).toHaveFocus();
   },
 };

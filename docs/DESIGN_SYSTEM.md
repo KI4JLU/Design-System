@@ -584,6 +584,8 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.104.0** — **Radio items in the dropdown menu.**
+  - **`DropdownMenuRadioGroup` / `DropdownMenuRadioItem`**: a one-of-many choice in a `DropdownMenu` (a language picker). shadcn's contract (`value` / `onValueChange` on the group, `value` on the item); Radix sets `role="menuitemradio"` and `aria-checked`. DS look: the DS row, the chosen row primary and medium, ending in a dot; choosing closes the menu and returns focus to the trigger. Story `DropdownMenu` → `RadioChoice`. Replaces the hand-set `role="menuitemradio"` on `DropdownMenuItem` in an app.
 - **0.103.0** — **A place for the column's own controls, and `CountBadge`** (JustRAG's notification bell).
   - **`SidePanel.headerActions` / `AppShellPanel.headerActions` / `AppShellLayout.sidebarHeaderActions`**: one or two icon buttons beside the toggle in the left column's header row; in the collapsed rail directly under the expand button; in the narrow drawer beside its close button. Under a native title bar the column's floor grows by the actions (`TITLEBAR_HEADER_ACTIONS_WIDTH`, 42px). In the rail they take a row of their own, so the icon strip starts one row lower than the expanded nav — the one documented exception to the rail mirroring the expanded rows.
   - **`CountBadge`**: an unread count (or a dot) over an icon's corner, "99+" above 99.
