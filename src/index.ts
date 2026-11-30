@@ -201,6 +201,7 @@ export {
   PopoverClose,
   PopoverContent,
 } from "./components/popover";
+export { PersonList, PersonRow, type PersonRowProps } from "./components/person-list";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
 export {
