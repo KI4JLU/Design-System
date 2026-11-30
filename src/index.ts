@@ -43,6 +43,12 @@ export {
   bottomTabBarIconVariants,
 } from "./components/bottom-tab-bar-variants";
 export { Button, type ButtonProps } from "./components/button";
+export { IconAction, type IconActionProps } from "./components/icon-action";
+export {
+  CopyButton,
+  type CopyButtonProps,
+  type CopyButtonLabels,
+} from "./components/copy-button";
 export { buttonVariants } from "./components/button-variants";
 export {
   ButtonGroup,

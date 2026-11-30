@@ -89,6 +89,7 @@
     ],
     "Copy": [
       "code-block",
+      "copy-button",
       "image-viewer",
       "rich-text-editor"
     ],
