@@ -67,7 +67,8 @@
       "pdf-viewer"
     ],
     "Circle": [
-      "context-menu"
+      "context-menu",
+      "dropdown-menu"
     ],
     "CircleAlert": [
       "prompt-input"
@@ -89,6 +90,7 @@
     ],
     "Copy": [
       "code-block",
+      "copy-button",
       "image-viewer",
       "rich-text-editor"
     ],

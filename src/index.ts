@@ -43,6 +43,12 @@ export {
   bottomTabBarIconVariants,
 } from "./components/bottom-tab-bar-variants";
 export { Button, type ButtonProps } from "./components/button";
+export { IconAction, type IconActionProps } from "./components/icon-action";
+export {
+  CopyButton,
+  type CopyButtonProps,
+  type CopyButtonLabels,
+} from "./components/copy-button";
 export { buttonVariants } from "./components/button-variants";
 export {
   ButtonGroup,
@@ -143,9 +149,11 @@ export {
   DropdownMenuTrigger,
   DropdownMenuPortal,
   DropdownMenuGroup,
+  DropdownMenuRadioGroup,
   DropdownMenuContent,
   DropdownMenuItem,
   type DropdownMenuItemProps,
+  DropdownMenuRadioItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
@@ -201,6 +209,22 @@ export {
   PopoverClose,
   PopoverContent,
 } from "./components/popover";
+export {
+  FloatingToolbar,
+  FloatingToolbarSeparator,
+  type FloatingToolbarProps,
+  type FloatingToolbarAnchor,
+} from "./components/floating-toolbar";
+export {
+  SplitBoard,
+  SplitBoardPane,
+  SplitBoardBody,
+  SplitBoardCorner,
+  SplitBoardFooter,
+  type SplitBoardCornerProps,
+} from "./components/split-board";
+export { splitBoardInsetClassName, splitBoardCornerVariants } from "./components/split-board-variants";
+export { PersonList, PersonRow, type PersonRowProps } from "./components/person-list";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
 export {
@@ -453,6 +477,7 @@ export {
   type BreadcrumbBackLabels,
 } from "./components/breadcrumb";
 export { Textarea, type TextareaProps } from "./components/textarea";
+export { OutputField, type OutputFieldProps } from "./components/output-field";
 /** App-wide appearance: contrast, accent colour, colours. */
 export {
   AppearanceProvider,

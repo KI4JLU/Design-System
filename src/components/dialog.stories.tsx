@@ -183,3 +183,62 @@ export const FillFooterSingleAction: Story = {
     </Dialog>
   ),
 };
+
+/**
+ * **`size`** names how wide the dialog may be: `md` (32rem, the default), `lg` (36rem) and `xl`
+ * (42rem, a form with lists). Never set the width with a `max-w-*` class at the call site.
+ */
+export const WideForm: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent size="xl" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>Glossar bearbeiten</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="glossary-name">Name</Label>
+          <Input id="glossary-name" defaultValue="Fachbegriffe Chemie" />
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Glossar bearbeiten" });
+    // 42rem, not the default 32rem.
+    await expect(Math.round(dialog.getBoundingClientRect().width)).toBe(42 * 16);
+  },
+};
+
+/**
+ * **`scrollable`**: content taller than 90% of the viewport scrolls inside the dialog instead of
+ * leaving the screen, and the content has one column that can shrink, so an unbreakable word (a
+ * long name) does not widen the dialog.
+ */
+export const ScrollableForm: Story = {
+  parameters: { viewport: { defaultViewport: "mobile1" } },
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent scrollable size="lg" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>Lange Liste</DialogTitle>
+        </DialogHeader>
+        <p className="m-0 truncate">Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichenverleihungsurkunde</p>
+        {Array.from({ length: 24 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-1.5">
+            <Label htmlFor={`field-${index}`}>Feld {index + 1}</Label>
+            <Input id={`field-${index}`} />
+          </div>
+        ))}
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Lange Liste" });
+    const box = dialog.getBoundingClientRect();
+    // It stays inside the screen and scrolls, instead of growing past it.
+    await expect(box.height).toBeLessThanOrEqual(window.innerHeight * 0.9 + 1);
+    await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+    // The long unbreakable word did not push the dialog wider than the viewport.
+    await expect(box.width).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
