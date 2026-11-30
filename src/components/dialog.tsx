@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { keepOpenOnToast } from "../lib/toast-outside";
 import { cn } from "../lib/utils";
 import { buttonVariants } from "./button-variants";
-import { dialogFooterVariants } from "./dialog-variants";
+import { dialogContentVariants, dialogFooterVariants } from "./dialog-variants";
 import type { VariantProps } from "class-variance-authority";
 
 /**
@@ -41,7 +41,8 @@ const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 export interface DialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
+    VariantProps<typeof dialogContentVariants> {
   /** Accessible name of the built-in close ("X") button. Default "Schließen". */
   closeLabel?: string;
   /**
@@ -56,14 +57,15 @@ export interface DialogContentProps
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, closeLabel = "Schließen", showClose = true, onInteractOutside, ...props }, ref) => (
+>(({ className, children, closeLabel = "Schließen", showClose = true, size, scrollable, onInteractOutside, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
       onInteractOutside={keepOpenOnToast(onInteractOutside)}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 isolate grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4",
+        "fixed left-1/2 top-1/2 z-50 isolate grid w-full -translate-x-1/2 -translate-y-1/2 gap-4",
+        dialogContentVariants({ size, scrollable }),
         "rounded-[var(--ui-radius-box)] border border-outline-variant bg-surface-container-lowest p-6 text-on-surface shadow-modal",
         "focus:outline-none",
         // The close button's geometry as custom properties, so content can
