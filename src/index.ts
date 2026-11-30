@@ -453,6 +453,7 @@ export {
   type BreadcrumbBackLabels,
 } from "./components/breadcrumb";
 export { Textarea, type TextareaProps } from "./components/textarea";
+export { OutputField, type OutputFieldProps } from "./components/output-field";
 /** App-wide appearance: contrast, accent colour, colours. */
 export {
   AppearanceProvider,
