@@ -261,7 +261,7 @@ import { Menu } from "lucide-react";
 ```
 - Variants: `default` (primary) · `secondary` · `outline` · `ghost` · `primary-outline` ·
   `destructive` · `destructive-outline` · `ghost-destructive` · `link`.
-- Sizes: `default` · `sm` · `lg` · `field` (matches a framed field in the same row) · `icon`.
+- Sizes: `default` · `sm` · `lg` · `field` (matches a framed field in the same row) · `icon` · `icon-sm` (square 32px, compact tile headers).
 - Icon-only buttons **must** have an `aria-label`.
 - To style variants elsewhere, import `buttonVariants` from
   `@ki4jlu/design-system-variants` (not from `button.tsx`).

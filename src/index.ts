@@ -88,8 +88,18 @@ export { ChatBubble, type ChatBubbleProps } from "./components/chat-bubble";
 export { chatBubbleVariants } from "./components/chat-bubble-variants";
 export { Checkbox, type CheckboxProps, type CheckboxTone } from "./components/checkbox";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
+export { ColorSwatch, type ColorSwatchProps } from "./components/color-swatch";
+export { colorSwatchVariants } from "./components/color-swatch-variants";
 export { Container, type ContainerProps } from "./components/container";
 export { containerVariants } from "./components/container-variants";
+export {
+  DescriptionList,
+  DescriptionItem,
+  DescriptionTerm,
+  DescriptionDetails,
+  type DescriptionListProps,
+} from "./components/description-list";
+export { descriptionListVariants, descriptionItemVariants } from "./components/description-list-variants";
 export {
   AlertDialog,
   AlertDialogAction,
@@ -126,6 +136,7 @@ export {
   type DialogContentProps,
   type DialogFooterProps,
 } from "./components/dialog";
+export { dialogContentVariants } from "./components/dialog-variants";
 export { dialogFooterVariants } from "./components/dialog-variants";
 export {
   Item,
@@ -160,6 +171,13 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "./components/dropdown-menu";
+export { EmptyState, type EmptyStateProps } from "./components/empty-state";
+export {
+  emptyStateVariants,
+  emptyStateIconVariants,
+  emptyStateTitleVariants,
+  emptyStateDescriptionVariants,
+} from "./components/empty-state-variants";
 export {
   ContextMenu,
   ContextMenuTrigger,
@@ -178,6 +196,13 @@ export {
   ContextMenuRadioGroup,
 } from "./components/context-menu";
 export { fieldVariants } from "./components/field-variants";
+export {
+  Fieldset,
+  type FieldsetProps,
+  FieldsetLegend,
+  FieldsetDescription,
+  FieldsetMessage,
+} from "./components/fieldset";
 export { FilterChips, type FilterChipsProps, type FilterChipsOption } from "./components/filter-chips";
 export { filterChipVariants } from "./components/filter-chips-variants";
 export { FilterMenu, type FilterMenuProps, type FilterMenuOption } from "./components/filter-menu";
@@ -190,6 +215,10 @@ export {
   FormDescription,
   FormMessage,
 } from "./components/form";
+export { FormActionBar, type FormActionBarProps } from "./components/form-action-bar";
+export { formActionBarVariants } from "./components/form-action-bar-variants";
+export { Highlight, type HighlightProps } from "./components/highlight";
+export { highlightVariants } from "./components/highlight-variants";
 export { Input, type InputProps } from "./components/input";
 export { Kbd, KbdGroup } from "./components/kbd";
 export { Label } from "./components/label";
@@ -199,7 +228,8 @@ export { logoVariants } from "./components/logo-variants";
 export { MenuItem, type MenuItemProps } from "./components/menu-item";
 export { menuItemVariants } from "./components/menu-item-variants";
 export { NavItem, type NavItemProps } from "./components/nav-item";
-export { navItemVariants } from "./components/nav-item-variants";
+export { navItemVariants, navItemDescriptionVariants } from "./components/nav-item-variants";
+export { NavGroup, type NavGroupProps } from "./components/nav-group";
 export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export {
@@ -209,6 +239,14 @@ export {
   PopoverClose,
   PopoverContent,
 } from "./components/popover";
+export { Progress, type ProgressProps } from "./components/progress";
+export {
+  progressTrackVariants,
+  progressIndicatorVariants,
+  progressValueVariants,
+} from "./components/progress-variants";
+export { Prose, type ProseProps } from "./components/prose";
+export { proseVariants } from "./components/prose-variants";
 export {
   FloatingToolbar,
   FloatingToolbarSeparator,
@@ -243,6 +281,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from "./components/segmented-control";
+export { Separator } from "./components/separator";
 // The read side of the collapsed state `SidePanel` publishes, for a consumer's
 // own header/footer node. The context object itself stays internal: writing
 // it would let an app claim a column is collapsed while its width says
@@ -410,9 +449,9 @@ export {
 export { BottomSheet, type BottomSheetProps } from "./components/bottom-sheet";
 export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
+export { Slider, type SliderProps } from "./components/slider";
 export { Stack, type StackProps } from "./components/stack";
 export { stackVariants } from "./components/stack-variants";
-export { Separator } from "./components/separator";
 export { Switch } from "./components/switch";
 export {
   Table,

@@ -50,6 +50,9 @@ export const buttonVariants = cva(
         // A rounded square on the control radius, like the rows and fields
         // around it — not a circle (the composer's circles are its own).
         icon: "p-2 rounded-[var(--ui-radius-control)]",
+        // Square at the `sm` height (32px) with a 16px glyph, for compact
+        // headers such as a dashboard tile's actions. Needs an `aria-label`.
+        "icon-sm": "size-8 rounded-[var(--ui-radius-control)] p-0 [&_svg]:size-4",
       },
     },
     defaultVariants: {
