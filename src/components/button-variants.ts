@@ -50,6 +50,9 @@ export const buttonVariants = cva(
         // A rounded square on the control radius, like the rows and fields
         // around it — not a circle (the composer's circles are its own).
         icon: "p-2 rounded-[var(--ui-radius-control)]",
+        // shadcn's `icon-sm`: a 32px square with a 16px glyph, for dense
+        // headers (a popover's actions) where `icon` is too heavy.
+        "icon-sm": "size-8 p-0 rounded-[var(--ui-radius-control)] [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {

@@ -44,4 +44,21 @@ describe("CountBadge", () => {
     expect(withCount.dot).toBeNull();
     expect(withCount.count).toHaveTextContent("3");
   });
+
+  it("stands in the line without an icon: no corner position, no ring", () => {
+    const { container } = render(<CountBadge count={0} dot />);
+    const dot = container.querySelector('[data-slot="count-badge-dot"]');
+    expect(dot).not.toBeNull();
+    expect(dot).toHaveAttribute("aria-hidden", "true");
+    expect(dot?.className).not.toMatch(/\babsolute\b/);
+    expect(dot?.className).not.toMatch(/\bring-2\b/);
+    expect(badge(0, { dot: true }).dot?.className).toMatch(/\babsolute\b/);
+  });
+
+  it("treats a conditional icon that is off as no icon", () => {
+    const showIcon = false as boolean;
+    const { container } = render(<CountBadge count={0} dot>{showIcon && <svg />}</CountBadge>);
+    const dot = container.querySelector('[data-slot="count-badge-dot"]');
+    expect(dot?.className).not.toMatch(/\babsolute\b/);
+  });
 });

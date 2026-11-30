@@ -3,11 +3,13 @@ import { cva } from "class-variance-authority"
 /*
  * Item style variants (cva), from the shadcn/ui registry's `item`
  * (https://ui.shadcn.com/r/styles/new-york-v4/item.json), re-pointed to JLU
- * tokens. Kept beside item.tsx per the repo's variants rule.
+ * tokens. Kept beside item.tsx per the repo's variants rule. DS addition: an
+ * Item rendered as a `<button>` (`asChild`) gets the link's hover fill, fills
+ * its row and starts its text at the start edge, as a link Item does.
  */
 
 export const itemVariants = cva(
-  "group/item flex flex-wrap items-center rounded-xl border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-focus-ring [a]:transition-colors [a]:hover:bg-surface-container-high",
+  "group/item flex flex-wrap items-center rounded-xl border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-focus-ring [a]:transition-colors [a]:hover:bg-surface-container-high [button]:w-full [button]:cursor-pointer [button]:text-start [button]:hover:bg-surface-container-high",
   {
     variants: {
       variant: {

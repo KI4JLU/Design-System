@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import {
+  Popover,
+  PopoverAction,
+  PopoverBody,
+  PopoverContent,
+  PopoverFooter,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "./popover";
 import { Button } from "./button";
 
 const renderPopover = () =>
@@ -40,5 +49,36 @@ describe("Popover", () => {
     await userEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(trigger).toHaveAttribute("data-state", "open");
+  });
+
+  it('padding="none": the sections pad themselves, the panel does not', async () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger asChild>
+          <Button variant="outline">Glocke</Button>
+        </PopoverTrigger>
+        <PopoverContent padding="none" aria-label="Benachrichtigungen">
+          <PopoverHeader>
+            <PopoverTitle>Benachrichtigungen</PopoverTitle>
+            <PopoverAction>
+              <Button size="icon" variant="ghost" aria-label="Alle gelesen" />
+            </PopoverAction>
+          </PopoverHeader>
+          <PopoverBody>Liste</PopoverBody>
+          <PopoverFooter>
+            <Button variant="ghost">Alle anzeigen</Button>
+          </PopoverFooter>
+        </PopoverContent>
+      </Popover>,
+    );
+    const panel = await screen.findByRole("dialog", { name: "Benachrichtigungen" });
+    expect(panel).toHaveAttribute("data-padding", "none");
+    expect(panel.className).toMatch(/\bp-0\b/);
+    expect(panel.className).toMatch(/\bgroup\/popover\b/);
+    const header = panel.querySelector('[data-slot="popover-header"]');
+    expect(header?.className).toMatch(/group-data-\[padding=none\]\/popover:px-4/);
+    expect(header?.className).toMatch(/has-data-\[slot=popover-action\]:flex-row/);
+    expect(screen.getByRole("button", { name: "Alle gelesen" }).closest('[data-slot="popover-action"]')).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: "Benachrichtigungen" })).toHaveAttribute("data-slot", "popover-title");
   });
 });

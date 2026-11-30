@@ -208,7 +208,25 @@ export {
   PopoverAnchor,
   PopoverClose,
   PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverAction,
+  PopoverBody,
+  PopoverFooter,
+  type PopoverContentProps,
 } from "./components/popover";
+export { popoverContentVariants } from "./components/popover-variants";
+/** An empty state: no entries yet, nothing matches, nothing to show (shadcn/ui `empty`). */
+export {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "./components/empty";
+export { emptyMediaVariants } from "./components/empty-variants";
 export {
   FloatingToolbar,
   FloatingToolbarSeparator,
