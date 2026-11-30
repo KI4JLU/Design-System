@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Circle } from "lucide-react";
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { menuItemVariants } from "./menu-item-variants";
@@ -18,7 +18,11 @@ import { menuItemVariants } from "./menu-item-variants";
  * 36px rows on the row radius with 18px icons and a quiet hover fill;
  * destructive rows tint red on hover. `DropdownMenuSub` + `SubTrigger` +
  * `SubContent` nest a menu (the trigger draws its own trailing chevron;
- * ArrowRight / ArrowLeft open and close it).
+ * ArrowRight / ArrowLeft open and close it). `DropdownMenuRadioGroup` +
+ * `DropdownMenuRadioItem` are a one-of-many choice (a language picker): Radix
+ * sets `role="menuitemradio"` and `aria-checked`, the chosen row is primary
+ * and carries a dot at the end of the row, and a choice keeps the menu's own
+ * keyboard model (arrows, typeahead, Escape).
  */
 
 const contentClass =
@@ -34,6 +38,7 @@ const DropdownMenu = DropdownMenuPrimitive.Root;
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 const DropdownMenuGroup = DropdownMenuPrimitive.Group;
+const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
 const DropdownMenuContent = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.Content>,
@@ -70,6 +75,32 @@ const DropdownMenuItem = React.forwardRef<
   />
 ));
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
+
+/**
+ * One option of a `DropdownMenuRadioGroup`. shadcn's structure (an `ItemIndicator` inside the
+ * row), on the DS row look; the chosen row reads primary and medium and ends in a dot.
+ */
+const DropdownMenuRadioItem = React.forwardRef<
+  React.ComponentRef<typeof DropdownMenuPrimitive.RadioItem>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
+>(({ className, children, ...props }, ref) => (
+  <DropdownMenuPrimitive.RadioItem
+    ref={ref}
+    className={cn(
+      menuItemVariants(),
+      itemClass,
+      "data-[state=checked]:font-medium data-[state=checked]:text-primary",
+      className,
+    )}
+    {...props}
+  >
+    {children}
+    <DropdownMenuPrimitive.ItemIndicator className="ml-auto flex">
+      <Circle aria-hidden="true" className="!size-2 fill-current" />
+    </DropdownMenuPrimitive.ItemIndicator>
+  </DropdownMenuPrimitive.RadioItem>
+));
+DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
 const DropdownMenuLabel = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.Label>,
@@ -138,8 +169,10 @@ export {
   DropdownMenuTrigger,
   DropdownMenuPortal,
   DropdownMenuGroup,
+  DropdownMenuRadioGroup,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,

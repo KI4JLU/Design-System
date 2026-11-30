@@ -17,6 +17,12 @@ import { cva } from "class-variance-authority";
  * 280px), so the count follows the actual width of the container and keeps
  * following it inside a shell whose side columns collapse and expand.
  *
+ * **`cols="aside"` is a main column and a fixed side column**, not a count: the
+ * content takes the rest, the side column is `--grid-aside-width` wide
+ * (default 18rem, set it on the grid or an ancestor), and from `lg` down both
+ * stack in one column, the aside after the content. The cells keep their own
+ * height (`items-start`): a settings column must not stretch to a tall board.
+ *
  * `auto-fill` rather than `auto-fit`: `auto-fit` collapses the empty tracks, so
  * a grid holding one card stretches it across the whole row. A card that is
  * card-sized whether it has neighbours or not is what a wall of cards needs.
@@ -31,6 +37,8 @@ export const gridVariants = cva("grid", {
       auto: "grid-cols-[repeat(auto-fill,minmax(min(17.5rem,100%),1fr))]",
       // Like `auto` for small portrait tiles (FileTile, 9.5rem / 152px).
       tiles: "grid-cols-[repeat(auto-fill,minmax(min(9.5rem,100%),1fr))]",
+      // A main column and a fixed side column (settings beside a board).
+      aside: "grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_var(--grid-aside-width,18rem)]",
     },
     gap: {
       sm: "gap-stack-sm",

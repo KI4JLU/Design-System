@@ -16,3 +16,31 @@ export const dialogFooterVariants = cva("flex flex-col-reverse gap-2", {
     layout: "end",
   },
 });
+
+/**
+ * DialogContent size and scrolling (cva). `size` names how wide the dialog may be, as `Container`
+ * names a page's width: `md` (default, 32rem), `lg` (36rem, a few fields or an invitation) and
+ * `xl` (42rem, a form with lists). Never set the width with a `max-w-*` class at the call site.
+ *
+ * `scrollable`: content taller than 90% of the viewport scrolls inside the dialog instead of
+ * leaving the screen. The content grid then has one column that can shrink (`minmax(0, 1fr)`), so
+ * an unbreakable word (a long name) is cut or wrapped by its own element instead of widening the
+ * dialog past its size.
+ */
+export const dialogContentVariants = cva("", {
+  variants: {
+    size: {
+      md: "max-w-lg",
+      lg: "max-w-xl",
+      xl: "max-w-2xl",
+    },
+    scrollable: {
+      true: "max-h-9/10 grid-cols-[minmax(0,1fr)] overflow-y-auto",
+      false: "",
+    },
+  },
+  defaultVariants: {
+    size: "md",
+    scrollable: false,
+  },
+});
