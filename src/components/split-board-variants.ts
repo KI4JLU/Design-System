@@ -8,6 +8,12 @@ import { cva } from "class-variance-authority";
 export const splitBoardInsetClassName = "py-5 ps-6 pe-14";
 
 /**
+ * The read-only content area (`SplitBoardContent`): the board field's insets and height, filling
+ * the pane, scrolling inside it, long words broken.
+ */
+export const splitBoardContentClassName = `min-h-72 flex-1 overflow-y-auto break-words ${splitBoardInsetClassName}`;
+
+/**
  * Where a `SplitBoardCorner` sits in its body (cva). `button` (default): a 32px icon button, 12px
  * from the top and end edges. `badge`: a small status badge, 20px in. Logical properties, so it
  * follows the text direction.

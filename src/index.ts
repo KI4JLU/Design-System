@@ -242,10 +242,11 @@ export {
   SplitBoardPane,
   SplitBoardBody,
   SplitBoardCorner,
+  SplitBoardContent,
   SplitBoardFooter,
   type SplitBoardCornerProps,
 } from "./components/split-board";
-export { splitBoardInsetClassName, splitBoardCornerVariants } from "./components/split-board-variants";
+export { splitBoardInsetClassName, splitBoardContentClassName, splitBoardCornerVariants } from "./components/split-board-variants";
 export { PersonList, PersonRow, type PersonRowProps } from "./components/person-list";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
@@ -594,6 +595,11 @@ export { useScrollbarGutter } from "./lib/use-scrollbar-gutter";
 export { useScrollFade } from "./lib/use-scroll-fade";
 /** A panel that replaces a content area, and its titled sections. */
 export { PanelSection, type PanelSectionProps } from "./components/panel-section";
+export { Markdown, type MarkdownProps, type MarkdownLabels } from "./components/markdown";
+export type { MarkdownChange } from "./components/markdown-changes";
+export { markdownVariants } from "./components/markdown-variants";
+export { MarkdownField, type MarkdownFieldProps } from "./components/markdown-field";
+export { SwitchRow, type SwitchRowProps } from "./components/switch-row";
 /** The settings window (section nav + search + rows). */
 export { SettingsDialog, SettingsRow, type SettingsDialogProps, type SettingsSection, type SettingsRowProps } from "./components/settings-dialog";
 export { useSettingsSearch, type SettingsSearch } from "./components/settings-search-context";
