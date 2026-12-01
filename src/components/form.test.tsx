@@ -40,4 +40,16 @@ describe("Form field primitives", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Ungültige E-Mail.");
     expect(input).toHaveAccessibleDescription("Ungültige E-Mail.");
   });
+
+  it("points at no description when there is none", () => {
+    render(
+      <FormItem>
+        <FormLabel>Titel</FormLabel>
+        <FormControl>
+          <Input />
+        </FormControl>
+      </FormItem>,
+    );
+    expect(screen.getByLabelText("Titel")).not.toHaveAttribute("aria-describedby");
+  });
 });

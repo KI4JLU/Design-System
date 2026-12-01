@@ -25,12 +25,14 @@ export interface PopoverContentProps
    * grows past the space Radix reports; the body scrolls.
    */
   padding?: "default" | "none";
+  /** `default` 18rem, `lg` 24rem (an inbox list). Never wider than the viewport. */
+  size?: "default" | "lg";
 }
 
 const PopoverContent = React.forwardRef<
   React.ComponentRef<typeof PopoverPrimitive.Content>,
   PopoverContentProps
->(({ className, align = "center", sideOffset = 4, padding = "default", ...props }, ref) => (
+>(({ className, align = "center", sideOffset = 4, padding = "default", size = "default", ...props }, ref) => (
   <PopoverPrimitive.Portal>
     <PopoverPrimitive.Content
       ref={ref}
@@ -38,7 +40,8 @@ const PopoverContent = React.forwardRef<
       sideOffset={sideOffset}
       data-slot="popover-content"
       data-padding={padding}
-      className={cn(popoverContentVariants({ padding }), className)}
+      data-size={size}
+      className={cn(popoverContentVariants({ padding, size }), className)}
       {...props}
     />
   </PopoverPrimitive.Portal>

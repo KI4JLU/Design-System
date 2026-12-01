@@ -47,4 +47,9 @@ describe("Button", () => {
     rerender(<Button variant="ghost-destructive">Löschen</Button>);
     expect(screen.getByRole("button")).toHaveClass("text-error");
   });
+
+  it("marks the current page's own ghost control with the active tint", () => {
+    render(<Button variant="ghost" aria-current="page">Glocke</Button>);
+    expect(screen.getByRole("button", { name: "Glocke" }).className).toMatch(/aria-\[current=page\]:bg-primary\/10/);
+  });
 });

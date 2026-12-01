@@ -138,8 +138,10 @@ export {
   ItemDescription,
   ItemHeader,
   ItemFooter,
+  ItemSkeleton,
+  type ItemSkeletonProps,
 } from "./components/item";
-export { itemVariants, itemMediaVariants } from "./components/item-variants";
+export { itemVariants, itemMediaVariants, itemGroupVariants } from "./components/item-variants";
 export { IconTile, type IconTileProps } from "./components/icon-tile";
 export { FileTile, type FileTileProps } from "./components/file-tile";
 export { SelectionActionBar, type SelectionActionBarProps } from "./components/selection-action-bar";
@@ -641,6 +643,13 @@ export {
   type SectionedGridSectionBody,
 } from "./templates/sectioned-grid-layout";
 export { TableLayout, type TableLayoutProps } from "./templates/table-layout";
+/** A page that is neither grid nor table: header, toolbar, then the page's own content; `PageSection` for headed runs. */
+export {
+  PageLayout,
+  PageSection,
+  type PageLayoutProps,
+  type PageSectionProps,
+} from "./templates/page-layout";
 export { cn } from "./lib/utils";
 /**
  * The two shapes the responsive frame (`AppShell`, and `AppShellLayout` on

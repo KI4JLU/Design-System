@@ -8,6 +8,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemSeparator,
+  ItemSkeleton,
   ItemTitle,
 } from "./item";
 import { IconTile } from "./icon-tile";
@@ -17,7 +18,7 @@ const meta = {
   title: "Components/Data Display/Item",
   component: Item,
   argTypes: {
-    variant: { control: "select", options: ["default", "outline", "muted"] },
+    variant: { control: "select", options: ["default", "outline", "muted", "highlight"] },
     size: { control: "select", options: ["default", "sm"] },
   },
   args: { variant: "outline", size: "default" },
@@ -77,5 +78,39 @@ export const Group: Story = {
         </div>
       ))}
     </ItemGroup>
+  ),
+};
+
+/** `ItemGroup variant="card"`: one framed list; the first row is `highlight` (unread). */
+export const CardGroup: Story = {
+  render: () => (
+    <div className="max-w-xl">
+      <ItemGroup variant="card">
+        {[
+          { title: "Neue Quelle in „Prüfungsordnung“", text: "Die Datei ist eingelesen und kann zitiert werden.", unread: true },
+          { title: "Thema geteilt", text: "Anna hat „Didaktik“ mit dir geteilt." },
+          { title: "Wartung am Freitag", text: "Von 18 bis 20 Uhr ist das System nicht erreichbar." },
+        ].map((n) => (
+          <Item key={n.title} role="listitem" size="sm" variant={n.unread ? "highlight" : "default"}>
+            <ItemMedia><IconTile size="md"><Star /></IconTile></ItemMedia>
+            <ItemContent className="min-w-0">
+              <ItemTitle>{n.title}</ItemTitle>
+              <ItemDescription>{n.text}</ItemDescription>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </div>
+  ),
+};
+
+/** `ItemSkeleton`: the same list while it loads, at its final size. */
+export const Loading: Story = {
+  render: () => (
+    <div className="max-w-xl" aria-busy="true">
+      <ItemGroup variant="card">
+        {[0, 1, 2].map((i) => <ItemSkeleton key={i} size="sm" lines={3} />)}
+      </ItemGroup>
+    </div>
   ),
 };

@@ -1,0 +1,46 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as PageLayoutStories from "./page-layout.stories";
+
+<Meta of={PageLayoutStories} />
+
+# PageLayout
+
+A page that is **neither one grid nor one table**: a feed, a run of sections, a
+form — e.g. JustRAG's „Benachrichtigungen". It gives the page the same frame
+as `GridLayout` — the page column, `PageHeader`, `PageToolbar` — and leaves
+what comes under it to the page, one block under the other at the page rhythm.
+Page **content**: it fills `AppShellLayout`'s slot and brings no chrome.
+
+```tsx
+import { PageLayout, PageSection, ItemGroup } from "@ki4jlu/design-system";
+
+<PageLayout
+  label="Benachrichtigungen"
+  title="Benachrichtigungen"
+  description="Was in deinen Themen passiert ist."
+  size="content"
+  filters={<FilterChips … />}
+  toolbarActions={<><SegmentedControl … /><IconAction … /></>}
+>
+  {days.map((d) => (
+    <PageSection key={d.key} heading={d.label}>
+      <ItemGroup variant="card">{d.items.map(…)}</ItemGroup>
+    </PageSection>
+  ))}
+</PageLayout>
+```
+
+<Canvas of={PageLayoutStories.Feed} />
+
+## When to use it — and when not
+
+| Page | Template |
+|---|---|
+| One grid of the user's items | `GridLayout` |
+| Sections the user opens and closes, each with its own grid | `SectionedGridLayout` |
+| Rows with many columns to sort and compare | `TableLayout` |
+| A feed, headed runs of rows, a form, running text | **`PageLayout`** |
+
+`PageSection` is a run under a small heading („Heute", „Gestern"): the
+`GridLayout` group heading, a `<section>` named by it, its level the one under
+the page title.

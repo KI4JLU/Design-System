@@ -57,7 +57,7 @@ describe("Popover", () => {
         <PopoverTrigger asChild>
           <Button variant="outline">Glocke</Button>
         </PopoverTrigger>
-        <PopoverContent padding="none" aria-label="Benachrichtigungen">
+        <PopoverContent padding="none" size="lg" aria-label="Benachrichtigungen">
           <PopoverHeader>
             <PopoverTitle>Benachrichtigungen</PopoverTitle>
             <PopoverAction>
@@ -74,6 +74,9 @@ describe("Popover", () => {
     const panel = await screen.findByRole("dialog", { name: "Benachrichtigungen" });
     expect(panel).toHaveAttribute("data-padding", "none");
     expect(panel.className).toMatch(/\bp-0\b/);
+    expect(panel).toHaveAttribute("data-size", "lg");
+    expect(panel.className).toMatch(/\bw-96\b/);
+    expect(panel.className).not.toMatch(/\bw-72\b/);
     expect(panel.className).toMatch(/\bgroup\/popover\b/);
     const header = panel.querySelector('[data-slot="popover-header"]');
     expect(header?.className).toMatch(/group-data-\[padding=none\]\/popover:px-4/);
