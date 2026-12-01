@@ -400,6 +400,9 @@ with **`BreadcrumbBack`**, never a bare ← icon button:
   ✕ does. Otherwise "Abbrechen" duplicates the ✕, and a tab without
   "Abbrechen" has no way back.
 - The view's actions stay in the `DialogFooter` (see Dialog).
+- Outside a `DialogHeader` — a sub-view inside a settings section or a page section —
+  use **`SubViewHeader`**: the same back link above the title (an `<h3>` by default),
+  plus an optional description. Never rebuild it from `BreadcrumbBack` and a heading.
 
 For a page inside a deeper hierarchy, use the full trail (`Breadcrumb` >
 `BreadcrumbList` > `BreadcrumbItem` / `BreadcrumbSeparator`, the current page
