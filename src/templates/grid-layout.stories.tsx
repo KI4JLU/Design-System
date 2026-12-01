@@ -47,7 +47,7 @@ export const Cards: Story = {
     const region = canvas.getByRole("region", { name: "Mein Wissen" });
     await expect(within(region).getByRole("heading", { level: 1, name: "Mein Wissen" })).toBeVisible();
 
-    const toolbar = canvasElement.querySelector<HTMLElement>("[data-slot='grid-layout-toolbar']")!.getBoundingClientRect();
+    const toolbar = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
     const filters = canvas.getByRole("group", { name: "Themen filtern" }).getBoundingClientRect();
     const create = canvas.getByRole("button", { name: "Neues Thema" }).getBoundingClientRect();
     await expect(filters.left).toBeCloseTo(toolbar.left, 0);
@@ -99,9 +99,10 @@ export const NarrowToolbar: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const toolbar = canvasElement.querySelector<HTMLElement>("[data-slot='grid-layout-toolbar']")!.getBoundingClientRect();
-    const filters = canvasElement.querySelector<HTMLElement>("[data-slot='grid-layout-filters']")!.getBoundingClientRect();
-    const actions = canvasElement.querySelector<HTMLElement>("[data-slot='grid-layout-actions']")!.getBoundingClientRect();
+    const toolbar = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
+    // Narrow, the filters' wrapper dissolves into the row: measure the chips.
+    const filters = within(canvasElement).getByRole("group", { name: "Themen filtern" }).getBoundingClientRect();
+    const actions = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar-actions']")!.getBoundingClientRect();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     await expect(filters.width).toBeGreaterThanOrEqual(Math.min(toolbar.width, 20 * rem) - 1);
     await expect(actions.top).toBeGreaterThanOrEqual(filters.bottom);

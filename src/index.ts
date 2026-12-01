@@ -203,6 +203,7 @@ export { navItemVariants } from "./components/nav-item-variants";
 export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { SubViewHeader, type SubViewHeaderBack, type SubViewHeaderProps } from "./components/sub-view-header";
+export { PageToolbar, type PageToolbarProps } from "./components/page-toolbar";
 export {
   Popover,
   PopoverTrigger,

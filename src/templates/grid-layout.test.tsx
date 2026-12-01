@@ -75,9 +75,9 @@ describe("GridLayout", () => {
 
   it("renders no toolbar row without filters or actions", () => {
     const { container, rerender } = render(<GridLayout label="Mein Wissen" items={["a"]} />);
-    expect(container.querySelector("[data-slot='grid-layout-toolbar']")).toBeNull();
+    expect(container.querySelector("[data-slot='page-toolbar']")).toBeNull();
     rerender(<GridLayout label="Mein Wissen" items={["a"]} toolbarActions={<button type="button">Neu</button>} />);
-    expect(container.querySelector("[data-slot='grid-layout-toolbar']")).not.toBeNull();
+    expect(container.querySelector("[data-slot='page-toolbar']")).not.toBeNull();
   });
 
   it("counts only cells that render: a group of null or false cells is empty", () => {

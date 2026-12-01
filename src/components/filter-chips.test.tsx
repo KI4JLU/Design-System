@@ -166,4 +166,11 @@ describe("FilterChips count", () => {
     expect(screen.getByRole("button", { name: "Themen 3" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Alle" })).toBeInTheDocument();
   });
+
+  it("scrolls without a visible scrollbar", () => {
+    render(<FilterChips aria-label="Typ" value="a" onValueChange={() => {}} options={[{ value: "a", label: "A" }]} />);
+    const strip = screen.getByRole("group", { name: "Typ" });
+    expect(strip.style.scrollbarWidth).toBe("none");
+    expect(strip.className).toMatch(/\[&::-webkit-scrollbar\]:hidden/);
+  });
 });
