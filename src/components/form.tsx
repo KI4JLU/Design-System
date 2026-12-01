@@ -20,6 +20,9 @@ interface FormFieldContextValue {
   descriptionId: string;
   messageId: string;
   error?: string;
+  /** A `FormDescription` is rendered: only then does the control point at it. */
+  described: boolean;
+  setDescribed: (described: boolean) => void;
 }
 
 const FormFieldContext = React.createContext<FormFieldContextValue | null>(null);
@@ -36,14 +39,17 @@ interface FormItemProps extends React.ComponentProps<"div"> {
 
 function FormItem({ className, error, ...props }: FormItemProps) {
   const id = React.useId();
+  const [described, setDescribed] = React.useState(false);
   const value = React.useMemo<FormFieldContextValue>(
     () => ({
       id,
       descriptionId: `${id}-description`,
       messageId: `${id}-message`,
       error,
+      described,
+      setDescribed,
     }),
-    [id, error],
+    [id, error, described],
   );
   return (
     <FormFieldContext.Provider value={value}>
@@ -66,21 +72,29 @@ function FormLabel({
   );
 }
 
-/** Injects id + aria-* onto its single child control (e.g. <Input>). */
+/**
+ * Injects id + aria-* onto its single child control (e.g. <Input>). It points
+ * `aria-describedby` only at what is rendered — the error, else a
+ * `FormDescription` — never at an id that is not in the page.
+ */
 function FormControl({ ...props }: React.ComponentPropsWithoutRef<typeof Slot>) {
-  const { id, descriptionId, messageId, error } = useFormField();
+  const { id, descriptionId, messageId, error, described } = useFormField();
   return (
     <Slot
       id={id}
       aria-invalid={!!error}
-      aria-describedby={error ? messageId : descriptionId}
+      aria-describedby={error ? messageId : described ? descriptionId : undefined}
       {...props}
     />
   );
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
-  const { descriptionId } = useFormField();
+  const { descriptionId, setDescribed } = useFormField();
+  React.useLayoutEffect(() => {
+    setDescribed(true);
+    return () => setDescribed(false);
+  }, [setDescribed]);
   return (
     <p
       id={descriptionId}

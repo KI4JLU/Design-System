@@ -29,7 +29,11 @@ export const buttonVariants = cva(
           "text-on-surface hover:bg-hover",
           "aria-[pressed=true]:bg-primary/10 aria-[pressed=true]:text-primary",
           "data-[state=open]:bg-primary/10 data-[state=open]:text-primary",
+          // The current page's own control (the bell on its page): the nav row's active tint.
+          "aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary",
         ].join(" "),
+        // A quiet action in the primary colour: a „show all" link-button in a popover's footer.
+        "ghost-primary": "text-primary hover:bg-hover",
         destructive: "bg-error text-on-error shadow-sm hover:brightness-110",
         "destructive-outline":
           "border border-error bg-transparent text-error hover:bg-error hover:text-on-error",
