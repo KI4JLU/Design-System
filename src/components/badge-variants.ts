@@ -24,7 +24,11 @@ export const badgeFilledTones = {
  * KPI deltas); `text` — inline icon+text in the tone color, no background
  * (health checks, meta lines). Tones map 1:1 onto the semantic status tokens.
  */
-export const badgeVariants = cva("inline-flex items-center whitespace-nowrap [&_svg]:shrink-0", {
+// An icon placed directly in the badge without a `size-*` class is 1em: the badge's text size
+// (12px filled, 14px text) unless the icon sets its own font size. shadcn's badge does the same
+// for its direct svg children with a fixed size-3. Direct children only, so a nested Spinner
+// keeps its `size`; an icon library's default 24px would otherwise tower over the label.
+export const badgeVariants = cva("inline-flex items-center whitespace-nowrap [&_svg]:shrink-0 [&>svg:not([class*='size-'])]:size-[1em]", {
   variants: {
     appearance: {
       filled: "gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
