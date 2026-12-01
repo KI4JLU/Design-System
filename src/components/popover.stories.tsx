@@ -110,7 +110,7 @@ export const Sectioned: Story = {
           </ItemGroup>
         </PopoverBody>
         <PopoverFooter>
-          <Button variant="ghost" className="w-full text-primary">
+          <Button variant="ghost" className="text-primary">
             Alle anzeigen
             <ArrowRight aria-hidden="true" />
           </Button>

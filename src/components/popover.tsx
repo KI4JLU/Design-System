@@ -124,8 +124,9 @@ function PopoverBody({ className, ...props }: React.ComponentProps<"div">) {
 
 /**
  * The panel's closing actions — a "show all" link, a confirm button. In a
- * `padding="none"` panel it sits under a hairline, with the same inset as
- * the body's rows. DS-own, after `CardFooter` and `DialogFooter`.
+ * `padding="none"` panel it is a bar under a hairline: its actions fill it
+ * edge to edge (40px, square, no press shrink). DS-own, after `CardFooter`
+ * and `DialogFooter`.
  */
 function PopoverFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -133,7 +134,11 @@ function PopoverFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="popover-footer"
       className={cn(
         "flex items-center gap-2",
-        "group-data-[padding=none]/popover:border-t group-data-[padding=none]/popover:border-outline-variant group-data-[padding=none]/popover:p-1",
+        "group-data-[padding=none]/popover:border-t group-data-[padding=none]/popover:border-outline-variant group-data-[padding=none]/popover:gap-0",
+        // Sectioned: the footer is one bar and its actions fill it, flat and
+        // square, without the press shrink, focus ring inside the edge.
+        "group-data-[padding=none]/popover:*:h-10 group-data-[padding=none]/popover:*:flex-1 group-data-[padding=none]/popover:*:rounded-none",
+        "group-data-[padding=none]/popover:*:active:scale-100 group-data-[padding=none]/popover:*:focus-visible:ring-inset group-data-[padding=none]/popover:*:focus-visible:ring-offset-0",
         className,
       )}
       {...props}

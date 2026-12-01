@@ -34,7 +34,14 @@ export interface PageHeaderProps
   title: React.ReactNode;
   /** Muted line under the title. */
   description?: React.ReactNode;
-  /** Right-aligned action area (Buttons, DropdownMenus, …). */
+  /**
+   * Right-aligned action area next to the title.
+   *
+   * @deprecated A page's actions go into the `PageToolbar` under the header
+   * (filters at the start, actions at the end), so every page puts them in the
+   * same place — see `docs/COMPONENT_GUIDELINES.md` → „Page header and
+   * toolbar". Still rendered for existing call sites.
+   */
   actions?: React.ReactNode;
   /**
    * Level of the title in the document outline, `1`–`6`. Default `1`: an

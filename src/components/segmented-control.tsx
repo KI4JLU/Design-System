@@ -65,6 +65,7 @@ const SegmentedControl = React.forwardRef<
   <div
     ref={ref}
     role="group"
+    data-slot="segmented-control"
     data-variant={variant}
     className={cn(
       variant === "tile"
@@ -136,7 +137,14 @@ const SegmentedControl = React.forwardRef<
           {/* Never dropped, only hidden: the accessible name is computed from
               the contents, so removing the text would leave the button unnamed.
               Same rule `SidebarUserMenu` follows when it collapses. */}
-          <span className={iconOnly ? "sr-only" : undefined}>{option.label}</span>
+          <span
+            // An icon + label segment's text: a narrow `PageToolbar` hides it
+            // (the icon stays, the name too).
+            data-slot={option.icon && !iconOnly ? "segmented-control-label" : undefined}
+            className={iconOnly ? "sr-only" : undefined}
+          >
+            {option.label}
+          </span>
         </button>
       );
     })}

@@ -37,7 +37,7 @@ import { filterChipVariants } from "./filter-chips-variants";
  * Name the group: pass `aria-label` saying what is being filtered.
  *
  * The strip SCROLLS horizontally rather than wrapping (`overflow-x-auto` +
- * `shrink-0` chips). Wrapping would change the height of the chrome above a
+ * `shrink-0` chips), without a visible scrollbar. Wrapping would change the height of the chrome above a
  * list as categories are added, which moves the list under the reader's cursor;
  * scrolling keeps the row one line tall whatever it holds.
  */
@@ -85,7 +85,7 @@ export interface FilterChipsProps
 }
 
 const FilterChips = React.forwardRef<HTMLDivElement, FilterChipsProps>(
-  ({ options, value, onValueChange, onAdd, addLabel, className, ...props }, ref) => (
+  ({ options, value, onValueChange, onAdd, addLabel, className, style, ...props }, ref) => (
     <div
       ref={ref}
       role="group"
@@ -93,9 +93,13 @@ const FilterChips = React.forwardRef<HTMLDivElement, FilterChipsProps>(
         // `-mx-*`/`px-*` pair: the scroll area runs edge to edge so a chip
         // scrolled to the boundary is not clipped by the page gutter, while the
         // resting row still lines up with the content above it.
-        "flex items-center gap-stack-sm overflow-x-auto",
+        // The strip scrolls without a scrollbar (trackpad, touch, Tab into a
+        // chip): a bar under one line of chips reads as a stray line.
+        "flex items-center gap-stack-sm overflow-x-auto [&::-webkit-scrollbar]:hidden",
         className,
       )}
+      // Inline, not a utility: an app's unlayered global scrollbar rules would beat it.
+      style={{ scrollbarWidth: "none", ...style }}
       {...props}
     >
       {options.map((option) => {

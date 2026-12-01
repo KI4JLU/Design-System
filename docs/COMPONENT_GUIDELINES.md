@@ -609,6 +609,34 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
 - Storybook group `Templates/` documents each template's slots, responsive
   behavior, and do's/don'ts.
 
+## Page header and toolbar — a standing rule
+
+Every page outside the chat — a list, an overview, an inbox, a settings
+page — builds its top the same way:
+
+1. **`PageHeader` holds the title and its description. Nothing else.** No
+   buttons, no menus, no filters beside the title. `PageHeader`'s `actions`
+   prop is deprecated since 0.107.0 and stays only for existing call sites.
+   (`TableLayout` and `SectionedGridLayout` still pass their `actions` to it;
+   they get a toolbar slot before those are deprecated.)
+2. **Directly under it, one `PageToolbar` row**: the `FilterChips` strip at
+   the start (`filters`), everything else at the end (`actions`, in reading
+   order: toggles like „Alle / Ungelesen" or „Karten / Liste" first, icon
+   actions, the primary action last). The DOM order is the visual order.
+   `GridLayout` renders this row for its `filters` / `toolbarActions`.
+3. **Two rows at most.** Below 42rem of the row's own width the chips take
+   the top row and the actions one line under it — the first (a toggle) at
+   the start, the rest at the end; an icon + label `SegmentedControl` shows
+   its icons only there. The actions must fit that line, so besides the
+   primary action use icon actions (`IconAction`).
+4. **No hand-built toolbar rows** (`flex justify-between` around filters and
+   buttons) in an app: the row and its wrapping are the DS's.
+
+Why: with actions beside the title, every page put its controls somewhere
+else, and on a narrow screen a long title ran under the buttons
+(JustRAG's „Benachrichtigungen", 2026-12-01). One row under the header gives
+the title the full width and the controls one place on every page.
+
 ## Page headings: who owns them
 
 **The rule, one sentence: a template renders the `title` it is given as a real
