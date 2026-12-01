@@ -3,11 +3,12 @@ import { render, screen } from "@testing-library/react";
 import {
   SplitBoard,
   SplitBoardBody,
+  SplitBoardContent,
   SplitBoardCorner,
   SplitBoardFooter,
   SplitBoardPane,
 } from "./split-board";
-import { splitBoardCornerVariants, splitBoardInsetClassName } from "./split-board-variants";
+import { splitBoardContentClassName, splitBoardCornerVariants, splitBoardInsetClassName } from "./split-board-variants";
 
 function renderBoard() {
   return render(
@@ -83,5 +84,15 @@ describe("SplitBoard", () => {
       </SplitBoard>,
     );
     expect(screen.getByLabelText("Übersetzung")).toHaveClass("@container", "rounded-xl");
+  });
+
+  it("shows read-only content with the field's insets and height, scrolling and reachable by keyboard", () => {
+    render(<SplitBoardContent aria-label="Ergebnis">Text</SplitBoardContent>);
+    const content = screen.getByRole("region", { name: "Ergebnis" });
+    expect(content).toHaveAttribute("data-slot", "split-board-content");
+    expect(content).toHaveAttribute("tabindex", "0");
+    for (const name of splitBoardContentClassName.split(" ")) expect(content).toHaveClass(name);
+    expect(content).toHaveClass("overflow-y-auto", "min-h-72", "flex-1");
+    expect(content).toHaveClass(...splitBoardInsetClassName.split(" "));
   });
 });
