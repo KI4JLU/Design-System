@@ -251,6 +251,28 @@ export {
 } from "./components/split-board";
 export { splitBoardInsetClassName, splitBoardContentClassName, splitBoardCornerVariants } from "./components/split-board-variants";
 export { PersonList, PersonRow, type PersonRowProps } from "./components/person-list";
+export {
+  SharingBulkAdd,
+  SharingInviteLinks,
+  SharingMembers,
+  SharingPending,
+  SharingRoleSelect,
+  type SharingBulkAddLabels,
+  type SharingBulkAddProps,
+  type SharingBulkChip,
+  type SharingBulkSuggestion,
+  type SharingInviteLink,
+  type SharingInviteLinksLabels,
+  type SharingInviteLinksProps,
+  type SharingMember,
+  type SharingMembersLabels,
+  type SharingMembersProps,
+  type SharingPendingInvite,
+  type SharingPendingLabels,
+  type SharingPendingProps,
+  type SharingRole,
+  type SharingRoleSelectProps,
+} from "./components/sharing";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
 export {
