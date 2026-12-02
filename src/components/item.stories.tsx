@@ -1,4 +1,6 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { ChevronRight, Eye, Star } from "lucide-react";
 import {
   Item,
@@ -18,7 +20,7 @@ const meta = {
   title: "Components/Data Display/Item",
   component: Item,
   argTypes: {
-    variant: { control: "select", options: ["default", "outline", "muted", "highlight"] },
+    variant: { control: "select", options: ["default", "outline", "muted", "highlight", "selected"] },
     size: { control: "select", options: ["default", "sm"] },
   },
   args: { variant: "outline", size: "default" },
@@ -79,6 +81,42 @@ export const Group: Story = {
       ))}
     </ItemGroup>
   ),
+};
+
+/** `variant="selected"`: the chosen one in a list of choices (what to export); the others are `outline`. */
+export const Selected: Story = {
+  render: () => {
+    const [chosen, setChosen] = React.useState("summary");
+    return (
+      <div className="flex max-w-sm flex-col gap-2">
+        {[
+          { id: "summary", title: "Zusammenfassung", text: "Kernaussagen & Ergebnisse" },
+          { id: "full", title: "Volltext-Transkript", text: "Wort für Wort, mit Sprechern" },
+          { id: "raw", title: "Rohdaten (JSON)", text: "Für eigene Tools & KI" },
+        ].map((choice) => (
+          <Item key={choice.id} asChild variant={choice.id === chosen ? "selected" : "outline"}>
+            <button type="button" aria-pressed={choice.id === chosen} onClick={() => setChosen(choice.id)}>
+              <ItemMedia><IconTile size="md" tone={choice.id === chosen ? "solid" : "neutral"}><Star /></IconTile></ItemMedia>
+              <ItemContent>
+                <ItemTitle>{choice.title}</ItemTitle>
+                <ItemDescription>{choice.text}</ItemDescription>
+              </ItemContent>
+            </button>
+          </Item>
+        ))}
+      </div>
+    );
+  },
+  // ORACLES: the first choice is the chosen one; choosing another moves the variant.
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole("button", { name: /Zusammenfassung/ });
+    const second = canvas.getByRole("button", { name: /Volltext/ });
+    await expect(first).toHaveAttribute("data-variant", "selected");
+    await expect(second).toHaveAttribute("data-variant", "outline");
+    await userEvent.click(second);
+    await expect(second).toHaveAttribute("data-variant", "selected");
+    await expect(first).toHaveAttribute("data-variant", "outline");
+  },
 };
 
 /** `ItemGroup variant="card"`: one framed list; the first row is `highlight` (unread). */
