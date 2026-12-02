@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Eye, Pencil } from "lucide-react";
 import {
@@ -125,13 +125,17 @@ describe("SharingPending", () => {
     const row = screen.getByTestId("pending-row-new1");
     expect(within(row).getByText("@new1")).toBeInTheDocument();
     expect(within(row).getByText("Bearbeiten")).toBeInTheDocument();
-    await userEvent.click(within(row).getByRole("button", { name: "Einladung zurückziehen" }));
+    await userEvent.click(within(row).getByRole("button", { name: "Einladung für @new1 zurückziehen" }));
     expect(onRevoke).toHaveBeenCalledWith("new1");
+    // Two invites: each button says whose invite it withdraws.
+    expect(screen.getByRole("button", { name: "Einladung für @new2 zurückziehen" })).toBeInTheDocument();
   });
 
-  it("falls back to the first role for a role it does not know", () => {
+  it("shows the stored role for a role it does not know, never another one's label", () => {
     render(<SharingPending pending={[{ username: "x", role: "gone" }]} roles={roles} onRevoke={() => {}} />);
-    expect(within(screen.getByTestId("pending-row-x")).getByText("Lesen")).toBeInTheDocument();
+    const row = within(screen.getByTestId("pending-row-x"));
+    expect(row.getByText("gone")).toBeInTheDocument();
+    expect(row.queryByText("Lesen")).toBeNull();
   });
 });
 
@@ -175,6 +179,39 @@ describe("SharingInviteLinks", () => {
     await userEvent.click(create);
     expect(onCreate).toHaveBeenCalledWith("view", "Workshop");
     await waitFor(() => expect(title).toHaveValue(""));
+  });
+
+  it("shows the stored role of a link whose role is not offered, not the first role's label", () => {
+    render(
+      <SharingInviteLinks
+        links={[{ id: "z", title: "Alt", role: "gone", usage: "–" }]}
+        roles={roles} onCreate={async () => true} onCopy={() => {}} onRevoke={() => {}}
+      />,
+    );
+    expect(screen.getByText("Alt").parentElement).toHaveTextContent("gone");
+    expect(screen.getByText("Alt").parentElement).not.toHaveTextContent("Lesen");
+  });
+
+  it("cannot create without a role to give", async () => {
+    const onCreate = vi.fn().mockResolvedValue(true);
+    render(<SharingInviteLinks links={[]} roles={[]} onCreate={onCreate} onCopy={() => {}} onRevoke={() => {}} />);
+    await userEvent.type(screen.getByLabelText(/Titel/), "Workshop");
+    expect(screen.getByRole("button", { name: "Erstellen" })).toBeDisabled();
+    expect(onCreate).not.toHaveBeenCalled();
+  });
+
+  it("clears only the title that was sent: text typed while the request runs stays", async () => {
+    let finish: (made: boolean) => void = () => {};
+    const onCreate = vi.fn(() => new Promise<boolean>((resolve) => { finish = resolve; }));
+    render(<SharingInviteLinks links={[]} roles={roles} onCreate={onCreate} onCopy={() => {}} onRevoke={() => {}} />);
+    const title = screen.getByLabelText(/Titel/);
+    await userEvent.type(title, "Seminar");
+    await userEvent.click(screen.getByRole("button", { name: "Erstellen" }));
+    await userEvent.clear(title);
+    await userEvent.type(title, "Workshop");
+    finish(true);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Erstellen" })).toBeEnabled());
+    expect(title).toHaveValue("Workshop");
   });
 
   it("keeps the title when the link could not be made", async () => {
@@ -244,7 +281,7 @@ describe("SharingBulkAdd", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
-  it("hands over the chosen file and lets the same file be chosen again", () => {
+  it("hands over the chosen file and lets the same file be chosen again", async () => {
     const onUploadFile = vi.fn();
     render(
       <SharingBulkAdd
@@ -254,12 +291,41 @@ describe("SharingBulkAdd", () => {
     );
     const file = new File(["a,b"], "namen.csv", { type: "text/csv" });
     const input = screen.getByLabelText("CSV hochladen", { selector: "input" }) as HTMLInputElement;
-    fireEvent.change(input, { target: { files: [file] } });
-    expect(onUploadFile).toHaveBeenCalledWith(file);
+    // The input is reset after each pick, so choosing the same file twice reports it twice.
+    await userEvent.upload(input, file);
+    await userEvent.upload(input, file);
+    expect(onUploadFile).toHaveBeenCalledTimes(2);
+    expect(onUploadFile).toHaveBeenLastCalledWith(file);
   });
 
   it("offers a role for everyone it adds", async () => {
     render(<BulkFixture />);
     expect(screen.getByRole("combobox", { name: "Rolle" })).toHaveTextContent("Lesen");
+  });
+
+  it("takes the suggestion as typed text when the caller gives no handler for it", async () => {
+    const onCommit = vi.fn();
+    render(
+      <SharingBulkAdd
+        chips={[]} query="ad" onQueryChange={() => {}} onCommit={onCommit} onRemoveLast={() => {}} onRemoveChip={() => {}}
+        onUploadFile={() => {}} roles={roles} role="view" onRoleChange={() => {}} onSubmit={() => {}}
+        suggestion={{ username: "ada", name: "Ada Lovelace", initials: "AL", hint: "Tab" }}
+      />,
+    );
+    const field = screen.getByRole("combobox", { name: "Benutzernamen" });
+    await userEvent.type(field, "a");
+    await userEvent.click(await screen.findByRole("option", { name: /Ada Lovelace/ }));
+    expect(onCommit).toHaveBeenCalledWith(["ada"]);
+  });
+
+  it("keeps the primitive's spoken status for an error chip without its own", () => {
+    render(
+      <SharingBulkAdd
+        chips={[{ key: "x", label: "x", tone: "error" }]} query="" onQueryChange={() => {}} onCommit={() => {}}
+        onRemoveLast={() => {}} onRemoveChip={() => {}} onUploadFile={() => {}} roles={roles} role="view"
+        onRoleChange={() => {}} onSubmit={() => {}}
+      />,
+    );
+    expect(within(screen.getByRole("list", { name: "Ausgewählte Personen" })).getByText(/Fehler/)).toBeInTheDocument();
   });
 });
