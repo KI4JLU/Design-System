@@ -1,6 +1,7 @@
 "use client";
 
 import { useControllableState } from "@radix-ui/react-use-controllable-state";
+import { Slot } from "@radix-ui/react-slot";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { cn } from "../lib/utils";
 import type { ComponentProps } from "react";
@@ -116,10 +117,17 @@ export const InlineCitationCard = ({
 export type InlineCitationCardTriggerProps = ComponentProps<"button"> & {
   /** AI Elements' default content (hostname +N) when no children are given. */
   sources?: string[];
+  /**
+   * Open the card from the child element (a `Button`, an `IconAction`) instead of the number chip:
+   * it keeps its own look and gets the card's hover intent, pin on click or Enter, and ARIA. For a
+   * card that is not a citation, such as a settings card.
+   */
+  asChild?: boolean;
 };
 
 export const InlineCitationCardTrigger = ({
   sources = [],
+  asChild = false,
   className,
   children,
   onClick,
@@ -128,21 +136,28 @@ export const InlineCitationCardTrigger = ({
   ...props
 }: InlineCitationCardTriggerProps) => {
   const { cancel, hoverClose, hoverOpen, open, pinnedRef } = useInlineCitationCard();
+  const Component = asChild ? Slot : "button";
   return (
     <PopoverTrigger asChild>
-      <button
-        className={cn(
-          // `align-[2px]`: on the baseline the 20px chip hangs 2px below the
-          // centre of the capitals beside it (measured at 15px Inter); raised,
-          // it sits centred on the line's cap height.
-          "ml-1 inline-flex h-5 min-w-5 cursor-pointer items-center justify-center px-1.5 align-[2px] text-[11px] font-semibold leading-none",
-          "rounded bg-primary-fixed text-on-primary-fixed-variant transition-colors",
-          "data-[state=open]:bg-primary data-[state=open]:text-on-primary",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-          className
-        )}
+      <Component
+        className={
+          asChild
+            ? className
+            : cn(
+                // `align-[2px]`: on the baseline the 20px chip hangs 2px below the
+                // centre of the capitals beside it (measured at 15px Inter); raised,
+                // it sits centred on the line's cap height.
+                "ml-1 inline-flex h-5 min-w-5 cursor-pointer items-center justify-center px-1.5 align-[2px] text-[11px] font-semibold leading-none",
+                "rounded bg-primary-fixed text-on-primary-fixed-variant transition-colors",
+                "data-[state=open]:bg-primary data-[state=open]:text-on-primary",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                className
+              )
+        }
         onClick={(event) => {
           onClick?.(event);
+          // A click the child's own handler cancelled opens or pins nothing.
+          if (event.defaultPrevented) return;
           cancel();
           if (open && !pinnedRef.current) {
             // Opened by hover: the click pins it instead of closing it.
@@ -175,7 +190,7 @@ export const InlineCitationCardTrigger = ({
           ) : (
             "unknown"
           ))}
-      </button>
+      </Component>
     </PopoverTrigger>
   );
 };

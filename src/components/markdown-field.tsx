@@ -51,7 +51,9 @@ const STRUCTURED_HTML = /<(h[1-6]|p|ul|ol|li|table|strong|b|em|i|a|blockquote|pr
 
 /** Only what an editor adds on top of what `Markdown` styles. */
 const editorClass = cn(
-  "outline-none",
+  // Scrolls inside a pane of limited height; its automatic minimum height is then 0, so the
+  // flex chain around it can shrink it (its own `min-h-*` stays the floor).
+  "overflow-y-auto outline-none",
   "[&_pre]:my-[0.75em] [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-surface-container-high [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[0.875rem] [&_pre_code]:bg-transparent [&_pre_code]:p-0",
   "[&_.tableWrapper]:my-[0.75em] [&_.tableWrapper]:overflow-x-auto [&_.selectedCell]:bg-primary/10 [&_:is(th,td)_p]:my-0",
   "[&_img]:hidden",
@@ -158,8 +160,10 @@ const MarkdownField = React.forwardRef<HTMLDivElement, MarkdownFieldProps>(
     }, [editor, readOnly]);
 
     return (
-      <div ref={ref} data-slot="markdown-field" className="flex min-w-0 flex-1 flex-col" {...props}>
-        <EditorContent editor={editor} className="flex flex-1 flex-col [&>div]:flex-1" />
+      // `min-h-0` on the wrappers: in a pane of limited height the editor scrolls inside it (its
+      // own `overflow-y-auto`) instead of growing past it, down to its own `min-h-*`.
+      <div ref={ref} data-slot="markdown-field" className="flex min-h-0 min-w-0 flex-1 flex-col" {...props}>
+        <EditorContent editor={editor} className="flex min-h-0 flex-1 flex-col [&>div]:flex-1" />
       </div>
     );
   },

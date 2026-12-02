@@ -120,6 +120,7 @@ export {
   DialogContent,
   DialogHeader,
   DialogEyebrow,
+  DialogBody,
   DialogFooter,
   DialogTitle,
   DialogDescription,

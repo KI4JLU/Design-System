@@ -54,6 +54,18 @@ describe("SplitBoard", () => {
     expect(screen.getByTestId("body")).toHaveClass("relative", "flex-1", "min-h-0");
   });
 
+  it("stops a body at the height its pane allows, so a long text scrolls inside it", () => {
+    renderBoard();
+    expect(screen.getByTestId("body")).toHaveClass("max-h-[var(--split-board-body-max,max(50dvh,18rem))]");
+  });
+
+  it("lets the source take 30% of the viewport and the result 70% when stacked, half each side by side", () => {
+    renderBoard();
+    const [first, last] = [screen.getByTestId("first"), screen.getByTestId("second")];
+    expect(first).toHaveClass("[--split-board-body-max:max(30dvh,18rem)]", "@2xl:[--split-board-body-max:max(50dvh,18rem)]");
+    expect(last).toHaveClass("last:[--split-board-body-max:max(70dvh,18rem)]", "@2xl:last:[--split-board-body-max:max(50dvh,18rem)]");
+  });
+
   it("puts the footer at the foot of a pane under a hairline", () => {
     renderBoard();
     expect(screen.getByTestId("footer")).toHaveClass("min-h-14", "border-t", "justify-between");
