@@ -82,6 +82,9 @@
       "sonner",
       "token-input"
     ],
+    "Clock": [
+      "sharing"
+    ],
     "CloudUpload": [
       "file-dropzone"
     ],
@@ -92,10 +95,14 @@
       "code-block",
       "copy-button",
       "image-viewer",
-      "rich-text-editor"
+      "rich-text-editor",
+      "sharing"
     ],
     "CornerDownLeft": [
       "prompt-input"
+    ],
+    "Crown": [
+      "sharing"
     ],
     "Dot": [
       "chain-of-thought"
@@ -135,6 +142,9 @@
     "Lightbulb": [
       "prompt-suggestions"
     ],
+    "Link2": [
+      "sharing"
+    ],
     "List": [
       "rich-text-editor"
     ],
@@ -156,6 +166,7 @@
       "image-viewer",
       "pdf-viewer",
       "prompt-input",
+      "sharing",
       "sidebar-card",
       "sonner",
       "spinner"
@@ -214,7 +225,8 @@
       "filter-chips",
       "image-viewer",
       "pdf-viewer",
-      "prompt-input"
+      "prompt-input",
+      "sharing"
     ],
     "Redo2": [
       "rich-text-editor"
@@ -244,6 +256,9 @@
     ],
     "TextQuote": [
       "rich-text-editor"
+    ],
+    "Trash2": [
+      "sharing"
     ],
     "TriangleAlert": [
       "alert",
