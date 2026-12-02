@@ -23,6 +23,15 @@ describe("MarkdownField", () => {
     expect(field.querySelectorAll("li")).toHaveLength(2);
   });
 
+  it("scrolls by itself and keeps a caller's minimum height, so a pane of limited height can cap it", () => {
+    render(<MarkdownField aria-label="Text" className="min-h-72" value="Ein Satz." />);
+    const field = screen.getByRole("textbox", { name: "Text" });
+    // Its own overflow gives it an automatic minimum height of 0; the caller's `min-h-*` is the floor,
+    // and no wrapper rule above it overrides that.
+    expect(field).toHaveClass("overflow-y-auto", "min-h-72");
+    expect(field.parentElement).not.toHaveClass("[&>div]:min-h-0");
+  });
+
   it("has no toolbar and no frame of its own", () => {
     const { container } = render(<MarkdownField aria-label="Text" value="x" />);
     expect(screen.queryByRole("toolbar")).toBeNull();

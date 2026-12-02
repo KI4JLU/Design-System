@@ -25,7 +25,9 @@ export const dialogFooterVariants = cva("flex flex-col-reverse gap-2", {
  * `scrollable`: content taller than 90% of the viewport scrolls inside the dialog instead of
  * leaving the screen. The content grid then has one column that can shrink (`minmax(0, 1fr)`), so
  * an unbreakable word (a long name) is cut or wrapped by its own element instead of widening the
- * dialog past its size.
+ * dialog past its size. `scrollable="body"` keeps the header and the footer in view instead: the
+ * content is a column, the last child a view (a `form`, a `div`) that is a `flex min-h-0 flex-col`
+ * holding a `DialogBody` (the part that scrolls) and, below it, the `DialogFooter`.
  */
 export const dialogContentVariants = cva("", {
   variants: {
@@ -36,6 +38,10 @@ export const dialogContentVariants = cva("", {
     },
     scrollable: {
       true: "max-h-9/10 grid-cols-[minmax(0,1fr)] overflow-y-auto",
+      // Header and footer stay: the content is a column (an eyebrow, a header and a view, in any
+      // number) whose view may shrink (`min-h-0`), and only a `DialogBody` in it scrolls. Where a
+      // short screen leaves the body no room, the whole dialog scrolls. See `DialogBody`.
+      body: "max-h-9/10 flex flex-col overflow-y-auto",
       false: "",
     },
   },

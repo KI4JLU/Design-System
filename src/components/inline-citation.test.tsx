@@ -46,6 +46,47 @@ describe("InlineCitation card", () => {
     expect(chip()).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("opens from the child element with its own look, as a settings card does", () => {
+    vi.useFakeTimers();
+    render(
+      <InlineCitationCard>
+        <InlineCitationCardTrigger asChild>
+          <button type="button" className="my-own">
+            Einstellungen
+          </button>
+        </InlineCitationCardTrigger>
+        <InlineCitationCardBody aria-label="Einstellungen">Inhalt</InlineCitationCardBody>
+      </InlineCitationCard>,
+    );
+    const trigger = screen.getByRole("button", { name: "Einstellungen" });
+    // The chip's look stays off the child; the card's behaviour is on it.
+    expect(trigger).toHaveClass("my-own");
+    expect(trigger).not.toHaveClass("bg-primary-fixed");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.pointerEnter(trigger, mouse);
+    act(() => void vi.advanceTimersByTime(400));
+    expect(screen.getByRole("dialog", { name: "Einstellungen" })).toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("opens nothing when the child's own click handler cancels the click", () => {
+    vi.useFakeTimers();
+    render(
+      <InlineCitationCard>
+        <InlineCitationCardTrigger asChild>
+          <button type="button" onClick={(event) => event.preventDefault()}>
+            Einstellungen
+          </button>
+        </InlineCitationCardTrigger>
+        <InlineCitationCardBody aria-label="Einstellungen">Inhalt</InlineCitationCardBody>
+      </InlineCitationCard>,
+    );
+    const trigger = screen.getByRole("button", { name: "Einstellungen" });
+    fireEvent.click(trigger);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("opens on hover only after the intent delay, without taking focus", () => {
     vi.useFakeTimers();
     render(<Subject />);
