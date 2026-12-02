@@ -205,8 +205,14 @@
     "Paperclip": [
       "prompt-input"
     ],
+    "Pause": [
+      "waveform-player"
+    ],
     "Pipette": [
       "color-field"
+    ],
+    "Play": [
+      "waveform-player"
     ],
     "Plus": [
       "app-shell",
