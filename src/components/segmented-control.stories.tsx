@@ -104,6 +104,28 @@ export const Nav: Story = {
   },
 };
 
+/**
+ * `variant="solid"`: a white track, the chosen segment filled with the primary colour. For the
+ * views of one page (preview, export), centred over its content.
+ */
+export const Solid: Story = {
+  args: {
+    "aria-label": "Ansicht",
+    variant: "solid",
+    value: "export",
+    options: [
+      { value: "preview", label: "Vorschau" },
+      { value: "export", label: "Export" },
+    ],
+  },
+  // ORACLES: the chosen segment is the second.
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Export" })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("button", { name: "Export" }).className).toMatch(/bg-primary/);
+    await expect(canvas.getByRole("group", { name: "Ansicht" })).toHaveAttribute("data-variant", "solid");
+  },
+};
+
 export const Tile: Story = {
   args: {
     "aria-label": "Startet mit",
