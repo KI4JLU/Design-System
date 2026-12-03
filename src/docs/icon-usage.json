@@ -1,13 +1,17 @@
 {
   "ds": {
     "ArrowDown": [
-      "message-scroller"
+      "message-scroller",
+      "tree-grid"
     ],
     "ArrowLeft": [
       "carousel"
     ],
     "ArrowRight": [
       "carousel"
+    ],
+    "ArrowUp": [
+      "tree-grid"
     ],
     "ArrowUpRight": [
       "action-menu"

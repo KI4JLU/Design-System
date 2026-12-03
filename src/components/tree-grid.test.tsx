@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import * as React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -7,7 +8,9 @@ import {
   TreeGridCellButton,
   TreeGridCollection,
   TreeGridHeaderCell,
+  TreeGridHeaderCheckbox,
   TreeGridHeaderRow,
+  TreeGridSortButton,
   TreeGridIndent,
   TreeGridRow,
   TreeGridRowCheckbox,
@@ -40,7 +43,12 @@ interface Row {
 
 const ITEMS = createTreeGridItems<Row>(
   [
-    { id: "a", label: "Ordnung.pdf", kind: "file", children: [{ id: "a:x", label: "Verwaltung", kind: "link" }] },
+    {
+      id: "a",
+      label: "Ordnung.pdf",
+      kind: "file",
+      children: [{ id: "a:x", label: "Verwaltung", kind: "link" }],
+    },
     { id: "b", label: "Notiz.txt", kind: "file" },
   ],
   {
@@ -53,13 +61,18 @@ const ITEMS = createTreeGridItems<Row>(
 
 function status({ change }: TreeGridStatusState) {
   if (change?.type !== "selection") return "";
-  if (change.count == null) return change.item ? `${change.item.label} ausgewählt.` : "";
+  if (change.count == null)
+    return change.item ? `${change.item.label} ausgewählt.` : "";
   return `${change.count} Einträge ausgewählt.`;
 }
 
 function Grid({ defaultExpanded = [] as string[] }) {
   return (
-    <TreeGrid defaultItems={ITEMS} defaultExpandedItems={defaultExpanded} multiple>
+    <TreeGrid
+      defaultItems={ITEMS}
+      defaultExpandedItems={defaultExpanded}
+      multiple
+    >
       <TreeGridTable aria-label="Dateien" columns="minmax(0,1fr) 6rem">
         <TreeGridHeaderRow>
           <TreeGridHeaderCell>Name</TreeGridHeaderCell>
@@ -69,11 +82,25 @@ function Grid({ defaultExpanded = [] as string[] }) {
         </TreeGridHeaderRow>
         <TreeGridCollection>
           {(row: Row) => (
-            <TreeGridRow itemId={row.id} className={(state) => (state.selected ? "is-selected" : undefined)}>
+            <TreeGridRow
+              itemId={row.id}
+              className={(state) =>
+                state.selected ? "is-selected" : undefined
+              }
+            >
               <TreeGridCell>
-                {row.kind === "link" ? <TreeGridRowCheckboxSpacer /> : <TreeGridRowCheckbox aria-label={`${row.label} auswählen`} />}
+                {row.kind === "link" ? (
+                  <TreeGridRowCheckboxSpacer />
+                ) : (
+                  <TreeGridRowCheckbox aria-label={`${row.label} auswählen`} />
+                )}
                 <TreeGridIndent>
-                  <TreeGridRowExpansionTrigger labels={{ expand: `${row.label} aufklappen`, collapse: `${row.label} zuklappen` }} />
+                  <TreeGridRowExpansionTrigger
+                    labels={{
+                      expand: `${row.label} aufklappen`,
+                      collapse: `${row.label} zuklappen`,
+                    }}
+                  />
                   <span>{row.label}</span>
                 </TreeGridIndent>
               </TreeGridCell>
@@ -83,7 +110,10 @@ function Grid({ defaultExpanded = [] as string[] }) {
                     <a href={`#${row.id}`}>Öffnen</a>
                   </TreeGridCellButton>
                 ) : (
-                  <TreeGridCellButton variant="icon" aria-label={`Aktionen für ${row.label}`}>
+                  <TreeGridCellButton
+                    variant="icon"
+                    aria-label={`Aktionen für ${row.label}`}
+                  >
                     …
                   </TreeGridCellButton>
                 )}
@@ -105,7 +135,9 @@ describe("TreeGrid", () => {
     const grid = screen.getByRole("treegrid", { name: "Dateien" });
     expect(grid).toHaveAttribute("aria-multiselectable", "true");
     expect(grid).toHaveAttribute("data-slot", "tree-grid");
-    expect(grid.style.getPropertyValue("--tree-grid-columns")).toBe("minmax(0,1fr) 6rem");
+    expect(grid.style.getPropertyValue("--tree-grid-columns")).toBe(
+      "minmax(0,1fr) 6rem",
+    );
     expect(row("Ordnung.pdf")).toHaveAttribute("aria-level", "1");
     expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "false");
   });
@@ -133,33 +165,49 @@ describe("TreeGrid", () => {
   it("names row checkboxes and announces selection in German", async () => {
     const user = userEvent.setup();
     render(<Grid />);
-    await user.click(screen.getByRole("checkbox", { name: "Notiz.txt auswählen" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Notiz.txt auswählen" }),
+    );
     expect(row("Notiz.txt")).toHaveAttribute("aria-selected", "true");
-    await waitFor(() => expect(screen.getByText("Notiz.txt ausgewählt.")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Notiz.txt ausgewählt.")).toBeInTheDocument(),
+    );
   });
 
   it("applies a className function of the row's state after the library classes", async () => {
     const user = userEvent.setup();
     render(<Grid />);
-    await user.click(screen.getByRole("checkbox", { name: "Notiz.txt auswählen" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Notiz.txt auswählen" }),
+    );
     expect(row("Notiz.txt")).toHaveClass("is-selected", "grid");
     expect(row("Ordnung.pdf")).not.toHaveClass("is-selected");
   });
 
   it("keeps the expansion slot on a leaf so names line up", () => {
     const { container } = render(<Grid />);
-    const slots = container.querySelectorAll('[data-slot="tree-grid-expansion-slot"]');
+    const slots = container.querySelectorAll(
+      '[data-slot="tree-grid-expansion-slot"]',
+    );
     expect(slots).toHaveLength(2);
-    expect(row("Notiz.txt").querySelector('[data-slot="tree-grid-expansion-trigger"]')).toBeNull();
+    expect(
+      row("Notiz.txt").querySelector(
+        '[data-slot="tree-grid-expansion-trigger"]',
+      ),
+    ).toBeNull();
   });
 
   it("names the expansion trigger for both states", async () => {
     const user = userEvent.setup();
     render(<Grid />);
-    const trigger = screen.getByRole("button", { name: "Ordnung.pdf aufklappen" });
+    const trigger = screen.getByRole("button", {
+      name: "Ordnung.pdf aufklappen",
+    });
     await user.click(trigger);
     expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: "Ordnung.pdf zuklappen" })).toBe(trigger);
+    expect(screen.getByRole("button", { name: "Ordnung.pdf zuklappen" })).toBe(
+      trigger,
+    );
   });
 
   it("renders an asChild cell button as its child element with the cell-button props", () => {
@@ -258,7 +306,10 @@ describe("TreeGrid", () => {
                   <TreeGridIndent>
                     <TreeGridRowExpansionTrigger
                       render={<button type="button" data-custom="" />}
-                      labels={{ expand: `${r.label} aufklappen`, collapse: `${r.label} zuklappen` }}
+                      labels={{
+                        expand: `${r.label} aufklappen`,
+                        collapse: `${r.label} zuklappen`,
+                      }}
                     />
                     {r.label}
                   </TreeGridIndent>
@@ -269,7 +320,9 @@ describe("TreeGrid", () => {
         </TreeGridTable>
       </TreeGrid>,
     );
-    const trigger = screen.getByRole("button", { name: "Ordnung.pdf aufklappen" });
+    const trigger = screen.getByRole("button", {
+      name: "Ordnung.pdf aufklappen",
+    });
     expect(trigger).toHaveAttribute("data-custom");
   });
 
@@ -288,7 +341,13 @@ describe("TreeGrid", () => {
                   </TreeGridIndent>
                 </TreeGridCell>
                 <TreeGridCell>
-                  <TreeGridRowExpansionTrigger bare labels={{ expand: `${r.label} Themen zeigen`, collapse: `${r.label} Themen ausblenden` }}>
+                  <TreeGridRowExpansionTrigger
+                    bare
+                    labels={{
+                      expand: `${r.label} Themen zeigen`,
+                      collapse: `${r.label} Themen ausblenden`,
+                    }}
+                  >
                     Themen
                   </TreeGridRowExpansionTrigger>
                 </TreeGridCell>
@@ -298,14 +357,20 @@ describe("TreeGrid", () => {
         </TreeGridTable>
       </TreeGrid>,
     );
-    const chip = screen.getByRole("button", { name: "Ordnung.pdf Themen zeigen" });
-    expect(chip.parentElement?.getAttribute("data-slot")).not.toBe("tree-grid-expansion-slot");
+    const chip = screen.getByRole("button", {
+      name: "Ordnung.pdf Themen zeigen",
+    });
+    expect(chip.parentElement?.getAttribute("data-slot")).not.toBe(
+      "tree-grid-expansion-slot",
+    );
     expect(screen.queryByRole("button", { name: /Notiz\.txt/ })).toBeNull();
     await user.click(chip);
     expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "true");
     expect(chip).toHaveAttribute("data-expanded");
     // One spacer per visible row: the two files and the opened Thema row.
-    expect(container.querySelectorAll('[data-slot="tree-grid-expansion-slot"]')).toHaveLength(3);
+    expect(
+      container.querySelectorAll('[data-slot="tree-grid-expansion-slot"]'),
+    ).toHaveLength(3);
   });
 
   it("lets cell-mode arrows reach a bare trigger in another cell", async () => {
@@ -318,7 +383,13 @@ describe("TreeGrid", () => {
               <TreeGridRow itemId={r.id}>
                 <TreeGridCell>{r.label}</TreeGridCell>
                 <TreeGridCell>
-                  <TreeGridRowExpansionTrigger bare labels={{ expand: `${r.label} Themen zeigen`, collapse: `${r.label} Themen ausblenden` }}>
+                  <TreeGridRowExpansionTrigger
+                    bare
+                    labels={{
+                      expand: `${r.label} Themen zeigen`,
+                      collapse: `${r.label} Themen ausblenden`,
+                    }}
+                  >
                     Themen
                   </TreeGridRowExpansionTrigger>
                 </TreeGridCell>
@@ -328,9 +399,12 @@ describe("TreeGrid", () => {
         </TreeGridTable>
       </TreeGrid>,
     );
-    const chip = screen.getByRole("button", { name: "Ordnung.pdf Themen ausblenden" });
+    const chip = screen.getByRole("button", {
+      name: "Ordnung.pdf Themen ausblenden",
+    });
     act(() => row("Ordnung.pdf").focus());
-    for (let i = 0; i < 4 && document.activeElement !== chip; i += 1) await user.keyboard("{ArrowRight}");
+    for (let i = 0; i < 4 && document.activeElement !== chip; i += 1)
+      await user.keyboard("{ArrowRight}");
     expect(document.activeElement).toBe(chip);
     await user.keyboard("{Enter}");
     expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "false");
@@ -347,7 +421,10 @@ describe("TreeGrid", () => {
                   <TreeGridRowExpansionTrigger
                     bare
                     render={<button type="button">Themen</button>}
-                    labels={{ expand: `${r.label} zeigen`, collapse: `${r.label} ausblenden` }}
+                    labels={{
+                      expand: `${r.label} zeigen`,
+                      collapse: `${r.label} ausblenden`,
+                    }}
                   />
                 </TreeGridCell>
               </TreeGridRow>
@@ -356,7 +433,191 @@ describe("TreeGrid", () => {
         </TreeGridTable>
       </TreeGrid>,
     );
-    expect(screen.getByRole("button", { name: "Ordnung.pdf zeigen" })).toHaveTextContent("Themen");
+    expect(
+      screen.getByRole("button", { name: "Ordnung.pdf zeigen" }),
+    ).toHaveTextContent("Themen");
   });
 });
 
+/* Select-all and sorting are consumer-controlled: the oracles are the ARIA
+ * states (`aria-checked`, `aria-sort`, `aria-selected`) and the order of rows. */
+function ControlledGrid({ disabled = false }: { disabled?: boolean }) {
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const [sort, setSort] = React.useState<"ascending" | "descending">(
+    "ascending",
+  );
+  const sign = sort === "ascending" ? 1 : -1;
+  const items = React.useMemo(
+    () =>
+      createTreeGridItems<Row>(
+        [
+          { id: "a", label: "Ordnung.pdf", kind: "file" },
+          { id: "b", label: "Notiz.txt", kind: "file" },
+        ].sort((x, y) => sign * x.label.localeCompare(y.label)) as Row[],
+        { getId: (r) => r.id, getLabel: (r) => r.label },
+      ),
+    [sign],
+  );
+  const all = selected.length === 2;
+  return (
+    <TreeGrid
+      items={items}
+      multiple
+      disabled={disabled}
+      selectedItems={selected}
+      onSelectedItemsChange={(ids) => setSelected([...(ids ?? [])].map(String))}
+    >
+      <TreeGridTable aria-label="Dateien" columns="minmax(0,1fr) 6rem">
+        <TreeGridHeaderRow>
+          <TreeGridHeaderCell sort={sort}>
+            <TreeGridHeaderCheckbox
+              aria-label="Alle auswählen"
+              checked={all ? true : selected.length ? "indeterminate" : false}
+              onCheckedChange={(on) => setSelected(on ? ["a", "b"] : [])}
+            />
+            <TreeGridSortButton
+              direction={sort}
+              onClick={() =>
+                setSort((d) => (d === "ascending" ? "descending" : "ascending"))
+              }
+            >
+              Name
+            </TreeGridSortButton>
+          </TreeGridHeaderCell>
+          <TreeGridHeaderCell>Größe</TreeGridHeaderCell>
+        </TreeGridHeaderRow>
+        <TreeGridCollection>
+          {(r: Row) => (
+            <TreeGridRow itemId={r.id}>
+              <TreeGridCell>
+                <TreeGridRowCheckbox aria-label={`${r.label} auswählen`} />
+                <span>{r.label}</span>
+              </TreeGridCell>
+              <TreeGridCell />
+            </TreeGridRow>
+          )}
+        </TreeGridCollection>
+      </TreeGridTable>
+    </TreeGrid>
+  );
+}
+
+describe("TreeGrid header checkbox and sorting", () => {
+  it("selects every row, shows mixed for some, and clears again", async () => {
+    const user = userEvent.setup();
+    render(<ControlledGrid />);
+    const box = screen.getByRole("checkbox", { name: "Alle auswählen" });
+    expect(box).toHaveAttribute("aria-checked", "false");
+    await user.click(box);
+    expect(box).toHaveAttribute("aria-checked", "true");
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "true");
+    expect(row("Notiz.txt")).toHaveAttribute("aria-selected", "true");
+    await user.click(
+      screen.getByRole("checkbox", { name: "Notiz.txt auswählen" }),
+    );
+    expect(box).toHaveAttribute("aria-checked", "mixed");
+    // A press on a mixed box selects all, like a native one.
+    await user.click(box);
+    expect(box).toHaveAttribute("aria-checked", "true");
+    await user.click(box);
+    expect(box).toHaveAttribute("aria-checked", "false");
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("marks the sorted column with aria-sort and reorders on press", async () => {
+    const user = userEvent.setup();
+    render(<ControlledGrid />);
+    const header = screen.getByRole("columnheader", { name: /Name/ });
+    expect(header).toHaveAttribute("aria-sort", "ascending");
+    expect(
+      screen.getByRole("columnheader", { name: "Größe" }),
+    ).not.toHaveAttribute("aria-sort");
+    const names = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((r) => r.textContent);
+    expect(names()).toEqual(["Notiz.txt", "Ordnung.pdf"]);
+    await user.click(screen.getByRole("button", { name: "Name" }));
+    expect(header).toHaveAttribute("aria-sort", "descending");
+    expect(names()).toEqual(["Ordnung.pdf", "Notiz.txt"]);
+  });
+
+  it("disables the header controls with the grid", async () => {
+    const user = userEvent.setup();
+    render(<ControlledGrid disabled />);
+    const box = screen.getByRole("checkbox", { name: "Alle auswählen" });
+    expect(box).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Name" })).toBeDisabled();
+    box.focus();
+    await user.keyboard(" ");
+    expect(box).toHaveAttribute("aria-checked", "false");
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("calls onCheckedChange with the next state only", async () => {
+    const user = userEvent.setup();
+    const spy = vi.fn();
+    render(
+      <TreeGridHeaderCheckbox
+        aria-label="Alle"
+        checked="indeterminate"
+        onCheckedChange={spy}
+      />,
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Alle" }));
+    expect(spy).toHaveBeenCalledExactlyOnceWith(true);
+  });
+});
+
+describe("TreeGridRow selectOnClick", () => {
+  function ClickGrid({ selectOnClick }: { selectOnClick: boolean }) {
+    const items = createTreeGridItems<Row>(
+      [{ id: "a", label: "Ordnung.pdf", kind: "file" }],
+      {
+        getId: (r) => r.id,
+        getLabel: (r) => r.label,
+      },
+    );
+    return (
+      <TreeGrid defaultItems={items} multiple>
+        <TreeGridTable aria-label="Dateien" columns="minmax(0,1fr)">
+          <TreeGridHeaderRow>
+            <TreeGridHeaderCell>Name</TreeGridHeaderCell>
+          </TreeGridHeaderRow>
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id} selectOnClick={selectOnClick}>
+                <TreeGridCell>
+                  <TreeGridRowCheckbox aria-label={`${r.label} auswählen`} />
+                  <span>{r.label}</span>
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>
+    );
+  }
+
+  it("selects on a click by default", async () => {
+    const user = userEvent.setup();
+    render(<ClickGrid selectOnClick />);
+    await user.click(screen.getByText("Ordnung.pdf"));
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("leaves a plain click unselected with selectOnClick={false}, but Space and the checkbox still select", async () => {
+    const user = userEvent.setup();
+    render(<ClickGrid selectOnClick={false} />);
+    await user.click(screen.getByText("Ordnung.pdf"));
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "false");
+    act(() => row("Ordnung.pdf").focus());
+    await user.keyboard(" ");
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "true");
+    await user.click(
+      screen.getByRole("checkbox", { name: "Ordnung.pdf auswählen" }),
+    );
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "false");
+  });
+});

@@ -41,6 +41,11 @@ const cells = (root: HTMLElement) =>
  *    [`data-view`; the rows' boxes; the header text]; „Karten" turns it back,
  *    so the story settles on the cards it is named for.
  */
+/** A box shrunk by `by` px on every side: the chip strip's box without its focus-ring padding. */
+function inset(r: DOMRect, by = 4) {
+  return { left: r.left + by, right: r.right - by, top: r.top + by, bottom: r.bottom - by, width: r.width - 2 * by, height: r.height - 2 * by };
+}
+
 export const Cards: Story = {
   render: () => <MeinWissen />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -48,7 +53,8 @@ export const Cards: Story = {
     await expect(within(region).getByRole("heading", { level: 1, name: "Mein Wissen" })).toBeVisible();
 
     const toolbar = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
-    const filters = canvas.getByRole("group", { name: "Themen filtern" }).getBoundingClientRect();
+    // The chip strip reaches 4px past its chips on every side (`-m-1 p-1`, room for their focus ring): measure inside it.
+    const filters = inset(canvas.getByRole("group", { name: "Themen filtern" }).getBoundingClientRect());
     const create = canvas.getByRole("button", { name: "Neues Thema" }).getBoundingClientRect();
     await expect(filters.left).toBeCloseTo(toolbar.left, 0);
     await expect(create.right).toBeCloseTo(toolbar.right, 0);
@@ -101,7 +107,8 @@ export const NarrowToolbar: Story = {
   play: async ({ canvasElement }) => {
     const toolbar = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
     // Narrow, the filters' wrapper dissolves into the row: measure the chips.
-    const filters = within(canvasElement).getByRole("group", { name: "Themen filtern" }).getBoundingClientRect();
+    // The chip strip reaches 4px past its chips on every side (`-m-1 p-1`, room for their focus ring): measure inside it.
+    const filters = inset(within(canvasElement).getByRole("group", { name: "Themen filtern" }).getBoundingClientRect());
     const actions = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar-actions']")!.getBoundingClientRect();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     await expect(filters.width).toBeGreaterThanOrEqual(Math.min(toolbar.width, 20 * rem) - 1);
