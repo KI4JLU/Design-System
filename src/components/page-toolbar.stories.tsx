@@ -64,6 +64,11 @@ function Inbox() {
  * `play` oracles [the DOM; the boxes]: the header holds no button; the chips
  * start at the row's start, the last action ends at its end, all on one line.
  */
+/** A box shrunk by `by` px on every side: the chip strip's box without its focus-ring padding. */
+function inset(r: DOMRect, by = 4) {
+  return { left: r.left + by, right: r.right - by, top: r.top + by, bottom: r.bottom - by, width: r.width - 2 * by, height: r.height - 2 * by };
+}
+
 export const HeaderAndToolbar: Story = {
   // A known wide width: below 42rem the row correctly becomes two.
   render: () => (
@@ -74,7 +79,8 @@ export const HeaderAndToolbar: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector("header")!.querySelector("button")).toBeNull();
     const row = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
-    const first = canvas.getByRole("group", { name: "Typ" }).getBoundingClientRect();
+    // The chip strip reaches 4px past its chips on every side (`-m-1 p-1`, room for their focus ring): measure inside it.
+    const first = inset(canvas.getByRole("group", { name: "Typ" }).getBoundingClientRect());
     const last = canvas.getByRole("button", { name: "Einstellungen" }).getBoundingClientRect();
     await expect(first.left).toBeCloseTo(row.left, 0);
     await expect(last.right).toBeCloseTo(row.right, 0);
@@ -99,7 +105,8 @@ export const Narrow: Story = {
   ),
   play: async ({ canvas, canvasElement }) => {
     const row = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
-    const chips = canvas.getByRole("group", { name: "Typ" }).getBoundingClientRect();
+    // The chip strip reaches 4px past its chips on every side (`-m-1 p-1`, room for their focus ring): measure inside it.
+    const chips = inset(canvas.getByRole("group", { name: "Typ" }).getBoundingClientRect());
     const toggle = canvas.getByRole("group", { name: "Anzeigen" }).getBoundingClientRect();
     const settings = canvas.getByRole("button", { name: "Einstellungen" }).getBoundingClientRect();
     await expect(chips.left).toBeCloseTo(row.left, 0);

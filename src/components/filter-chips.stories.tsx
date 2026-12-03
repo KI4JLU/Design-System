@@ -104,9 +104,10 @@ export const OverflowsIntoOneScrollingRow: Story = {
     const chip = within(canvasElement).getByRole("button", { name: "Alle" });
 
     // ORACLE: Chromium's layout. One row = the group is no taller than a chip
-    // plus its own border box; two rows would be ~double.
+    // plus its own border box and its 4px focus-ring padding (`p-1`) on
+    // each side; two rows would be ~double.
     await expect(group.getBoundingClientRect().height).toBeLessThanOrEqual(
-      chip.getBoundingClientRect().height + 2,
+      chip.getBoundingClientRect().height + 2 + 8,
     );
     // ...and it really is scrollable rather than clipped.
     await expect(group.scrollWidth).toBeGreaterThan(group.clientWidth);

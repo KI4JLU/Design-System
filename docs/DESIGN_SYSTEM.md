@@ -599,6 +599,14 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.112.0** — **`TreeGrid` as a file list** (JustRAG's file library).
+  - **`TreeGridTable`** has no frame any more: the list sits on the page and only the header's bottom rule separates it.
+  - **`TreeGridHeaderCheckbox`** (new): selects or clears every row; the consumer derives `checked` from its `selectedItems`. Always visible.
+  - **`TreeGridSortButton`** (new) and **`TreeGridHeaderCell` `sort`**: a sortable column's label with its direction arrow (`aria-sort` on the cell). The consumer sorts the rows. Both header controls are disabled with the root's `disabled`.
+  - **`TreeGridRow` `selectOnClick`** (default `true`): `false` leaves selection to the checkbox, Space and modifier clicks, so a plain click on a leaf never ticks it. It turns off Base UI's whole click handling for that row, `expandOnClick` included: keep it on rows that expand.
+  - **Row checkboxes show on demand**: on the row's hover or focus, when checked, and on every row once anything is selected (also while the selection is inside a collapsed folder).
+  - **`TreeGridCellButton` `reveal="hover"`**: a row action (a „…" menu) hidden until the row is hovered or focused; it stays while its menu is open and always shows on touch screens.
+  - **`FilterChips`** fades an edge that has more chips beyond it (`useScrollFade`) and scrolls the active chip into view when `value` changes.
 - **0.111.0** — **The sharing panel's presentation moves into the design system** (JustRAG's topic and glossary members, review of the translator PR).
   - **`SharingMembers`**, **`SharingPending`**, **`SharingInviteLinks`**, **`SharingBulkAdd`** and **`SharingRoleSelect`** (new, `sharing.tsx`): members with a role, pending invites, invite links and adding by name. Data, requests and texts stay with the app (`labels`, German defaults).
 - **0.110.0** — **A long text no longer pushes a board or a dialog off the screen** (JustRAG's translator and glossary dialog).
