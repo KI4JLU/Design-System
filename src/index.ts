@@ -456,6 +456,7 @@ export {
 export { BottomSheet, type BottomSheetProps } from "./components/bottom-sheet";
 export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
+export { StatusIndicator, type StatusIndicatorProps } from "./components/status-indicator";
 export { Stack, type StackProps } from "./components/stack";
 export { stackVariants } from "./components/stack-variants";
 export { Separator } from "./components/separator";
