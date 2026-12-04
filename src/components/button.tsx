@@ -5,8 +5,9 @@ import { cn } from "../lib/utils";
 import { buttonVariants } from "./button-variants";
 
 /**
- * Shared button. Colors reference semantic tokens (see docs/DESIGN_SYSTEM.md);
- * `active:scale-95` + `hover:brightness-*` keep the app's existing tactile feel.
+ * Shared button. Colors reference semantic tokens (see docs/DESIGN_SYSTEM.md).
+ * A press never changes its size: no scale, and the transition covers colour,
+ * shadow and opacity only, so a resize is never animated (no-press-squish.test).
  * Use `asChild` to render a Link/anchor with button styling.
  * Style variants live in ./button-variants (import `buttonVariants` from there).
  */

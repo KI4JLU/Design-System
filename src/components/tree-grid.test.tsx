@@ -686,4 +686,23 @@ describe("TreeGridRow selectOnClick", () => {
     );
     expect(row("Ordnung.pdf")).toHaveAttribute("aria-selected", "false");
   });
+
+  // Oracle: the DOM the merge selectors rely on — selected rows are adjacent
+  // siblings carrying data-selected, and the selectors match exactly the
+  // touching edges (first row: bottom only, second: top only).
+  it("joins adjacent selected rows into one block", async () => {
+    const user = userEvent.setup();
+    render(<Grid />);
+    await user.click(screen.getByRole("checkbox", { name: "Ordnung.pdf auswählen" }));
+    await user.click(screen.getByRole("checkbox", { name: "Notiz.txt auswählen" }));
+    const first = row("Ordnung.pdf");
+    const second = row("Notiz.txt");
+    expect(first.nextElementSibling).toBe(second);
+    expect(first.matches("[data-selected]:has(+[data-selected])")).toBe(true);
+    expect(second.matches("[data-selected]:has(+[data-selected])")).toBe(false);
+    expect(second.matches("[data-selected]+[data-selected]")).toBe(true);
+    expect(first.matches("[data-selected]+[data-selected]")).toBe(false);
+    expect(first.className).toContain("[&[data-selected]:has(+[data-selected])]:rounded-b-none");
+    expect(first.className).toContain("[[data-selected]+&[data-selected]]:rounded-t-none");
+  });
 });

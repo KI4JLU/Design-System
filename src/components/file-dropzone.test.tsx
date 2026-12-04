@@ -150,3 +150,53 @@ describe("FileDropzone variant=translucent", () => {
   });
 });
 
+
+describe("FileDropzone over (controlled)", () => {
+  it("shows the caller's over state and leaves the drag events to the caller", () => {
+    const onDragEnter = vi.fn();
+    const onDrop = vi.fn();
+    const { rerender } = render(<FileDropzone title="Neuer Ordner" over={false} onDragEnter={onDragEnter} onDrop={onDrop} />);
+    const zone = document.querySelector<HTMLElement>("[data-slot=file-dropzone]")!;
+    fireEvent.dragEnter(zone, { dataTransfer: { types: ["Files"], files: [] } });
+    expect(onDragEnter).toHaveBeenCalledTimes(1);
+    expect(zone).not.toHaveAttribute("data-over");
+    rerender(<FileDropzone title="Neuer Ordner" over onDragEnter={onDragEnter} onDrop={onDrop} />);
+    expect(zone).toHaveAttribute("data-over");
+    fireEvent.drop(zone, { dataTransfer: { types: ["Files"], files: [] } });
+    expect(onDrop).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("FileDropzone props", () => {
+  // Oracle: the zone's own drop handling needs `onFiles`; a caller `onDrop`
+  // only belongs to a controlled `over` (else it would be silently dropped).
+  it("refuses onDrop without a controlled over, and a zone without onFiles", () => {
+    // @ts-expect-error onDrop needs `over`
+    void (<FileDropzone title="x" onFiles={() => {}} onDrop={() => {}} />);
+    // @ts-expect-error the zone's own drag needs onFiles
+    void (<FileDropzone title="x" />);
+    void (<FileDropzone title="x" over={false} onDrop={() => {}} />);
+    expect(true).toBe(true);
+  });
+});
+
+describe("FileDropzone layout=inline", () => {
+  it("puts icon and title in one row and drops the hint", () => {
+    render(<FileDropzone title="Neuer Ordner" hint="PDF, DOCX" layout="inline" onFiles={() => {}} />);
+    const zone = document.querySelector<HTMLElement>("[data-slot=file-dropzone]")!;
+    expect(zone).toHaveClass("flex-row");
+    expect(zone).not.toHaveClass("flex-col");
+    expect(screen.queryByText("PDF, DOCX")).toBeNull();
+  });
+});
+
+describe("FileDropzone layout=inline height", () => {
+  // Oracle: a toolbar row is 36px (JustRAG's file library filter row); the
+  // inline zone in its place must not grow it: 2×2px border + 2×4px padding + a 20px line = 32px.
+  it("keeps slim padding so the row it replaces sets the height", () => {
+    render(<FileDropzone title="Neuer Ordner" layout="inline" over={false} />);
+    const zone = document.querySelector<HTMLElement>("[data-slot=file-dropzone]")!;
+    expect(zone).toHaveClass("py-1", "border-2");
+    expect(zone.className).not.toMatch(/\b(p|py)-([2-9]|1\d)/);
+  });
+});

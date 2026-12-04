@@ -44,10 +44,8 @@ function SidebarUserMenu({ initials, name, role, children }: SidebarUserMenuProp
         <Button
           variant="ghost"
           size={collapsed ? "icon" : "sm"}
-          // No press animation: the trigger simply opens the menu (Button's
-          // `active:scale-95` + `transition-all` made the row shrink and grow).
           className={cn(
-            "min-w-0 transition-colors active:scale-100",
+            "min-w-0 transition-colors",
             // A row like the ones above it: row radius, quiet hover, and the
             // primary tint while the menu is open (ghost's data-state=open).
             "rounded-[var(--ui-radius-row)] hover:bg-hover",

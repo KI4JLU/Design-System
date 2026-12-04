@@ -8,7 +8,8 @@ import { Button } from "./button";
  * selected: how many are selected, the batch actions, and a way to clear the
  * selection. Mount it inside the scrolling content, after the list: it is
  * `sticky` to the bottom edge of the scroller, so it never covers the app
- * shell's other panes. On a narrow pane the actions wrap.
+ * shell's other panes. On a narrow pane the actions wrap. The bar is inverse
+ * (dark on a light theme, light on a dark one) to stand out from the list.
  *
  * Hand-built on the registry contract (docs/COMPONENT_GUIDELINES.md): no
  * shadcn registry has a selection bar. A named `group` (ordinary Tab order —
@@ -64,7 +65,10 @@ const SelectionActionBar = React.forwardRef<HTMLDivElement, SelectionActionBarPr
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focusInside.current = false;
             }}
             className={cn(
-              "sticky bottom-4 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1 rounded-3xl border border-outline-variant bg-surface-container-high py-1 ps-4 pe-1 text-sm text-on-surface shadow-overlay",
+              "sticky bottom-4 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1 rounded-3xl bg-inverse-surface py-1 ps-4 pe-1 text-sm text-inverse-on-surface shadow-overlay",
+              // Inverse, for contrast over the list it floats on: the actions
+              // (ghost Buttons the caller passes) take the bar's colours.
+              "[&_button]:text-inverse-on-surface [&_button:hover]:bg-inverse-on-surface/12 [&_button]:ring-offset-inverse-surface",
               className,
             )}
             {...props}

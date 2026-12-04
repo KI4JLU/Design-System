@@ -84,7 +84,7 @@ const DialogContent = React.forwardRef<
       {showClose && <DialogPrimitive.Close
         className={cn(
           buttonVariants({ variant: "ghost", size: "icon" }),
-          "absolute top-[var(--dialog-close-inset)] right-[var(--dialog-close-inset)] size-[var(--dialog-close-size)] p-0 text-on-surface-variant active:scale-100 [&_svg]:size-5",
+          "absolute top-[var(--dialog-close-inset)] right-[var(--dialog-close-inset)] size-[var(--dialog-close-size)] p-0 text-on-surface-variant [&_svg]:size-5",
         )}
         aria-label={closeLabel}
       >

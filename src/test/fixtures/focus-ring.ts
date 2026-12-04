@@ -2,7 +2,7 @@ import { realKeyboard } from "./real-pointer";
 
 /**
  * The computed focus-ring style (what the DS Button focus recipe sets), read
- * after any running transition ends — Button's `transition-all` animates the
+ * after any running transition ends — Button's transition animates the
  * ring in.
  */
 export async function focusRingStyle(el: Element) {
