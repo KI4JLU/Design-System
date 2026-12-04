@@ -96,11 +96,15 @@ const mutedClass = "opacity-50";
  */
 const trailingBox = "flex size-8 shrink-0 items-center justify-center";
 
-/** The row's ⋯ trigger: quiet, shown on hover / focus / open, always without hover. */
+/**
+ * The row's ⋯ trigger: quiet, shown on hover / keyboard focus / open, always
+ * without hover. Keyboard focus is `:focus-visible`, not focus-within: a row
+ * that was pressed or dragged keeps focus, and its ⋯ must not stay behind.
+ */
 const revealOnHover = cn(
   // No fill of its own on hover: the row is already tinted, the glyph darkens.
   "size-8 rounded-md text-on-surface-variant hover:bg-transparent hover:text-on-surface",
-  "opacity-0 group-hover/sidebar-card:opacity-100 group-focus-within/sidebar-card:opacity-100",
+  "opacity-0 group-hover/sidebar-card:opacity-100 group-focus-visible/sidebar-card:opacity-100 group-has-[:focus-visible]/sidebar-card:opacity-100",
   "data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100",
   // Open: no tinted box on the trigger — the ROW shows that its menu is open.
   "data-[state=open]:bg-transparent data-[state=open]:text-on-surface",
@@ -132,7 +136,8 @@ const overTitle = cn(
 // source text, so a name assembled from parts would compile to nothing.
 const titleFadesUnderMenu = cn(
   "[@media(hover:hover)]:group-hover/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
-  "[@media(hover:hover)]:group-focus-within/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
+  "[@media(hover:hover)]:group-focus-visible/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
+  "[@media(hover:hover)]:group-has-[:focus-visible]/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
   "[@media(hover:hover)]:group-has-[>button[data-state=open]]/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
 );
 
@@ -148,7 +153,8 @@ const indicatorYieldsToMenu = cn(
   // an opacity paints above the positioned trigger before it in the row.
   "[@media(hover:hover)]:pointer-events-none",
   "[@media(hover:hover)]:group-hover/sidebar-card:opacity-0",
-  "[@media(hover:hover)]:group-focus-within/sidebar-card:opacity-0",
+  "[@media(hover:hover)]:group-focus-visible/sidebar-card:opacity-0",
+  "[@media(hover:hover)]:group-has-[:focus-visible]/sidebar-card:opacity-0",
   "[@media(hover:hover)]:group-has-[>button[data-state=open]]/sidebar-card:opacity-0",
 );
 

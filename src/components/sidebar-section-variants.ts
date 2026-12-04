@@ -24,7 +24,7 @@ export function sidebarSectionButtonClasses({ reveal = true, active = false }: {
       : cn(
           "text-on-surface-variant",
           reveal &&
-            "opacity-0 group-focus-within/sidebar-section-heading:opacity-100 group-hover/sidebar-section-heading:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100",
+            "opacity-0 group-focus-visible/sidebar-section-heading:opacity-100 group-has-[:focus-visible]/sidebar-section-heading:opacity-100 group-hover/sidebar-section-heading:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100",
         ),
   );
 }
