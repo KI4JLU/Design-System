@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ChevronDown, Folder, MoreHorizontal } from "lucide-react";
+import { Folder, MoreHorizontal } from "lucide-react";
 import * as React from "react";
 import { cn } from "../lib/utils";
 import {
@@ -27,7 +27,7 @@ import { createTreeGridItems } from "./tree-grid-items";
  * The file list of JustRAG's „Dateien" view (KI4JLU/Atlas#219): folders →
  * files → one row per linked Thema with the actions
  * „Erneut" / „Entfernen". Folders expand with the chevron; a file's Thema rows
- * fan out from its Themen chip (a bare expansion trigger). Thema rows show
+ * fan out from its Themen chip (a chip expansion trigger). Thema rows show
  * data but can't be selected.
  */
 const meta = {
@@ -176,7 +176,10 @@ const itemOptions = {
   getLabel: (r: Row) => r.label,
   getChildren: (r: Row) => r.children,
   isSelectionDisabled: (r: Row) => r.kind === "link",
-  setChildren: (r: Row, children: readonly Row[]) => ({ ...r, children: [...children] }),
+  setChildren: (r: Row, children: readonly Row[]) => ({
+    ...r,
+    children: [...children],
+  }),
 };
 
 /** German selection announcements instead of Base UI's English ones. */
@@ -218,17 +221,11 @@ function TopicsChip({ row }: { row: Row }) {
   const label = kids.length === 1 ? kids[0].label : `${kids.length} Themen`;
   return (
     <TreeGridRowExpansionTrigger
-      bare
+      variant="chip"
       labels={{
         expand: `${label}: verknüpfte Themen anzeigen`,
         collapse: `${label}: verknüpfte Themen ausblenden`,
       }}
-      className={cn(
-        "inline-flex h-7 items-center gap-2 rounded-full bg-surface-container-low px-2.5 text-[13px] font-medium text-on-surface",
-        "outline-none hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-focus-ring",
-        "data-expanded:bg-primary/10 data-expanded:text-primary",
-        "[&_[data-chev]]:transition-transform data-expanded:[&_[data-chev]]:rotate-180 motion-reduce:[&_[data-chev]]:transition-none",
-      )}
     >
       <span aria-hidden="true" className="inline-flex">
         {kids.map((k, i) => (
@@ -243,11 +240,6 @@ function TopicsChip({ row }: { row: Row }) {
         ))}
       </span>
       {label}
-      <ChevronDown
-        data-chev=""
-        aria-hidden="true"
-        className="size-3.5 text-on-surface-variant"
-      />
     </TreeGridRowExpansionTrigger>
   );
 }

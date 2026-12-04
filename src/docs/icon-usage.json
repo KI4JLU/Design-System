@@ -51,7 +51,8 @@
       "sidebar-section",
       "sidebar-user-menu",
       "sources",
-      "task"
+      "task",
+      "tree-grid"
     ],
     "ChevronLeft": [
       "breadcrumb",
