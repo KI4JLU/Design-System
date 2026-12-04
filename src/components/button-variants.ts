@@ -12,7 +12,7 @@ import { cva } from "class-variance-authority";
  * triggers) — no extra prop, the ARIA attribute IS the API.
  */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-action font-label-sm text-label-sm whitespace-nowrap no-underline transition-all active:scale-95 disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 rounded-action font-label-sm text-label-sm whitespace-nowrap no-underline transition disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface [&_svg]:shrink-0",
   {
     variants: {
       variant: {

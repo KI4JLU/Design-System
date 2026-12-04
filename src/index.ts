@@ -610,7 +610,12 @@ export {
 } from "./components/editable";
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./components/action-menu";
 /** File drop target, and the window-wide "files are being dragged" signal that reveals it. */
-export { FileDropzone, type FileDropzoneProps } from "./components/file-dropzone";
+export {
+  FileDropzone,
+  type FileDropzoneProps,
+  type FileDropzoneOwnDragProps,
+  type FileDropzoneControlledProps,
+} from "./components/file-dropzone";
 export { useWindowFileDrag } from "./lib/use-window-file-drag";
 export { categoryColor, categoryTone, CATEGORY_COLOR_COUNT, CATEGORY_PALETTE, COLOR_PRESETS } from "./lib/category-color";
 export { legibleColor, onColor } from "./lib/legible-color";

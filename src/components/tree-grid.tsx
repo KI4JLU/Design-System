@@ -312,6 +312,9 @@ function TreeGridRow({
         cn(
           "group/tree-grid-row grid grid-cols-(--tree-grid-columns) min-h-12 items-center rounded-[10px] px-2 outline-none select-none",
           "data-selected:bg-primary/10",
+          // Selected neighbours form one block: the corners where two selected
+          // rows meet are square, so the run has no dents between rows.
+          "[&[data-selected]:has(+[data-selected])]:rounded-b-none [[data-selected]+&[data-selected]]:rounded-t-none",
           "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
         ),
         className,
