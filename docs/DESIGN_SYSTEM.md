@@ -600,6 +600,8 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.115.1** — **Row menus no longer stick after a drag** (JustRAG's file library and chat history).
+  - **`SidebarCard`** and the **`SidebarSection`** heading reveal their ⋯ on hover, an open menu or keyboard focus (`:focus-visible` on the row or inside it), no longer on any focus inside the row: a pressed or dragged row keeps focus, and its ⋯ stayed visible. Same rule as `TreeGrid`.
 - **0.115.0** — **No press squish; inverse selection bar; joined selections; inline drop zone** (JustRAG's file library QA).
   - **No control shrinks on press**: `Button` and every other `active:scale-*` / `transition-all` press effect is gone (`no-press-squish.test` guards `src/components`). Consumers that used `active:scale-95` as a Button marker in tests need another one.
   - **`SelectionActionBar`**: the inverse surface (`bg-inverse-surface`, `text-inverse-on-surface`); its actions take the bar's colours.

@@ -237,9 +237,21 @@ describe("SidebarCard indicator", () => {
     expect(screen.getByRole("listitem")).toHaveClass("relative");
     // And the mark gives way while the trigger shows.
     expect(slot()?.className).toContain("group-hover/sidebar-card:opacity-0");
-    expect(slot()?.className).toContain("group-focus-within/sidebar-card:opacity-0");
+    expect(slot()?.className).toContain("group-has-[:focus-visible]/sidebar-card:opacity-0");
     // …and never takes the trigger's clicks while it is under it.
     expect(slot()?.className).toContain("pointer-events-none");
+  });
+
+  // Oracle: JustRAG's report of 2026-12-04 — after a row was dragged (or
+  // clicked), its ⋯ stayed visible: the pressed row keeps focus, and a reveal
+  // on focus-within showed it. Only keyboard focus (:focus-visible) reveals it.
+  it("reveals the trigger on hover and keyboard focus, not on a row that merely holds focus", () => {
+    render(card({ indicator: mark, actions, actionsLabel: "Aktionen für" }));
+    const trigger = screen.getByRole("button", { name: "Aktionen für Budget" });
+    expect(trigger.className).toContain("group-has-[:focus-visible]/sidebar-card:opacity-100");
+    // A focusable card itself (tabIndex) is no descendant of itself: its own focus-visible counts too.
+    expect(trigger.className).toContain("group-focus-visible/sidebar-card:opacity-100");
+    for (const el of [trigger, slot()!]) expect(el.className).not.toContain("focus-within");
   });
 
   it("keeps the title clear of the mark: no fade, the column is reserved", () => {
