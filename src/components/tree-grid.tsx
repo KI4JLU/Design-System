@@ -1,5 +1,12 @@
 import * as React from "react";
-import { ArrowDown, ArrowUp, Check, ChevronRight, Minus } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Minus,
+} from "lucide-react";
 import { TreeGrid as TreeGridPrimitive } from "../vendor/base-ui/tree-grid";
 import { cn } from "../lib/utils";
 
@@ -20,8 +27,12 @@ import { cn } from "../lib/utils";
  *   on `TreeGridTable` (`columns="minmax(0,1fr) 8rem 6rem"`).
  * - Hierarchy goes into one cell through `TreeGridIndent` (indents by level)
  *   with a `TreeGridRowExpansionTrigger` in it. A row whose detail rows open
- *   from another control (a chip in another column) uses a `bare` trigger
- *   there and `TreeGridRowExpansionSpacer` in the hierarchy cell.
+ *   from another control (a chip in another column) uses a `variant="chip"`
+ *   trigger there and `TreeGridRowExpansionSpacer` in the hierarchy cell.
+ * - A chip in a cell (a summary that opens something: detail rows or a menu)
+ *   is always `variant="chip"`, on `TreeGridRowExpansionTrigger` or on
+ *   `TreeGridCellButton` (e.g. as a `DropdownMenuTrigger`), so every chip in
+ *   a grid looks and opens alike.
  * - Items that show data but can't be selected (e.g. sub-rows with status)
  *   come from `createTreeGridItems(data, { isSelectionDisabled })`.
  * - Base UI's built-in texts are English: give `TreeGridRowCheckbox` an
@@ -43,7 +54,6 @@ function TreeGrid<
     </TreeGridDisabledContext.Provider>
   );
 }
-
 
 /** Imperative actions on the tree (`actionsRef`), e.g. `applyTransaction((t) => t.remove(id))`. */
 export type TreeGridActions<TItem = TreeGridPrimitive.DefaultItem> =
@@ -71,6 +81,28 @@ type AsChild<P> =
  */
 type StateClassName<S> =
   string | ((state: S) => string | undefined) | undefined;
+
+/**
+ * A cell chip: a pill with a trailing chevron that turns while what it opens
+ * is open (detail rows: `data-expanded`; a menu: `aria-expanded`).
+ */
+const CELL_CHIP = cn(
+  "inline-flex h-7 max-w-full min-w-0 items-center justify-start gap-2 rounded-full bg-surface-container-low px-2.5 text-[13px] font-medium text-on-surface outline-none",
+  "hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-focus-ring",
+  "data-expanded:bg-primary/10 data-expanded:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary",
+  "[&>[data-slot=tree-grid-chip-chevron]]:transition-transform motion-reduce:[&>[data-slot=tree-grid-chip-chevron]]:transition-none",
+  "data-expanded:[&>[data-slot=tree-grid-chip-chevron]]:rotate-180 aria-expanded:[&>[data-slot=tree-grid-chip-chevron]]:rotate-180",
+);
+
+function ChipChevron() {
+  return (
+    <ChevronDown
+      data-slot="tree-grid-chip-chevron"
+      aria-hidden="true"
+      className="size-3.5 shrink-0 text-on-surface-variant"
+    />
+  );
+}
 
 function withBase<S>(
   base: string,
@@ -367,6 +399,13 @@ export interface TreeGridRowExpansionTriggerProps extends React.ComponentProps<
    * and give it `children`. A leaf renders nothing either way.
    */
   bare?: boolean;
+  /**
+   * `chip`: a bare trigger shaped as the grid's cell chip (pill, trailing
+   * chevron that turns while open); `children` are its content. Use it for
+   * every chip that fans out detail rows, so it matches the menu chips
+   * (`TreeGridCellButton variant="chip"`).
+   */
+  variant?: "chevron" | "chip";
 }
 
 function TreeGridRowExpansionTrigger({
@@ -374,23 +413,28 @@ function TreeGridRowExpansionTrigger({
   children,
   labels,
   render,
-  bare = false,
+  bare: bareProp = false,
+  variant = "chevron",
   ...props
 }: TreeGridRowExpansionTriggerProps) {
+  const chip = variant === "chip";
+  const bare = bareProp || chip;
   const custom = labels !== undefined || bare;
   const trigger = (
     <TreeGridPrimitive.RowExpansionTrigger
       data-slot="tree-grid-expansion-trigger"
       className={
-        bare
-          ? className
-          : withBase(
-              cn(
-                "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-high",
-                "[&_svg]:transition-transform data-expanded:[&_svg]:rotate-90 motion-reduce:[&_svg]:transition-none",
-              ),
-              className,
-            )
+        chip
+          ? withBase(CELL_CHIP, className)
+          : bare
+            ? className
+            : withBase(
+                cn(
+                  "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-high",
+                  "[&_svg]:transition-transform data-expanded:[&_svg]:rotate-90 motion-reduce:[&_svg]:transition-none",
+                ),
+                className,
+              )
       }
       render={
         custom
@@ -431,8 +475,15 @@ function TreeGridRowExpansionTrigger({
       }
       {...props}
     >
-      {children ??
-        (bare ? null : <ChevronRight aria-hidden="true" className="size-4" />)}
+      {chip ? (
+        <>
+          {children}
+          <ChipChevron />
+        </>
+      ) : (
+        (children ??
+        (bare ? null : <ChevronRight aria-hidden="true" className="size-4" />))
+      )}
     </TreeGridPrimitive.RowExpansionTrigger>
   );
   if (bare) return trigger;
@@ -592,8 +643,12 @@ function TreeGridHeaderCheckbox({
 export type TreeGridCellButtonProps = AsChild<
   React.ComponentProps<typeof TreeGridPrimitive.CellButton>
 > & {
-  /** `ghost`: a quiet text action. `primary`: the action the row asks for (e.g. retry). `icon`: icon-only, needs `aria-label`. */
-  variant?: "ghost" | "primary" | "icon";
+  /**
+   * `ghost`: a quiet text action. `primary`: the action the row asks for (e.g. retry). `icon`: icon-only, needs `aria-label`.
+   * `chip`: the grid's cell chip (pill, trailing chevron that turns while its menu is open), e.g. as a
+   * `DropdownMenuTrigger`; looks like `TreeGridRowExpansionTrigger variant="chip"`. Not with `asChild`.
+   */
+  variant?: "ghost" | "primary" | "icon" | "chip";
   /**
    * `hover`: hidden until the row is hovered or holds focus, e.g. a row's „…"
    * menu. It stays while its menu is open, and always shows on touch screens.
@@ -628,13 +683,28 @@ function TreeGridCellButton({
           variant === "primary" && "px-2 py-1 text-primary hover:bg-primary/10",
           variant === "icon" &&
             "size-7 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface [&_svg]:size-4",
+          variant === "chip" && CELL_CHIP,
           reveal === "hover" &&
-            cn(ROW_HOVER_REVEAL, "aria-expanded:opacity-100 data-popup-open:opacity-100"),
+            cn(
+              ROW_HOVER_REVEAL,
+              "aria-expanded:opacity-100 data-popup-open:opacity-100",
+            ),
         ),
         className,
       )}
       {...props}
-      {...renderAsChild(asChild, children, nativeButton)}
+      {...renderAsChild(
+        asChild,
+        variant === "chip" && !asChild ? (
+          <>
+            {children}
+            <ChipChevron />
+          </>
+        ) : (
+          children
+        ),
+        nativeButton,
+      )}
     />
   );
 }

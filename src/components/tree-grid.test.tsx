@@ -373,6 +373,72 @@ describe("TreeGrid", () => {
     ).toHaveLength(3);
   });
 
+  // Oracle: the decision that every cell chip looks alike — a chip that fans
+  // out rows and a chip that opens a menu share one shape and one chevron.
+  it("shapes an expansion chip and a button chip alike", async () => {
+    const user = userEvent.setup();
+    render(
+      <TreeGrid defaultItems={ITEMS}>
+        <TreeGridTable aria-label="x" columns="1fr 8rem 8rem">
+          <TreeGridCollection>
+            {(r: Row) => (
+              <TreeGridRow itemId={r.id}>
+                <TreeGridCell>
+                  <TreeGridIndent>
+                    <TreeGridRowExpansionSpacer />
+                    {r.label}
+                  </TreeGridIndent>
+                </TreeGridCell>
+                <TreeGridCell>
+                  <TreeGridRowExpansionTrigger
+                    variant="chip"
+                    labels={{
+                      expand: `${r.label} aufklappen`,
+                      collapse: `${r.label} zuklappen`,
+                    }}
+                  >
+                    Themen
+                  </TreeGridRowExpansionTrigger>
+                </TreeGridCell>
+                <TreeGridCell>
+                  <TreeGridCellButton
+                    variant="chip"
+                    aria-label={`${r.label} Menü`}
+                  >
+                    Menü
+                  </TreeGridCellButton>
+                </TreeGridCell>
+              </TreeGridRow>
+            )}
+          </TreeGridCollection>
+        </TreeGridTable>
+      </TreeGrid>,
+    );
+    const expand = screen.getByRole("button", {
+      name: "Ordnung.pdf aufklappen",
+    });
+    const menu = screen.getByRole("button", { name: "Ordnung.pdf Menü" });
+    const shape = (el: HTMLElement) =>
+      ["rounded-full", "h-7", "bg-surface-container-low"].filter((c) =>
+        el.classList.contains(c),
+      );
+    expect(shape(expand)).toEqual([
+      "rounded-full",
+      "h-7",
+      "bg-surface-container-low",
+    ]);
+    expect(shape(menu)).toEqual(shape(expand));
+    for (const el of [expand, menu])
+      expect(
+        el.querySelector('[data-slot="tree-grid-chip-chevron"]'),
+      ).not.toBeNull();
+    expect(expand.parentElement?.getAttribute("data-slot")).not.toBe(
+      "tree-grid-expansion-slot",
+    );
+    await user.click(expand);
+    expect(row("Ordnung.pdf")).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("lets cell-mode arrows reach a bare trigger in another cell", async () => {
     const user = userEvent.setup();
     render(

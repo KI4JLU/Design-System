@@ -600,6 +600,8 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.114.0** — **One cell chip for every row** (JustRAG's file list: a file's and a synced source's Themen chip looked apart).
+  - **`variant="chip"`** on **`TreeGridRowExpansionTrigger`** (fans out detail rows; a bare trigger) and on **`TreeGridCellButton`** (e.g. a `DropdownMenuTrigger`): the same pill with a trailing chevron that turns while its rows or menu are open (`data-expanded` / `aria-expanded`). `children` are the chip's content; the chevron comes with it (not with `asChild`).
 - **0.113.0** — **`StatusIndicator`** (JustRAG's source details dialog).
   - **`StatusIndicator`** (new, `status-indicator.tsx`): the state of a row as a coloured dot (`tone` `success` | `warning` | `error` | `neutral`) or, with `busy`, a `Spinner` in the same fixed `size-4` slot, so the text beside it does not move when the row starts or stops working. Put it in a flex row, not an inline one (an inline row sits on the text baseline, which differs between a dot and a spinner). The dot is decorative; `busyLabel` names the spinner. Story `Components/Feedback/StatusIndicator`.
 - **0.112.0** — **`TreeGrid` as a file list** (JustRAG's file library).
