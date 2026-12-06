@@ -76,11 +76,15 @@
       "dropdown-menu"
     ],
     "CircleAlert": [
-      "prompt-input"
+      "prompt-input",
+      "sidebar-status"
     ],
     "CircleCheck": [
       "alert",
       "sonner"
+    ],
+    "CircleQuestionMark": [
+      "sidebar-status"
     ],
     "CircleX": [
       "alert",
@@ -173,6 +177,7 @@
       "prompt-input",
       "sharing",
       "sidebar-card",
+      "sidebar-status",
       "sonner",
       "spinner"
     ],

@@ -1,5 +1,7 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
+import { SidebarStatusGlyph } from "./sidebar-status";
+import type { SidebarItemStatus } from "./sidebar-status-label";
 
 /**
  * The collapsed 60px rail of a side panel: a column of icon entries (one per
@@ -38,6 +40,12 @@ export interface SidebarRailItemProps extends React.ButtonHTMLAttributes<HTMLBut
    * tell an openable entry from a display-only one.
    */
   interactive?: boolean;
+  /**
+   * The state of the entry's work, as on SidebarCard: its glyph replaces the
+   * icon child (and `iconText`). Put the state into the `aria-label` too —
+   * the glyph is decorative.
+   */
+  status?: SidebarItemStatus;
 }
 
 /** Button-only attributes that mean nothing on the display-only `<span>`. */
@@ -53,8 +61,12 @@ const BUTTON_ONLY = [
  * `interactive={false}` makes it a display-only tile (see the prop).
  */
 const SidebarRailItem = React.forwardRef<HTMLButtonElement, SidebarRailItemProps>(
-  ({ active, muted, variant = "item", iconText, interactive = true, className, children, ...props }, ref) => {
-    const content = iconText ? (
+  ({ active, muted, variant = "item", iconText, interactive = true, status, className, children, ...props }, ref) => {
+    const content = status ? (
+      <span aria-hidden="true" data-status={status} className="flex size-[18px] items-center justify-center [&>svg]:size-[18px]">
+        <SidebarStatusGlyph status={status} />
+      </span>
+    ) : iconText ? (
       <span
         aria-hidden="true"
         className="flex h-5 w-[30px] items-center justify-center rounded-[var(--ui-radius-tile)] bg-surface-container text-[9px] font-semibold tracking-[0.02em] text-on-surface-variant"

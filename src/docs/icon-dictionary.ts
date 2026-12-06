@@ -129,6 +129,7 @@ export const ICON_DICTIONARY: DictionaryGroup[] = [
       { meaning: "Locked", icons: ["Lock"] },
       { meaning: "Loading", icons: ["Spinner", "LoaderCircle"], note: "the `Spinner` component; `LoaderCircle` (`Loader2`) is its glyph — not drawn bare" },
       { meaning: "Waiting, pending; a time", icons: ["Hourglass", "Clock"] },
+      { meaning: "Waiting for the user (a question, an approval)", icons: ["CircleQuestionMark"], note: "`SidebarCard` / `SidebarRailItem` `status=\"attention\"`" },
       { meaning: "Offline, could not load", icons: ["CloudOff"] },
       { meaning: "No results", icons: ["SearchX"] },
       { meaning: "Partly selected", icons: ["Minus"], note: "`Checkbox`, indeterminate" },
