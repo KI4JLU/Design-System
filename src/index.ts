@@ -620,6 +620,7 @@ export { useWindowFileDrag } from "./lib/use-window-file-drag";
 export { categoryColor, categoryTone, CATEGORY_COLOR_COUNT, CATEGORY_PALETTE, COLOR_PRESETS } from "./lib/category-color";
 export { legibleColor, onColor } from "./lib/legible-color";
 export { SidebarRail, SidebarRailItem, type SidebarRailItemProps } from "./components/sidebar-rail";
+export { type SidebarItemStatus } from "./components/sidebar-status-label";
 export { SidebarScrollArea, type SidebarScrollAreaProps } from "./components/sidebar-scroll-area";
 /** One frame for both side columns: fixed head + the list that scrolls. */
 export { SidebarPanel, type SidebarPanelProps } from "./components/sidebar-panel";

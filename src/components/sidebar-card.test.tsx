@@ -117,6 +117,70 @@ describe("SidebarCard", () => {
     expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-primary/10");
   });
 
+  // Oracle: the documented status signals — the status glyph in place of
+  // the icon (the icon only on a row with nothing to report), the label as
+  // description, no row tint, and the indicator column left to the indicator.
+  it.each([
+    ["running", "Antwort wird erstellt"],
+    ["attention", "Wartet auf deine Antwort"],
+    ["failed", "Antwort fehlgeschlagen"],
+    ["unread", "Neue Antwort"],
+  ] as const)("status %s replaces the icon and describes the row", (status, label) => {
+    const { container } = render(card({ icon: <svg data-testid="glyph" />, indicator: <svg data-testid="area" />, status, statusLabel: label }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    const slot = li.querySelector("[data-slot=sidebar-card-icon]")!;
+    expect(slot).toHaveAttribute("data-status", status);
+    expect(slot.querySelector(`[data-status-glyph=${status}]`)).not.toBeNull();
+    expect(screen.queryByTestId("glyph")).toBeNull();
+    expect(screen.getByTestId("area")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription(label);
+    expect(li).not.toHaveClass("bg-error/10");
+    expect(li).not.toHaveAttribute("data-error");
+  });
+
+  it("shows the icon again once there is nothing to report, and busy or error win over status", () => {
+    const { container, rerender } = render(card({ icon: <svg data-testid="glyph" />, status: "unread", statusLabel: "Neu" }));
+    rerender(card({ icon: <svg data-testid="glyph" /> }));
+    expect(screen.getByTestId("glyph")).toBeInTheDocument();
+    expect(container.querySelector("[data-slot=sidebar-card-icon]")).not.toHaveAttribute("data-status");
+    expect(screen.getByRole("button", { name: "Budget" })).not.toHaveAccessibleDescription();
+    rerender(card({ icon: <svg data-testid="glyph" />, status: "unread", statusLabel: "Neu", error: "Fehler" }));
+    expect(container.querySelector("[data-status-glyph]")).toBeNull();
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Fehler");
+  });
+
+  // Oracle: the status's default text when no label is given.
+  it("describes a status without a label by its default text", () => {
+    render(card({ status: "failed" }));
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Fehlgeschlagen");
+  });
+
+  // Oracle: DOM identity and focus. A status change must not remount the row:
+  // an open menu and the focused menu item survive running → unread.
+  it("keeps an open menu and its focus across status changes", async () => {
+    const user = userEvent.setup();
+    const props = { icon: <svg />, actions: [{ label: "Umbenennen", onSelect: () => {} }], actionsLabel: "Aktionen für" };
+    const { rerender } = render(card({ ...props, status: "running", statusLabel: "Läuft" }));
+    await user.click(screen.getByRole("button", { name: "Aktionen für Budget" }));
+    const item = await screen.findByRole("menuitem", { name: "Umbenennen" });
+    item.focus();
+    rerender(card({ ...props, status: "unread", statusLabel: "Neu" }));
+    expect(screen.getByRole("menuitem", { name: "Umbenennen" })).toBe(item);
+    expect(item).toHaveFocus();
+    rerender(card(props));
+    expect(screen.getByRole("menuitem", { name: "Umbenennen" })).toBe(item);
+    expect(item).toHaveFocus();
+  });
+
+  // Oracle: the rail entry shows the same glyph in place of its icon child.
+  it("a rail entry's status replaces its icon", () => {
+    const { rerender } = render(<SidebarRailItem aria-label="Budget, neue Antwort" status="attention"><svg data-testid="glyph" /></SidebarRailItem>);
+    expect(screen.queryByTestId("glyph")).toBeNull();
+    expect(screen.getByRole("button", { name: "Budget, neue Antwort" }).querySelector("[data-status-glyph=attention]")).not.toBeNull();
+    rerender(<SidebarRailItem aria-label="Budget"><svg data-testid="glyph" /></SidebarRailItem>);
+    expect(screen.getByTestId("glyph")).toBeInTheDocument();
+  });
+
   // Oracle: the documented busy signals — aria-busy, the spinner in place of
   // the type badge, the text as description — and error winning over busy.
   it("busy swaps the tile for a spinner and describes the row", () => {
