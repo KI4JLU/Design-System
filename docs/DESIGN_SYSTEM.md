@@ -601,7 +601,7 @@ Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
 - **0.116.0** — **A row's work state replaces its icon** (JustRAG's chat history: background answers).
-  - **`SidebarCard`** `status` (`running` | `attention` | `failed` | `unread`, type `SidebarItemStatus`) puts a glyph in the leading slot in place of the icon: spinner, question mark (waiting for the user), alert mark in the error colour, primary dot. The icon only shows while there is nothing to report. `statusLabel` is the row's accessible description. No tooltip and no row tint, unlike `busy`/`error`, which win over it. The trailing `indicator` stays.
+  - **`SidebarCard`** `status` (`running` | `attention` | `failed` | `unread`, type `SidebarItemStatus`) puts a glyph in the leading slot in place of the icon: a dashed circle in the accent colour (running, not animated), a question mark (waiting for the user), an alert mark in the error colour (failed), a check mark in the success colour (finished, not seen yet). The icon only shows while there is nothing to report. `statusLabel` is the row's accessible description. No tooltip and no row tint, unlike `busy`/`error`, which win over it. The trailing `indicator` stays.
   - **`SidebarRailItem`** takes the same `status`; its glyph replaces the icon child. Put the state into the `aria-label`.
 - **0.115.1** — **Row menus no longer stick after a drag** (JustRAG's file library and chat history).
   - **`SidebarCard`** and the **`SidebarSection`** heading reveal their ⋯ on hover, an open menu or keyboard focus (`:focus-visible` on the row or inside it), no longer on any focus inside the row: a pressed or dragged row keeps focus, and its ⋯ stayed visible. Same rule as `TreeGrid`.

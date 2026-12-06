@@ -1,4 +1,4 @@
-import { CircleAlert, CircleQuestionMark, Loader2 } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDashed, CircleQuestionMark } from "lucide-react";
 
 import type { SidebarItemStatus } from "./sidebar-status-label";
 
@@ -6,13 +6,12 @@ import type { SidebarItemStatus } from "./sidebar-status-label";
 export function SidebarStatusGlyph({ status }: { status: SidebarItemStatus }) {
   switch (status) {
     case "running":
-      return <Loader2 data-status-glyph="running" className="animate-spin motion-reduce:animate-none" />;
+      return <CircleDashed data-status-glyph="running" className="text-primary" />;
     case "attention":
       return <CircleQuestionMark data-status-glyph="attention" className="text-primary" />;
     case "failed":
       return <CircleAlert data-status-glyph="failed" className="text-error" />;
     case "unread":
-      // The border keeps the dot visible in forced-colors mode, where backgrounds are dropped.
-      return <span data-status-glyph="unread" className="size-2 shrink-0 rounded-full bg-primary forced-colors:border-4 forced-colors:border-[CanvasText]" />;
+      return <CircleCheck data-status-glyph="unread" className="text-success" />;
   }
 }
