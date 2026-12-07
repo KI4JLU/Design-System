@@ -81,11 +81,7 @@
     ],
     "CircleCheck": [
       "alert",
-      "sidebar-status",
       "sonner"
-    ],
-    "CircleDashed": [
-      "sidebar-status"
     ],
     "CircleQuestionMark": [
       "sidebar-status"

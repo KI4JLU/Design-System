@@ -109,9 +109,9 @@ export const DeleteSelection: Story = {
  */
 /**
  * The state of a row's own work replaces its icon: an answer being written
- * (dashed circle in the accent colour), a question waiting
+ * (a pulsing dot in the text colour), a question waiting
  * for the user (question mark), a failed answer (alert mark), a finished
- * answer not read yet (green check). The icon only shows on a row with
+ * answer not read yet (a dot in the accent colour). The icon only shows on a row with
  * nothing to report; the trailing indicator stays.
  */
 export const WorkStatus: Story = {
