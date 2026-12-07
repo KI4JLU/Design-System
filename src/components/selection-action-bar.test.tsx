@@ -59,4 +59,17 @@ describe("SelectionActionBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Weg" }));
     expect(onClear).toHaveBeenCalledOnce();
   });
+
+  // Oracle: the bar is inverse for contrast over the list, and the caller's
+  // actions take its colours (a ghost Button alone would be dark on dark).
+  it("is an inverse bar whose actions take its colours", () => {
+    render(
+      <SelectionActionBar count={1} countLabel="1 ausgewählt" aria-label="Auswahl" onClear={() => {}}>
+        <button type="button">Löschen</button>
+      </SelectionActionBar>,
+    );
+    const bar = screen.getByRole("group").className.split(/\s+/);
+    expect(bar).toEqual(expect.arrayContaining(["bg-inverse-surface", "text-inverse-on-surface", "[&_button]:text-inverse-on-surface"]));
+    expect(bar).not.toContain("bg-surface-container-high");
+  });
 });

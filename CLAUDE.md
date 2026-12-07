@@ -1,12 +1,15 @@
 # JLU Design System
 
-## Dev harness
+## Codex review before shipping
 
-**The main session is the project manager** and does the work itself; there are no subagents.
-Quick edits are batched on a `dev/<topic>` branch, board cards are tracked with the `kanban-doku`
-skill, and both are reviewed once by Codex (`/codex:review`, plugin `openai/codex-plugin-cc`)
-before they ship. See `.claude/skills/project-manager/` (both lanes) and
-`.claude/skills/kanban-doku/` (board and PM loop).
+Every change is reviewed once by Codex (`/codex:review`, plugin `openai/codex-plugin-cc`) before it
+ships. How to run it and triage the findings: `.claude/skills/codex-review/`.
+
+## Consumer
+
+JustRAG is the only consumer of `@ki4jlu/design-system`; CampusAgents and JLUCampus are not, even
+where older texts name them. Template stories stay generic but show JustRAG's features by default.
+Details: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) (Consumer; Adding a template).
 
 ## Design patterns and rules
 
@@ -23,11 +26,9 @@ fidelity diff: [docs/COMPONENT_GUIDELINES.md → „Premade components first"](d
 
 ## Parallel work runs in a temporary worktree — always
 
-Any work that runs alongside other activity in this repo — a card worked while a quick-edit batch
-is open, parallel tasks, background jobs — happens in a **temporary git worktree**
-(`git worktree add`), never in the main working tree. The main checkout belongs to the
-interactive session (the PM). It is on `main` and clean, except while a quick-edit batch is open
-on a `dev/<topic>` branch. That batch is the interactive session's own work, not parallel work.
+Any work that runs alongside other activity in this repo — parallel tasks, background jobs —
+happens in a **temporary git worktree** (`git worktree add`), never in the main working tree. The
+main checkout belongs to the interactive session.
 
 ## Commit messages
 
@@ -42,7 +43,7 @@ fix(docker): npm auth for @ki4jlu/design-system in frontend image build
   SidebarUserMenu …`), or with a **version** — releases are `chore(release): 0.23.0`.
 - **Summary is the message. Max 72 characters, and usually that is the whole commit.**
 - **A body is at most 3 lines, and only for a decision or a non-obvious *why*.** Never restate the
-  diff or list what was verified — the kanban card is the durable record and is where reviewers look.
+  diff or list what was verified — the PR is the durable record and is where reviewers look.
 - Enforced by `.githooks/commit-msg`; wire it once per clone with `git config core.hooksPath
   .githooks`. Merges, reverts and fixups are exempt.
 - Do NOT add a `Co-Authored-By: Claude` trailer. Co-author trailers are for humans only.

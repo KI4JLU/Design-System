@@ -2,9 +2,7 @@ import * as React from "react";
 import { UploadCloud } from "lucide-react";
 import { cn } from "../lib/utils";
 
-export interface FileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onDrop" | "title"> {
-  /** The dropped files (never empty). */
-  onFiles: (files: File[]) => void;
+interface FileDropzoneBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onDrop" | "title"> {
   /**
    * A drag type from inside the app (e.g. `application/x-jlu-library-file`)
    * the zone also accepts; its data goes to `onData` instead of `onFiles`.
@@ -32,7 +30,38 @@ export interface FileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElem
    * hover and while files hover over it.
    */
   variant?: "surface" | "translucent";
+  /**
+   * `stacked` (default): icon over title over hint, for a panel's drop area.
+   * `inline`: icon and title in one row (no hint), for a slim zone that
+   * stands in for a toolbar row while a drag runs. Its own height stays below
+   * a toolbar's (32px), so put it in the row's place (the same grid cell) and
+   * let the row set the height.
+   */
+  layout?: "stacked" | "inline";
 }
+
+/** The zone handles the drag itself and hands over what was dropped. */
+export interface FileDropzoneOwnDragProps extends FileDropzoneBaseProps {
+  /** The dropped files (never empty). */
+  onFiles: (files: File[]) => void;
+  over?: undefined;
+  onDrop?: never;
+}
+
+/** The app runs the drag (e.g. a list's move controller); the zone only shows it. */
+export interface FileDropzoneControlledProps extends FileDropzoneBaseProps {
+  /**
+   * Controls the highlight: the zone then handles no drag events of its own —
+   * spread the controller's handlers (`onDragEnter`, `onDragOver`,
+   * `onDragLeave`, `onDrop`) onto it — and only shows `over`.
+   */
+  over: boolean;
+  /** The controller's drop handler. */
+  onDrop?: React.DragEventHandler<HTMLDivElement>;
+  onFiles?: never;
+}
+
+export type FileDropzoneProps = FileDropzoneOwnDragProps | FileDropzoneControlledProps;
 
 /**
  * A drop target for files — and, with `dataType`, for one kind of in-app
@@ -51,8 +80,10 @@ function effectFor(allowed: DataTransfer["effectAllowed"]): DataTransfer["dropEf
 }
 
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
-  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", className, ...props }, ref) => {
-    const [over, setOver] = React.useState(false);
+  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", over: overProp, onDrop, className, ...props }, ref) => {
+    const [overState, setOver] = React.useState(false);
+    const controlled = overProp !== undefined;
+    const over = controlled ? overProp : overState;
     const depth = React.useRef(0);
     const types = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []);
     const isData = (e: React.DragEvent) => !!dataType && !!onData && types(e).includes(dataType);
@@ -65,6 +96,7 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         data-slot="file-dropzone"
         data-over={over || undefined}
         data-variant={variant}
+        data-layout={layout}
         {...(onBrowse && {
           role: "button",
           tabIndex: 0,
@@ -79,7 +111,10 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         className={cn(
           // Resting state: the card surface (white in light mode) with the highlight
           // border, so an empty panel's dropzone stands out; hovering files tint it.
-          "flex flex-col items-center justify-center gap-2 border-2 border-dashed border-primary p-6 text-center text-on-surface-variant transition-colors",
+          "flex items-center justify-center gap-2 border-2 border-dashed border-primary text-center text-on-surface-variant transition-colors",
+          // Inline stands in for a toolbar row: slim padding, so the row it
+          // replaces (a grid cell stretches it) sets the height, never the zone.
+          layout === "inline" ? "flex-row px-4 py-1" : "flex-col p-6",
           "rounded-[var(--ui-radius-box,var(--radius-xl))]",
           variant === "translucent"
             ? "bg-surface-container-lowest/40 hover:bg-primary/10 data-[over]:bg-primary/15 data-[over]:text-primary"
@@ -89,42 +124,45 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
           onBrowse && variant === "surface" && "hover:bg-primary/5",
           className,
         )}
-        onDragEnter={(e) => {
-          if (!accepts(e)) return;
-          e.preventDefault();
-          depth.current += 1;
-          setOver(true);
-        }}
-        onDragOver={(e) => {
-          if (!accepts(e)) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = isData(e) ? effectFor(e.dataTransfer.effectAllowed) : "copy";
-        }}
-        onDragLeave={(e) => {
-          if (!accepts(e)) return;
-          depth.current = Math.max(0, depth.current - 1);
-          if (depth.current === 0) setOver(false);
-        }}
-        onDrop={(e) => {
-          if (!accepts(e)) return;
-          e.preventDefault();
-          depth.current = 0;
-          setOver(false);
-          const data = dataType ? e.dataTransfer.getData(dataType) : "";
-          if (data && onData) {
-            onData(data);
-            return;
-          }
-          const files = Array.from(e.dataTransfer.files);
-          if (files.length > 0) onFiles(files);
-        }}
+        {...(controlled && { onDrop })}
+        {...(!controlled && {
+          onDragEnter: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            e.preventDefault();
+            depth.current += 1;
+            setOver(true);
+          },
+          onDragOver: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = isData(e) ? effectFor(e.dataTransfer.effectAllowed) : "copy";
+          },
+          onDragLeave: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            depth.current = Math.max(0, depth.current - 1);
+            if (depth.current === 0) setOver(false);
+          },
+          onDrop: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            e.preventDefault();
+            depth.current = 0;
+            setOver(false);
+            const data = dataType ? e.dataTransfer.getData(dataType) : "";
+            if (data && onData) {
+              onData(data);
+              return;
+            }
+            const files = Array.from(e.dataTransfer.files);
+            if (files.length > 0) onFiles?.(files);
+          },
+        })}
         {...props}
       >
-        <span aria-hidden="true" className="flex text-primary [&>svg]:size-8">
+        <span aria-hidden="true" className={cn("flex text-primary", layout === "inline" ? "[&>svg]:size-5" : "[&>svg]:size-8")}>
           {icon ?? <UploadCloud />}
         </span>
         <p className="m-0 text-sm font-medium text-on-surface">{over && overTitle != null ? overTitle : title}</p>
-        {hint != null && <p className="m-0 text-xs">{hint}</p>}
+        {hint != null && layout === "stacked" && <p className="m-0 text-xs">{hint}</p>}
       </div>
     );
   },

@@ -7,6 +7,8 @@ import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { sidebarCardVariants, sidebarIconTileVariants } from "./sidebar-card-variants";
+import { SidebarStatusGlyph } from "./sidebar-status";
+import { sidebarStatusLabel, type SidebarItemStatus } from "./sidebar-status-label";
 
 export type SidebarCardAction = ActionMenuItem;
 export type SidebarSelectionTone = "default" | "destructive";
@@ -74,6 +76,21 @@ export interface SidebarCardProps extends Omit<React.LiHTMLAttributes<HTMLLIElem
    */
   busy?: string;
   /**
+   * The state of the row's own work (a chat answer): its glyph takes the
+   * leading slot in place of the icon, which only shows while there is
+   * nothing to report (see SidebarItemStatus). Quieter than `busy`/`error`:
+   * no tooltip and no row tint, so a hover preview on the row stays its only
+   * popup. Name it with `statusLabel`. `busy` and `error` win.
+   */
+  status?: SidebarItemStatus;
+  /**
+   * What `status` says ("Antwort wird erstellt"): the accessible description
+   * of the row's controls (the glyph is decorative). Without it the status's
+   * German default ("Wird bearbeitet", "Wartet auf deine Antwort",
+   * "Fehlgeschlagen", "Neu") is used.
+   */
+  statusLabel?: string;
+  /**
    * What the selection is for. `destructive` = a delete selection: a ticked
    * card and its checkbox take the error colour instead of primary, so the
    * user sees what is about to go. Only matters in `selectionMode`.
@@ -96,11 +113,15 @@ const mutedClass = "opacity-50";
  */
 const trailingBox = "flex size-8 shrink-0 items-center justify-center";
 
-/** The row's ⋯ trigger: quiet, shown on hover / focus / open, always without hover. */
+/**
+ * The row's ⋯ trigger: quiet, shown on hover / keyboard focus / open, always
+ * without hover. Keyboard focus is `:focus-visible`, not focus-within: a row
+ * that was pressed or dragged keeps focus, and its ⋯ must not stay behind.
+ */
 const revealOnHover = cn(
   // No fill of its own on hover: the row is already tinted, the glyph darkens.
   "size-8 rounded-md text-on-surface-variant hover:bg-transparent hover:text-on-surface",
-  "opacity-0 group-hover/sidebar-card:opacity-100 group-focus-within/sidebar-card:opacity-100",
+  "opacity-0 group-hover/sidebar-card:opacity-100 group-focus-visible/sidebar-card:opacity-100 group-has-[:focus-visible]/sidebar-card:opacity-100",
   "data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100",
   // Open: no tinted box on the trigger — the ROW shows that its menu is open.
   "data-[state=open]:bg-transparent data-[state=open]:text-on-surface",
@@ -132,7 +153,8 @@ const overTitle = cn(
 // source text, so a name assembled from parts would compile to nothing.
 const titleFadesUnderMenu = cn(
   "[@media(hover:hover)]:group-hover/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
-  "[@media(hover:hover)]:group-focus-within/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
+  "[@media(hover:hover)]:group-focus-visible/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
+  "[@media(hover:hover)]:group-has-[:focus-visible]/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
   "[@media(hover:hover)]:group-has-[>button[data-state=open]]/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
 );
 
@@ -148,7 +170,8 @@ const indicatorYieldsToMenu = cn(
   // an opacity paints above the positioned trigger before it in the row.
   "[@media(hover:hover)]:pointer-events-none",
   "[@media(hover:hover)]:group-hover/sidebar-card:opacity-0",
-  "[@media(hover:hover)]:group-focus-within/sidebar-card:opacity-0",
+  "[@media(hover:hover)]:group-focus-visible/sidebar-card:opacity-0",
+  "[@media(hover:hover)]:group-has-[:focus-visible]/sidebar-card:opacity-0",
   "[@media(hover:hover)]:group-has-[>button[data-state=open]]/sidebar-card:opacity-0",
 );
 
@@ -179,7 +202,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
     {
       icon, iconText, title, onOpen, meta, extra, indicator, actions, actionsLabel,
       active, selectable, selected = false, onSelectedChange, selectLabel,
-      selectionMode, muted, error, busy, selectionTone = "default", titleTestId, className, onClick, ...rest
+      selectionMode, muted, error, busy, status: workStatus, statusLabel, selectionTone = "default", titleTestId, className, onClick, ...rest
     },
     ref,
   ) => {
@@ -192,8 +215,14 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
     // The error message describes the row's focusable controls (title, checkbox).
     const errorId = React.useId();
     const status = error ?? busy;
-    const describedBy = status ? errorId : undefined;
     const spinning = !error && !!busy;
+    const shownStatus = error || busy ? undefined : workStatus;
+    const quiet = shownStatus ? statusLabel || sidebarStatusLabel[shownStatus] : undefined;
+    const description = [status, quiet].filter(Boolean).join(" · ");
+    const describedBy = description ? errorId : undefined;
+    const glyph = spinning
+      ? <Loader2 className="animate-spin motion-reduce:animate-none" />
+      : shownStatus ? <SidebarStatusGlyph status={shownStatus} /> : (iconText ?? icon);
     const planeClick = (e: React.MouseEvent<HTMLLIElement>) => {
       onClick?.(e);
       if (!interactive || e.defaultPrevented || isControlClick(e)) return;
@@ -216,7 +245,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
         data-static={onOpen ? undefined : ""}
         data-muted={muted ? "" : undefined}
         data-error={error ? "" : undefined}
-        aria-busy={spinning || undefined}
+        aria-busy={spinning || shownStatus === "running" || undefined}
         className={cn(
           sidebarCardVariants({
             state: selectionMode && selected
@@ -230,8 +259,13 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
         onClick={planeClick}
         {...rest}
       >
-        <span aria-hidden="true" className={cn(sidebarIconTileVariants({ kind: iconText && !spinning ? "text" : "icon" }), active && "text-primary", interactive && "group-hover/sidebar-card:text-primary", muted && mutedClass)}>
-          {spinning ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : (iconText ?? icon)}
+        <span
+          aria-hidden="true"
+          data-slot="sidebar-card-icon"
+          data-status={shownStatus ?? (spinning ? "running" : undefined)}
+          className={cn(sidebarIconTileVariants({ kind: iconText && !spinning && !shownStatus ? "text" : "icon" }), active && "text-primary", interactive && "group-hover/sidebar-card:text-primary", muted && mutedClass)}
+        >
+          {glyph}
         </span>
         <div className={cn("min-w-0 flex-1", muted && mutedClass)}>
           {titleIsButton ? (
@@ -254,7 +288,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
               {title}
             </span>
           )}
-          {status && <span id={errorId} className="sr-only">{status}</span>}
+          {description && <span id={errorId} className="sr-only">{description}</span>}
           <div data-slot="sidebar-card-meta">{meta}</div>
         </div>
         {selectable && (

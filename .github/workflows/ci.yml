@@ -4,6 +4,19 @@ on:
   push:
     branches: [main]
   pull_request:
+    # Skip verify when a PR touches nothing it checks. Listed as exclusions so
+    # a new top-level file runs CI by default. A skipped workflow leaves its
+    # checks pending, so this only works while `verify` is not a required
+    # status check; if it becomes one, gate the job with `if:` instead.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!.claude/**"
+      - "!.repoboard/**"
+      - "!.githooks/**"
+      - "!.github/**"
+      - ".github/workflows/ci.yml"
 
 jobs:
   verify:

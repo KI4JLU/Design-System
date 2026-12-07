@@ -535,7 +535,7 @@
     color-scheme: dark;
 
     /* Flächen aus der neutralen Dunkel-Palette (`--p-night-*`): Seite,
-     * Arbeitsfläche und Seitenleisten auf #0e0e0e, Karten, Menüs, Dialoge
+     * Arbeitsfläche auf #0e0e0e, Seitenleisten, Karten, Menüs, Dialoge
      * und Felder (surface-container-lowest) eine Spur heller auf #191919,
      * Hover und Container in den helleren Stufen. */
     --color-background: var(--p-night-950);
@@ -551,7 +551,7 @@
     --color-surface-container-lowest: var(--p-night-925);
     --color-surface-container-low: var(--p-night-850);
     --color-canvas: var(--p-night-950);
-    --color-sidebar: var(--p-night-950);
+    --color-sidebar: var(--p-night-925);
     --color-surface-container: var(--p-night-800);
     --color-surface-container-high: var(--p-night-750);
     --color-surface-container-highest: var(--p-night-750);

@@ -458,6 +458,7 @@ export {
 export { BottomSheet, type BottomSheetProps } from "./components/bottom-sheet";
 export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
+export { StatusIndicator, type StatusIndicatorProps } from "./components/status-indicator";
 export { Stack, type StackProps } from "./components/stack";
 export { stackVariants } from "./components/stack-variants";
 export { Separator } from "./components/separator";
@@ -491,6 +492,7 @@ export {
   type TreeGridHeaderCellProps,
   TreeGridCollection,
   TreeGridRow,
+  type TreeGridRowProps,
   TreeGridCell,
   type TreeGridCellProps,
   TreeGridIndent,
@@ -499,6 +501,10 @@ export {
   TreeGridRowExpansionSpacer,
   TreeGridRowCheckbox,
   TreeGridRowCheckboxSpacer,
+  TreeGridHeaderCheckbox,
+  type TreeGridHeaderCheckboxProps,
+  TreeGridSortButton,
+  type TreeGridSortButtonProps,
   TreeGridCellButton,
   type TreeGridCellButtonProps,
   TreeGridStatus,
@@ -606,7 +612,12 @@ export {
 } from "./components/editable";
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./components/action-menu";
 /** File drop target, and the window-wide "files are being dragged" signal that reveals it. */
-export { FileDropzone, type FileDropzoneProps } from "./components/file-dropzone";
+export {
+  FileDropzone,
+  type FileDropzoneProps,
+  type FileDropzoneOwnDragProps,
+  type FileDropzoneControlledProps,
+} from "./components/file-dropzone";
 export { useWindowFileDrag } from "./lib/use-window-file-drag";
 /** Audio player whose waveform is the seek bar; bars can take a colour per stretch (a speaker's turn). */
 export {
@@ -628,6 +639,7 @@ export {
 export { categoryColor, categoryTone, CATEGORY_COLOR_COUNT, CATEGORY_PALETTE, COLOR_PRESETS } from "./lib/category-color";
 export { legibleColor, onColor } from "./lib/legible-color";
 export { SidebarRail, SidebarRailItem, type SidebarRailItemProps } from "./components/sidebar-rail";
+export { type SidebarItemStatus } from "./components/sidebar-status-label";
 export { SidebarScrollArea, type SidebarScrollAreaProps } from "./components/sidebar-scroll-area";
 /** One frame for both side columns: fixed head + the list that scrolls. */
 export { SidebarPanel, type SidebarPanelProps } from "./components/sidebar-panel";

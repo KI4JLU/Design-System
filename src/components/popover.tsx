@@ -139,9 +139,9 @@ function PopoverFooter({ className, ...props }: React.ComponentProps<"div">) {
         "flex items-center gap-2",
         "group-data-[padding=none]/popover:border-t group-data-[padding=none]/popover:border-outline-variant group-data-[padding=none]/popover:gap-0",
         // Sectioned: the footer is one bar and its actions fill it, flat and
-        // square, without the press shrink, focus ring inside the edge.
+        // square, focus ring inside the edge.
         "group-data-[padding=none]/popover:*:h-10 group-data-[padding=none]/popover:*:flex-1 group-data-[padding=none]/popover:*:rounded-none",
-        "group-data-[padding=none]/popover:*:active:scale-100 group-data-[padding=none]/popover:*:focus-visible:ring-inset group-data-[padding=none]/popover:*:focus-visible:ring-offset-0",
+        "group-data-[padding=none]/popover:*:focus-visible:ring-inset group-data-[padding=none]/popover:*:focus-visible:ring-offset-0",
         className,
       )}
       {...props}

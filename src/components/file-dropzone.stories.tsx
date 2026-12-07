@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
-import { FileDropzone } from "./file-dropzone";
+import { FileDropzone, type FileDropzoneOwnDragProps } from "./file-dropzone";
 
 /**
  * A drop target for files. JLURAG shows it in an empty sources panel and over
@@ -23,7 +23,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof FileDropzone>;
+} satisfies Meta<FileDropzoneOwnDragProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -87,5 +87,22 @@ export const Translucent: Story = {
   ],
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button")).toBeNull();
+  },
+};
+
+/**
+ * `layout="inline"` with a controlled `over`: a slim zone that takes a
+ * toolbar row's place while the app's own drag runs (JustRAG's file library:
+ * „Hier ablegen für einen neuen Ordner"). The app spreads its drag
+ * controller's handlers onto it; the zone only shows `over`.
+ *
+ * `play` oracle: one row, highlighted [this story's args].
+ */
+export const InlineControlled: Story = {
+  render: () => <FileDropzone layout="inline" over title="Hier ablegen für einen neuen Ordner" />,
+  play: async ({ canvasElement }) => {
+    const zone = canvasElement.querySelector<HTMLElement>("[data-slot=file-dropzone]")!;
+    await expect(zone).toHaveAttribute("data-over");
+    await expect(zone).toHaveAttribute("data-layout", "inline");
   },
 };

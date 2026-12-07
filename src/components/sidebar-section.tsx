@@ -170,7 +170,7 @@ const SidebarSection = React.forwardRef<HTMLLIElement, SidebarSectionProps>(
             <Button
               type="button"
               variant="ghost"
-              className="h-auto gap-1 p-0 text-[length:inherit] font-[inherit] text-inherit hover:bg-transparent hover:text-on-surface active:scale-100 [&_svg]:size-3.5"
+              className="h-auto gap-1 p-0 text-[length:inherit] font-[inherit] text-inherit hover:bg-transparent hover:text-on-surface [&_svg]:size-3.5"
               aria-expanded={open}
               onClick={() => onOpenChange?.(!open)}
             >

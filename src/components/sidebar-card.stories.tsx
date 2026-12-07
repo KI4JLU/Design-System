@@ -107,6 +107,53 @@ export const DeleteSelection: Story = {
  * like a muted rail entry; the menu stays at full strength because the source
  * still works — open, download, delete. Not a disabled state.
  */
+/**
+ * The state of a row's own work replaces its icon: an answer being written
+ * (a pulsing dot in the text colour), a question waiting
+ * for the user (question mark), a failed answer (alert mark), a finished
+ * answer not read yet (a dot in the accent colour). The icon only shows on a row with
+ * nothing to report; the trailing indicator stays.
+ */
+export const WorkStatus: Story = {
+  args: { title: "" },
+  render: () => (
+    <div className="flex gap-8">
+      <ul className="flex w-80 flex-col gap-2">
+        <SidebarCard title="Prüfungsordnung Medizin" icon={<MessageSquare />} onOpen={() => {}} status="running" statusLabel="Antwort wird erstellt"
+          indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
+        <SidebarCard title="Quelle in die Bibliothek?" icon={<MessageSquare />} onOpen={() => {}} status="attention" statusLabel="Wartet auf deine Antwort"
+          indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
+        <SidebarCard title="Haushaltsplan 2027" icon={<MessageSquare />} onOpen={() => {}} status="failed" statusLabel="Antwort fehlgeschlagen"
+          indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
+        <SidebarCard title="Projektstatusbericht" icon={<MessageSquare />} onOpen={() => {}} status="unread" statusLabel="Neue Antwort"
+          indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
+        <SidebarCard title="🧪 Chemische Formelextraktion" icon="🧪" onOpen={() => {}}
+          indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
+        <SidebarCard title="Aktiver Chat" icon={<MessageSquare />} onOpen={() => {}} active status="running" statusLabel="Antwort wird erstellt"
+          indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
+      </ul>
+      <div className="flex w-[60px] flex-col items-center gap-2 border-l border-outline-variant pt-2">
+        <SidebarRail>
+          <li><SidebarRailItem aria-label="Prüfungsordnung Medizin, Antwort wird erstellt" status="running"><MessageSquare /></SidebarRailItem></li>
+          <li><SidebarRailItem aria-label="Quelle in die Bibliothek?, wartet auf deine Antwort" status="attention"><MessageSquare /></SidebarRailItem></li>
+          <li><SidebarRailItem aria-label="Haushaltsplan 2027, Antwort fehlgeschlagen" status="failed"><MessageSquare /></SidebarRailItem></li>
+          <li><SidebarRailItem aria-label="Projektstatusbericht, neue Antwort" status="unread"><MessageSquare /></SidebarRailItem></li>
+          <li><SidebarRailItem aria-label="Chemische Formelextraktion">🧪</SidebarRailItem></li>
+        </SidebarRail>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const slots = canvasElement.querySelectorAll("[data-slot=sidebar-card-icon]");
+    for (const [i, status] of ["running", "attention", "failed", "unread"].entries()) {
+      await expect(slots[i]).toHaveAttribute("data-status", status);
+    }
+    await expect(slots[4]).not.toHaveAttribute("data-status");
+    // Each row keeps its trailing indicator: the state lives on the left.
+    await expect(canvasElement.querySelectorAll("[data-slot=sidebar-card-indicator]")).toHaveLength(6);
+  },
+};
+
 export const Muted: Story = {
   args: { title: "" },
   render: () => (

@@ -1,13 +1,17 @@
 {
   "ds": {
     "ArrowDown": [
-      "message-scroller"
+      "message-scroller",
+      "tree-grid"
     ],
     "ArrowLeft": [
       "carousel"
     ],
     "ArrowRight": [
       "carousel"
+    ],
+    "ArrowUp": [
+      "tree-grid"
     ],
     "ArrowUpRight": [
       "action-menu"
@@ -47,7 +51,8 @@
       "sidebar-section",
       "sidebar-user-menu",
       "sources",
-      "task"
+      "task",
+      "tree-grid"
     ],
     "ChevronLeft": [
       "breadcrumb",
@@ -71,11 +76,15 @@
       "dropdown-menu"
     ],
     "CircleAlert": [
-      "prompt-input"
+      "prompt-input",
+      "sidebar-status"
     ],
     "CircleCheck": [
       "alert",
       "sonner"
+    ],
+    "CircleQuestionMark": [
+      "sidebar-status"
     ],
     "CircleX": [
       "alert",

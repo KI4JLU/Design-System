@@ -28,7 +28,7 @@ const SidebarAction = React.forwardRef<HTMLButtonElement, SidebarActionProps>(
       variant={variant}
       className={cn(
         "h-[38px] w-full justify-start py-0 text-left font-body-base text-sm font-normal",
-        "rounded-[var(--ui-radius-row)] active:scale-100",
+        "rounded-[var(--ui-radius-row)]",
         // The row colours belong to the ghost row only; another variant keeps its own.
         variant === "ghost" && "text-on-surface hover:bg-hover",
         sidebarRowInsetX,
