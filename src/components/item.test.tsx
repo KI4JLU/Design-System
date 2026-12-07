@@ -40,6 +40,18 @@ describe("Item", () => {
     expect(screen.getByText("Neu")).toHaveAttribute("data-variant", "highlight");
   });
 
+  it('variant="selected" is the chosen row: a primary border and wash, which an outline row has not', () => {
+    render(
+      <>
+        <Item variant="selected">Gewählt</Item>
+        <Item variant="outline">Andere</Item>
+      </>,
+    );
+    expect(screen.getByText("Gewählt")).toHaveAttribute("data-variant", "selected");
+    expect(screen.getByText("Gewählt")).toHaveClass("border-primary", "bg-primary/10");
+    expect(screen.getByText("Andere")).not.toHaveClass("border-primary");
+  });
+
   it("draws a loading row with its tile and one bar per line, hidden from assistive technology", () => {
     const { container } = render(<ItemSkeleton size="sm" lines={3} />);
     const row = container.querySelector("[data-slot='item-skeleton']")!;

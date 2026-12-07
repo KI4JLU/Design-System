@@ -231,6 +231,8 @@ export {
   EmptyDescription,
   EmptyContent,
 } from "./components/empty";
+/** A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`). */
+export { Progress } from "./components/progress";
 export { emptyMediaVariants } from "./components/empty-variants";
 export {
   FloatingToolbar,
@@ -617,6 +619,23 @@ export {
   type FileDropzoneControlledProps,
 } from "./components/file-dropzone";
 export { useWindowFileDrag } from "./lib/use-window-file-drag";
+/** Audio player whose waveform is the seek bar; bars can take a colour per stretch (a speaker's turn). */
+export {
+  WaveformPlayer,
+  type WaveformPlayerHandle,
+  type WaveformPlayerLabels,
+  type WaveformPlayerProps,
+  type WaveformRegion,
+  type WaveformTimeline,
+} from "./components/waveform-player";
+export {
+  formatMegabytes,
+  formatTime,
+  playExclusively,
+  resolveTokenColor,
+  type DecodedWaveform,
+  type WaveformStretch,
+} from "./lib/waveform";
 export { categoryColor, categoryTone, CATEGORY_COLOR_COUNT, CATEGORY_PALETTE, COLOR_PRESETS } from "./lib/category-color";
 export { legibleColor, onColor } from "./lib/legible-color";
 export { SidebarRail, SidebarRailItem, type SidebarRailItemProps } from "./components/sidebar-rail";

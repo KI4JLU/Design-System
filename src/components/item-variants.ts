@@ -8,6 +8,9 @@ import { cva } from "class-variance-authority"
  * its row and starts its text at the start edge, as a link Item does.
  * DS variant `highlight`: a faint primary wash that sets one row apart from
  * its neighbours (an unread notification) without a border or a badge.
+ * DS variant `selected`: the row that is chosen in a list of choices (a document to export, a
+ * template): a primary border and a primary wash. Pair it with `aria-pressed` or `aria-current`
+ * on the element that carries the choice; the others stay `outline`.
  */
 
 export const itemVariants = cva(
@@ -19,6 +22,7 @@ export const itemVariants = cva(
         outline: "border-outline-variant",
         muted: "bg-surface-container/50",
         highlight: "bg-primary/[0.035]",
+        selected: "border-primary bg-primary/10",
       },
       size: {
         default: "gap-4 p-4 [--item-content-gap:calc(var(--spacing)*1)]",

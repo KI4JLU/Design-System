@@ -54,8 +54,12 @@ export interface SegmentedControlProps
   options: SegmentedControlOption[];
   value: string;
   onValueChange: (value: string) => void;
-  /** `default`: raised chip on a quiet track. `nav`: NavItem-style rows, no track. `tile`: framed tiles, icon over label. */
-  variant?: "default" | "nav" | "tile";
+  /**
+   * `default`: raised chip on a quiet track. `solid`: a white track, the chosen segment filled with
+   * the primary colour (a switch between the views of a page, as the tabs of a result). `nav`:
+   * NavItem-style rows, no track. `tile`: framed tiles, icon over label.
+   */
+  variant?: "default" | "solid" | "nav" | "tile";
 }
 
 const SegmentedControl = React.forwardRef<
@@ -73,6 +77,9 @@ const SegmentedControl = React.forwardRef<
           "grid auto-cols-fr grid-flow-col gap-2"
         : variant === "nav"
         ? "inline-flex flex-wrap gap-1"
+        : variant === "solid"
+        ? // A white track on the page; the chosen segment is solid on it.
+          "inline-flex gap-1 rounded-[var(--ui-radius-box,var(--radius-xl))] border border-outline-variant bg-surface-container-lowest p-1 shadow-xs"
         : // A quiet track; the chosen segment is a raised chip on it.
           "inline-flex gap-0.5 rounded-[var(--ui-radius-control)] bg-surface-container-low p-0.5",
       className,
@@ -113,7 +120,9 @@ const SegmentedControl = React.forwardRef<
             "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
             variant === "nav"
               ? "rounded-[var(--ui-radius-row)]"
-              : "rounded-[calc(var(--ui-radius-control)-2px)]",
+              : variant === "solid"
+                ? "rounded-[calc(var(--ui-radius-box,var(--radius-xl))-4px)] font-medium"
+                : "rounded-[calc(var(--ui-radius-control)-2px)]",
             // An icon segment is SQUARE (size-8), a text one is a padded box.
             // Reusing the text padding for an icon would give a wide,
             // off-centre button — the icon has no width of its own to balance
@@ -123,14 +132,20 @@ const SegmentedControl = React.forwardRef<
               ? "flex size-8 items-center justify-center [&_svg]:size-[18px]"
               : option.icon
                 ? "inline-flex h-8 items-center justify-center gap-1.5 px-3"
-                : "h-8 px-3",
+                : variant === "solid"
+                  ? "h-9 px-5"
+                  : "h-8 px-3",
             variant === "nav"
               ? active
                 ? "bg-primary/10 font-medium text-primary"
                 : "text-on-surface hover:bg-primary/5 hover:text-primary [&_svg]:text-on-surface-variant hover:[&_svg]:text-primary"
-              : active
-                ? "bg-surface-container-lowest text-primary shadow-sm ring-1 ring-outline-variant"
-                : "text-on-surface-variant hover:text-on-surface",
+              : variant === "solid"
+                ? active
+                  ? "bg-primary text-on-primary"
+                  : "text-primary hover:bg-primary/5"
+                : active
+                  ? "bg-surface-container-lowest text-primary shadow-sm ring-1 ring-outline-variant"
+                  : "text-on-surface-variant hover:text-on-surface",
           )}
         >
           {option.icon ?? null}

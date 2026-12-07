@@ -11,6 +11,22 @@ const OPTIONS = [
 ];
 
 describe("SegmentedControl", () => {
+  it('variant="solid": a white track, the chosen segment solid, the others in the primary colour', () => {
+    render(
+      <SegmentedControl
+        variant="solid"
+        options={OPTIONS}
+        value="woche"
+        onValueChange={() => {}}
+        aria-label="Zeitraum"
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Zeitraum" })).toHaveAttribute("data-variant", "solid");
+    expect(screen.getByRole("button", { name: "Woche" })).toHaveClass("bg-primary", "text-on-primary");
+    expect(screen.getByRole("button", { name: "Tag" })).toHaveClass("text-primary");
+    expect(screen.getByRole("button", { name: "Tag" })).not.toHaveClass("bg-primary");
+  });
+
   it("renders all segments and marks the active one via aria-pressed", () => {
     render(
       <SegmentedControl
