@@ -9,7 +9,9 @@ of maintaining copies. The current version is the top entry of the
 **Consumer.** [JustRAG](https://github.com/KI4JLU/JustRAG) — the web app and
 its desktop host — is the primary and only active consumer. Its needs decide
 what the design system adds and keeps: a layout or component no JustRAG view
-uses is removed, not maintained.
+uses is removed, not maintained. CampusAgents and JLUCampus are **not**
+consumers, even where older changelog entries or PR texts name them: consumer
+impact, audits and reviews weigh JustRAG only.
 
 ---
 
@@ -555,6 +557,12 @@ Minimum bar for every shared component:
 3. Add a story under `Templates/` — reuse existing component stories via
    portable stories (`composeStories`) instead of re-mocking content — plus an
    MDX page (slots/props, responsive behavior, do's/don'ts).
+   **Template stories are generic templates that show JustRAG's features**
+   (owner decision, 2026-11-23): the default story shows what JustRAG uses —
+   e.g. the „Favoriten" row of hairline accent cards (`CardBand` +
+   `CardHairline`) — but story names, docs and test assertions describe the
+   template, never "as JustRAG renders it", and generic affordances JustRAG
+   lacks stay in.
 4. **No template is used in an app before its PR is reviewed** (CODEOWNERS
    requests the owner). Check it by hand in **both themes and at both widths**
    (desktop and below `lg`, where the sidebars collapse) — until the snapshot

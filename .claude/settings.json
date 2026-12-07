@@ -12,12 +12,7 @@
       "Bash(npm test:*)",
       "Bash(npm run build:*)",
       "Bash(npm run build-storybook:*)",
-      "Bash(npx vitest run:*)",
-      "mcp__kanban-mcp"
-    ],
-    "ask": [
-      "mcp__kanban-mcp__*delete*",
-      "mcp__kanban-mcp__*remove*"
+      "Bash(npx vitest run:*)"
     ]
   }
 }
