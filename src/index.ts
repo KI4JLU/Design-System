@@ -232,6 +232,11 @@ export {
   EmptyContent,
 } from "./components/empty";
 /** A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`). */
+export { ProgressRing, type ProgressRingProps } from "./components/progress-ring";
+export {
+  SegmentedMeter, SegmentedMeterLegend,
+  type SegmentedMeterProps, type SegmentedMeterLegendProps, type SegmentedMeterShare,
+} from "./components/segmented-meter";
 export { Progress } from "./components/progress";
 export { emptyMediaVariants } from "./components/empty-variants";
 export {
@@ -461,7 +466,7 @@ export { Spinner, type SpinnerProps } from "./components/spinner";
 export { StatusIndicator, type StatusIndicatorProps } from "./components/status-indicator";
 export { Stack, type StackProps } from "./components/stack";
 export { stackVariants } from "./components/stack-variants";
-export { Separator } from "./components/separator";
+export { Separator, LabeledSeparator } from "./components/separator";
 export { Switch } from "./components/switch";
 export {
   Table,

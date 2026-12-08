@@ -1,0 +1,34 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import * as Stories from "./progress-ring.stories";
+
+<Meta of={Stories} />
+
+# ProgressRing
+
+Show a known percentage in the space of a composer action. The arc starts at twelve o’clock.
+An optional tick marks the threshold even before usage reaches it. The caller chooses when
+the tone changes. The default diameter is 36 px, with 32 px (`sm`) and 40 px (`lg`) alternatives.
+
+```tsx
+import { Button, PopoverTrigger, ProgressRing } from "@ki4jlu/design-system";
+
+<PopoverTrigger asChild>
+  <Button size="icon-sm" variant="ghost" aria-label={`Kontextdetails öffnen, ${used} % belegt`}>
+    <ProgressRing size="xs" value={used} threshold={80}
+      tone={used >= 80 ? "warning" : "default"} aria-label="Kontextauslastung" />
+  </Button>
+</PopoverTrigger>
+```
+
+Name the progress bar with `aria-label` or `aria-labelledby`. When the ring opens a popover,
+give the surrounding button its own action name. Include the current usage in that name for
+people navigating by button. Describe the threshold in the details. Values and thresholds
+are clamped to 0–100. Reduced-motion mode updates the arc immediately.
+
+<Canvas of={Stories.ContextUsage} />
+<Canvas of={Stories.AboveThreshold} />
+<Canvas of={Stories.ComposerTrigger} />
+
+<Controls />
+
+The ring composes the SVG parts imported from [Dice UI Circular Progress](https://www.diceui.com/r/circular-progress.json).

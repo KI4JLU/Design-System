@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Separator } from "./separator";
+import { ListCollapse } from "lucide-react";
+import { Button } from "./button";
+import { LabeledSeparator, Separator } from "./separator";
 
 /**
  * shadcn/ui `separator`
@@ -33,6 +35,32 @@ export const Vertical: Story = {
       <span>Links</span>
       <Separator orientation="vertical" />
       <span>Rechts</span>
+    </div>
+  ),
+};
+
+/** A rule with a line of text on it, between two blocks of a transcript. */
+export const Labeled: Story = {
+  render: () => (
+    <div className="w-[32rem]">
+      <LabeledSeparator>
+        <ListCollapse aria-hidden="true" className="size-3.5" />
+        38 ältere Nachrichten zusammengefasst · 14:32
+      </LabeledSeparator>
+    </div>
+  ),
+};
+
+/** The text as a control: a ghost button that opens what the rule stands for. */
+export const LabeledControl: Story = {
+  render: () => (
+    <div className="w-[32rem]">
+      <LabeledSeparator>
+        <Button variant="ghost" size="sm" aria-expanded={false}>
+          <ListCollapse aria-hidden="true" />
+          38 ältere Nachrichten zusammengefasst · 14:32
+        </Button>
+      </LabeledSeparator>
     </div>
   ),
 };

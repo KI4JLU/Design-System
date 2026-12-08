@@ -1,5 +1,5 @@
 import * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { useSettingsSearch } from "./settings-search-context";
 import userEvent from "@testing-library/user-event";
@@ -13,6 +13,11 @@ const sections = [
 // Oracles: the section data handed in and WAI-ARIA roles as testing-library
 // resolves them — nothing the component computes itself.
 describe("SettingsDialog", () => {
+  beforeEach(() => {
+    const media = window.matchMedia("(min-width: 48rem)");
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({ ...media, media: query, matches: query === "(min-width: 48rem)" }));
+  });
+  afterEach(() => vi.restoreAllMocks());
   it("opens on the first section and switches from the nav", async () => {
     render(<SettingsDialog open onOpenChange={() => {}} sections={sections} />);
     expect(screen.getByRole("dialog", { name: "Einstellungen" })).toBeInTheDocument();
@@ -376,5 +381,57 @@ describe("SettingsDialog", () => {
       <SettingsDialog open onOpenChange={() => {}} sections={sections} fitTo={{ current: document.createElement("div") }} />,
     );
     expect(screen.getByRole("dialog")).not.toHaveAttribute("data-fitted");
+  });
+});
+
+describe("SettingsDialog on phones", () => {
+  it("keeps the query and returns focus to the selected row when navigating back", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<SettingsDialog open onOpenChange={() => {}} onValueChange={onValueChange} sections={sections} />);
+    const search = screen.getByRole("searchbox");
+    expect(search).toHaveFocus();
+    expect(screen.queryByRole("heading", { name: "Allgemein" })).toBeNull();
+    await user.type(search, "mail");
+    const row = screen.getByRole("button", { name: "Profil" });
+    row.focus();
+    await user.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenLastCalledWith("profile");
+    expect(screen.getByRole("heading", { name: "Profil" })).toHaveFocus();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Zurück zu Einstellungen" }));
+    expect(screen.getByRole("button", { name: "Profil" })).toHaveFocus();
+    expect(search).toHaveValue("mail");
+  });
+
+  it("keeps the open section while the list is searched: only a row changes it", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<SettingsDialog open onOpenChange={() => {}} onValueChange={onValueChange} sections={sections} />);
+    await user.click(screen.getByRole("button", { name: "Profil" }));
+    await user.click(screen.getByRole("button", { name: "Zurück zu Einstellungen" }));
+    onValueChange.mockClear();
+    // A query the open section does not match: a fallback here would swap the mounted section
+    // under the list and drop its unsaved draft.
+    await user.type(screen.getByRole("searchbox"), "allgem");
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByRole("button", { name: "Profil" })).toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("opens a controlled section on every visit and Back leaves the URL selection intact", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onValueChange = vi.fn();
+    const props = { sections, value: "profile", onValueChange, onOpenChange };
+    const { rerender } = render(<SettingsDialog open {...props} />);
+    expect(screen.getByRole("heading", { name: "Profil" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Zurück zu Einstellungen" }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    rerender(<SettingsDialog open={false} {...props} />);
+    rerender(<SettingsDialog open {...props} />);
+    expect(screen.getByRole("heading", { name: "Profil" })).toHaveFocus();
   });
 });
