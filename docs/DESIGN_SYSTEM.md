@@ -610,6 +610,9 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.119.0** — **Field placeholders stand apart from typed text in dark mode** (Atlas#1).
+  - **`--color-placeholder`** (new token, utility `text-placeholder`): the placeholder colour of every field. Light is `gray-700` as before. Dark is `gray-450` (was `gray-350`, 1.3:1 from typed text): 5.5:1 on the field surface and 2.5:1 from the text. At contrast `more` it is not aliased to `on-surface`, so placeholder and value no longer look the same there, in both themes.
+  - Used by `fieldVariants` (`Input`, `Textarea`, `Combobox`), `Select` (default trigger), `TokenInput`, `CommandInput`, `RichTextEditor` and `Editable` (input and empty preview). `placeholder-token.test` guards `src/components` against the muted text token on a placeholder. Consumers that style a placeholder by hand use `placeholder:text-placeholder`.
 - **0.118.0** — **`WaveformPlayer`, `Progress`, two variants** (JustRAG's transcription view, Atlas#265).
   - **`WaveformPlayer`** (new): the audio player — waveform as seek bar, coloured stretches per speaker, region, time line over several files, handle. Ported from JLU Campus. The pure parts (peaks, drawing, load bookkeeping) are `lib/waveform.ts`. Stories `Components/Files/WaveformPlayer`.
   - **`Progress`** (new): shadcn/ui `progress`, imported with `shadcn add` (https://ui.shadcn.com/r/styles/new-york-v4/progress.json) — a bar for a known share of work done, e.g. a file's upload. Only the allowed changes: `cn` from `../lib/utils`, `@radix-ui/react-progress` instead of the unified `radix-ui` package (new dependency), a doc comment. **Fixes on top, their own commit:** upstream never passed `value` to Radix, so the bar had no `aria-valuenow`, and it scaled the bar as a percentage whatever `max` was. Stories `Components/Feedback/Progress`.

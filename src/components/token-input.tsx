@@ -245,7 +245,7 @@ const TokenInputField = React.forwardRef<HTMLInputElement, TokenInputFieldProps>
                 onKeyDown={handleKeyDown}
                 onPaste={handlePaste}
                 className={cn(
-                  "my-[3px] inline-block h-7 border-0 bg-transparent p-0 align-top text-on-surface outline-none placeholder:text-on-surface-variant disabled:cursor-not-allowed",
+                  "my-[3px] inline-block h-7 border-0 bg-transparent p-0 align-top text-on-surface outline-none placeholder:text-placeholder disabled:cursor-not-allowed",
                   // After chips the input is narrower, so it fits on the last
                   // chip's line; the frame's mousedown makes the rest of the
                   // line focus it too.

@@ -158,7 +158,7 @@ const proseClass = cn(
   "[&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pl-0 [&_ul[data-type=taskList]>li]:flex [&_ul[data-type=taskList]>li]:items-start [&_ul[data-type=taskList]>li]:gap-2 [&_ul[data-type=taskList]>li>label]:mt-1.5 [&_ul[data-type=taskList]>li>div]:flex-1",
   "[&_pre.plain-text]:whitespace-pre-wrap",
   // Placeholder (Tiptap's Placeholder extension marks the empty first paragraph).
-  "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-left [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-on-surface-variant [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
+  "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-left [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-placeholder [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
   // Invalid: the placeholder turns red — the only cue a `bare` editor can show.
   "aria-[invalid=true]:[&_p.is-editor-empty:first-child]:before:text-error",
 );
