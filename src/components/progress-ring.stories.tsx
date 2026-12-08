@@ -29,7 +29,7 @@ export const ComposerTrigger: Story = {
           <ProgressRing {...args} size="xs" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent>Kontextauslastung {args.value} %. Zusammenfassen ab {args.threshold} %.</PopoverContent>
+      <PopoverContent aria-label="Kontextdetails">Kontextauslastung {args.value} %. Zusammenfassen ab {args.threshold} %.</PopoverContent>
     </Popover>
   ),
   play: async ({ canvas, userEvent, canvasElement }) => {
@@ -38,7 +38,7 @@ export const ComposerTrigger: Story = {
     // The ring keeps its own 20px inside the compact button, whose glyph rule is 16px.
     await expect(trigger.querySelector("svg")!.getBoundingClientRect().width).toBe(20);
     await userEvent.click(trigger);
-    await expect(within(canvasElement.ownerDocument.body).getByText(/Kontextauslastung 62/)).toBeVisible();
+    await expect(within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Kontextdetails" })).toHaveTextContent(/Kontextauslastung 62/);
     await userEvent.keyboard("{Escape}");
     await expect(trigger).toHaveFocus();
   },

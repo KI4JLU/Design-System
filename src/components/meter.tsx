@@ -224,6 +224,8 @@ const Meter = ({
   getValueText,
   className,
   children,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   ...props
 }: MeterProps) => {
   const [labelId, setLabelId] = React.useState<string | null>(null);
@@ -273,9 +275,11 @@ const Meter = ({
         data-size={size}
         data-tone={ctx.tone}
         className={cn('group/meter flex w-full flex-col gap-2', className)}
+        // With composed children the name stays where the caller put it; the default track takes it.
+        {...(children ? { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy } : null)}
         {...props}
       >
-        {children ?? <MeterTrack />}
+        {children ?? <MeterTrack aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} />}
       </div>
     </MeterContext.Provider>
   );

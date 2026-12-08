@@ -11,7 +11,8 @@ export const FILL_CLASS: Record<MeterTone, string> = {
   'chart-2': 'bg-chart-2',
   'chart-3': 'bg-chart-3',
   'chart-4': 'bg-chart-4',
-  track: 'bg-chart-track',
+  // The free share stays unfilled in forced colours; `cn` lets this win over the fill's Highlight.
+  track: 'bg-chart-track forced-colors:bg-[Canvas]',
 };
 
 export const TEXT_CLASS: Record<MeterTone, string> = {
