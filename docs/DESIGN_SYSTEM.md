@@ -611,7 +611,7 @@ Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
 - **0.119.0** — **Field placeholders stand apart from typed text in dark mode** (Atlas#1).
-  - **`--color-placeholder`** (new token, utility `text-placeholder`): the placeholder colour of every field. Light is `gray-700` as before. Dark is `gray-450` (was `gray-350`, 1.3:1 from typed text): 5.5:1 on the field surface and 2.5:1 from the text. At contrast `more` it is not aliased to `on-surface`, so placeholder and value no longer look the same there, in both themes.
+  - **`--color-placeholder`** (new token, utility `text-placeholder`): the placeholder colour of every field. Light is `gray-700` as before. Dark is the new palette step `gray-475` (`#7f848c`; was `gray-350`, 1.3:1 from typed text): 4.7:1 on the field surface, the darkest gray that keeps AA there, and 2.9:1 from the text. At contrast `more` it is not aliased to `on-surface`, so placeholder and value no longer look the same there, in both themes.
   - Used by `fieldVariants` (`Input`, `Textarea`, `Combobox`), `Select` (default trigger), `TokenInput`, `CommandInput`, `RichTextEditor` and `Editable` (input and empty preview). `placeholder-token.test` guards `src/components` against the muted text token on a placeholder. Consumers that style a placeholder by hand use `placeholder:text-placeholder`.
 - **0.118.0** — **`WaveformPlayer`, `Progress`, two variants** (JustRAG's transcription view, Atlas#265).
   - **`WaveformPlayer`** (new): the audio player — waveform as seek bar, coloured stretches per speaker, region, time line over several files, handle. Ported from JLU Campus. The pure parts (peaks, drawing, load bookkeeping) are `lib/waveform.ts`. Stories `Components/Files/WaveformPlayer`.

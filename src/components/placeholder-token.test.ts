@@ -32,7 +32,7 @@ describe("placeholder token", () => {
     const css = readFileSync("src/tokens.css", "utf8");
     expect(css.match(/--color-placeholder:\s*var\(--p-gray-(\d+)\)/g)).toEqual([
       "--color-placeholder: var(--p-gray-700)",
-      "--color-placeholder: var(--p-gray-450)",
+      "--color-placeholder: var(--p-gray-475)",
     ]);
     expect(css).not.toMatch(/--color-placeholder:\s*var\(--color-/);
   });

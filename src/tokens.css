@@ -90,6 +90,7 @@
   --p-gray-300: #bccac0;
   --p-gray-350: #c2c7cf;
   --p-gray-450: #8c9199;
+  --p-gray-475: #7f848c;
   --p-gray-500: #6d7a72;
   --p-gray-700: #3d4a42;
   --p-gray-800: #2d3133;
@@ -549,9 +550,9 @@
     --color-surface-bright: var(--p-night-750);
     --color-on-surface: var(--p-gray-125);
     --color-on-surface-variant: var(--p-gray-350);
-    /* gray-350 sits only 1.3:1 from typed text here; gray-450 gives 5.5:1 on
-     * the field (#191919) and 2.5:1 from the text. */
-    --color-placeholder: var(--p-gray-450);
+    /* gray-350 sits only 1.3:1 from typed text here. gray-475 is the darkest
+     * gray that keeps AA on the field (#191919): 4.7:1, and 2.9:1 from the text. */
+    --color-placeholder: var(--p-gray-475);
     --color-surface-variant: var(--p-night-800);
 
     --color-surface-container-lowest: var(--p-night-925);
