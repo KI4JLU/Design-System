@@ -495,6 +495,8 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
 - **Component workbench & docs** — Storybook (`npm run storybook`): autodocs
   props tables, a11y addon, MDX pages (Introduction / Tokens / Theming), theme
   toolbar switching light/dark/system live via the real ThemeProvider.
+  CI publishes the build of `main` to GitHub Pages —
+  <https://ki4jlu.github.io/Design-System/> (public) — once `verify` is green.
 - **Review gate** — [`.github/CODEOWNERS`](../.github/CODEOWNERS).
 - **Visual regression** — **not automated yet.** The only check on rendering is
   manual both-theme QA (§3), performed by the reviewer before a PR is approved.
