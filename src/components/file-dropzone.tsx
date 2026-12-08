@@ -38,6 +38,18 @@ interface FileDropzoneBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement
    * let the row set the height.
    */
   layout?: "stacked" | "inline";
+  /**
+   * How roomy a `stacked` zone is. `default`: a panel's dropzone (24px inset). `lg`: the main thing
+   * on a page (40px inset, a 48px icon, an 18px title). `compact`: a zone that stays beside what it
+   * filled, in one wrapping row without the icon. The `inline` layout sets its own size and ignores this.
+   */
+  size?: "default" | "lg" | "compact";
+  /**
+   * A control under the title, usually a `Button` that opens the file picker. With it the zone is
+   * not itself a button: a click on its empty area still opens the picker for the pointer
+   * (`onBrowse`), and the control is the keyboard and screenreader path.
+   */
+  action?: React.ReactNode;
 }
 
 /** The zone handles the drag itself and hands over what was dropped. */
@@ -79,8 +91,24 @@ function effectFor(allowed: DataTransfer["effectAllowed"]): DataTransfer["dropEf
   return "copy";
 }
 
+const SIZES = {
+  default: { zone: "gap-2 p-6", icon: "[&>svg]:size-8", title: "text-sm", hint: "text-xs" },
+  lg: { zone: "gap-5 p-10", icon: "[&>svg]:size-12 [&>svg]:stroke-[1.5]", title: "text-lg", hint: "text-sm" },
+  compact: {
+    zone: "min-h-28 flex-row flex-wrap gap-x-3 gap-y-2 p-4",
+    icon: "hidden",
+    title: "text-sm",
+    // The whole row's width, so the hint always wraps below the title and the action.
+    hint: "w-full text-xs",
+  },
+} as const;
+
+/** Controls inside the zone that handle their own click: the zone's pointer click leaves them alone. */
+const OWN_CLICK = "button, a, input, select, textarea, [role=button]";
+
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
-  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", over: overProp, onDrop, className, ...props }, ref) => {
+  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", size = "default", action, over: overProp, onDrop, className, ...props }, ref) => {
+    const sizes = SIZES[size];
     const [overState, setOver] = React.useState(false);
     const controlled = overProp !== undefined;
     const over = controlled ? overProp : overState;
@@ -97,24 +125,35 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         data-over={over || undefined}
         data-variant={variant}
         data-layout={layout}
-        {...(onBrowse && {
-          role: "button",
-          tabIndex: 0,
-          onClick: onBrowse,
-          onKeyDown: (e: React.KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
+        data-size={size}
+        {...(onBrowse &&
+          !action && {
+            role: "button",
+            tabIndex: 0,
+            onClick: onBrowse,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onBrowse();
+              }
+            },
+          })}
+        {...(onBrowse &&
+          action && {
+            // The action is the keyboard path; this click is only for the pointer, and a click that
+            // began on the action (or any other control inside) is that control's own.
+            onClick: (e: React.MouseEvent) => {
+              if ((e.target as HTMLElement).closest(OWN_CLICK)) return;
               onBrowse();
-            }
-          },
-        })}
+            },
+          })}
         className={cn(
           // Resting state: the card surface (white in light mode) with the highlight
           // border, so an empty panel's dropzone stands out; hovering files tint it.
-          "flex items-center justify-center gap-2 border-2 border-dashed border-primary text-center text-on-surface-variant transition-colors",
+          "flex items-center justify-center border-2 border-dashed border-primary text-center text-on-surface-variant transition-colors",
           // Inline stands in for a toolbar row: slim padding, so the row it
           // replaces (a grid cell stretches it) sets the height, never the zone.
-          layout === "inline" ? "flex-row px-4 py-1" : "flex-col p-6",
+          layout === "inline" ? "flex-row gap-2 px-4 py-1" : cn("flex-col", sizes.zone),
           "rounded-[var(--ui-radius-box,var(--radius-xl))]",
           variant === "translucent"
             ? "bg-surface-container-lowest/40 hover:bg-primary/10 data-[over]:bg-primary/15 data-[over]:text-primary"
@@ -158,11 +197,14 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         })}
         {...props}
       >
-        <span aria-hidden="true" className={cn("flex text-primary", layout === "inline" ? "[&>svg]:size-5" : "[&>svg]:size-8")}>
+        <span aria-hidden="true" className={cn("flex text-primary", layout === "inline" ? "[&>svg]:size-5" : sizes.icon)}>
           {icon ?? <UploadCloud />}
         </span>
-        <p className="m-0 text-sm font-medium text-on-surface">{over && overTitle != null ? overTitle : title}</p>
-        {hint != null && layout === "stacked" && <p className="m-0 text-xs">{hint}</p>}
+        <p className={cn("m-0 font-medium text-on-surface", layout === "inline" ? "text-sm" : sizes.title)}>
+          {over && overTitle != null ? overTitle : title}
+        </p>
+        {action}
+        {hint != null && layout === "stacked" && <p className={cn("m-0", sizes.hint)}>{hint}</p>}
       </div>
     );
   },

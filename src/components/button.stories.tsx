@@ -24,6 +24,9 @@ const meta = {
         "primary-outline",
         "ghost-destructive",
         "ghost-primary",
+        "dashed",
+        "chip",
+        "bare",
         "link",
       ],
     },
@@ -53,6 +56,9 @@ export const Variants: Story = {
       <Button variant="primary-outline">Primary Outline</Button>
       <Button variant="ghost-destructive">Ghost Destructive</Button>
       <Button variant="ghost-primary">Ghost Primary</Button>
+      <Button variant="dashed">Dashed</Button>
+      <Button variant="chip">Chip</Button>
+      <Button variant="bare">Bare</Button>
       <Button variant="link">Link</Button>
     </div>
   ),

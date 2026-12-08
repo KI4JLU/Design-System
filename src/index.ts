@@ -31,6 +31,7 @@ export { alertVariants, type AlertLayout, type AlertTone } from "./components/al
 export { Avatar, type AvatarProps } from "./components/avatar";
 export { Badge, type BadgeProps } from "./components/badge";
 export { CountBadge, type CountBadgeProps } from "./components/count-badge";
+export { SpeakerDot, type SpeakerDotProps } from "./components/speaker-dot";
 export { badgeVariants } from "./components/badge-variants";
 export {
   BottomTabBar,

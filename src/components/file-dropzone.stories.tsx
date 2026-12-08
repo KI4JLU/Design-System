@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
+import { Button } from "./button";
 import { FileDropzone, type FileDropzoneOwnDragProps } from "./file-dropzone";
 
 /**
@@ -105,4 +106,61 @@ export const InlineControlled: Story = {
     await expect(zone).toHaveAttribute("data-over");
     await expect(zone).toHaveAttribute("data-layout", "inline");
   },
+};
+
+/**
+ * **The page's main drop area**, as on ki-chat's transcript page: `size="lg"` (40px inset, 48px
+ * icon, 18px title) and an `action` button under the
+ * title. With an `action` the zone is not a button: a click on its empty area opens the picker
+ * for the pointer, the button is the keyboard path.
+ *
+ * `play` oracles: the zone has no button role of its own, only the action [ARIA]; a click on the
+ * action opens the picker once, not twice [`onBrowse` call count]; a click on the empty area opens
+ * it as well [`onBrowse`].
+ */
+export const LargeWithAction: Story = {
+  args: {
+    size: "lg",
+    title: "Dokumente hierher ziehen, oder",
+    hint: (
+      <>
+        Wir unterstützen .mp3, .wav, .m4a und .ogg.
+        <br />
+        Maximal 500 MB pro Datei.
+      </>
+    ),
+    onBrowse: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <div className="max-w-2xl">
+        <Story />
+      </div>
+    ),
+  ],
+  render: (args) => <FileDropzone {...args} action={<Button onClick={() => args.onBrowse?.()}>Vom Computer auswählen</Button>} />,
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getAllByRole("button")).toHaveLength(1);
+    await userEvent.click(canvas.getByRole("button", { name: "Vom Computer auswählen" }));
+    await expect(args.onBrowse).toHaveBeenCalledTimes(1);
+    const zone = canvasElement.querySelector<HTMLElement>("[data-slot='file-dropzone']")!;
+    await userEvent.click(zone);
+    await expect(args.onBrowse).toHaveBeenCalledTimes(2);
+  },
+};
+
+/**
+ * **`size="compact"`**: the zone beside what it filled (a queue of files) — one wrapping row,
+ * no icon, the action smaller. It keeps taking drops.
+ */
+export const Compact: Story = {
+  args: { size: "compact", title: "Weitere Dateien hierher ziehen, oder", onBrowse: fn() },
+  decorators: [
+    (Story) => (
+      <div className="max-w-2xl">
+        <Story />
+      </div>
+    ),
+  ],
+  render: (args) => <FileDropzone {...args} action={<Button size="sm" variant="outline">Vom Computer auswählen</Button>} />,
 };
