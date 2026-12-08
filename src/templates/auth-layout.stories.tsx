@@ -100,7 +100,7 @@ export const Login: Story = {
         <FormItem>
           <FormLabel>Benutzername</FormLabel>
           <FormControl>
-            <Input type="text" autoComplete="username" placeholder="Gib deinen Benutzernamen ein" />
+            <Input type="text" autoComplete="username" />
           </FormControl>
         </FormItem>
         <FormItem>
