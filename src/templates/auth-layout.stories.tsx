@@ -106,7 +106,7 @@ export const Login: Story = {
         <FormItem>
           <FormLabel>Passwort</FormLabel>
           <FormControl>
-            <Input type="password" autoComplete="current-password" placeholder="••••••••" />
+            <Input type="password" autoComplete="current-password" />
           </FormControl>
         </FormItem>
         <a href="#passwort" className="self-end text-sm underline underline-offset-4 hover:text-on-surface">

@@ -492,6 +492,10 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
     `className` on design-system controls. Encodes guideline rules 4 and 5:
     looks belong in variants; controls are never shrunk to fit. `p-0` and
     padding on `variant="inline"` fields are allowed.
+  - `design-system/no-masked-placeholder` (**error**, 0.119.0) — a
+    `placeholder` is never a row of mask characters (`••••••••`, `********`):
+    it reads as a filled-in password. A secret field has no placeholder; the
+    label or help text says what belongs in it.
 - **Component workbench & docs** — Storybook (`npm run storybook`): autodocs
   props tables, a11y addon, MDX pages (Introduction / Tokens / Theming), theme
   toolbar switching light/dark/system live via the real ThemeProvider.
@@ -613,6 +617,7 @@ Until then the git path carries us; keep the README's git section first.
 - **0.119.0** — **Field placeholders stand apart from typed text in dark mode** (Atlas#1).
   - **`--color-placeholder`** (new token, utility `text-placeholder`): the placeholder colour of every field. Light is `gray-700` as before. Dark is the new palette step `gray-475` (`#7f848c`; was `gray-350`, 1.3:1 from typed text): 4.7:1 on the field surface, the darkest gray that keeps AA there, and 2.9:1 from the text. At contrast `more` it is not aliased to `on-surface`, so placeholder and value no longer look the same there, in both themes.
   - Used by `fieldVariants` (`Input`, `Textarea`, `Combobox`), `Select` (default trigger), `TokenInput`, `CommandInput`, `RichTextEditor` and `Editable` (input and empty preview). `placeholder-token.test` guards `src/components` against the muted text token on a placeholder. Consumers that style a placeholder by hand use `placeholder:text-placeholder`.
+  - **Lint rule `design-system/no-masked-placeholder`** (new; owner decision): a placeholder of mask characters only (`••••••••`, `********`) is an error, on any element. It reads as a filled-in password. The `AuthLayout` login story no longer shows one. Consumers enable the rule in their ESLint config.
 - **0.118.0** — **`WaveformPlayer`, `Progress`, two variants** (JustRAG's transcription view, Atlas#265).
   - **`WaveformPlayer`** (new): the audio player — waveform as seek bar, coloured stretches per speaker, region, time line over several files, handle. Ported from JLU Campus. The pure parts (peaks, drawing, load bookkeeping) are `lib/waveform.ts`. Stories `Components/Files/WaveformPlayer`.
   - **`Progress`** (new): shadcn/ui `progress`, imported with `shadcn add` (https://ui.shadcn.com/r/styles/new-york-v4/progress.json) — a bar for a known share of work done, e.g. a file's upload. Only the allowed changes: `cn` from `../lib/utils`, `@radix-ui/react-progress` instead of the unified `radix-ui` package (new dependency), a doc comment. **Fixes on top, their own commit:** upstream never passed `value` to Radix, so the bar had no `aria-valuenow`, and it scaled the bar as a percentage whatever `max` was. Stories `Components/Feedback/Progress`.
