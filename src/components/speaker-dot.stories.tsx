@@ -4,7 +4,7 @@ import { SpeakerDot } from "./speaker-dot";
 
 /**
  * A round dot in a speaker's colour, with a ring and a soft shadow that lift it off a card. It takes a
- * colour token and fades towards a lighter tone at the bottom right.
+ * colour token and fades towards the surface colour at the bottom right (a lighter tone in the light theme).
  */
 const meta = {
   title: "Components/Data Display/SpeakerDot",

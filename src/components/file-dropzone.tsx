@@ -105,10 +105,10 @@ const SIZES = {
   },
 } as const;
 
-/** Controls inside the zone that handle their own click: the zone's pointer click leaves them alone. */
+/** Controls inside the zone that handle their own click (a `label` hands its click to its input): the zone's pointer click leaves them alone. */
 // The action's own wrapper is on the list too: a disabled button takes no pointer events, so a click on
 // its area lands on the wrapper, and that is still the action's, not a click for the picker.
-const OWN_CLICK = "button, a, input, select, textarea, [role=button], [data-slot=file-dropzone-action]";
+const OWN_CLICK = "button, a, input, select, textarea, label, [role=button], [data-slot=file-dropzone-action]";
 
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
   ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", size = "default", action: actionProp, over: overProp, onDrop, className, ...props }, ref) => {
@@ -148,6 +148,9 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
             // The action is the keyboard path; this click is only for the pointer, and a click that
             // began on the action (or any other control inside) is that control's own.
             onClick: (e: React.MouseEvent) => {
+              // React bubbles a click out of a portal (a dialog or popover the action opens) to the zone
+              // although its target is not inside the zone: that click is not for the picker.
+              if (!e.currentTarget.contains(e.target as Node)) return;
               if ((e.target as HTMLElement).closest(OWN_CLICK)) return;
               onBrowse();
             },

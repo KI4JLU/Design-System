@@ -3,8 +3,8 @@ import { cn } from "../lib/utils";
 
 /**
  * A round dot in one speaker's colour: beside a speaker's name, in front of a voice's fields. Give it a
- * colour token (`var(--color-category-3)`, or `categoryColor(key)`): the dot is that colour fading to a
- * lighter one at the bottom right, so it reads as a drop and not as a flat disc.
+ * colour token (`var(--color-category-3)`, or `categoryColor(key)`): the dot is that colour fading towards the surface colour at the
+ * bottom right (lighter in the light theme), so it reads as a drop and not as a flat disc.
  *
  * `raised` (default) lifts it off the surface: a ring in the surface's own colour and a soft shadow, as
  * the dot stands on a card. Without it the dot is flat, for a dense row.
@@ -29,7 +29,7 @@ export interface SpeakerDotProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   raised?: boolean;
 }
 
-/** How much of the colour is left at the bottom right of the dot, the rest being white. */
+/** How much of the colour is left at the bottom right of the dot, the rest being the surface colour (white in the light theme, so the dot fades to a lighter tone there; the dark theme dims its colours the same way). */
 const FADE_TO = "70%";
 
 const SpeakerDot = React.forwardRef<HTMLSpanElement, SpeakerDotProps>(
@@ -47,7 +47,7 @@ const SpeakerDot = React.forwardRef<HTMLSpanElement, SpeakerDotProps>(
       )}
       style={{
         backgroundColor: color,
-        backgroundImage: `linear-gradient(135deg, ${color}, color-mix(in oklab, ${color} ${FADE_TO}, white))`,
+        backgroundImage: `linear-gradient(135deg, ${color}, color-mix(in oklab, ${color} ${FADE_TO}, var(--color-surface-container-lowest)))`,
         ...style,
       }}
       {...props}

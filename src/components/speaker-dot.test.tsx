@@ -13,6 +13,9 @@ describe("SpeakerDot", () => {
     const dot = container.querySelector<HTMLElement>("[data-slot=speaker-dot]")!;
     expect(dot).toHaveClass("rounded-full", "size-9");
     expect(dot.style.backgroundImage).toContain("linear-gradient(135deg");
+    // Oracle: the DS dims its category colours toward this very token; a literal white would bypass the dark palette.
+    expect(dot.style.backgroundImage).toContain("var(--color-surface-container-lowest)");
+    expect(dot.style.backgroundImage).not.toMatch(/\bwhite\b/);
     expect(dot.style.backgroundImage).toContain("var(--color-category-3)");
   });
 

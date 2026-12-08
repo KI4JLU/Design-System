@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { FileDropzone } from "./file-dropzone";
 import { useWindowFileDrag } from "../lib/use-window-file-drag";
 
@@ -131,6 +132,43 @@ describe("FileDropzone action", () => {
     render(<FileDropzone onFiles={() => {}} onBrowse={onBrowse} title="Z" action={<button type="button" disabled>Wählen</button>} />);
     const wrapper = screen.getByRole("button", { name: "Wählen" }).closest("[data-slot=file-dropzone-action]") as HTMLElement;
     fireEvent.click(wrapper);
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  // Oracle: React's event bubbling follows the component tree, not the DOM: a click in a dialog the action
+  // opened (a portal) reaches the zone's handler, and the zone does not contain that target.
+  it("does not open the picker from a click in a portal of the action", () => {
+    const onBrowse = vi.fn();
+    render(
+      <FileDropzone
+        onFiles={() => {}}
+        onBrowse={onBrowse}
+        title="Z"
+        action={
+          <>
+            <button type="button">Wählen</button>
+            {createPortal(<div data-testid="dialog">Dialog</div>, document.body)}
+          </>
+        }
+      />,
+    );
+    fireEvent.click(screen.getByTestId("dialog"));
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  // Oracle: a click on a `label` is handed to its input by the browser; the picker must not open as well.
+  it("does not open the picker from a label inside the zone", () => {
+    const onBrowse = vi.fn();
+    render(
+      <FileDropzone
+        onFiles={() => {}}
+        onBrowse={onBrowse}
+        title="Z"
+        hint={<label>Merken <input type="checkbox" /></label>}
+        action={<button type="button">Wählen</button>}
+      />,
+    );
+    fireEvent.click(screen.getByText("Merken"));
     expect(onBrowse).not.toHaveBeenCalled();
   });
 
