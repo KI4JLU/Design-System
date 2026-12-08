@@ -1,0 +1,34 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as Stories from "./segmented-meter.stories";
+
+<Meta of={Stories} />
+
+# SegmentedMeter
+
+Show how several categories share a fixed capacity. Pass percentage points in display order.
+The unassigned share is labelled “Frei” by default. Each category uses one of four theme-aware
+chart colours. The bar announces every share as text, including free capacity.
+A marker stays at its percentage as the shares change. Its visible label explains what happens there.
+
+```tsx
+import { SegmentedMeter, SegmentedMeterLegend } from "@ki4jlu/design-system";
+
+<SegmentedMeter segments={[
+  { label: "System", description: "Anweisungen", value: 6, tone: "chart-1" },
+  { label: "Verlauf", value: 31, tone: "chart-2" },
+  { label: "Quellen", value: 15, tone: "chart-3" },
+  { label: "Anhänge", value: 10, tone: "chart-4" },
+]} threshold={{ value: 80, label: "Zusammenfassen ab 80 %" }}>
+  <SegmentedMeterLegend />
+</SegmentedMeter>
+```
+
+Use a distinct label per category. Negative shares use zero and each share is capped at the
+remaining capacity. Supply `freeLabel` to translate the remainder; it stays listed at zero when the
+meter is full. Omit the legend for a compact readout. Pass the same `format={(value) => …}` to the
+meter and the legend to localise the text alternative and the legend values.
+
+<Canvas of={Stories.ContextUsage} />
+<Canvas of={Stories.BarOnly} />
+
+The track, stacked segments and legend come from [Hirael Meter](https://hirael.com/r/meter.json).
