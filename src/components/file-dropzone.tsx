@@ -47,7 +47,9 @@ interface FileDropzoneBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement
   /**
    * A control under the title, usually a `Button` that opens the file picker. With it the zone is
    * not itself a button: a click on its empty area still opens the picker for the pointer
-   * (`onBrowse`), and the control is the keyboard and screenreader path.
+   * (`onBrowse`), and the control is the keyboard and screenreader path. For the `stacked` layout
+   * only: the `inline` zone takes a toolbar row's place (32px), with no room for a button, so it
+   * leaves the action out and stays a button itself.
    */
   action?: React.ReactNode;
 }
@@ -104,11 +106,14 @@ const SIZES = {
 } as const;
 
 /** Controls inside the zone that handle their own click: the zone's pointer click leaves them alone. */
-const OWN_CLICK = "button, a, input, select, textarea, [role=button]";
+// The action's own wrapper is on the list too: a disabled button takes no pointer events, so a click on
+// its area lands on the wrapper, and that is still the action's, not a click for the picker.
+const OWN_CLICK = "button, a, input, select, textarea, [role=button], [data-slot=file-dropzone-action]";
 
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
-  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", size = "default", action, over: overProp, onDrop, className, ...props }, ref) => {
+  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", size = "default", action: actionProp, over: overProp, onDrop, className, ...props }, ref) => {
     const sizes = SIZES[size];
+    const action = layout === "stacked" ? actionProp : undefined;
     const [overState, setOver] = React.useState(false);
     const controlled = overProp !== undefined;
     const over = controlled ? overProp : overState;
@@ -203,7 +208,11 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         <p className={cn("m-0 font-medium text-on-surface", layout === "inline" ? "text-sm" : sizes.title)}>
           {over && overTitle != null ? overTitle : title}
         </p>
-        {action}
+        {action && (
+          <span data-slot="file-dropzone-action" className="inline-flex">
+            {action}
+          </span>
+        )}
         {hint != null && layout === "stacked" && <p className={cn("m-0", sizes.hint)}>{hint}</p>}
       </div>
     );

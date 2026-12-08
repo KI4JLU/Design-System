@@ -162,5 +162,5 @@ export const Compact: Story = {
       </div>
     ),
   ],
-  render: (args) => <FileDropzone {...args} action={<Button size="sm" variant="outline">Vom Computer auswählen</Button>} />,
+  render: (args) => <FileDropzone {...args} action={<Button size="sm" variant="outline" onClick={() => args.onBrowse?.()}>Vom Computer auswählen</Button>} />,
 };

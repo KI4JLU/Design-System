@@ -124,6 +124,30 @@ describe("FileDropzone action", () => {
     expect(onBrowse).not.toHaveBeenCalled();
   });
 
+  // Oracle: a disabled DS button has `pointer-events-none`, so a real click on it lands on what is under it;
+  // the wrapper around the action is that element and must not count as the empty area.
+  it("does not open the picker from the area of a disabled action", () => {
+    const onBrowse = vi.fn();
+    render(<FileDropzone onFiles={() => {}} onBrowse={onBrowse} title="Z" action={<button type="button" disabled>Wählen</button>} />);
+    const wrapper = screen.getByRole("button", { name: "Wählen" }).closest("[data-slot=file-dropzone-action]") as HTMLElement;
+    fireEvent.click(wrapper);
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  // Oracle: the inline zone replaces a 32px toolbar row, a 36px button would not fit; without the action
+  // it is the button it was before the action existed (`onBrowse`: click, Enter, Space).
+  it("is left out of the inline layout, which stays a button itself", () => {
+    const onBrowse = vi.fn();
+    render(
+      <FileDropzone layout="inline" title="Z" onFiles={() => {}} onBrowse={onBrowse} action={<button type="button">Wählen</button>} data-testid="zone" />,
+    );
+    expect(screen.queryByText("Wählen")).toBeNull();
+    const zone = screen.getByTestId("zone");
+    expect(zone).toHaveAttribute("role", "button");
+    fireEvent.keyDown(zone, { key: "Enter" });
+    expect(onBrowse).toHaveBeenCalledTimes(1);
+  });
+
   it("does not react to Enter on the zone itself", () => {
     const { zone, onBrowse } = setup();
     fireEvent.keyDown(zone, { key: "Enter" });
