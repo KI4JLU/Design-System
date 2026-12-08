@@ -300,7 +300,10 @@ const BAR = 3;
 const GAP = 3;
 /** Pixels from one bar to the next; one peak per bar is drawn as is. */
 export const BAR_STEP = BAR + GAP;
-/** Strength of a stretch's bars ahead of the playhead, so the played ones still stand out. */
+/**
+ * Strength of the bars ahead of the playhead, a stretch's and the plain track's alike, so the played
+ * ones still stand out. Dimmed by strength, not by another colour, so both themes keep their token.
+ */
 export const UNPLAYED_STRETCH_ALPHA = 0.4;
 
 /** How strongly a highlighted region tints the bars' background. */
@@ -356,7 +359,7 @@ export function barFill(
   if (played) return { color: stretchColor ?? colors.played, alpha: 1 };
   return stretchColor
     ? { color: stretchColor, alpha: UNPLAYED_STRETCH_ALPHA }
-    : { color: colors.unplayed, alpha: 1 };
+    : { color: colors.unplayed, alpha: UNPLAYED_STRETCH_ALPHA };
 }
 
 /** The stretch that contains `time`, if any. */

@@ -301,10 +301,11 @@ describe("drawWaveform", () => {
       "purple", "purple", "purple", "purple",
       "unplayed", "unplayed", "unplayed",
     ]);
+    // The bars ahead of the playhead are dimmed, those of the stretch without a colour too.
     expect(alphas.slice(0, 10)).toEqual([
       1, 1, 1, 1, 1,
       UNPLAYED_STRETCH_ALPHA, UNPLAYED_STRETCH_ALPHA,
-      1, 1, 1,
+      UNPLAYED_STRETCH_ALPHA, UNPLAYED_STRETCH_ALPHA, UNPLAYED_STRETCH_ALPHA,
     ]);
     // Only the playhead is a rectangle: no strip under the bars.
     expect(rects).toEqual([[29.5, 0, 1, 40]]);
@@ -329,7 +330,8 @@ describe("drawWaveform", () => {
     const { context, fills, alphas } = recordingContext();
     drawWaveform(context, base);
     expect(new Set(fills.slice(0, 10))).toEqual(new Set(["played", "unplayed"]));
-    expect(alphas.every((alpha) => alpha === 1)).toBe(true);
+    // Played bars at full strength, those ahead of the playhead dimmed (the developer, 3.12.2026).
+    expect(new Set(alphas.slice(0, 10))).toEqual(new Set([1, UNPLAYED_STRETCH_ALPHA]));
   });
 });
 
@@ -394,7 +396,8 @@ describe("barFill", () => {
 
   it("keeps the neutral colours for a bar without a stretch", () => {
     expect(barFill(null, true, tokens)).toEqual({ color: "played", alpha: 1 });
-    expect(barFill(null, false, tokens)).toEqual({ color: "unplayed", alpha: 1 });
+    // Oracle: the developer (3.12.2026) — the plain track ahead of the playhead was too strong; it is dimmed like a stretch's bars.
+    expect(barFill(null, false, tokens)).toEqual({ color: "unplayed", alpha: UNPLAYED_STRETCH_ALPHA });
   });
 });
 
