@@ -131,3 +131,25 @@ GitHub Packages:
 npm version 0.2.0
 git push --follow-tags
 ```
+
+## Licence
+
+```
+Copyright (c) 2026 Justus-Liebig-Universität Gießen
+Author: Sten Seegel
+SPDX-License-Identifier: MIT
+```
+
+Full text: [LICENSE](LICENSE).
+
+Some code comes from other projects and keeps their MIT notices, which must
+stay with it when it is redistributed:
+
+- Base UI (`TreeGrid`) — [src/vendor/base-ui/LICENSE](src/vendor/base-ui/LICENSE),
+  in the installed package `dist/vendor/base-ui/LICENSE`.
+- Registry components (Dice UI Circular Progress, Hirael Meter) —
+  [src/vendor/registry-LICENSES.txt](src/vendor/registry-LICENSES.txt), in the
+  installed package `dist/vendor/registry-LICENSES.txt`.
+
+The licence covers the code. It grants no rights to the name "JLU", the
+university's logo or its other marks.
