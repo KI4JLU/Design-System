@@ -1,6 +1,6 @@
 /**
  * Local ESLint plugin enforcing the design system (see docs/DESIGN_SYSTEM.md and
- * docs/COMPONENT_GUIDELINES.md). Two rules:
+ * docs/COMPONENT_GUIDELINES.md). Rules:
  *
  *   design-system/no-hardcoded-colors  (error)
  *     Flags raw Tailwind palette color utilities (bg-blue-500, text-gray-700,
@@ -203,10 +203,75 @@ const layoutOnlyClassname = {
   },
 };
 
+/**
+ * design-system/no-masked-placeholder (error)
+ *
+ * A placeholder made only of mask characters (`••••••••`, `********`) looks
+ * like a filled-in password: people take the field for done, and password
+ * managers and screen readers get nothing from it. A secret field has no
+ * placeholder; what belongs in it is said by the label or the help text.
+ * Flags every `placeholder` that can statically be seen to consist of mask
+ * characters only (a literal, a branch of `?:`/`||`/`&&`/`??`, `"•".repeat(n)`),
+ * on any element, since the field may be a wrapper (`FieldRow`, `Input`).
+ */
+const maskOnlyRe = /^[\s\u2022\u25CF\u2219\u22C5\u00B7\u25E6\u25CB\u26AB\u2B24*\u2217\uFE61\uFF0A]+$/;
+
+/** Every string an expression can statically be seen to produce. */
+function staticStrings(e) {
+  if (!e) return [];
+  switch (e.type) {
+    case "Literal":
+      return typeof e.value === "string" ? [e.value] : [];
+    case "TemplateLiteral":
+      return e.expressions.length === 0 ? [e.quasis[0].value.cooked] : [];
+    case "JSXExpressionContainer":
+      return staticStrings(e.expression);
+    case "ConditionalExpression":
+      return [...staticStrings(e.consequent), ...staticStrings(e.alternate)];
+    case "LogicalExpression":
+      return [...staticStrings(e.left), ...staticStrings(e.right)];
+    case "CallExpression":
+      // "•".repeat(8): a repeated mask is a mask.
+      return e.callee.type === "MemberExpression" &&
+        e.callee.property.type === "Identifier" &&
+        e.callee.property.name === "repeat"
+        ? staticStrings(e.callee.object)
+        : [];
+    case "TSAsExpression":
+    case "TSNonNullExpression":
+    case "TSSatisfiesExpression":
+      return staticStrings(e.expression);
+    default:
+      return [];
+  }
+}
+
+const noMaskedPlaceholder = {
+  meta: {
+    type: "problem",
+    docs: { description: "A placeholder is never a row of mask characters (dots, asterisks)." },
+    messages: {
+      masked:
+        "Placeholder of mask characters only: it reads as a filled-in password. Remove it; the label or help text says what belongs here.",
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name.type !== "JSXIdentifier" || node.name.name !== "placeholder") return;
+        const masked = staticStrings(node.value).some((text) => text.trim() !== "" && maskOnlyRe.test(text));
+        if (masked) context.report({ node, messageId: "masked" });
+      },
+    };
+  },
+};
+
 export default {
   rules: {
     "no-hardcoded-colors": noHardcodedColors,
     "no-raw-ui-elements": noRawUiElements,
     "layout-only-classname": layoutOnlyClassname,
+    "no-masked-placeholder": noMaskedPlaceholder,
   },
 };
