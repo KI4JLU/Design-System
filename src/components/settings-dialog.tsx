@@ -3,6 +3,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Maximize2, Minimize2, Search, X } from "lucide-react";
 import { keepOpenOnToast } from "../lib/toast-outside";
 import { cn } from "../lib/utils";
+import { useIsDesktop } from "../lib/pane-layout";
+import { BreadcrumbBack, type BreadcrumbBackLabels } from "./breadcrumb";
 import { useElementBox } from "../lib/use-element-box";
 import { useScrollFade } from "../lib/use-scroll-fade";
 import { Button } from "./button";
@@ -41,6 +43,8 @@ export interface SettingsDialogProps {
   /** Accessible name of the dialog. Default "Einstellungen". */
   title?: string;
   closeLabel?: string;
+  /** Localised navigation and back labels for the phone breadcrumb. */
+  backLabels?: Partial<BreadcrumbBackLabels>;
   searchPlaceholder?: string;
   /** Shown when the search matches no section. */
   emptyLabel?: string;
@@ -294,6 +298,7 @@ function SettingsDialog({
   onValueChange,
   title = "Einstellungen",
   closeLabel = "Schließen",
+  backLabels,
   searchPlaceholder = "Einstellungen suchen",
   emptyLabel = "Keine Treffer",
   size = "default",
@@ -326,12 +331,26 @@ function SettingsDialog({
   const smRadius = "sm:rounded-[var(--ui-radius-box)]";
   const [inner, setInner] = React.useState(sections[0]?.value);
   const [query, setQuery] = React.useState("");
+  const desktop = useIsDesktop();
+  const [phoneLevel, setPhoneLevel] = React.useState<"list" | "section" | null>(null);
+  // A fresh opening honours the controlled URL, even when the previous session ended on the list.
+  if (!open && phoneLevel !== null) setPhoneLevel(null);
+  if (!open && !desktop && query) setQuery("");
+  const openerRef = React.useRef<HTMLElement | null>(null);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const rowRef = React.useRef<HTMLButtonElement>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const pendingFocus = React.useRef<"list" | "section" | null>(null);
   const groupId = React.useId();
   // With groups the headings label the column, so it carries no title of its
   // own; without, `title` is the grey list label over the rows.
   const grouped = sections.some((s) => s.group);
   const current = valueProp ?? inner;
   const select = (v: string) => {
+    if (!desktop) {
+      pendingFocus.current = "section";
+      setPhoneLevel("section");
+    }
     setInner(v);
     onValueChange?.(v);
   };
@@ -351,7 +370,33 @@ function SettingsDialog({
           (s.value === current && !(rowMiss?.section === s.value && rowMiss.q === q)),
       )
     : sections;
-  const shown = visible.find((s) => s.value === current) ?? visible[0];
+  // While the phone shows the list, the open section stays the mounted one whatever the search
+  // filters out: a fallback there would swap it under the list and discard an unsaved draft.
+  // Only activating a row changes the section.
+  const phoneWantsDetail = !desktop && (phoneLevel === "section" || (phoneLevel === null && valueProp !== undefined));
+  const shown = (!desktop && !phoneWantsDetail ? sections.find((s) => s.value === current) : undefined)
+    ?? visible.find((s) => s.value === current) ?? visible[0];
+  const phoneDetail = !desktop && Boolean(shown) && (phoneLevel === "section" ||
+    (phoneLevel === null && valueProp !== undefined && shown?.value === valueProp));
+  const phoneList = !desktop && !phoneDetail;
+
+  React.useLayoutEffect(() => {
+    const pending = pendingFocus.current;
+    pendingFocus.current = null;
+    if (pending === "section" && phoneDetail) return headingRef.current?.focus();
+    if (pending === "list" && phoneList) return (rowRef.current ?? searchRef.current)?.focus();
+    if (!open) return;
+    // The level changed without a row or Back click (the window narrowed, the caller set a
+    // section): focus that sat in the pane now hidden or inert moves to the visible level.
+    // Focus on shared controls (footer, close) stays where it is.
+    const active = document.activeElement;
+    const lost = !active || active === document.body
+      || (active instanceof HTMLElement && active.closest("[hidden], [inert]") !== null);
+    if (!lost) return;
+    if (phoneDetail) headingRef.current?.focus();
+    else if (phoneList) (rowRef.current ?? searchRef.current)?.focus();
+  }, [phoneDetail, phoneList, open]);
+
   const shownSection = shown?.value;
   const onHits = (hits: number) => {
     // Only the open section's verdict counts: a section shown as a fallback is listed by its
@@ -371,6 +416,21 @@ function SettingsDialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-scrim/50 backdrop-blur-sm" />
         <DialogPrimitive.Content
+          onOpenAutoFocus={(event) => {
+            if (desktop) return;
+            openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            event.preventDefault();
+            (phoneDetail ? headingRef.current : searchRef.current)?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            // Callers open this controlled dialog from their own button, outside Radix's Trigger.
+            const opener = openerRef.current;
+            openerRef.current = null;
+            if (opener?.isConnected && opener !== document.body) {
+              event.preventDefault();
+              opener.focus();
+            }
+          }}
           onInteractOutside={keepOpenOnToast()}
           data-slot="settings-dialog"
           data-size={size}
@@ -389,6 +449,7 @@ function SettingsDialog({
           }
           className={cn(
             "fixed z-50 flex overflow-hidden border-outline-variant bg-surface-container-lowest text-on-surface shadow-modal focus:outline-none",
+            phoneList && "flex-col",
             maximized
               ? cn(maximizedClasses, smRadius)
               : size === "xl"
@@ -401,8 +462,10 @@ function SettingsDialog({
               column: search fixed on top, the rows below scroll. */}
           <nav
             aria-label={title}
+            hidden={phoneDetail}
+            data-slot="settings-dialog-navigation"
             // A shade off the content pane (surface vs. lowest), plus the rule.
-            className="w-60 shrink-0 border-r border-outline-variant bg-surface max-sm:w-auto"
+            className={phoneList ? "min-h-0 flex-1 bg-surface" : "w-60 shrink-0 border-r border-outline-variant bg-surface"}
           >
             {/* The column title is the dialog's own title, as the grey label over
                 the section rows (SidebarPanel's list label); with groups the
@@ -411,17 +474,23 @@ function SettingsDialog({
               fade={0}
               title={grouped ? undefined : title}
               head={(
-                <Input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={searchPlaceholder}
-                  aria-label={searchPlaceholder}
-                  leadingIcon={<Search aria-hidden="true" />}
-                  // The nav column's search matches its 14px rows; Input has no small size yet.
-                  // eslint-disable-next-line design-system/layout-only-classname -- row-sized field in the settings nav, reasoned above
-                  className="h-9 py-0 text-sm"
-                />
+                <div className={phoneList ? (maximizable ? "mr-24" : "mr-14") : undefined}>
+                  <Input
+                    ref={searchRef}
+                    type="search"
+                    value={query}
+                    onChange={(e) => {
+                      if (phoneList) setPhoneLevel("list");
+                      setQuery(e.target.value);
+                    }}
+                    placeholder={searchPlaceholder}
+                    aria-label={searchPlaceholder}
+                    leadingIcon={<Search aria-hidden="true" />}
+                    // The nav column's search matches its 14px rows; Input has no small size yet.
+                    // eslint-disable-next-line design-system/layout-only-classname -- row-sized field in the settings nav, reasoned above
+                    className="h-9 py-0 text-sm"
+                  />
+                </div>
               )}
             >
               <div className="flex flex-col gap-0.5">
@@ -429,6 +498,7 @@ function SettingsDialog({
                   const rows = run.sections.map((s) => (
                     <NavItem
                       key={s.value}
+                      ref={s.value === shown?.value ? rowRef : undefined}
                       type="button"
                       active={s.value === shown?.value}
                       onClick={() => select(s.value)}
@@ -461,21 +531,38 @@ function SettingsDialog({
               </div>
             </SidebarPanel>
           </nav>
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className={phoneList ? "contents" : "flex min-w-0 flex-1 flex-col"}>
             {/* The title stays put and only the content scrolls, so the scrollbar starts
                 under the title row (and the close button) instead of running up to the
                 dialog's top edge. The right padding keeps the title clear of the close button. */}
             <section
               aria-labelledby={shown ? `settings-section-${shown.value}` : undefined}
-              className="flex min-h-0 flex-1 flex-col"
+              // Keep the draft and searchable DOM mounted while the list owns the phone screen.
+              inert={phoneList}
+              aria-hidden={phoneList || undefined}
+              className={phoneList ? "sr-only" : "flex min-h-0 flex-1 flex-col"}
             >
               {shown && (
                 <>
+                  {phoneDetail && (
+                    <div className={cn("shrink-0 pt-5 pl-4", maximizable ? "pr-28" : "pr-16")}>
+                      <BreadcrumbBack
+                        trail={shown.group ? [title, shown.group] : [title]}
+                        labels={backLabels}
+                        onClick={() => {
+                          pendingFocus.current = "list";
+                          setPhoneLevel("list");
+                        }}
+                      />
+                    </div>
+                  )}
                   <h2
+                    ref={headingRef}
+                    tabIndex={phoneDetail ? -1 : undefined}
                     id={`settings-section-${shown.value}`}
                     className={cn(
                       "m-0 shrink-0 pt-7 pb-2 text-[17px] font-semibold text-on-surface max-sm:pl-4",
-                      titleInset,
+                      phoneDetail ? "pt-2 pl-4" : titleInset,
                       maximizable ? "pr-28 max-sm:pr-24" : "pr-20 max-sm:pr-16",
                     )}
                   >
@@ -494,7 +581,7 @@ function SettingsDialog({
             {footer && (
               <div
                 data-slot="settings-dialog-footer"
-                className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant py-4 max-sm:px-4", inset)}
+                className={cn("flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-outline-variant py-4 max-sm:px-4", inset)}
               >
                 {footer}
               </div>
