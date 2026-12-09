@@ -34,4 +34,26 @@ describe("PageToolbar", () => {
     expect(filters.className).toMatch(/@2xl\/page-toolbar:flex-1/);
     expect(actions.className).toMatch(/@2xl\/page-toolbar:basis-auto/);
   });
+
+  it("search: between filters and actions; the chips keep their row; narrow a line of its own, wide beside the actions", () => {
+    const { container } = render(
+      <PageToolbar filters={<span>A</span>} search={<input aria-label="Suchen" />} actions={<span>B</span>} />,
+    );
+    const row = container.querySelector("[data-slot='page-toolbar']")!.firstElementChild!;
+    expect(Array.from(row.children).map((c) => c.getAttribute("data-slot"))).toEqual([
+      "page-toolbar-filters", "page-toolbar-search", "page-toolbar-actions",
+    ]);
+    const filters = container.querySelector("[data-slot='page-toolbar-filters']")!;
+    const search = container.querySelector("[data-slot='page-toolbar-search']")!;
+    expect(filters.className).toMatch(/(^| )basis-full( |$)/);
+    expect(filters.className).not.toMatch(/@2xl\/page-toolbar:flex-1/);
+    expect(search.className).toMatch(/(^| )basis-full( |$)/);
+    expect(search.className).toMatch(/@2xl\/page-toolbar:flex-1/);
+    expect(search.className).toMatch(/@2xl\/page-toolbar:max-w-80/);
+  });
+
+  it("renders a search field alone", () => {
+    render(<PageToolbar search={<input aria-label="Suchen" />} />);
+    expect(screen.getByRole("textbox", { name: "Suchen" }).closest("[data-slot='page-toolbar-search']")).not.toBeNull();
+  });
 });

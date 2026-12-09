@@ -495,6 +495,9 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
     `className` on design-system controls. Encodes guideline rules 4 and 5:
     looks belong in variants; controls are never shrunk to fit. `p-0` and
     padding on `variant="inline"` fields are allowed.
+  - `design-system/no-page-header-actions` (**error**, 0.121.0) — no
+    `actions` on `PageHeader`: the page's controls go into a `PageToolbar`
+    under the header.
   - `design-system/no-masked-placeholder` (**error**, 0.120.0) — a
     `placeholder` is never a row of mask characters (`••••••••`, `********`):
     it reads as a filled-in password. A secret field has no placeholder; the
@@ -617,6 +620,9 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.121.0** — **`PageToolbar` search slot, lint rule against header actions** (JustRAG's file library, Atlas#332).
+  - **`PageToolbar` `search`** (new prop): a name search between the chips and the actions. The chips then keep the top row; wide, the search field (up to 20rem) starts the second row and the actions end it; narrow, the search field is a full line and the actions the line under it. Stories `Primitives/PageToolbar` › With Search, Narrow With Search.
+  - **Lint rule `design-system/no-page-header-actions`** (new): `<PageHeader actions>` (deprecated since 0.107.0) is an error. A page that put its controls beside the title built its own toolbar row, and the file library's overflowed the viewport. Consumers enable the rule in their ESLint config.
 - **0.120.0** — **Field placeholders stand apart from typed text in dark mode** (Atlas#1).
   - **`--color-placeholder`** (new token, utility `text-placeholder`): the placeholder colour of every field. Light is `gray-700` as before. Dark is the new palette step `gray-475` (`#7f848c`; was `gray-350`, 1.3:1 from typed text): 4.7:1 on the field surface, the darkest gray that keeps AA there, and 2.9:1 from the text. At contrast `more` it is not aliased to `on-surface`, so placeholder and value no longer look the same there, in both themes.
   - Used by `fieldVariants` (`Input`, `Textarea`, `Combobox`), `Select` (default trigger), `TokenInput`, `CommandInput`, `RichTextEditor` and `Editable` (input and empty preview). `placeholder-token.test` guards `src/components` against the muted text token on a placeholder. Consumers that style a placeholder by hand use `placeholder:text-placeholder`.
