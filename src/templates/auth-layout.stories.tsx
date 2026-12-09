@@ -26,6 +26,11 @@ type Story = StoryObj<typeof meta>;
 
 const brand = <Logo product="App" size="lg" />;
 
+const legalLinks = ["Impressum", "Nutzungsbedingungen", "Datenschutz", "Barrierefreiheit"].map((label) => ({
+  label,
+  href: `#${label.toLowerCase()}`,
+}));
+
 /**
  * The standard case: single sign-on via OIDC/Keycloak — a single primary
  * button that redirects to the identity provider. No local fields; the
@@ -78,21 +83,12 @@ export const Login: Story = {
     <AuthLayout
       {...args}
       logo={<Logo product="RAG" size="lg" />}
+      links={legalLinks}
       footer={
         <>
           <Button variant="outline" size="icon" type="button" aria-label="DE – Switch to English" title="Switch to English">
             DE
           </Button>
-          <nav aria-label="Rechtliches" className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-xs">
-            {["Impressum", "Nutzungsbedingungen", "Datenschutz", "Barrierefreiheit"].map((label, i) => (
-              <span key={label} className="flex items-center gap-x-2">
-                {i > 0 && <span aria-hidden="true">·</span>}
-                <a href={`#${label.toLowerCase()}`} className="py-2 hover:text-on-surface">
-                  {label}
-                </a>
-              </span>
-            ))}
-          </nav>
         </>
       }
     >
@@ -289,5 +285,39 @@ export const TitleAsHeading: Story = {
     // (the size would be inherited), so as an exception the class is checked
     // here: only `asChild` puts it on the heading element itself.
     await expect(heading!.className).toContain("font-headline-md");
+  },
+};
+
+/**
+ * **The bottom links on a phone** (320px): they wrap onto a second line
+ * instead of running out of the screen.
+ *
+ * `play` oracles [the boxes; scroll vs. client width]: every link lies inside
+ * the viewport frame, they take more than one line, and the frame does not
+ * scroll sideways.
+ */
+export const LinksOnAPhone: Story = {
+  args: { title: "Willkommen", headingLevel: 1 },
+  render: (args) => (
+    <div data-slot="phone" className="w-[320px] overflow-hidden">
+      <AuthLayout {...args} logo={brand} links={legalLinks}>
+        <Button className="w-full">Anmelden</Button>
+      </AuthLayout>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>("[data-slot='phone']")!;
+    const box = frame.getBoundingClientRect();
+    const nav = canvas.getByRole("navigation", { name: "Rechtliches" });
+    const links = within(nav).getAllByRole("link");
+    await expect(links).toHaveLength(4);
+    for (const link of links) {
+      const r = link.getBoundingClientRect();
+      await expect(r.left).toBeGreaterThanOrEqual(box.left);
+      await expect(r.right).toBeLessThanOrEqual(box.right);
+    }
+    const tops = new Set(links.map((l) => Math.round(l.getBoundingClientRect().top)));
+    await expect(tops.size).toBeGreaterThan(1);
+    await expect(frame.scrollWidth).toBeLessThanOrEqual(frame.clientWidth);
   },
 };

@@ -204,7 +204,7 @@ export { menuItemVariants } from "./components/menu-item-variants";
 export { NavItem, type NavItemProps } from "./components/nav-item";
 export { navItemVariants } from "./components/nav-item-variants";
 export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
-export { PageHeader, type PageHeaderProps } from "./components/page-header";
+export { PageHeader, type PageHeaderProps, type PageHeaderHome } from "./components/page-header";
 export { SubViewHeader, type SubViewHeaderBack, type SubViewHeaderProps } from "./components/sub-view-header";
 export { PageToolbar, type PageToolbarProps } from "./components/page-toolbar";
 export {
@@ -692,7 +692,7 @@ export {
   AppShellLayout,
   type AppShellLayoutProps,
 } from "./templates/app-shell-layout";
-export { AuthLayout, type AuthLayoutProps } from "./templates/auth-layout";
+export { AuthLayout, type AuthLayoutProps, type AuthLayoutLink } from "./templates/auth-layout";
 export { authLayoutVariants } from "./templates/auth-layout-variants";
 export { WidgetChatLayout, type WidgetChatLayoutProps } from "./templates/widget-chat-layout";
 export {

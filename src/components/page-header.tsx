@@ -3,6 +3,23 @@ import { cn } from "../lib/utils";
 import { headingTag, type HeadingLevel } from "../lib/heading-level";
 
 /**
+ * The way home from a page that stands outside the app shell (a legal page,
+ * reached signed in or signed out): the app's logo as a link above the title.
+ * The same link however the page was reached, so it names the app, not the
+ * page the user came from.
+ */
+export interface PageHeaderHome {
+  /** The app's wordmark, usually the DS `Logo`. */
+  logo: React.ReactNode;
+  /** Accessible name of the link, e.g. „Zu JLU RAG" — replaces the logo text. */
+  label: string;
+  /** Where home is. Always set, so the link opens in a new tab like any other. */
+  href: string;
+  /** For client-side routing: call `preventDefault()` and navigate. */
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
+}
+
+/**
  * Page title row: heading + optional description on the left, optional
  * actions (buttons, menus) on the right. Stacks vertically on mobile and
  * switches to the two-side row from md up. The heading uses the headline
@@ -35,6 +52,11 @@ export interface PageHeaderProps
   /** Muted line under the title. */
   description?: React.ReactNode;
   /**
+   * A page outside the app shell (no sidebar, no logo of its own): the app's
+   * logo as a link home, above the title. Never a back button beside the title.
+   */
+  home?: PageHeaderHome;
+  /**
    * Right-aligned action area next to the title.
    *
    * @deprecated A page's actions go into the `PageToolbar` under the header
@@ -59,7 +81,7 @@ export interface PageHeaderProps
 
 const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
   (
-    { className, title, description, actions, headingLevel = 1, children, ...props },
+    { className, title, description, home, actions, headingLevel = 1, children, ...props },
     ref,
   ) => {
     const Heading = headingTag(headingLevel);
@@ -71,6 +93,17 @@ const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
       >
         <div className="flex flex-col gap-stack-sm md:flex-row md:items-start md:justify-between">
           <div className="flex min-w-0 flex-col gap-1">
+            {home && (
+              <a
+                href={home.href}
+                onClick={home.onClick}
+                aria-label={home.label}
+                data-slot="page-header-home"
+                className="mb-stack-lg inline-flex min-h-11 items-center self-start no-underline rounded-[var(--ui-radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                {home.logo}
+              </a>
+            )}
             <Heading className="m-0 font-headline-md text-headline-md-mobile text-on-surface md:text-headline-md">
               {title}
             </Heading>
