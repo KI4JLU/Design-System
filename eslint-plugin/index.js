@@ -11,6 +11,10 @@
  *     (bg-black/50) is a scrim and must use bg-scrim/<n>.
  *     Genuine exceptions get an eslint-disable line.
  *
+ *   design-system/no-page-header-actions  (error)
+ *     Flags `<PageHeader actions=…>`: the page's controls go into a
+ *     `PageToolbar` under the header.
+ *
  *   design-system/no-raw-ui-elements  (warn)
  *     Flags raw <button> / <input> JSX; prefer @ki4jlu/design-system Button / Input.
  *     Warn (not error) because some low-level controls legitimately stay raw
@@ -267,8 +271,63 @@ const noMaskedPlaceholder = {
   },
 };
 
+/**
+ * design-system/no-page-header-actions (error)
+ *
+ * `PageHeader` holds the title and its description, nothing else; the page's
+ * filters, search field and actions sit in one `PageToolbar` under it
+ * (COMPONENT_GUIDELINES „Page header and toolbar"). The `actions` prop is
+ * deprecated since 0.107.0. A page that still passes it builds its own row
+ * beside the title, which wraps and overflows differently on every page.
+ */
+const noPageHeaderActions = {
+  meta: {
+    type: "problem",
+    docs: { description: "PageHeader holds title and description only; controls go into PageToolbar." },
+    messages: {
+      actions:
+        "<PageHeader actions> is deprecated: put the page's controls into a <PageToolbar> under the header (filters / search / actions).",
+    },
+    schema: [],
+  },
+  create(context) {
+    // Only the design system's PageHeader: the JSX name resolves, through the
+    // scope chain (a parameter or local of the same name shadows it), to an
+    // import from the package — under any local name, or as a namespace import
+    // (`DS.PageHeader`). Imports are module-scoped, so their position does not matter.
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const resolve = (name, node) => {
+      for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+        const variable = scope.set.get(name);
+        if (variable) return variable.defs[0];
+      }
+      return undefined;
+    };
+    const dsImport = (def, kind) =>
+      def && def.type === "ImportBinding" && def.parent.source.value === "@ki4jlu/design-system" &&
+      def.node.type === kind;
+    return {
+      JSXOpeningElement(node) {
+        const n = node.name;
+        let isDS = false;
+        if (n.type === "JSXIdentifier") {
+          const def = resolve(n.name, node);
+          isDS = dsImport(def, "ImportSpecifier") &&
+            (def.node.imported.name ?? def.node.imported.value) === "PageHeader";
+        } else if (n.type === "JSXMemberExpression" && n.object.type === "JSXIdentifier" && n.property.name === "PageHeader") {
+          isDS = dsImport(resolve(n.object.name, node), "ImportNamespaceSpecifier");
+        }
+        if (!isDS) return;
+        const attr = node.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === "actions");
+        if (attr) context.report({ node: attr, messageId: "actions" });
+      },
+    };
+  },
+};
+
 export default {
   rules: {
+    "no-page-header-actions": noPageHeaderActions,
     "no-hardcoded-colors": noHardcodedColors,
     "no-raw-ui-elements": noRawUiElements,
     "layout-only-classname": layoutOnlyClassname,

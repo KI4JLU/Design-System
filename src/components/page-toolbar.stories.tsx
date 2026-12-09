@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CheckCheck, LayoutGrid, List, Plus, Settings } from "lucide-react";
+import { CheckCheck, FolderPlus, LayoutGrid, List, Plus, Search, Settings, Upload } from "lucide-react";
 import * as React from "react";
 import { expect } from "storybook/test";
 import { Button } from "./button";
 import { Container } from "./container";
 import { FilterChips } from "./filter-chips";
 import { IconAction } from "./icon-action";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "./input-group";
 import { PageHeader } from "./page-header";
 import { PageToolbar } from "./page-toolbar";
 import { SegmentedControl } from "./segmented-control";
@@ -185,4 +186,130 @@ export const ActionsOnly: Story = {
       <PageToolbar actions={<Button><Plus aria-hidden="true" /> Neues Thema</Button>} />
     </Container>
   ),
+};
+
+/** A file library: six type chips, a name search, a view switch, an icon action and the primary action. */
+function Library() {
+  const [kind, setKind] = React.useState("all");
+  const [view, setView] = React.useState("list");
+  return (
+    <Container className="flex flex-col gap-stack-lg py-gutter">
+      <PageHeader title="Dateien" description="Alle Dateien, die du hochgeladen hast. Eine Datei kann in mehreren Themen als Quelle dienen." />
+      <PageToolbar
+        filters={(
+          <FilterChips
+            aria-label="Dateien filtern"
+            value={kind}
+            onValueChange={setKind}
+            options={[
+              { value: "all", label: "Alle" },
+              { value: "docs", label: "Dokumente" },
+              { value: "web", label: "Web" },
+              { value: "slides", label: "Präsentationen" },
+              { value: "sheets", label: "Tabellen" },
+              { value: "images", label: "Bilder" },
+              { value: "none", label: "Ohne Thema · 6" },
+            ]}
+          />
+        )}
+        search={(
+          <InputGroup>
+            <InputGroupAddon><Search aria-hidden="true" /></InputGroupAddon>
+            <InputGroupInput type="search" aria-label="Nach Dateiname filtern" placeholder="Nach Dateiname filtern" />
+          </InputGroup>
+        )}
+        actions={(
+          <>
+            <SegmentedControl
+              aria-label="Ansicht"
+              value={view}
+              onValueChange={setView}
+              options={[
+                { value: "list", label: "Liste", icon: <List className="size-4" aria-hidden="true" />, showLabel: true },
+                { value: "grid", label: "Raster", icon: <LayoutGrid className="size-4" aria-hidden="true" />, showLabel: true },
+              ]}
+            />
+            <IconAction variant="outline" label="Neuer Ordner"><FolderPlus /></IconAction>
+            <Button><Upload aria-hidden="true" /> Hochladen</Button>
+          </>
+        )}
+      />
+    </Container>
+  );
+}
+
+/** Every control's box inside the row's box (1px tolerance). */
+async function allInside(canvasElement: HTMLElement) {
+  const row = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
+  for (const el of canvasElement.querySelectorAll<HTMLElement>("[data-slot='page-toolbar-search'] input, [data-slot='page-toolbar-actions'] button")) {
+    const box = el.getBoundingClientRect();
+    if (box.width <= 1) continue; // an sr-only label
+    await expect(box.left).toBeGreaterThanOrEqual(row.left - 1);
+    await expect(box.right).toBeLessThanOrEqual(row.right + 1);
+  }
+}
+
+/**
+ * **With a search field, wide** (960px): the chips keep the top row; the search
+ * field starts the second row, the actions end it.
+ *
+ * `play` oracles [the boxes]: the search field is below the chips and starts at
+ * the row's start; „Hochladen" is on the search field's line and ends at the
+ * row's end; no control leaves the row.
+ */
+export const WithSearch: Story = {
+  render: () => (
+    <div className="w-[960px] max-w-none">
+      <Library />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const row = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
+    const chips = inset(canvas.getByRole("group", { name: "Dateien filtern" }).getBoundingClientRect());
+    const search = canvas.getByRole("searchbox", { name: "Nach Dateiname filtern" }).closest<HTMLElement>("[data-slot='page-toolbar-search']")!.getBoundingClientRect();
+    const upload = canvas.getByRole("button", { name: "Hochladen" }).getBoundingClientRect();
+    await expect(search.top).toBeGreaterThanOrEqual(chips.bottom);
+    await expect(search.left).toBeCloseTo(row.left, 0);
+    await expect(upload.top).toBeLessThan(search.bottom);
+    await expect(search.top).toBeLessThan(upload.bottom);
+    await expect(upload.right).toBeCloseTo(row.right, 0);
+    // The field ends before the first action starts (no overlap) and keeps a usable width.
+    const firstAction = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar-actions']")!.firstElementChild!.getBoundingClientRect();
+    await expect(search.right).toBeLessThanOrEqual(firstAction.left);
+    await expect(search.width).toBeGreaterThanOrEqual(192);
+    await allInside(canvasElement);
+  },
+};
+
+/**
+ * **With a search field, narrow** (390px): chips, the search field over the
+ * full width, the actions — three rows; nothing sticks out. (On a still
+ * narrower row the actions line wraps rather than clipping a control.)
+ *
+ * `play` oracles [the boxes; scroll vs. client width]: the search field spans
+ * the row; the actions are below it; no control leaves the row; the page does
+ * not scroll sideways.
+ */
+export const NarrowWithSearch: Story = {
+  render: () => (
+    <div data-slot="narrow" className="w-[390px] overflow-hidden">
+      <Library />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const row = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar']")!.getBoundingClientRect();
+    const search = canvas.getByRole("searchbox", { name: "Nach Dateiname filtern" }).closest<HTMLElement>("[data-slot='page-toolbar-search']")!.getBoundingClientRect();
+    const upload = canvas.getByRole("button", { name: "Hochladen" }).getBoundingClientRect();
+    await expect(search.width).toBeCloseTo(row.width, 0);
+    await expect(upload.top).toBeGreaterThanOrEqual(search.bottom);
+    // Three rows, not four: every action shares the upload button's line.
+    for (const el of canvasElement.querySelectorAll<HTMLElement>("[data-slot='page-toolbar-actions'] > *")) {
+      const box = el.getBoundingClientRect();
+      await expect(box.top).toBeLessThan(upload.bottom);
+      await expect(upload.top).toBeLessThan(box.bottom);
+    }
+    await allInside(canvasElement);
+    const narrow = canvasElement.querySelector<HTMLElement>("[data-slot='narrow']")!;
+    await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
+  },
 };
