@@ -61,6 +61,51 @@ export interface AuthLayoutProps
   description?: React.ReactNode;
   /** Muted centered area below the card (links: „Passwort vergessen?" …). */
   footer?: React.ReactNode;
+  /**
+   * The page's fixed links at the very bottom (Impressum, Datenschutz, …):
+   * small muted links spaced apart, wrapping onto further lines on a narrow
+   * screen rather than running out of it. No „·" separators: on a wrapped
+   * line one would start the row. Each is a link (`href`) or a
+   * button (`onClick`). Rendered as a `nav` named `linksLabel`.
+   */
+  links?: AuthLayoutLink[];
+  /** Accessible name of the links' `nav`. Default „Rechtliches". */
+  linksLabel?: string;
+}
+
+/** One of `AuthLayout`'s bottom links: a link (`href`, optionally in a new tab) or a button (`onClick`). */
+export type AuthLayoutLink = { label: React.ReactNode } & (
+  | { href: string; newTab?: boolean; onClick?: never }
+  | { onClick: () => void; href?: never; newTab?: never }
+);
+
+const linkClass =
+  "inline-flex min-h-11 items-center rounded-[var(--ui-radius-control)] px-2 text-xs text-on-surface-variant no-underline underline-offset-4 hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
+
+function AuthLayoutLinks({ links, label }: { links: AuthLayoutLink[]; label: string }) {
+  return (
+    <nav aria-label={label} data-slot="auth-layout-links">
+      <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-3 p-0">
+        {links.map((link, i) => (
+          <li key={i} className="flex">
+            {link.href !== undefined ? (
+              <a
+                className={linkClass}
+                href={link.href}
+                {...(link.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                {link.label}
+              </a>
+            ) : (
+              <button type="button" className={cn(linkClass, "cursor-pointer border-0 bg-transparent")} onClick={link.onClick}>
+                {link.label}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 const AuthLayout = React.forwardRef<HTMLDivElement, AuthLayoutProps>(
@@ -72,6 +117,8 @@ const AuthLayout = React.forwardRef<HTMLDivElement, AuthLayoutProps>(
       headingLevel,
       description,
       footer,
+      links,
+      linksLabel = "Rechtliches",
       width,
       children,
       ...props
@@ -98,6 +145,7 @@ const AuthLayout = React.forwardRef<HTMLDivElement, AuthLayoutProps>(
         {footer && (
           <div className="text-center text-sm text-on-surface-variant">{footer}</div>
         )}
+        {links && links.length > 0 && <AuthLayoutLinks links={links} label={linksLabel} />}
       </Stack>
     </div>
   ),

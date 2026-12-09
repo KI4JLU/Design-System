@@ -403,6 +403,11 @@ with **`BreadcrumbBack`**, never a bare ← icon button:
 - Outside a `DialogHeader` — a sub-view inside a settings section or a page section —
   use **`SubViewHeader`**: the same back link above the title (an `<h3>` by default),
   plus an optional description. Never rebuild it from `BreadcrumbBack` and a heading.
+- A page outside the app shell that can be reached from several places (a legal
+  page, from the login or from the app) has no single parent, so no breadcrumb:
+  **`PageHeader`'s `home`** puts the app's logo above the title as a link home.
+  Not a back button in the header's (deprecated) `actions` or the `PageToolbar` —
+  the toolbar holds the page's controls, not its way out.
 
 For a page inside a deeper hierarchy, use the full trail (`Breadcrumb` >
 `BreadcrumbList` > `BreadcrumbItem` / `BreadcrumbSeparator`, the current page
