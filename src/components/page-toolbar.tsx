@@ -31,7 +31,7 @@ import { cn } from "../lib/utils";
  * **A search field** (`search` — an `InputGroup` that narrows the list by
  * name) changes the rows: the chips always take the top row alone (beside a
  * search field and the actions they would be squeezed to two chips). Wide,
- * the search field starts the second row (up to 20rem) and the actions end
+ * the search field starts the second row (12rem to 20rem; the actions wrap below it rather than squeeze it) and the actions end
  * it; narrow, the search field is a full line of its own and the actions the
  * line under it — the one case with three rows, because a search field beside
  * the actions is too short to type into.
@@ -72,8 +72,9 @@ const PageToolbar = React.forwardRef<HTMLDivElement, PageToolbarProps>(
             <div
               data-slot="page-toolbar-search"
               // Narrow: a full line of its own. Wide: the rest of the second row
-              // beside the actions, at most 20rem. The field fills the slot.
-              className="min-w-0 basis-full *:w-full @2xl/page-toolbar:max-w-80 @2xl/page-toolbar:flex-1 @2xl/page-toolbar:basis-0"
+              // beside the actions, 12rem to 20rem; below 12rem the actions
+              // wrap rather than squeezing the field. The field fills the slot.
+              className="min-w-0 basis-full *:w-full @2xl/page-toolbar:min-w-48 @2xl/page-toolbar:max-w-80 @2xl/page-toolbar:flex-1 @2xl/page-toolbar:basis-0"
             >
               {search}
             </div>

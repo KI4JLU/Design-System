@@ -280,6 +280,8 @@ const noMaskedPlaceholder = {
  * deprecated since 0.107.0. A page that still passes it builds its own row
  * beside the title, which wraps and overflows differently on every page.
  */
+const DS_PAGE_HEADER_SOURCE = /^@ki4jlu\/design-system$|(?:^|\/)page-header$|^\.\.?\/?(?:index)?$/;
+
 const noPageHeaderActions = {
   meta: {
     type: "problem",
@@ -291,9 +293,26 @@ const noPageHeaderActions = {
     schema: [],
   },
   create(context) {
+    // Only the design system's PageHeader: bound by an import from the package
+    // (or, inside the DS, from its page-header module), under any local name,
+    // or reached through a namespace import (`DS.PageHeader`).
+    const local = new Set();
+    const namespaces = new Set();
     return {
+      ImportDeclaration(node) {
+        if (!DS_PAGE_HEADER_SOURCE.test(String(node.source.value))) return;
+        for (const spec of node.specifiers) {
+          if (spec.type === "ImportSpecifier" && (spec.imported.name ?? spec.imported.value) === "PageHeader") local.add(spec.local.name);
+          else if (spec.type === "ImportNamespaceSpecifier") namespaces.add(spec.local.name);
+        }
+      },
       JSXOpeningElement(node) {
-        if (node.name.type !== "JSXIdentifier" || node.name.name !== "PageHeader") return;
+        const n = node.name;
+        const isDS =
+          (n.type === "JSXIdentifier" && local.has(n.name)) ||
+          (n.type === "JSXMemberExpression" && n.object.type === "JSXIdentifier" &&
+            namespaces.has(n.object.name) && n.property.name === "PageHeader");
+        if (!isDS) return;
         const attr = node.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === "actions");
         if (attr) context.report({ node: attr, messageId: "actions" });
       },

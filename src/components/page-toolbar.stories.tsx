@@ -273,13 +273,18 @@ export const WithSearch: Story = {
     await expect(upload.top).toBeLessThan(search.bottom);
     await expect(search.top).toBeLessThan(upload.bottom);
     await expect(upload.right).toBeCloseTo(row.right, 0);
+    // The field ends before the first action starts (no overlap) and keeps a usable width.
+    const firstAction = canvasElement.querySelector<HTMLElement>("[data-slot='page-toolbar-actions']")!.firstElementChild!.getBoundingClientRect();
+    await expect(search.right).toBeLessThanOrEqual(firstAction.left);
+    await expect(search.width).toBeGreaterThanOrEqual(192);
     await allInside(canvasElement);
   },
 };
 
 /**
- * **With a search field, narrow** (360px): chips, the search field over the
- * full width, the actions — three rows; nothing sticks out.
+ * **With a search field, narrow** (390px): chips, the search field over the
+ * full width, the actions — three rows; nothing sticks out. (On a still
+ * narrower row the actions line wraps rather than clipping a control.)
  *
  * `play` oracles [the boxes; scroll vs. client width]: the search field spans
  * the row; the actions are below it; no control leaves the row; the page does
@@ -287,7 +292,7 @@ export const WithSearch: Story = {
  */
 export const NarrowWithSearch: Story = {
   render: () => (
-    <div data-slot="narrow" className="w-[360px] overflow-hidden">
+    <div data-slot="narrow" className="w-[390px] overflow-hidden">
       <Library />
     </div>
   ),
@@ -297,6 +302,12 @@ export const NarrowWithSearch: Story = {
     const upload = canvas.getByRole("button", { name: "Hochladen" }).getBoundingClientRect();
     await expect(search.width).toBeCloseTo(row.width, 0);
     await expect(upload.top).toBeGreaterThanOrEqual(search.bottom);
+    // Three rows, not four: every action shares the upload button's line.
+    for (const el of canvasElement.querySelectorAll<HTMLElement>("[data-slot='page-toolbar-actions'] > *")) {
+      const box = el.getBoundingClientRect();
+      await expect(box.top).toBeLessThan(upload.bottom);
+      await expect(upload.top).toBeLessThan(box.bottom);
+    }
     await allInside(canvasElement);
     const narrow = canvasElement.querySelector<HTMLElement>("[data-slot='narrow']")!;
     await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
