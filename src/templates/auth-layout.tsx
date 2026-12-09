@@ -65,19 +65,24 @@ export interface AuthLayoutProps
    * The page's fixed links at the very bottom (Impressum, Datenschutz, …):
    * small muted links spaced apart, wrapping onto further lines on a narrow
    * screen rather than running out of it. No „·" separators: on a wrapped
-   * line one would start the row. Each is a link (`href`) or a
-   * button (`onClick`). Rendered as a `nav` named `linksLabel`.
+   * line one would start the row. Each is a real link (`href`), so it opens
+   * in a new tab on a modified click and offers „Copy link"; `onClick` hands a
+   * plain click to the app's router. Rendered as a `nav` named `linksLabel`.
    */
   links?: AuthLayoutLink[];
   /** Accessible name of the links' `nav`. Default „Rechtliches". */
   linksLabel?: string;
 }
 
-/** One of `AuthLayout`'s bottom links: a link (`href`, optionally in a new tab) or a button (`onClick`). */
-export type AuthLayoutLink = { label: React.ReactNode } & (
-  | { href: string; newTab?: boolean; onClick?: never }
-  | { onClick: () => void; href?: never; newTab?: never }
-);
+/** One of `AuthLayout`'s bottom links. */
+export interface AuthLayoutLink {
+  label: React.ReactNode;
+  href: string;
+  /** Open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). */
+  newTab?: boolean;
+  /** For client-side routing: call `preventDefault()` on a plain click and navigate. */
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
+}
 
 const linkClass =
   "inline-flex min-h-11 items-center rounded-[var(--ui-radius-control)] px-2 text-xs text-on-surface-variant no-underline underline-offset-4 hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
@@ -88,19 +93,14 @@ function AuthLayoutLinks({ links, label }: { links: AuthLayoutLink[]; label: str
       <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-3 p-0">
         {links.map((link, i) => (
           <li key={i} className="flex">
-            {link.href !== undefined ? (
-              <a
-                className={linkClass}
-                href={link.href}
-                {...(link.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              >
-                {link.label}
-              </a>
-            ) : (
-              <button type="button" className={cn(linkClass, "cursor-pointer border-0 bg-transparent")} onClick={link.onClick}>
-                {link.label}
-              </button>
-            )}
+            <a
+              className={linkClass}
+              href={link.href}
+              onClick={link.onClick}
+              {...(link.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              {link.label}
+            </a>
           </li>
         ))}
       </ul>
