@@ -14,7 +14,8 @@ Goal: **one** consistent look and feel, consumed as a dependency
   `<html>`), `useTheme`, `AppearanceSettings`.
 - **Enforcement**: ESLint plugin (`no-hardcoded-colors`, `no-raw-ui-elements`).
 
-Documentation & examples: **Storybook** — `npm run storybook`
+Documentation & examples: **Storybook** — <https://ki4jlu.github.io/Design-System/>
+(the state of `main`), or locally with `npm run storybook`
 (component reference with props tables, token cheat sheet, theming guide).
 Governance & contribution process: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md),
 usage rules: [docs/COMPONENT_GUIDELINES.md](docs/COMPONENT_GUIDELINES.md).
