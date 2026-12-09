@@ -28,18 +28,28 @@ import { cn } from "../lib/utils";
  * icon actions (`IconAction`) besides the primary one. If they cannot (long
  * labels, text zoom), the line wraps rather than clipping a control.
  *
- * Renders nothing without `filters` and `actions`.
+ * **A search field** (`search` — an `InputGroup` that narrows the list by
+ * name) changes the rows: the chips always take the top row alone (beside a
+ * search field and the actions they would be squeezed to two chips). Wide,
+ * the search field starts the second row (up to 20rem) and the actions end
+ * it; narrow, the search field is a full line of its own and the actions the
+ * line under it — the one case with three rows, because a search field beside
+ * the actions is too short to type into.
+ *
+ * Renders nothing without `filters`, `search` and `actions`.
  */
 export interface PageToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Start side: what narrows the page, usually one `FilterChips` strip. Narrow: the top row. */
   filters?: React.ReactNode;
+  /** Between the two: a name search (`InputGroup`). Wide: after the chips; narrow: its own full-width line. */
+  search?: React.ReactNode;
   /** End side, in reading order: toggles first, the primary action last. Narrow: one line under the filters. */
   actions?: React.ReactNode;
 }
 
 const PageToolbar = React.forwardRef<HTMLDivElement, PageToolbarProps>(
-  ({ className, filters, actions, ...props }, ref) => {
-    if (!filters && !actions) return null;
+  ({ className, filters, search, actions, ...props }, ref) => {
+    if (!filters && !search && !actions) return null;
     return (
       // `w-full`: a query container takes no width from its content, so in a
       // flex row it would otherwise collapse.
@@ -49,10 +59,23 @@ const PageToolbar = React.forwardRef<HTMLDivElement, PageToolbarProps>(
             <div
               data-slot="page-toolbar-filters"
               // Wide, the strip yields space before the actions wrap: it
-              // scrolls, they do not.
-              className="min-w-0 basis-full @2xl/page-toolbar:min-w-40 @2xl/page-toolbar:flex-1 @2xl/page-toolbar:basis-0"
+              // scrolls, they do not. With a search field it keeps its row.
+              className={cn(
+                "min-w-0 basis-full",
+                !search && "@2xl/page-toolbar:min-w-40 @2xl/page-toolbar:flex-1 @2xl/page-toolbar:basis-0",
+              )}
             >
               {filters}
+            </div>
+          )}
+          {search && (
+            <div
+              data-slot="page-toolbar-search"
+              // Narrow: a full line of its own. Wide: the rest of the second row
+              // beside the actions, at most 20rem. The field fills the slot.
+              className="min-w-0 basis-full *:w-full @2xl/page-toolbar:max-w-80 @2xl/page-toolbar:flex-1 @2xl/page-toolbar:basis-0"
+            >
+              {search}
             </div>
           )}
           {actions && (
