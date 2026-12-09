@@ -280,8 +280,6 @@ const noMaskedPlaceholder = {
  * deprecated since 0.107.0. A page that still passes it builds its own row
  * beside the title, which wraps and overflows differently on every page.
  */
-const DS_PAGE_HEADER_SOURCE = /^@ki4jlu\/design-system$|(?:^|\/)page-header$|^\.\.?\/?(?:index)?$/;
-
 const noPageHeaderActions = {
   meta: {
     type: "problem",
@@ -293,25 +291,32 @@ const noPageHeaderActions = {
     schema: [],
   },
   create(context) {
-    // Only the design system's PageHeader: bound by an import from the package
-    // (or, inside the DS, from its page-header module), under any local name,
-    // or reached through a namespace import (`DS.PageHeader`).
-    const local = new Set();
-    const namespaces = new Set();
+    // Only the design system's PageHeader: the JSX name resolves, through the
+    // scope chain (a parameter or local of the same name shadows it), to an
+    // import from the package — under any local name, or as a namespace import
+    // (`DS.PageHeader`). Imports are module-scoped, so their position does not matter.
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const resolve = (name, node) => {
+      for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+        const variable = scope.set.get(name);
+        if (variable) return variable.defs[0];
+      }
+      return undefined;
+    };
+    const dsImport = (def, kind) =>
+      def && def.type === "ImportBinding" && def.parent.source.value === "@ki4jlu/design-system" &&
+      def.node.type === kind;
     return {
-      ImportDeclaration(node) {
-        if (!DS_PAGE_HEADER_SOURCE.test(String(node.source.value))) return;
-        for (const spec of node.specifiers) {
-          if (spec.type === "ImportSpecifier" && (spec.imported.name ?? spec.imported.value) === "PageHeader") local.add(spec.local.name);
-          else if (spec.type === "ImportNamespaceSpecifier") namespaces.add(spec.local.name);
-        }
-      },
       JSXOpeningElement(node) {
         const n = node.name;
-        const isDS =
-          (n.type === "JSXIdentifier" && local.has(n.name)) ||
-          (n.type === "JSXMemberExpression" && n.object.type === "JSXIdentifier" &&
-            namespaces.has(n.object.name) && n.property.name === "PageHeader");
+        let isDS = false;
+        if (n.type === "JSXIdentifier") {
+          const def = resolve(n.name, node);
+          isDS = dsImport(def, "ImportSpecifier") &&
+            (def.node.imported.name ?? def.node.imported.value) === "PageHeader";
+        } else if (n.type === "JSXMemberExpression" && n.object.type === "JSXIdentifier" && n.property.name === "PageHeader") {
+          isDS = dsImport(resolve(n.object.name, node), "ImportNamespaceSpecifier");
+        }
         if (!isDS) return;
         const attr = node.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === "actions");
         if (attr) context.report({ node: attr, messageId: "actions" });

@@ -32,7 +32,7 @@ describe("no-page-header-actions", () => {
     'import { PageHeader } from "@ki4jlu/design-system";\n<PageHeader title="Dateien" actions={null} />',
     'import { PageHeader as Header } from "@ki4jlu/design-system";\n<Header title="Dateien" actions={x} />',
     'import * as DS from "@ki4jlu/design-system";\n<DS.PageHeader title="Dateien" actions={x} />',
-    'import { PageHeader } from "./page-header";\n<PageHeader title="Dateien" actions={x} />',
+    '<PageHeader title="Dateien" actions={x} />;\nimport { PageHeader } from "@ki4jlu/design-system";',
   ])("flags %s", async (code) => {
     const messages = await lint(code);
     expect(messages.map((m) => m.ruleId)).toEqual(["design-system/no-page-header-actions"]);
@@ -42,6 +42,9 @@ describe("no-page-header-actions", () => {
     'import { PageHeader } from "@ki4jlu/design-system";\n<PageHeader title="Dateien" description="Alle Dateien" />',
     'import { PageToolbar } from "@ki4jlu/design-system";\n<PageToolbar actions={<Button>Hochladen</Button>} />',
     'import { PageHeader } from "./local";\n<PageHeader title="Dateien" actions={x} />',
+    'import { PageHeader } from "./page-header";\n<PageHeader title="Dateien" actions={x} />',
+    'import { PageHeader as Header } from "@ki4jlu/design-system";\nfunction Panel({ Header }) { return <Header actions={x} />; }',
+    '<PageHeader title="Dateien" actions={x} />',
     'import * as DS from "@ki4jlu/design-system";\n<DS.SectionHeader actions={x} />',
   ])("allows %s", async (code) => {
     expect(await lint(code)).toEqual([]);
