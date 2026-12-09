@@ -70,12 +70,14 @@ export const AtHeadingLevelTwo: Story = {
 };
 
 /**
- * `back`: a page below another one (a legal page under the login) gets the
- * breadcrumb back link above its title — never a back button beside it.
+ * `home`: a page outside the app shell (a legal page, reached signed in or
+ * out) gets the app's logo above its title as a link home (`href`, here `/`)
+ * — the same link however the page was reached, never a back button.
  *
- * `play` oracles [the accessible name; the boxes; the handler]: the link is
- * named „Zurück zu Anmelden", sits above the heading and starts at its left
- * edge, and a click calls `onClick` once.
+ * `play` oracles [the accessible name and destination; the boxes; the
+ * handler]: the link is named „Zu JLU RAG" and points at `/`, sits above the
+ * heading, starts at its left edge, is at least 44px tall, and a click calls
+ * `onClick` once.
  */
 export const WithHome: Story = {
   args: {
