@@ -31,6 +31,14 @@ export { alertVariants, type AlertLayout, type AlertTone } from "./components/al
 export { Avatar, type AvatarProps } from "./components/avatar";
 export { Badge, type BadgeProps } from "./components/badge";
 export { CountBadge, type CountBadgeProps } from "./components/count-badge";
+export { SpeakerDot, type SpeakerDotProps } from "./components/speaker-dot";
+/** A row of equal short choices that wraps as a grid by its container's width, an action in a column beside it. */
+export { ChipGrid, type ChipGridProps } from "./components/chip-grid";
+export {
+  SpeakerColorPicker,
+  type SpeakerColorPickerLabels,
+  type SpeakerColorPickerProps,
+} from "./components/speaker-color-picker";
 export { badgeVariants } from "./components/badge-variants";
 export {
   BottomTabBar,
@@ -44,6 +52,8 @@ export {
 } from "./components/bottom-tab-bar-variants";
 export { Button, type ButtonProps } from "./components/button";
 export { IconAction, type IconActionProps } from "./components/icon-action";
+/** A removal that asks in its own place: the icon turns into ✕ / ✓. */
+export { InlineConfirm, type InlineConfirmProps } from "./components/inline-confirm";
 export {
   CopyButton,
   type CopyButtonProps,
@@ -62,6 +72,8 @@ export {
   type CardProps,
   CardBand,
   CardHairline,
+  CardStrip,
+  type CardStripProps,
   CardHeader,
   CardMeta,
   CardMetaList,
@@ -75,7 +87,9 @@ export {
   CardContent,
   CardFooter,
 } from "./components/card";
-export { cardAccentStyle, cardNeutralAccent } from "./components/card-variants";
+export { cardAccentStyle, cardNeutralAccent, cardStripVariants } from "./components/card-variants";
+/** The small capital label over a block („VORSCHAU"). */
+export { Eyebrow, type EyebrowProps } from "./components/eyebrow";
 /** A card the user picks: a radio in a SelectableCardGroup, a toggle on its own. */
 export {
   SelectableCard,
@@ -88,8 +102,6 @@ export { ChatBubble, type ChatBubbleProps } from "./components/chat-bubble";
 export { chatBubbleVariants } from "./components/chat-bubble-variants";
 export { Checkbox, type CheckboxProps, type CheckboxTone } from "./components/checkbox";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
-export { ColorSwatch, type ColorSwatchProps } from "./components/color-swatch";
-export { colorSwatchVariants } from "./components/color-swatch-variants";
 export { Container, type ContainerProps } from "./components/container";
 export { containerVariants } from "./components/container-variants";
 export {
@@ -130,6 +142,7 @@ export {
   DialogContent,
   DialogHeader,
   DialogEyebrow,
+  DialogBody,
   DialogFooter,
   DialogTitle,
   DialogDescription,
@@ -149,8 +162,10 @@ export {
   ItemDescription,
   ItemHeader,
   ItemFooter,
+  ItemSkeleton,
+  type ItemSkeletonProps,
 } from "./components/item";
-export { itemVariants, itemMediaVariants } from "./components/item-variants";
+export { itemVariants, itemMediaVariants, itemGroupVariants } from "./components/item-variants";
 export { IconTile, type IconTileProps } from "./components/icon-tile";
 export { FileTile, type FileTileProps } from "./components/file-tile";
 export { SelectionActionBar, type SelectionActionBarProps } from "./components/selection-action-bar";
@@ -171,13 +186,6 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "./components/dropdown-menu";
-export { EmptyState, type EmptyStateProps } from "./components/empty-state";
-export {
-  emptyStateVariants,
-  emptyStateIconVariants,
-  emptyStateTitleVariants,
-  emptyStateDescriptionVariants,
-} from "./components/empty-state-variants";
 export {
   ContextMenu,
   ContextMenuTrigger,
@@ -222,6 +230,7 @@ export { highlightVariants } from "./components/highlight-variants";
 export { Input, type InputProps } from "./components/input";
 export { Kbd, KbdGroup } from "./components/kbd";
 export { Label } from "./components/label";
+export { NotchedInput, type NotchedInputProps } from "./components/notched-input";
 export { ListToolbar, type ListToolbarProps } from "./components/list-toolbar";
 export { Logo, type LogoProps } from "./components/logo";
 export { logoVariants } from "./components/logo-variants";
@@ -231,22 +240,41 @@ export { NavItem, type NavItemProps } from "./components/nav-item";
 export { navItemVariants, navItemDescriptionVariants } from "./components/nav-item-variants";
 export { NavGroup, type NavGroupProps } from "./components/nav-group";
 export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
-export { PageHeader, type PageHeaderProps } from "./components/page-header";
+export { PageHeader, type PageHeaderProps, type PageHeaderHome } from "./components/page-header";
+export { SubViewHeader, type SubViewHeaderBack, type SubViewHeaderProps } from "./components/sub-view-header";
+export { PageToolbar, type PageToolbarProps } from "./components/page-toolbar";
 export {
   Popover,
   PopoverTrigger,
   PopoverAnchor,
   PopoverClose,
   PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverAction,
+  PopoverBody,
+  PopoverFooter,
+  type PopoverContentProps,
 } from "./components/popover";
-export { Progress, type ProgressProps } from "./components/progress";
+export { popoverContentVariants } from "./components/popover-variants";
+/** An empty state: no entries yet, nothing matches, nothing to show (shadcn/ui `empty`). */
 export {
-  progressTrackVariants,
-  progressIndicatorVariants,
-  progressValueVariants,
-} from "./components/progress-variants";
-export { Prose, type ProseProps } from "./components/prose";
-export { proseVariants } from "./components/prose-variants";
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "./components/empty";
+/** A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`). */
+export { ProgressRing, type ProgressRingProps } from "./components/progress-ring";
+export {
+  SegmentedMeter, SegmentedMeterLegend,
+  type SegmentedMeterProps, type SegmentedMeterLegendProps, type SegmentedMeterShare,
+} from "./components/segmented-meter";
+export { Progress } from "./components/progress";
+export { emptyMediaVariants } from "./components/empty-variants";
 export {
   FloatingToolbar,
   FloatingToolbarSeparator,
@@ -258,11 +286,34 @@ export {
   SplitBoardPane,
   SplitBoardBody,
   SplitBoardCorner,
+  SplitBoardContent,
   SplitBoardFooter,
   type SplitBoardCornerProps,
 } from "./components/split-board";
-export { splitBoardInsetClassName, splitBoardCornerVariants } from "./components/split-board-variants";
+export { splitBoardInsetClassName, splitBoardContentClassName, splitBoardCornerVariants } from "./components/split-board-variants";
 export { PersonList, PersonRow, type PersonRowProps } from "./components/person-list";
+export {
+  SharingBulkAdd,
+  SharingInviteLinks,
+  SharingMembers,
+  SharingPending,
+  SharingRoleSelect,
+  type SharingBulkAddLabels,
+  type SharingBulkAddProps,
+  type SharingBulkChip,
+  type SharingBulkSuggestion,
+  type SharingInviteLink,
+  type SharingInviteLinksLabels,
+  type SharingInviteLinksProps,
+  type SharingMember,
+  type SharingMembersLabels,
+  type SharingMembersProps,
+  type SharingPendingInvite,
+  type SharingPendingLabels,
+  type SharingPendingProps,
+  type SharingRole,
+  type SharingRoleSelectProps,
+} from "./components/sharing";
 export { ResizeHandle, type ResizeHandleProps } from "./components/resize-handle";
 export { resizeHandleVariants } from "./components/resize-handle-variants";
 export {
@@ -281,7 +332,6 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from "./components/segmented-control";
-export { Separator } from "./components/separator";
 // The read side of the collapsed state `SidePanel` publishes, for a consumer's
 // own header/footer node. The context object itself stays internal: writing
 // it would let an app claim a column is collapsed while its width says
@@ -447,11 +497,22 @@ export {
   DrawerDescription,
 } from "./components/drawer";
 export { BottomSheet, type BottomSheetProps } from "./components/bottom-sheet";
-export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from "./components/skeleton";
+export {
+  Skeleton,
+  SkeletonCover,
+  SkeletonText,
+  type SkeletonCoverProps,
+  type SkeletonProps,
+  type SkeletonTextProps,
+} from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
 export { Slider, type SliderProps } from "./components/slider";
+export { StatusIndicator, type StatusIndicatorProps } from "./components/status-indicator";
+/** „Sounding now": a speaker whose arcs come in turn, before the label of what plays. */
+export { PlayingIndicator, type PlayingIndicatorProps } from "./components/playing-indicator";
 export { Stack, type StackProps } from "./components/stack";
 export { stackVariants } from "./components/stack-variants";
+export { Separator, LabeledSeparator } from "./components/separator";
 export { Switch } from "./components/switch";
 export {
   Table,
@@ -482,6 +543,7 @@ export {
   type TreeGridHeaderCellProps,
   TreeGridCollection,
   TreeGridRow,
+  type TreeGridRowProps,
   TreeGridCell,
   type TreeGridCellProps,
   TreeGridIndent,
@@ -490,6 +552,10 @@ export {
   TreeGridRowExpansionSpacer,
   TreeGridRowCheckbox,
   TreeGridRowCheckboxSpacer,
+  TreeGridHeaderCheckbox,
+  type TreeGridHeaderCheckboxProps,
+  TreeGridSortButton,
+  type TreeGridSortButtonProps,
   TreeGridCellButton,
   type TreeGridCellButtonProps,
   TreeGridStatus,
@@ -597,11 +663,51 @@ export {
 } from "./components/editable";
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./components/action-menu";
 /** File drop target, and the window-wide "files are being dragged" signal that reveals it. */
-export { FileDropzone, type FileDropzoneProps } from "./components/file-dropzone";
+export {
+  FileDropzone,
+  type FileDropzoneProps,
+  type FileDropzoneOwnDragProps,
+  type FileDropzoneControlledProps,
+} from "./components/file-dropzone";
 export { useWindowFileDrag } from "./lib/use-window-file-drag";
-export { categoryColor, categoryTone, CATEGORY_COLOR_COUNT, CATEGORY_PALETTE, COLOR_PRESETS } from "./lib/category-color";
+/** Audio player whose waveform is the seek bar; bars can take a colour per stretch (a speaker's turn). */
+export {
+  WaveformPlayer,
+  type WaveformPlayerHandle,
+  type WaveformPlayerLabels,
+  type WaveformPlayerProps,
+  type WaveformRegion,
+  type WaveformTimeline,
+  type WaveformTimelinePart,
+} from "./components/waveform-player";
+/** Several audio files as one: one waveform and one time line over all of them, played through. */
+export {
+  WaveformPlaylist,
+  type WaveformPlaylistFile,
+  type WaveformPlaylistProps,
+} from "./components/waveform-playlist";
+export {
+  formatMegabytes,
+  formatTime,
+  playExclusively,
+  resolveTokenColor,
+  type DecodedWaveform,
+  type WaveformStretch,
+} from "./lib/waveform";
+export {
+  categoryColor,
+  categoryTone,
+  CATEGORY_COLOR_COUNT,
+  CATEGORY_PALETTE,
+  COLOR_PRESETS,
+  isSpeakerColor,
+  SPEAKER_COLORS,
+  speakerColorVar,
+  type SpeakerColor,
+} from "./lib/category-color";
 export { legibleColor, onColor } from "./lib/legible-color";
 export { SidebarRail, SidebarRailItem, type SidebarRailItemProps } from "./components/sidebar-rail";
+export { type SidebarItemStatus } from "./components/sidebar-status-label";
 export { SidebarScrollArea, type SidebarScrollAreaProps } from "./components/sidebar-scroll-area";
 /** One frame for both side columns: fixed head + the list that scrolls. */
 export { SidebarPanel, type SidebarPanelProps } from "./components/sidebar-panel";
@@ -611,6 +717,11 @@ export { useScrollbarGutter } from "./lib/use-scrollbar-gutter";
 export { useScrollFade } from "./lib/use-scroll-fade";
 /** A panel that replaces a content area, and its titled sections. */
 export { PanelSection, type PanelSectionProps } from "./components/panel-section";
+export { Markdown, type MarkdownProps, type MarkdownLabels } from "./components/markdown";
+export type { MarkdownChange } from "./components/markdown-changes";
+export { markdownVariants } from "./components/markdown-variants";
+export { MarkdownField, type MarkdownFieldProps } from "./components/markdown-field";
+export { SwitchRow, type SwitchRowProps } from "./components/switch-row";
 /** The settings window (section nav + search + rows). */
 export { SettingsDialog, SettingsRow, type SettingsDialogProps, type SettingsSection, type SettingsRowProps } from "./components/settings-dialog";
 export { useSettingsSearch, type SettingsSearch } from "./components/settings-search-context";
@@ -644,7 +755,7 @@ export {
   AppShellLayout,
   type AppShellLayoutProps,
 } from "./templates/app-shell-layout";
-export { AuthLayout, type AuthLayoutProps } from "./templates/auth-layout";
+export { AuthLayout, type AuthLayoutProps, type AuthLayoutLink } from "./templates/auth-layout";
 export { authLayoutVariants } from "./templates/auth-layout-variants";
 export { WidgetChatLayout, type WidgetChatLayoutProps } from "./templates/widget-chat-layout";
 export {
@@ -660,6 +771,13 @@ export {
   type SectionedGridSectionBody,
 } from "./templates/sectioned-grid-layout";
 export { TableLayout, type TableLayoutProps } from "./templates/table-layout";
+/** A page that is neither grid nor table: header, toolbar, then the page's own content; `PageSection` for headed runs. */
+export {
+  PageLayout,
+  PageSection,
+  type PageLayoutProps,
+  type PageSectionProps,
+} from "./templates/page-layout";
 export { cn } from "./lib/utils";
 /**
  * The two shapes the responsive frame (`AppShell`, and `AppShellLayout` on

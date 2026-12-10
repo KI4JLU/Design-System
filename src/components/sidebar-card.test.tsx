@@ -62,7 +62,7 @@ describe("SidebarCard", () => {
   it("muted dims tile, title and meta, but not the checkbox or menu, and still opens", async () => {
     const onOpen = vi.fn();
     const { container } = render(card({
-      onOpen, muted: true, meta: <span>Ausgeschlossen</span>,
+      onOpen, muted: true, icon: <svg />, meta: <span>Ausgeschlossen</span>,
       selectable: true, selectLabel: "Auswählen", actions: [{ label: "Umbenennen", onSelect: () => {} }], actionsLabel: "Aktionen für",
     }));
     const li = container.querySelector("[data-slot=sidebar-card]")!;
@@ -115,6 +115,70 @@ describe("SidebarCard", () => {
     expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Zeitüberschreitung");
     rerender(card({ error: "Zeitüberschreitung", selectable: true, selectionMode: true, selected: true, onSelectedChange: () => {} }));
     expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-primary/10");
+  });
+
+  // Oracle: the documented status signals — the status glyph in place of
+  // the icon (the icon only on a row with nothing to report), the label as
+  // description, no row tint, and the indicator column left to the indicator.
+  it.each([
+    ["running", "Antwort wird erstellt"],
+    ["attention", "Wartet auf deine Antwort"],
+    ["failed", "Antwort fehlgeschlagen"],
+    ["unread", "Neue Antwort"],
+  ] as const)("status %s replaces the icon and describes the row", (status, label) => {
+    const { container } = render(card({ icon: <svg data-testid="glyph" />, indicator: <svg data-testid="area" />, status, statusLabel: label }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    const slot = li.querySelector("[data-slot=sidebar-card-icon]")!;
+    expect(slot).toHaveAttribute("data-status", status);
+    expect(slot.querySelector(`[data-status-glyph=${status}]`)).not.toBeNull();
+    expect(screen.queryByTestId("glyph")).toBeNull();
+    expect(screen.getByTestId("area")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription(label);
+    expect(li).not.toHaveClass("bg-error/10");
+    expect(li).not.toHaveAttribute("data-error");
+  });
+
+  it("shows the icon again once there is nothing to report, and busy or error win over status", () => {
+    const { container, rerender } = render(card({ icon: <svg data-testid="glyph" />, status: "unread", statusLabel: "Neu" }));
+    rerender(card({ icon: <svg data-testid="glyph" /> }));
+    expect(screen.getByTestId("glyph")).toBeInTheDocument();
+    expect(container.querySelector("[data-slot=sidebar-card-icon]")).not.toHaveAttribute("data-status");
+    expect(screen.getByRole("button", { name: "Budget" })).not.toHaveAccessibleDescription();
+    rerender(card({ icon: <svg data-testid="glyph" />, status: "unread", statusLabel: "Neu", error: "Fehler" }));
+    expect(container.querySelector("[data-status-glyph]")).toBeNull();
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Fehler");
+  });
+
+  // Oracle: the status's default text when no label is given.
+  it("describes a status without a label by its default text", () => {
+    render(card({ status: "failed" }));
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Fehlgeschlagen");
+  });
+
+  // Oracle: DOM identity and focus. A status change must not remount the row:
+  // an open menu and the focused menu item survive running → unread.
+  it("keeps an open menu and its focus across status changes", async () => {
+    const user = userEvent.setup();
+    const props = { icon: <svg />, actions: [{ label: "Umbenennen", onSelect: () => {} }], actionsLabel: "Aktionen für" };
+    const { rerender } = render(card({ ...props, status: "running", statusLabel: "Läuft" }));
+    await user.click(screen.getByRole("button", { name: "Aktionen für Budget" }));
+    const item = await screen.findByRole("menuitem", { name: "Umbenennen" });
+    item.focus();
+    rerender(card({ ...props, status: "unread", statusLabel: "Neu" }));
+    expect(screen.getByRole("menuitem", { name: "Umbenennen" })).toBe(item);
+    expect(item).toHaveFocus();
+    rerender(card(props));
+    expect(screen.getByRole("menuitem", { name: "Umbenennen" })).toBe(item);
+    expect(item).toHaveFocus();
+  });
+
+  // Oracle: the rail entry shows the same glyph in place of its icon child.
+  it("a rail entry's status replaces its icon", () => {
+    const { rerender } = render(<SidebarRailItem aria-label="Budget, neue Antwort" status="attention"><svg data-testid="glyph" /></SidebarRailItem>);
+    expect(screen.queryByTestId("glyph")).toBeNull();
+    expect(screen.getByRole("button", { name: "Budget, neue Antwort" }).querySelector("[data-status-glyph=attention]")).not.toBeNull();
+    rerender(<SidebarRailItem aria-label="Budget"><svg data-testid="glyph" /></SidebarRailItem>);
+    expect(screen.getByTestId("glyph")).toBeInTheDocument();
   });
 
   // Oracle: the documented busy signals — aria-busy, the spinner in place of
@@ -237,9 +301,21 @@ describe("SidebarCard indicator", () => {
     expect(screen.getByRole("listitem")).toHaveClass("relative");
     // And the mark gives way while the trigger shows.
     expect(slot()?.className).toContain("group-hover/sidebar-card:opacity-0");
-    expect(slot()?.className).toContain("group-focus-within/sidebar-card:opacity-0");
+    expect(slot()?.className).toContain("group-has-[:focus-visible]/sidebar-card:opacity-0");
     // …and never takes the trigger's clicks while it is under it.
     expect(slot()?.className).toContain("pointer-events-none");
+  });
+
+  // Oracle: JustRAG's report of 2026-12-04 — after a row was dragged (or
+  // clicked), its ⋯ stayed visible: the pressed row keeps focus, and a reveal
+  // on focus-within showed it. Only keyboard focus (:focus-visible) reveals it.
+  it("reveals the trigger on hover and keyboard focus, not on a row that merely holds focus", () => {
+    render(card({ indicator: mark, actions, actionsLabel: "Aktionen für" }));
+    const trigger = screen.getByRole("button", { name: "Aktionen für Budget" });
+    expect(trigger.className).toContain("group-has-[:focus-visible]/sidebar-card:opacity-100");
+    // A focusable card itself (tabIndex) is no descendant of itself: its own focus-visible counts too.
+    expect(trigger.className).toContain("group-focus-visible/sidebar-card:opacity-100");
+    for (const el of [trigger, slot()!]) expect(el.className).not.toContain("focus-within");
   });
 
   it("keeps the title clear of the mark: no fade, the column is reserved", () => {
@@ -646,4 +722,24 @@ describe("SidebarCardList — keyboard navigation", () => {
     expect(title("Gestern 1")).toHaveFocus();
     expect(tabStops(container)).toEqual([title("Gestern 1")]);
   });
+
+  // Oracle: the developer's screenshot of Claude's chat list (8.12.2026): no icon, the open row grey, its title as it is.
+  it("leaves no icon slot when there is no icon, so the title starts at the row's inset", () => {
+    const { container } = render(card());
+    expect(container.querySelector("[data-slot=sidebar-card-icon]")).toBeNull();
+    const { container: withIcon } = render(card({ icon: <svg /> }));
+    expect(withIcon.querySelector("[data-slot=sidebar-card-icon]")).not.toBeNull();
+  });
+
+  it("marks the open row grey with its title as it is when activeTone is neutral", () => {
+    const { container } = render(card({ active: true, activeTone: "neutral" }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    expect(li).toHaveClass("bg-hover-raised");
+    expect(li).not.toHaveClass("bg-primary/10");
+    const title = screen.getByRole("button", { name: "Budget" });
+    expect(title).toHaveAttribute("aria-current", "true");
+    expect(title).not.toHaveClass("text-primary");
+    expect(title).not.toHaveClass("font-medium");
+  });
 });
+

@@ -22,3 +22,13 @@ describe("Grid cols=\"aside\"", () => {
     expect(gridVariants({ cols: 3 })).toContain("xl:grid-cols-3");
   });
 });
+
+describe("Grid cols=\"aside-start\"", () => {
+  it("puts the fixed column first from lg and keeps one column below", () => {
+    render(<Grid cols="aside-start" data-testid="grid" />);
+    const grid = screen.getByTestId("grid");
+    expect(grid).toHaveClass("grid-cols-1");
+    expect(grid).toHaveClass("lg:grid-cols-[var(--grid-aside-width,18rem)_minmax(0,1fr)]");
+    expect(grid).toHaveClass("items-start");
+  });
+});

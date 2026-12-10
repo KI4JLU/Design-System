@@ -107,4 +107,16 @@ describe("Form field primitives", () => {
     const input = screen.getByRole("textbox", { name: "Name der Inhaberin" });
     expect(input).not.toHaveAttribute("aria-labelledby");
   });
+
+  it("points at no description when there is none", () => {
+    render(
+      <FormItem>
+        <FormLabel>Titel</FormLabel>
+        <FormControl>
+          <Input />
+        </FormControl>
+      </FormItem>,
+    );
+    expect(screen.getByLabelText("Titel")).not.toHaveAttribute("aria-describedby");
+  });
 });

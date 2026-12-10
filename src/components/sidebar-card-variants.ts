@@ -29,6 +29,8 @@ export const sidebarCardVariants = cva(
       state: {
         idle: "",
         active: "bg-primary/10",
+        // The open row of a plain list of documents (`activeTone="neutral"`): a grey fill, as Claude's chat list.
+        current: "bg-hover-raised",
         // Ticked in a delete selection (SidebarCard selectionTone="destructive").
         marked: "bg-error/10",
       },

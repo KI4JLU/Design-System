@@ -156,7 +156,7 @@ yet, open a card" instead of guessing a counterpart.
 | `--secondary` → `bg-secondary` | `bg-secondary-container` | `--color-secondary-container`. **Not** `bg-secondary`: `--color-secondary` exists but has *no* dark-block override and is used by no component, so a control styled on it would not switch theme. The secondary *action* pair is the one in [`button-variants.ts`](../src/components/button-variants.ts). |
 | `--secondary-foreground` → `text-secondary-foreground` | `text-on-secondary-container` | `--color-on-secondary-container` (has a dark override). `--color-on-secondary` exists too — same reason not to use it. |
 | `--muted` → `bg-muted` | `bg-surface-container` | `--color-surface-container`. No `--color-muted`. If the generated usage is really a row *hover/highlight* fill rather than a quiet panel, use `bg-surface-container-high` — that is what our menu/select/dropdown rows use. |
-| `--muted-foreground` → `text-muted-foreground` | `text-on-surface-variant` | `--color-on-surface-variant`. Same role, different naming logic: shadcn names the *surface* ("muted"), we name the *relationship* — text **on** a surface, the quieter variant. Also our placeholder color ([`field-variants.ts`](../src/components/field-variants.ts)). |
+| `--muted-foreground` → `text-muted-foreground` | `text-on-surface-variant` | `--color-on-surface-variant`. Same role, different naming logic: shadcn names the *surface* ("muted"), we name the *relationship* — text **on** a surface, the quieter variant. Not for placeholders: those take `placeholder:text-placeholder` (`--color-placeholder`, [`field-variants.ts`](../src/components/field-variants.ts)), which stays apart from typed text in dark mode and at contrast `more`. |
 | `--accent` → `bg-accent` | `bg-surface-container-high` | `--color-surface-container-high`. No `--color-accent`, and none is wanted: shadcn's `accent` is not a brand accent — it is the hover / keyboard-highlight fill of menu rows, which is `surface-container-high` in `dropdown-menu.tsx`, `select.tsx`, `menu-item-variants.ts` and Button's `ghost`/`outline` hover. |
 | `--accent-foreground` → `text-accent-foreground` | `text-on-surface` (i.e. leave the resting text color) | `--color-on-surface`. Our rows do **not** recolor text on hover, only the fill changes — do not invent an `on-accent`. |
 | `--destructive` → `bg-destructive` / `text-destructive` | `bg-error` / `text-error` | `--color-error`. Prefer `<Button variant="destructive">` over restyling. If the generated file puts a literal `text-white` on a destructive surface, that is a re-point too → `text-on-error`. |
@@ -266,6 +266,19 @@ import { Menu } from "lucide-react";
 - To style variants elsewhere, import `buttonVariants` from
   `@ki4jlu/design-system-variants` (not from `button.tsx`).
 
+### Growing on hover — only a colour dot (proposed)
+
+> **Proposed, not accepted yet:** the owner decides (`PATTERN_GOVERNANCE.md`). Until then it
+> describes `SpeakerColorPicker` only and is no rule for other components.
+
+A control changes its fill on hover, never its size. The one exception is a
+round colour dot that is itself the control (`SpeakerColorPicker`'s dot and the
+dots of its grid): it grows by a tenth (`scale-110`) and darkens under a 25 %
+scrim (`bg-scrim/25` on a `::before`, so the ring stays as it is), after
+ki-chat's avatar picker. The growth is `motion-safe` only and never on press
+(`no-press-squish.test`). A new component that wants to grow on hover is a new
+pattern: propose it (`PATTERN_GOVERNANCE.md`), do not copy this one.
+
 ### Delete and remove actions
 
 **Every action that deletes or removes something uses a destructive variant.**
@@ -274,7 +287,7 @@ Speichern it does not look dangerous, not even on hover. Which one fits where:
 
 | Where | Variant |
 |-------|---------|
-| Dialog footer, toolbar, selection bar, table or list row (also icon-only) | `ghost-destructive` — red text, error container on hover |
+| Dialog footer, toolbar, selection bar, table or list row (also icon-only, also next to outlined controls: a transcript's trash beside its „+“, a queued file's ✕) | `ghost-destructive` — red text, error container on hover |
 | A secondary danger standing next to other actions ("Deaktivieren", "Zugriff widerrufen") | `destructive-outline` — red border and text, fills red on hover |
 | The confirm step ("Wirklich löschen?") | `destructive` — filled red |
 
@@ -400,6 +413,14 @@ with **`BreadcrumbBack`**, never a bare ← icon button:
   ✕ does. Otherwise "Abbrechen" duplicates the ✕, and a tab without
   "Abbrechen" has no way back.
 - The view's actions stay in the `DialogFooter` (see Dialog).
+- Outside a `DialogHeader` — a sub-view inside a settings section or a page section —
+  use **`SubViewHeader`**: the same back link above the title (an `<h3>` by default),
+  plus an optional description. Never rebuild it from `BreadcrumbBack` and a heading.
+- A page outside the app shell that can be reached from several places (a legal
+  page, from the login or from the app) has no single parent, so no breadcrumb:
+  **`PageHeader`'s `home`** puts the app's logo above the title as a link home.
+  Not a back button in the header's (deprecated) `actions` or the `PageToolbar` —
+  the toolbar holds the page's controls, not its way out.
 
 For a page inside a deeper hierarchy, use the full trail (`Breadcrumb` >
 `BreadcrumbList` > `BreadcrumbItem` / `BreadcrumbSeparator`, the current page
@@ -512,6 +533,13 @@ disappears and can't be found afterwards. A shell card that piles with the
 toasts (`AppShell` `status` at `top-end`) shows its creation time the same way:
 `<AlertTitle time={raisedAt}>`.
 
+**A file refused on upload is a toast.** A file the user chose or dropped that is
+not taken (wrong type, too large, already in the list) gets **one `toast.error`
+per choice**: the first file's reason („Das Dateiformat von „x.dmg" wird nicht
+unterstützt."), then how many more were refused. Every upload in the app says it
+the same way, never an `Alert` above the drop area. The refused file is not in
+the list, so there is nothing to find again once the toast is gone.
+
 ## Layout & Templates
 
 Pages are **assembled, not laid out by hand**:
@@ -605,6 +633,42 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
   `NavItem`s, form state in the app, chat state in the widget.
 - Storybook group `Templates/` documents each template's slots, responsive
   behavior, and do's/don'ts.
+
+## Page header and toolbar — a standing rule
+
+Every page outside the chat — a list, an overview, an inbox, a settings
+page — builds its top the same way:
+
+1. **`PageHeader` holds the title and its description. Nothing else.** No
+   buttons, no menus, no filters beside the title. `PageHeader`'s `actions`
+   prop is deprecated since 0.107.0 and stays only for existing call sites;
+   the lint rule `design-system/no-page-header-actions` flags it in an app.
+   (`TableLayout` and `SectionedGridLayout` still pass their `actions` to it;
+   they get a toolbar slot before those are deprecated.)
+2. **Directly under it, one `PageToolbar` row**: the `FilterChips` strip at
+   the start (`filters`), everything else at the end (`actions`, in reading
+   order: toggles like „Alle / Ungelesen" or „Karten / Liste" first, icon
+   actions, the primary action last). A name search (`InputGroup`) goes into
+   `search`, between the two. The DOM order is the visual order.
+   `GridLayout` renders this row for its `filters` / `toolbarActions`.
+3. **Two rows at most.** Below 42rem of the row's own width the chips take
+   the top row and the actions one line under it — the first (a toggle) at
+   the start, the rest at the end; an icon + label `SegmentedControl` shows
+   its icons only there. The actions must fit that line, so besides the
+   primary action use icon actions (`IconAction`). **With a `search` field**
+   the chips always keep the top row; wide, the search field starts the
+   second row and the actions end it; narrow, the search field is a line of
+   its own and the actions the line under it (three rows — a search field
+   beside the actions is too short to type into).
+4. **No hand-built toolbar rows** (`flex justify-between` around filters and
+   buttons) in an app: the row and its wrapping are the DS's.
+
+Why: with actions beside the title, every page put its controls somewhere
+else, and on a narrow screen a long title ran under the buttons
+(JustRAG's „Benachrichtigungen", 2026-12-01), and a page with a search
+field that built its own row pushed the view switch out of the viewport
+(JustRAG's „Dateien", 2026-12-08). One row under the header gives
+the title the full width and the controls one place on every page.
 
 ## Page headings: who owns them
 

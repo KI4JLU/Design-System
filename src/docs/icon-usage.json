@@ -1,13 +1,17 @@
 {
   "ds": {
     "ArrowDown": [
-      "message-scroller"
+      "message-scroller",
+      "tree-grid"
     ],
     "ArrowLeft": [
       "carousel"
     ],
     "ArrowRight": [
       "carousel"
+    ],
+    "ArrowUp": [
+      "tree-grid"
     ],
     "ArrowUpRight": [
       "action-menu"
@@ -33,6 +37,7 @@
       "context-menu",
       "filter-menu",
       "image-viewer",
+      "inline-confirm",
       "rich-text-editor",
       "select",
       "sidebar-filter-menu",
@@ -47,7 +52,8 @@
       "sidebar-section",
       "sidebar-user-menu",
       "sources",
-      "task"
+      "task",
+      "tree-grid"
     ],
     "ChevronLeft": [
       "breadcrumb",
@@ -71,16 +77,23 @@
       "dropdown-menu"
     ],
     "CircleAlert": [
-      "prompt-input"
+      "prompt-input",
+      "sidebar-status"
     ],
     "CircleCheck": [
       "alert",
       "sonner"
     ],
+    "CircleQuestionMark": [
+      "sidebar-status"
+    ],
     "CircleX": [
       "alert",
       "sonner",
       "token-input"
+    ],
+    "Clock": [
+      "sharing"
     ],
     "CloudUpload": [
       "file-dropzone"
@@ -92,10 +105,14 @@
       "code-block",
       "copy-button",
       "image-viewer",
-      "rich-text-editor"
+      "rich-text-editor",
+      "sharing"
     ],
     "CornerDownLeft": [
       "prompt-input"
+    ],
+    "Crown": [
+      "sharing"
     ],
     "Dot": [
       "chain-of-thought"
@@ -135,6 +152,9 @@
     "Lightbulb": [
       "prompt-suggestions"
     ],
+    "Link2": [
+      "sharing"
+    ],
     "List": [
       "rich-text-editor"
     ],
@@ -156,6 +176,7 @@
       "image-viewer",
       "pdf-viewer",
       "prompt-input",
+      "sharing",
       "sidebar-card",
       "sonner",
       "spinner"
@@ -205,8 +226,14 @@
     "Paperclip": [
       "prompt-input"
     ],
+    "Pause": [
+      "waveform-player"
+    ],
     "Pipette": [
       "color-field"
+    ],
+    "Play": [
+      "waveform-player"
     ],
     "Plus": [
       "app-shell",
@@ -214,7 +241,8 @@
       "filter-chips",
       "image-viewer",
       "pdf-viewer",
-      "prompt-input"
+      "prompt-input",
+      "sharing"
     ],
     "Redo2": [
       "rich-text-editor"
@@ -245,6 +273,9 @@
     "TextQuote": [
       "rich-text-editor"
     ],
+    "Trash2": [
+      "sharing"
+    ],
     "TriangleAlert": [
       "alert",
       "sonner",
@@ -257,6 +288,7 @@
       "alert",
       "app-shell",
       "dialog",
+      "inline-confirm",
       "prompt-input",
       "prompt-suggestions",
       "selection-action-bar",

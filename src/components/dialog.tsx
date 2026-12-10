@@ -84,7 +84,7 @@ const DialogContent = React.forwardRef<
       {showClose && <DialogPrimitive.Close
         className={cn(
           buttonVariants({ variant: "ghost", size: "icon" }),
-          "absolute top-[var(--dialog-close-inset)] right-[var(--dialog-close-inset)] size-[var(--dialog-close-size)] p-0 text-on-surface-variant active:scale-100 [&_svg]:size-5",
+          "absolute top-[var(--dialog-close-inset)] right-[var(--dialog-close-inset)] size-[var(--dialog-close-size)] p-0 text-on-surface-variant [&_svg]:size-5",
         )}
         aria-label={closeLabel}
       >
@@ -116,6 +116,28 @@ function DialogEyebrow({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="dialog-eyebrow"
       className={cn(
         "flex min-h-6 items-center gap-2 pr-[calc(var(--dialog-close-reserve)_-_1.5rem)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The part of a `scrollable="body"` dialog that scrolls, between the header and the footer, which
+ * stay in view. Put it in the view that fills the content's second row (`flex min-h-0 flex-col`),
+ * with the `DialogFooter` after it. It is a keyboard stop (`tabIndex=0`) and keeps at least 6rem; on a
+ * screen too short for that the whole dialog scrolls. Its scrollbar sits at the dialog's edge, and the room it takes
+ * from the inset (`-mx-6 px-6`) keeps focus rings from being cut off.
+ */
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      // Focusable, so the keyboard scrolls it (arrows, Page Down) when it holds only text.
+      tabIndex={0}
+      className={cn(
+        "-mx-6 min-h-24 flex-1 overflow-y-auto px-6 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
         className,
       )}
       {...props}
@@ -180,6 +202,7 @@ export {
   DialogContent,
   DialogHeader,
   DialogEyebrow,
+  DialogBody,
   DialogFooter,
   DialogTitle,
   DialogDescription,

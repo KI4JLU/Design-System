@@ -1,9 +1,10 @@
 {
   "name": "@ki4jlu/design-system",
-  "version": "0.105.0",
+  "version": "0.124.0",
   "description": "JLU design system: design tokens, light/dark theming, and shared React UI components for JLU projects — consumed as a dependency for a unified look and feel.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "Sten Seegel",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/KI4JLU/Design-System.git"
@@ -39,7 +40,7 @@
     "lint": "eslint .",
     "storybook": "LAUNCH_EDITOR=code storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build:licenses": "mkdir -p dist/vendor/base-ui && cp src/vendor/base-ui/LICENSE dist/vendor/base-ui/LICENSE"
+    "build:licenses": "mkdir -p dist/vendor/base-ui && cp src/vendor/base-ui/LICENSE dist/vendor/base-ui/LICENSE && cp src/vendor/registry-LICENSES.txt dist/vendor/"
   },
   "peerDependencies": {
     "pdfjs-dist": "^6.3.289",
@@ -63,6 +64,7 @@
     "@radix-ui/react-hover-card": "^1.1.23",
     "@radix-ui/react-label": "^2.1.11",
     "@radix-ui/react-popover": "^1.1.19",
+    "@radix-ui/react-progress": "^1.2.1",
     "@radix-ui/react-radio-group": "^1.5.1",
     "@radix-ui/react-select": "^2.3.3",
     "@radix-ui/react-separator": "^1.1.11",
@@ -96,6 +98,8 @@
     "embla-carousel-wheel-gestures": "^8.1.0",
     "lucide-react": "^1.21.0",
     "nanoid": "^5.1.16",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.6.0"
   },
@@ -132,7 +136,6 @@
     "playwright": "^1.61.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "remark-gfm": "4.0.1",
     "storybook": "^10.6.0",
     "tailwindcss": "^4.3.0",
     "typescript": "~6.0.2",

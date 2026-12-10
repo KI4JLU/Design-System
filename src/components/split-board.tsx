@@ -1,7 +1,7 @@
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
-import { splitBoardCornerVariants } from "./split-board-variants";
+import { splitBoardContentClassName, splitBoardCornerVariants } from "./split-board-variants";
 
 /**
  * Two panes side by side, as a source and its result: stacked below 42rem of the board's own
@@ -40,21 +40,44 @@ const SplitBoard = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>
 );
 SplitBoard.displayName = "SplitBoard";
 
-/** One pane: a column that may shrink (`min-w-0`), its body growing and its footer at the foot. */
+/**
+ * One pane: a column that may shrink (`min-w-0`), its body growing and its footer at the foot. It
+ * tells its body how tall it may grow (`--split-board-body-max`, always at least 18rem, the field's
+ * minimum): side by side half the viewport's height each; stacked, the first pane (the source) 30%
+ * and the last (the result) 70%, so a long source does not push the result off the screen.
+ */
 const SplitBoardPane = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} data-slot="split-board-pane" className={cn("flex min-w-0 flex-col", className)} {...props} />
+    <div
+      ref={ref}
+      data-slot="split-board-pane"
+      className={cn(
+        "flex min-w-0 flex-col",
+        "[--split-board-body-max:max(30dvh,18rem)] last:[--split-board-body-max:max(70dvh,18rem)]",
+        "@2xl:[--split-board-body-max:max(50dvh,18rem)] @2xl:last:[--split-board-body-max:max(50dvh,18rem)]",
+        className,
+      )}
+      {...props}
+    />
   ),
 );
 SplitBoardPane.displayName = "SplitBoardPane";
 
 /**
  * The part of a pane that holds the field, and what floats over it (`SplitBoardCorner`): a
- * positioning context that fills the pane's height.
+ * positioning context that fills the pane's height. It grows with a long text up to the height its
+ * pane allows (a share of the viewport's height, see `SplitBoardPane`; half of it outside a pane),
+ * then the field scrolls inside it, so a long text does not push the board's foot and what lies
+ * below it out of view.
  */
 const SplitBoardBody = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} data-slot="split-board-body" className={cn("relative flex min-h-0 flex-1 flex-col", className)} {...props} />
+    <div
+      ref={ref}
+      data-slot="split-board-body"
+      className={cn("relative flex min-h-0 max-h-[var(--split-board-body-max,max(50dvh,18rem))] flex-1 flex-col", className)}
+      {...props}
+    />
   ),
 );
 SplitBoardBody.displayName = "SplitBoardBody";
@@ -95,4 +118,28 @@ const SplitBoardFooter = React.forwardRef<HTMLDivElement, React.ComponentProps<"
 );
 SplitBoardFooter.displayName = "SplitBoardFooter";
 
-export { SplitBoard, SplitBoardPane, SplitBoardBody, SplitBoardCorner, SplitBoardFooter };
+/**
+ * A read-only field in a pane's place, for content that is shown and not typed in: a formatted
+ * result (`Markdown`), a preview. It has the height and the insets the pane's editable field has,
+ * so switching between the two does not move the board, and it scrolls when the content is longer.
+ * Focusable (`tabIndex=0`) so a keyboard user can scroll it; name it with `aria-label`.
+ */
+const SplitBoardContent = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      data-slot="split-board-content"
+      role="region"
+      tabIndex={0}
+      className={cn(
+        splitBoardContentClassName,
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
+SplitBoardContent.displayName = "SplitBoardContent";
+
+export { SplitBoard, SplitBoardPane, SplitBoardBody, SplitBoardCorner, SplitBoardContent, SplitBoardFooter };

@@ -17,6 +17,22 @@ appearance the package ships the ready-made rows — **`AppearanceSettings`**.
 
 <Canvas of={SettingsDialogStories.Default} />
 
+## Phone navigation
+
+Below 768 px (the shell’s `md` breakpoint), opening settings shows the searchable section list.
+Passing an existing section ID through `value` opens that section directly, including on a later
+visit to a URL such as `?admin=agents`. When a row is chosen, focus moves to the section heading.
+The breadcrumb above it returns to the list and focuses the selected row. Its trail uses the dialog
+title and, when present, the section group. Translate the breadcrumb with the optional
+`backLabels={{ nav: "Breadcrumb", back: "Back to" }}`.
+
+Returning to the list preserves the search text, draft and controlled selection. Footer actions
+stay available on both levels. At 768 px and wider the list and section share the dialog.
+
+<div style={{ maxWidth: 375 }}>
+  <Canvas of={SettingsDialogStories.PhonePreselectedSection} story={{ inline: false, height: "667px" }} />
+</div>
+
 ## Groups
 
 When the window has many sections, a flat list doesn't say which belong
@@ -187,7 +203,8 @@ dialog and that the page is usable again after closing (no leftover
 After closing, focus lands on `<body>`, not back on the element that opened
 the window (WCAG 2.4.3). The cause: Radix's modal dialog always moves focus
 to its own `DialogTrigger` on close — `SettingsDialog` renders none, because
-it is opened as a controlled component. That applies to every way of opening
-it, a plain button included; delaying `setOpen` (`setTimeout`,
+it is opened as a controlled component. That applies to an opening on a wide
+screen, a plain button included (below `md` the dialog remembers the opener
+and returns to it while it is still mounted); delaying `setOpen` (`setTimeout`,
 `requestAnimationFrame`) changes nothing (measured). Not fixed yet — reported
 as a follow-up card.

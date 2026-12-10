@@ -14,7 +14,8 @@ Goal: **one** consistent look and feel, consumed as a dependency
   `<html>`), `useTheme`, `AppearanceSettings`.
 - **Enforcement**: ESLint plugin (`no-hardcoded-colors`, `no-raw-ui-elements`).
 
-Documentation & examples: **Storybook** — `npm run storybook`
+Documentation & examples: **Storybook** — <https://ki4jlu.github.io/Design-System/>
+(the state of `main`), or locally with `npm run storybook`
 (component reference with props tables, token cheat sheet, theming guide).
 Governance & contribution process: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md),
 usage rules: [docs/COMPONENT_GUIDELINES.md](docs/COMPONENT_GUIDELINES.md).
@@ -131,3 +132,25 @@ GitHub Packages:
 npm version 0.2.0
 git push --follow-tags
 ```
+
+## Licence
+
+```
+Copyright (c) 2026 Justus-Liebig-Universität Gießen
+Author: Sten Seegel
+SPDX-License-Identifier: MIT
+```
+
+Full text: [LICENSE](LICENSE).
+
+Some code comes from other projects and keeps their MIT notices, which must
+stay with it when it is redistributed:
+
+- Base UI (`TreeGrid`) — [src/vendor/base-ui/LICENSE](src/vendor/base-ui/LICENSE),
+  in the installed package `dist/vendor/base-ui/LICENSE`.
+- Registry components (Dice UI Circular Progress, Hirael Meter) —
+  [src/vendor/registry-LICENSES.txt](src/vendor/registry-LICENSES.txt), in the
+  installed package `dist/vendor/registry-LICENSES.txt`.
+
+The licence covers the code. It grants no rights to the name "JLU", the
+university's logo or its other marks.

@@ -483,7 +483,7 @@ function EditablePreview(props: EditablePreviewProps) {
         {
           role: "button",
           tabIndex: context.disabled || context.readOnly ? undefined : 0,
-          className: cn("cursor-text truncate rounded-field border border-transparent py-1 text-base focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-hidden data-empty:text-on-surface-variant data-readonly:cursor-default md:text-sm data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
+          className: cn("cursor-text truncate rounded-field border border-transparent py-1 text-base focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-hidden data-empty:text-placeholder data-readonly:cursor-default md:text-sm data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
           children: value || context.placeholder,
         },
         previewProps,
@@ -648,7 +648,7 @@ function EditableInput(props: EditableInputProps) {
           placeholder: context.placeholder,
           value: value,
           className: cn(
-            "flex rounded-field border border-outline-variant bg-transparent py-1 text-base transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-on-surface placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+            "flex rounded-field border border-outline-variant bg-transparent py-1 text-base transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-on-surface placeholder:text-placeholder focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
             context.autosize ? "w-auto" : "w-full",
             className,
           ),

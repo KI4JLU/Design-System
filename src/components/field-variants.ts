@@ -48,7 +48,7 @@ const fieldBox = "w-full text-on-surface";
 export const fieldVariants = cva(
   [
     `${fieldBox} outline-none transition-all`,
-    "placeholder:text-on-surface-variant",
+    "placeholder:text-placeholder",
     "disabled:cursor-not-allowed disabled:opacity-60",
     "aria-[invalid=true]:border-error aria-[invalid=true]:focus-visible:ring-error/10",
   ],

@@ -90,6 +90,7 @@
   --p-gray-300: #bccac0;
   --p-gray-350: #c2c7cf;
   --p-gray-450: #8c9199;
+  --p-gray-475: #7f848c;
   --p-gray-500: #6d7a72;
   --p-gray-700: #3d4a42;
   --p-gray-800: #2d3133;
@@ -223,6 +224,9 @@
   --color-surface-bright: var(--p-gray-25);
   --color-on-surface: var(--p-gray-900);
   --color-on-surface-variant: var(--p-gray-700);
+  /* Placeholder of every field. Its own token, so it stays apart from typed
+   * text in both themes and at every contrast level. */
+  --color-placeholder: var(--p-gray-700);
   --color-surface-variant: var(--p-gray-200);
 
   --color-surface-container-lowest: var(--p-white);
@@ -402,6 +406,19 @@
     30% { opacity: 1; transform: translateY(-25%); }
   }
 
+  /* `PlayingIndicator`: the speaker's two sound arcs come in turn — none,
+   * the small one, both — in steps, 0.9 s a round (ki-chat's sample chip). */
+  --animate-playing-arc-1: playing-arc-1 0.9s step-end infinite;
+  --animate-playing-arc-2: playing-arc-2 0.9s step-end infinite;
+  @keyframes playing-arc-1 {
+    0%, 33% { opacity: 0; }
+    34%, 100% { opacity: 1; }
+  }
+  @keyframes playing-arc-2 {
+    0%, 66% { opacity: 0; }
+    67%, 100% { opacity: 1; }
+  }
+
   /* `Skeleton` / `SkeletonText`: hidden for the first animation's delay (the
    * `delay` prop sets `animation-delay` on the element — a variable here
    * would be resolved on :root, not there), then pulsing or — `shimmer` —
@@ -519,23 +536,6 @@
   --shadow-card-hover: var(--elevation-2);
   --shadow-overlay: var(--elevation-3);
   --shadow-modal: var(--elevation-4);
-
-  /* --------------------------------------------------------------------------
-   * ANIMATION
-   * animate-progress-indeterminate: ein 2/5 breites Segment läuft einmal durch
-   * die Spur (unbestimmte Progress). Deckkraft bleibt bei 100 %, damit die
-   * Füllung den 3:1-Kontrast zur Spur hält (WCAG 1.4.11).
-   * ------------------------------------------------------------------------ */
-  --animate-progress-indeterminate: progress-indeterminate 1.5s ease-in-out infinite;
-
-  @keyframes progress-indeterminate {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(250%);
-    }
-  }
 }
 
 /*
@@ -552,7 +552,7 @@
     color-scheme: dark;
 
     /* Flächen aus der neutralen Dunkel-Palette (`--p-night-*`): Seite,
-     * Arbeitsfläche und Seitenleisten auf #0e0e0e, Karten, Menüs, Dialoge
+     * Arbeitsfläche auf #0e0e0e, Seitenleisten, Karten, Menüs, Dialoge
      * und Felder (surface-container-lowest) eine Spur heller auf #191919,
      * Hover und Container in den helleren Stufen. */
     --color-background: var(--p-night-950);
@@ -563,12 +563,15 @@
     --color-surface-bright: var(--p-night-750);
     --color-on-surface: var(--p-gray-125);
     --color-on-surface-variant: var(--p-gray-350);
+    /* gray-350 sits only 1.3:1 from typed text here. gray-475 is the darkest
+     * gray that keeps AA on the field (#191919): 4.7:1, and 2.9:1 from the text. */
+    --color-placeholder: var(--p-gray-475);
     --color-surface-variant: var(--p-night-800);
 
     --color-surface-container-lowest: var(--p-night-925);
     --color-surface-container-low: var(--p-night-850);
     --color-canvas: var(--p-night-950);
-    --color-sidebar: var(--p-night-950);
+    --color-sidebar: var(--p-night-925);
     --color-surface-container: var(--p-night-800);
     --color-surface-container-high: var(--p-night-750);
     --color-surface-container-highest: var(--p-night-750);
@@ -718,6 +721,9 @@ body {
   --color-category-7: var(--p-category-7);
   --color-category-8: var(--p-category-8);
   --color-category-9: var(--p-category-9);
+  /* The brand blue among the speaker colours (`SPEAKER_COLORS` "brand"): the
+     JLU blue whatever accent the user chose, so a stored key keeps its hue. */
+  --color-speaker-brand: var(--p-blue-700);
 }
 
 [data-theme="dark"] {
@@ -735,6 +741,8 @@ body {
   --color-category-7: color-mix(in oklab, var(--p-category-7) var(--category-strength), var(--color-surface-container-lowest));
   --color-category-8: color-mix(in oklab, var(--p-category-8) var(--category-strength), var(--color-surface-container-lowest));
   --color-category-9: color-mix(in oklab, var(--p-category-9) var(--category-strength), var(--color-surface-container-lowest));
+  /* The deep brand blue would sink into the dark surface: its lighter step, dimmed as the categories. */
+  --color-speaker-brand: color-mix(in oklab, var(--p-blue-300) var(--category-strength), var(--color-surface-container-lowest));
 }
 
 /* ==========================================================================
@@ -926,6 +934,8 @@ body {
 [data-contrast="more"] {
   --color-outline-variant: var(--color-outline);
   --color-on-surface-variant: var(--color-on-surface);
+  /* --color-placeholder is deliberately not aliased: placeholder and typed
+   * text must stay apart. */
 }
 
 [data-contrast="more"] :focus-visible {

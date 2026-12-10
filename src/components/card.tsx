@@ -2,7 +2,8 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { measureScrollingText, measureScrollingTextIn, scrollingTextAttribute, scrollingTextClassName } from "../lib/scrolling-text";
 import { cn } from "../lib/utils";
-import { cardAccentStyle, cardSurfaceClassName } from "./card-variants";
+import { type VariantProps } from "class-variance-authority";
+import { cardAccentStyle, cardStripVariants, cardSurfaceClassName } from "./card-variants";
 
 /**
  * Shared card surface. Replaces the repeated
@@ -153,6 +154,24 @@ const CardHairline = React.forwardRef<HTMLDivElement, React.ComponentProps<"div"
   ),
 );
 CardHairline.displayName = "CardHairline";
+
+export interface CardStripProps extends React.ComponentProps<"div">, VariantProps<typeof cardStripVariants> {}
+
+/**
+ * A row across the whole card, flush with its edges and divided from the rest by a hairline: the
+ * strip at the head of a card that names its content („VORSCHAU", with an `Eyebrow`), a band that
+ * holds a control (a player, `tone="raised"`), a group's row in a list (`tone="muted"`), or the
+ * foot with the actions (`divider="top"`, usually `tone="muted"`). Put the card's content between
+ * the strips; give the card `overflow-hidden` so a tinted strip keeps its rounded corners. The
+ * strip sets only its inset, hairline and fill: the layout inside it (a row with an action at the
+ * end, a column) is the call site's.
+ */
+const CardStrip = React.forwardRef<HTMLDivElement, CardStripProps>(
+  ({ className, divider, tone, size, ...props }, ref) => (
+    <div ref={ref} data-slot="card-strip" className={cn(cardStripVariants({ divider, tone, size }), className)} {...props} />
+  ),
+);
+CardStrip.displayName = "CardStrip";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
@@ -355,6 +374,7 @@ export {
   Card,
   CardBand,
   CardHairline,
+  CardStrip,
   CardHeader,
   CardMeta,
   CardMetaList,

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CircleCheck, LoaderCircle, TrendingUp, TriangleAlert } from "lucide-react";
+import { CircleCheck, LoaderCircle, Lock, TrendingUp, TriangleAlert } from "lucide-react";
+import { expect } from "storybook/test";
 import { Badge } from "./badge";
+import { Spinner } from "./spinner";
 
 const meta = {
   title: "Components/Feedback/Badge",
@@ -81,4 +83,55 @@ export const TextAppearance: Story = {
       </Badge>
     </div>
   ),
+};
+
+/**
+ * An icon as it comes from the icon library (lucide draws 24px): the badge sizes it to its
+ * text, a filled pill to 12px, the text appearance to 14px. An icon with a `size-*` class
+ * keeps its own size.
+ */
+export const IconSizedToText: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge tone="secondary" data-testid="filled">
+        <Lock aria-hidden />
+        Superadmin
+      </Badge>
+      <Badge appearance="text" data-testid="text">
+        <Lock aria-hidden />
+        Gesperrt
+      </Badge>
+      <Badge tone="info" data-testid="sized">
+        <Lock className="size-4" aria-hidden />
+        Eigene Größe
+      </Badge>
+      <Lock className="size-4" aria-hidden data-testid="reference" />
+      <Badge tone="neutral" data-testid="spinner">
+        <Spinner size="sm" label="Lädt" />
+        Lädt
+      </Badge>
+      <span data-testid="spinner-reference">
+        <Spinner size="sm" label="Lädt" />
+      </span>
+    </div>
+  ),
+  // ORACLES: the badge's own computed font size (a bare icon must match it) and the same
+  // size-4 icon outside any badge (an icon with its own size class must keep it).
+  play: async ({ canvas }) => {
+    for (const id of ["filled", "text"]) {
+      const badge = canvas.getByTestId(id);
+      const icon = badge.querySelector("svg")!;
+      const fontSize = parseFloat(getComputedStyle(badge).fontSize);
+      await expect(icon.getBoundingClientRect().width).toBeCloseTo(fontSize, 1);
+      await expect(icon.getBoundingClientRect().height).toBeCloseTo(fontSize, 1);
+    }
+    const sized = canvas.getByTestId("sized").querySelector("svg")!.getBoundingClientRect();
+    const reference = canvas.getByTestId("reference").getBoundingClientRect();
+    await expect(sized.width).toBeCloseTo(reference.width, 1);
+    await expect(sized.height).toBeCloseTo(reference.height, 1);
+    // A Spinner in a badge keeps its own size (its svg is not a direct child).
+    const spin = canvas.getByTestId("spinner").querySelector("svg")!.getBoundingClientRect();
+    const spinRef = canvas.getByTestId("spinner-reference").querySelector("svg")!.getBoundingClientRect();
+    await expect(spin.width).toBeCloseTo(spinRef.width, 1);
+  },
 };

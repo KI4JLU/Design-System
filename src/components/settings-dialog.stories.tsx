@@ -360,3 +360,96 @@ export const Groups: Story = {
     await expect(inDialog.getAllByRole("group")).toHaveLength(1);
   },
 };
+
+const editorViewports = {
+  phone: { name: "Phone 375", styles: { width: "375px", height: "667px" } },
+  tablet: { name: "Tablet 768", styles: { width: "768px", height: "900px" } },
+  desktop: { name: "Desktop 1280", styles: { width: "1280px", height: "800px" } },
+};
+
+function SectionEditor({ preselected }: { preselected?: string }) {
+  const [value, setValue] = useState(preselected);
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Administration öffnen</Button>
+      <SettingsDialog open={open} onOpenChange={setOpen} value={value} onValueChange={setValue}
+        title="Administration" size="xl" maximizable
+        sections={[
+          { value: "overview", label: "Übersicht", group: "Konfiguration", content: <SettingsRow label="Installierte Modelle" /> },
+          { value: "agents", label: "Agenten", group: "Konfiguration", keywords: ["Anweisungen"],
+            content: <Textarea aria-label="Anweisungen" className="min-h-dvh" /> },
+        ]}
+        footer={<Button>Speichern</Button>}
+      />
+    </>
+  );
+}
+
+const viewportStory = (viewport: keyof typeof editorViewports) => ({
+  args: { open: true, onOpenChange: () => {}, sections: [] },
+  parameters: { viewport: { options: editorViewports }, layout: "fullscreen" },
+  globals: { viewport: { value: viewport } },
+});
+
+export const PhoneSections: Story = {
+  ...viewportStory("phone"),
+  render: () => <SectionEditor />,
+  play: async ({ canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(await body.findByRole("dialog"));
+    const search = dialog.getByRole("searchbox");
+    await expect(search).toHaveFocus();
+    const close = dialog.getByRole("button", { name: "Maximieren" });
+    await expect(search.getBoundingClientRect().right).toBeLessThan(close.getBoundingClientRect().left);
+    await userEvent.type(search, "Anweisungen");
+    const agent = dialog.getByRole("button", { name: "Agenten" });
+    await userEvent.click(agent);
+    await expect(dialog.getByRole("heading", { name: "Agenten" })).toHaveFocus();
+    await userEvent.click(dialog.getByRole("button", { name: "Zurück zu Administration, Konfiguration" }));
+    await expect(dialog.getByRole("button", { name: "Agenten" })).toHaveFocus();
+    await expect(search).toHaveValue("Anweisungen");
+    await userEvent.keyboard("{Escape}");
+    const opener = body.getByRole("button", { name: "Administration öffnen" });
+    await userEvent.click(opener);
+    await expect(body.getByRole("heading", { name: "Agenten" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(opener).toHaveFocus());
+    await userEvent.click(opener);
+    await userEvent.click(body.getByRole("button", { name: /Zurück zu Administration/ }));
+  },
+};
+
+export const PhonePreselectedSection: Story = {
+  ...viewportStory("phone"),
+  render: () => <SectionEditor preselected="agents" />,
+  play: async ({ canvasElement }) => {
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog"));
+    await expect(dialog.queryByRole("searchbox")).toBeNull();
+    const editor = dialog.getByRole("textbox", { name: "Anweisungen" }).getBoundingClientRect();
+    await expect(editor.width).toBeGreaterThan(330);
+    await expect(editor.right).toBeLessThanOrEqual(375);
+    const back = dialog.getByRole("button", { name: /Zurück zu/ });
+    const title = dialog.getByRole("heading", { name: "Agenten" });
+    await expect(back.getBoundingClientRect().bottom).toBeLessThanOrEqual(title.getBoundingClientRect().top + 8);
+    await expect(dialog.getByRole("button", { name: "Speichern" }).getBoundingClientRect().bottom).toBeLessThanOrEqual(667);
+  },
+};
+
+export const TabletSectionEditor: Story = {
+  ...viewportStory("tablet"),
+  render: () => <SectionEditor preselected="agents" />,
+  play: async ({ canvasElement }) => {
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog"));
+    const nav = dialog.getByRole("navigation", { name: "Administration" }).getBoundingClientRect();
+    const editor = dialog.getByRole("textbox", { name: "Anweisungen" }).getBoundingClientRect();
+    await expect(nav.width).toBe(240);
+    await expect(editor.left).toBeGreaterThan(nav.right);
+    await expect(dialog.queryByRole("button", { name: /Zurück zu/ })).toBeNull();
+  },
+};
+
+export const DesktopSectionEditor: Story = {
+  ...TabletSectionEditor,
+  ...viewportStory("desktop"),
+};

@@ -74,6 +74,9 @@ describe('SortableDropZone', () => {
     await waitFor(() => expect(screen.getByText(ZONE)).toBeTruthy());
     act(() => { fireEvent.mouseUp(document, { clientX: 10, clientY: 30 }); });
     expect(screen.queryByText(ZONE)).toBeNull();
+    // dnd-kit removes its document click blocker 50 ms after a drag; left in place, it would swallow
+    // the next test's first click.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
   });
 });
 
@@ -105,5 +108,26 @@ describe('SortableItem value', () => {
       </Sortable>,
     )).toThrow(/must not start with "group:"/);
     spy.mockRestore();
+  });
+});
+
+describe('Sortable click guard', () => {
+  it('lets a click through early in the page\'s life, before any drag', () => {
+    // A faked clock starts `performance.now()` at 0, as a page does: the click comes 100 ms later.
+    vi.useFakeTimers({ toFake: ['performance'] });
+    vi.advanceTimersByTime(100);
+    const onClick = vi.fn();
+    render(
+      <Sortable value={{ rest: ['a'] }} onValueCommit={() => {}}>
+        <SortableGroup value="rest" items={['a']}>
+          <SortableItem value="a">
+            <button type="button" onClick={onClick}>Öffnen</button>
+          </SortableItem>
+        </SortableGroup>
+      </Sortable>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 });

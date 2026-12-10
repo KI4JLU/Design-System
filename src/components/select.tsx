@@ -59,7 +59,7 @@ const SelectTrigger = React.forwardRef<
       "rounded-[var(--ui-radius-control)]",
       variant === "editable"
         ? "inline-flex items-center gap-1 text-left data-[placeholder]:opacity-60 [&>span]:line-clamp-1"
-        : "flex items-center justify-between gap-2 text-left data-[placeholder]:text-on-surface-variant [&>span]:line-clamp-1",
+        : "flex items-center justify-between gap-2 text-left data-[placeholder]:text-placeholder [&>span]:line-clamp-1",
       className,
     )}
     {...props}

@@ -31,6 +31,7 @@ export default defineConfig([globalIgnores(["dist", "storybook-static", "src/ven
     "design-system/no-raw-ui-elements": "off",
     // Stories are consumer examples — they must obey the layout-only rule.
     "design-system/layout-only-classname": "warn",
+    "design-system/no-masked-placeholder": "error",
   },
 }, {
   // Stories and Storybook config aren't part of the shipped library —

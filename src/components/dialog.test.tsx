@@ -1,7 +1,7 @@
 import * as React from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Dialog, DialogContent, DialogEyebrow, DialogFooter, DialogTitle } from "./dialog";
+import { Dialog, DialogBody, DialogContent, DialogEyebrow, DialogFooter, DialogHeader, DialogTitle } from "./dialog";
 
 function renderSized(props: React.ComponentProps<typeof DialogContent>) {
   return render(
@@ -101,6 +101,30 @@ describe("DialogContent size and scrollable", () => {
     renderSized({ scrollable: true });
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveClass("max-h-9/10", "overflow-y-auto", "grid-cols-[minmax(0,1fr)]");
+  });
+
+  it("keeps header and footer in view with scrollable=\"body\": the dialog clips, only the body scrolls", () => {
+    render(
+      <Dialog open>
+        <DialogContent scrollable="body" size="xl">
+          <DialogHeader>
+            <DialogTitle>Titel</DialogTitle>
+          </DialogHeader>
+          <form className="flex min-h-0 flex-col">
+            <DialogBody data-testid="body">Inhalt</DialogBody>
+            <DialogFooter>Aktionen</DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog");
+    // A column: an eyebrow before the header, or none, changes nothing. A short screen scrolls the whole.
+    expect(dialog).toHaveClass("max-h-9/10", "flex", "flex-col", "overflow-y-auto");
+    expect(dialog).not.toHaveClass("grid");
+    const body = screen.getByTestId("body");
+    expect(body).toHaveClass("min-h-24", "flex-1", "overflow-y-auto", "-mx-6", "px-6");
+    // The keyboard scrolls it: it is a tab stop.
+    expect(body).toHaveAttribute("tabindex", "0");
   });
 
   it("lets a call site's className win over the size, as the other props do", () => {

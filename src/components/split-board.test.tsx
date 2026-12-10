@@ -3,11 +3,12 @@ import { render, screen } from "@testing-library/react";
 import {
   SplitBoard,
   SplitBoardBody,
+  SplitBoardContent,
   SplitBoardCorner,
   SplitBoardFooter,
   SplitBoardPane,
 } from "./split-board";
-import { splitBoardCornerVariants, splitBoardInsetClassName } from "./split-board-variants";
+import { splitBoardContentClassName, splitBoardCornerVariants, splitBoardInsetClassName } from "./split-board-variants";
 
 function renderBoard() {
   return render(
@@ -53,6 +54,18 @@ describe("SplitBoard", () => {
     expect(screen.getByTestId("body")).toHaveClass("relative", "flex-1", "min-h-0");
   });
 
+  it("stops a body at the height its pane allows, so a long text scrolls inside it", () => {
+    renderBoard();
+    expect(screen.getByTestId("body")).toHaveClass("max-h-[var(--split-board-body-max,max(50dvh,18rem))]");
+  });
+
+  it("lets the source take 30% of the viewport and the result 70% when stacked, half each side by side", () => {
+    renderBoard();
+    const [first, last] = [screen.getByTestId("first"), screen.getByTestId("second")];
+    expect(first).toHaveClass("[--split-board-body-max:max(30dvh,18rem)]", "@2xl:[--split-board-body-max:max(50dvh,18rem)]");
+    expect(last).toHaveClass("last:[--split-board-body-max:max(70dvh,18rem)]", "@2xl:last:[--split-board-body-max:max(50dvh,18rem)]");
+  });
+
   it("puts the footer at the foot of a pane under a hairline", () => {
     renderBoard();
     expect(screen.getByTestId("footer")).toHaveClass("min-h-14", "border-t", "justify-between");
@@ -83,5 +96,15 @@ describe("SplitBoard", () => {
       </SplitBoard>,
     );
     expect(screen.getByLabelText("Übersetzung")).toHaveClass("@container", "rounded-xl");
+  });
+
+  it("shows read-only content with the field's insets and height, scrolling and reachable by keyboard", () => {
+    render(<SplitBoardContent aria-label="Ergebnis">Text</SplitBoardContent>);
+    const content = screen.getByRole("region", { name: "Ergebnis" });
+    expect(content).toHaveAttribute("data-slot", "split-board-content");
+    expect(content).toHaveAttribute("tabindex", "0");
+    for (const name of splitBoardContentClassName.split(" ")) expect(content).toHaveClass(name);
+    expect(content).toHaveClass("overflow-y-auto", "min-h-72", "flex-1");
+    expect(content).toHaveClass(...splitBoardInsetClassName.split(" "));
   });
 });

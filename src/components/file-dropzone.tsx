@@ -2,9 +2,7 @@ import * as React from "react";
 import { UploadCloud } from "lucide-react";
 import { cn } from "../lib/utils";
 
-export interface FileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onDrop" | "title"> {
-  /** The dropped files (never empty). */
-  onFiles: (files: File[]) => void;
+interface FileDropzoneBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onDrop" | "title"> {
   /**
    * A drag type from inside the app (e.g. `application/x-jlu-library-file`)
    * the zone also accepts; its data goes to `onData` instead of `onFiles`.
@@ -32,7 +30,52 @@ export interface FileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElem
    * hover and while files hover over it.
    */
   variant?: "surface" | "translucent";
+  /**
+   * `stacked` (default): icon over title over hint, for a panel's drop area.
+   * `inline`: icon and title in one row (no hint), for a slim zone that
+   * stands in for a toolbar row while a drag runs. Its own height stays below
+   * a toolbar's (32px), so put it in the row's place (the same grid cell) and
+   * let the row set the height.
+   */
+  layout?: "stacked" | "inline";
+  /**
+   * How roomy a `stacked` zone is. `default`: a panel's dropzone (24px inset). `lg`: the main thing
+   * on a page (40px inset, a 48px icon, an 18px title). `compact`: a zone that stays beside what it
+   * filled, in one wrapping row without the icon. The `inline` layout sets its own size and ignores this.
+   */
+  size?: "default" | "lg" | "compact";
+  /**
+   * A control under the title, usually a `Button` that opens the file picker. With it the zone is
+   * not itself a button: a click on its empty area still opens the picker for the pointer
+   * (`onBrowse`), and the control is the keyboard and screenreader path. For the `stacked` layout
+   * only: the `inline` zone takes a toolbar row's place (32px), with no room for a button, so it
+   * leaves the action out and stays a button itself.
+   */
+  action?: React.ReactNode;
 }
+
+/** The zone handles the drag itself and hands over what was dropped. */
+export interface FileDropzoneOwnDragProps extends FileDropzoneBaseProps {
+  /** The dropped files (never empty). */
+  onFiles: (files: File[]) => void;
+  over?: undefined;
+  onDrop?: never;
+}
+
+/** The app runs the drag (e.g. a list's move controller); the zone only shows it. */
+export interface FileDropzoneControlledProps extends FileDropzoneBaseProps {
+  /**
+   * Controls the highlight: the zone then handles no drag events of its own —
+   * spread the controller's handlers (`onDragEnter`, `onDragOver`,
+   * `onDragLeave`, `onDrop`) onto it — and only shows `over`.
+   */
+  over: boolean;
+  /** The controller's drop handler. */
+  onDrop?: React.DragEventHandler<HTMLDivElement>;
+  onFiles?: never;
+}
+
+export type FileDropzoneProps = FileDropzoneOwnDragProps | FileDropzoneControlledProps;
 
 /**
  * A drop target for files — and, with `dataType`, for one kind of in-app
@@ -50,9 +93,30 @@ function effectFor(allowed: DataTransfer["effectAllowed"]): DataTransfer["dropEf
   return "copy";
 }
 
+const SIZES = {
+  default: { zone: "gap-2 p-6", icon: "[&>svg]:size-8", title: "text-sm", hint: "text-xs" },
+  lg: { zone: "gap-5 p-10", icon: "[&>svg]:size-12 [&>svg]:stroke-[1.5]", title: "text-lg", hint: "text-sm" },
+  compact: {
+    zone: "min-h-28 flex-row flex-wrap gap-x-3 gap-y-2 p-4",
+    icon: "hidden",
+    title: "text-sm",
+    // The whole row's width, so the hint always wraps below the title and the action.
+    hint: "w-full text-xs",
+  },
+} as const;
+
+/** Controls inside the zone that handle their own click (a `label` hands its click to its input): the zone's pointer click leaves them alone. */
+// The action's own wrapper is on the list too: a disabled button takes no pointer events, so a click on
+// its area lands on the wrapper, and that is still the action's, not a click for the picker.
+const OWN_CLICK = "button, a, input, select, textarea, label, [role=button], [data-slot=file-dropzone-action]";
+
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
-  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", className, ...props }, ref) => {
-    const [over, setOver] = React.useState(false);
+  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", size = "default", action: actionProp, over: overProp, onDrop, className, ...props }, ref) => {
+    const sizes = SIZES[size];
+    const action = layout === "stacked" ? actionProp : undefined;
+    const [overState, setOver] = React.useState(false);
+    const controlled = overProp !== undefined;
+    const over = controlled ? overProp : overState;
     const depth = React.useRef(0);
     const types = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []);
     const isData = (e: React.DragEvent) => !!dataType && !!onData && types(e).includes(dataType);
@@ -65,21 +129,39 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         data-slot="file-dropzone"
         data-over={over || undefined}
         data-variant={variant}
-        {...(onBrowse && {
-          role: "button",
-          tabIndex: 0,
-          onClick: onBrowse,
-          onKeyDown: (e: React.KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
+        data-layout={layout}
+        data-size={size}
+        {...(onBrowse &&
+          !action && {
+            role: "button",
+            tabIndex: 0,
+            onClick: onBrowse,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onBrowse();
+              }
+            },
+          })}
+        {...(onBrowse &&
+          action && {
+            // The action is the keyboard path; this click is only for the pointer, and a click that
+            // began on the action (or any other control inside) is that control's own.
+            onClick: (e: React.MouseEvent) => {
+              // React bubbles a click out of a portal (a dialog or popover the action opens) to the zone
+              // although its target is not inside the zone: that click is not for the picker.
+              if (!e.currentTarget.contains(e.target as Node)) return;
+              if ((e.target as HTMLElement).closest(OWN_CLICK)) return;
               onBrowse();
-            }
-          },
-        })}
+            },
+          })}
         className={cn(
           // Resting state: the card surface (white in light mode) with the highlight
           // border, so an empty panel's dropzone stands out; hovering files tint it.
-          "flex flex-col items-center justify-center gap-2 border-2 border-dashed border-primary p-6 text-center text-on-surface-variant transition-colors",
+          "flex items-center justify-center border-2 border-dashed border-primary text-center text-on-surface-variant transition-colors",
+          // Inline stands in for a toolbar row: slim padding, so the row it
+          // replaces (a grid cell stretches it) sets the height, never the zone.
+          layout === "inline" ? "flex-row gap-2 px-4 py-1" : cn("flex-col", sizes.zone),
           "rounded-[var(--ui-radius-box,var(--radius-xl))]",
           variant === "translucent"
             ? "bg-surface-container-lowest/40 hover:bg-primary/10 data-[over]:bg-primary/15 data-[over]:text-primary"
@@ -89,42 +171,52 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
           onBrowse && variant === "surface" && "hover:bg-primary/5",
           className,
         )}
-        onDragEnter={(e) => {
-          if (!accepts(e)) return;
-          e.preventDefault();
-          depth.current += 1;
-          setOver(true);
-        }}
-        onDragOver={(e) => {
-          if (!accepts(e)) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = isData(e) ? effectFor(e.dataTransfer.effectAllowed) : "copy";
-        }}
-        onDragLeave={(e) => {
-          if (!accepts(e)) return;
-          depth.current = Math.max(0, depth.current - 1);
-          if (depth.current === 0) setOver(false);
-        }}
-        onDrop={(e) => {
-          if (!accepts(e)) return;
-          e.preventDefault();
-          depth.current = 0;
-          setOver(false);
-          const data = dataType ? e.dataTransfer.getData(dataType) : "";
-          if (data && onData) {
-            onData(data);
-            return;
-          }
-          const files = Array.from(e.dataTransfer.files);
-          if (files.length > 0) onFiles(files);
-        }}
+        {...(controlled && { onDrop })}
+        {...(!controlled && {
+          onDragEnter: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            e.preventDefault();
+            depth.current += 1;
+            setOver(true);
+          },
+          onDragOver: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = isData(e) ? effectFor(e.dataTransfer.effectAllowed) : "copy";
+          },
+          onDragLeave: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            depth.current = Math.max(0, depth.current - 1);
+            if (depth.current === 0) setOver(false);
+          },
+          onDrop: (e: React.DragEvent) => {
+            if (!accepts(e)) return;
+            e.preventDefault();
+            depth.current = 0;
+            setOver(false);
+            const data = dataType ? e.dataTransfer.getData(dataType) : "";
+            if (data && onData) {
+              onData(data);
+              return;
+            }
+            const files = Array.from(e.dataTransfer.files);
+            if (files.length > 0) onFiles?.(files);
+          },
+        })}
         {...props}
       >
-        <span aria-hidden="true" className="flex text-primary [&>svg]:size-8">
+        <span aria-hidden="true" className={cn("flex text-primary", layout === "inline" ? "[&>svg]:size-5" : sizes.icon)}>
           {icon ?? <UploadCloud />}
         </span>
-        <p className="m-0 text-sm font-medium text-on-surface">{over && overTitle != null ? overTitle : title}</p>
-        {hint != null && <p className="m-0 text-xs">{hint}</p>}
+        <p className={cn("m-0 font-medium text-on-surface", layout === "inline" ? "text-sm" : sizes.title)}>
+          {over && overTitle != null ? overTitle : title}
+        </p>
+        {action && (
+          <span data-slot="file-dropzone-action" className="inline-flex">
+            {action}
+          </span>
+        )}
+        {hint != null && layout === "stacked" && <p className={cn("m-0", sizes.hint)}>{hint}</p>}
       </div>
     );
   },

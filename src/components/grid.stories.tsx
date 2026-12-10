@@ -7,7 +7,7 @@ const meta = {
   title: "Primitives/Grid",
   component: Grid,
   argTypes: {
-    cols: { control: "select", options: [1, 2, 3, 4, "auto", "tiles", "aside"] },
+    cols: { control: "select", options: [1, 2, 3, 4, "auto", "tiles", "aside", "aside-start"] },
     gap: { control: "select", options: ["sm", "md", "lg", "gutter"] },
     asChild: { control: false },
   },
@@ -117,6 +117,47 @@ export const Aside: Story = {
       // Below `lg` both stack, the aside after the content, each the full width.
       await expect(asideBox.top).toBeGreaterThanOrEqual(mainBox.bottom - 1);
       await expect(Math.round(asideBox.width)).toBe(Math.round(mainBox.width));
+    }
+  },
+};
+
+/**
+ * `cols="aside-start"`: the fixed column first (what to export), the content in the rest (its
+ * preview). 18rem, or `--grid-aside-width`; from `lg` down both stack, the narrow column first.
+ */
+export const AsideStart: Story = {
+  args: { cols: "aside-start", gap: "lg" },
+  render: (args) => (
+    <Grid {...args}>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-body-base">Auswahl</CardTitle>
+          <CardDescription>Feste Breite, eigene Höhe.</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-body-base">Vorschau</CardTitle>
+          <CardDescription>Die Inhaltsspalte nimmt den Rest der Breite.</CardDescription>
+        </CardHeader>
+        <div className="h-72" />
+      </Card>
+    </Grid>
+  ),
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector<HTMLElement>(".grid");
+    if (!grid) throw new Error("no grid");
+    const [start, main] = Array.from(grid.children) as HTMLElement[];
+    const startBox = start.getBoundingClientRect();
+    const mainBox = main.getBoundingClientRect();
+    if (window.innerWidth >= 1024) {
+      // Before the content, 18rem wide, and not stretched to the content's height.
+      await expect(mainBox.left).toBeGreaterThan(startBox.right - 1);
+      await expect(Math.round(startBox.width)).toBe(18 * 16);
+      await expect(startBox.height).toBeLessThan(mainBox.height);
+    } else {
+      // Stacked, the narrow column on top.
+      await expect(mainBox.top).toBeGreaterThan(startBox.bottom - 1);
     }
   },
 };

@@ -4,6 +4,19 @@ on:
   push:
     branches: [main]
   pull_request:
+    # Skip verify when a PR touches nothing it checks. Listed as exclusions so
+    # a new top-level file runs CI by default. A skipped workflow leaves its
+    # checks pending, so this only works while `verify` is not a required
+    # status check; if it becomes one, gate the job with `if:` instead.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!.claude/**"
+      - "!.repoboard/**"
+      - "!.githooks/**"
+      - "!.github/**"
+      - ".github/workflows/ci.yml"
 
 jobs:
   verify:
@@ -30,3 +43,39 @@ jobs:
         timeout-minutes: 5
       - run: npm run build
       - run: npm run build-storybook
+      # The verified build is what gets published: only main, never a PR.
+      # The bundle contains the vendored Base UI code, so its MIT notice ships with it.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: mkdir -p storybook-static/vendor/base-ui && cp src/vendor/base-ui/LICENSE storybook-static/vendor/base-ui/LICENSE
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: storybook-static
+
+  # Publishes the Storybook to GitHub Pages — https://ki4jlu.github.io/Design-System/.
+  # Depends on `verify`, so a main that fails lint, tests or a build is not deployed.
+  deploy-storybook:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Deploys queue instead of cancelling: a half-finished deploy is never interrupted.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      # Two pushes can verify out of order. A run that is no longer the head of
+      # main skips the deploy, so an older build never replaces a newer one.
+      - id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "sha=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)" >> "$GITHUB_OUTPUT"
+      - id: deployment
+        if: steps.head.outputs.sha == github.sha
+        uses: actions/deploy-pages@v5

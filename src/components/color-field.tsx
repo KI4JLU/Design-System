@@ -5,6 +5,7 @@ import { normalizeHex } from "../lib/hex-color";
 import { COLOR_PRESETS } from "../lib/category-color";
 import { onColor } from "../lib/legible-color";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { SwatchButton, SwatchGrid } from "./swatch-grid";
 
 export interface ColorFieldLabels {
   /** The entry that opens the browser's own colour picker. Default "Eigene Farbe…". */
@@ -78,28 +79,27 @@ const ColorField = React.forwardRef<HTMLDivElement, ColorFieldProps>(
             <span className="text-sm text-on-surface tabular-nums">{current}</span>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-auto p-3">
-            <div role="group" aria-label={labels.presets} className="grid grid-cols-5 gap-2">
+            <SwatchGrid label={labels.presets}>
               {presets.map((p) => {
                 const hex = normalizeHex(p) ?? p;
                 const selected = hex === current;
                 return (
-                  <button
+                  <SwatchButton
                     key={hex}
-                    type="button"
-                    aria-label={hex}
-                    aria-pressed={selected}
+                    label={hex}
+                    selected={selected}
                     onClick={() => {
                       pick(hex);
                       setOpen(false);
                     }}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-outline-variant outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest"
+                    className="size-8 border border-outline-variant"
                     style={{ background: hex }}
                   >
                     {selected && <Check aria-hidden="true" className="size-4" style={{ color: onColor(hex) }} />}
-                  </button>
+                  </SwatchButton>
                 );
               })}
-            </div>
+            </SwatchGrid>
             <button
               type="button"
               aria-pressed={custom}

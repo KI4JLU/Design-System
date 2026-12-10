@@ -1,4 +1,6 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { ChevronRight, Eye, Star } from "lucide-react";
 import {
   Item,
@@ -8,6 +10,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemSeparator,
+  ItemSkeleton,
   ItemTitle,
 } from "./item";
 import { IconTile } from "./icon-tile";
@@ -17,7 +20,7 @@ const meta = {
   title: "Components/Data Display/Item",
   component: Item,
   argTypes: {
-    variant: { control: "select", options: ["default", "outline", "muted"] },
+    variant: { control: "select", options: ["default", "outline", "muted", "highlight", "selected"] },
     size: { control: "select", options: ["default", "sm"] },
   },
   args: { variant: "outline", size: "default" },
@@ -77,5 +80,75 @@ export const Group: Story = {
         </div>
       ))}
     </ItemGroup>
+  ),
+};
+
+/** `variant="selected"`: the chosen one in a list of choices (what to export); the others are `outline`. */
+export const Selected: Story = {
+  render: () => {
+    const [chosen, setChosen] = React.useState("summary");
+    return (
+      <div className="flex max-w-sm flex-col gap-2">
+        {[
+          { id: "summary", title: "Zusammenfassung", text: "Kernaussagen & Ergebnisse" },
+          { id: "full", title: "Volltext-Transkript", text: "Wort für Wort, mit Sprechern" },
+          { id: "raw", title: "Rohdaten (JSON)", text: "Für eigene Tools & KI" },
+        ].map((choice) => (
+          <Item key={choice.id} asChild variant={choice.id === chosen ? "selected" : "outline"}>
+            <button type="button" aria-pressed={choice.id === chosen} onClick={() => setChosen(choice.id)}>
+              <ItemMedia><IconTile size="md" tone={choice.id === chosen ? "solid" : "neutral"}><Star /></IconTile></ItemMedia>
+              <ItemContent>
+                <ItemTitle>{choice.title}</ItemTitle>
+                <ItemDescription>{choice.text}</ItemDescription>
+              </ItemContent>
+            </button>
+          </Item>
+        ))}
+      </div>
+    );
+  },
+  // ORACLES: the first choice is the chosen one; choosing another moves the variant.
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole("button", { name: /Zusammenfassung/ });
+    const second = canvas.getByRole("button", { name: /Volltext/ });
+    await expect(first).toHaveAttribute("data-variant", "selected");
+    await expect(second).toHaveAttribute("data-variant", "outline");
+    await userEvent.click(second);
+    await expect(second).toHaveAttribute("data-variant", "selected");
+    await expect(first).toHaveAttribute("data-variant", "outline");
+  },
+};
+
+/** `ItemGroup variant="card"`: one framed list; the first row is `highlight` (unread). */
+export const CardGroup: Story = {
+  render: () => (
+    <div className="max-w-xl">
+      <ItemGroup variant="card">
+        {[
+          { title: "Neue Quelle in „Prüfungsordnung“", text: "Die Datei ist eingelesen und kann zitiert werden.", unread: true },
+          { title: "Thema geteilt", text: "Anna hat „Didaktik“ mit dir geteilt." },
+          { title: "Wartung am Freitag", text: "Von 18 bis 20 Uhr ist das System nicht erreichbar." },
+        ].map((n) => (
+          <Item key={n.title} role="listitem" size="sm" variant={n.unread ? "highlight" : "default"}>
+            <ItemMedia><IconTile size="md"><Star /></IconTile></ItemMedia>
+            <ItemContent className="min-w-0">
+              <ItemTitle>{n.title}</ItemTitle>
+              <ItemDescription>{n.text}</ItemDescription>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </div>
+  ),
+};
+
+/** `ItemSkeleton`: the same list while it loads, at its final size. */
+export const Loading: Story = {
+  render: () => (
+    <div className="max-w-xl" aria-busy="true">
+      <ItemGroup variant="card">
+        {[0, 1, 2].map((i) => <ItemSkeleton key={i} size="sm" lines={3} />)}
+      </ItemGroup>
+    </div>
   ),
 };

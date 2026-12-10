@@ -4,14 +4,21 @@ import { Slot } from "@radix-ui/react-slot"
 import { cn } from "../lib/utils"
 
 import { Separator } from "./separator"
-import { itemMediaVariants, itemVariants } from "./item-variants"
+import { Skeleton } from "./skeleton"
+import { itemGroupVariants, itemMediaVariants, itemVariants } from "./item-variants"
 
-function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
+/** `variant="card"` frames the group as one card (DS addition, see item-variants.ts). */
+function ItemGroup({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof itemGroupVariants>) {
   return (
     <div
       role="list"
       data-slot="item-group"
-      className={cn("group/item-group flex flex-col", className)}
+      data-variant={variant}
+      className={cn(itemGroupVariants({ variant, className }))}
       {...props}
     />
   )
@@ -71,7 +78,8 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-content"
       className={cn(
-        "flex flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none",
+        // `min-w-0` (DS): a flex child that may shrink, so a `truncate`d title cuts instead of widening the row.
+        "flex min-w-0 flex-1 flex-col gap-[var(--item-content-gap,calc(var(--spacing)*1))] [&+[data-slot=item-content]]:flex-none",
         className
       )}
       {...props}
@@ -96,13 +104,52 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="item-description"
+      // `text-pretty`, not the registry's `text-balance`: balancing evens the
+      // lines out, so a two-line description broke near the middle of a wide
+      // row. Pretty fills each line and only avoids a lone last word.
       className={cn(
-        "m-0 line-clamp-2 text-sm leading-normal font-normal text-balance text-on-surface-variant",
+        "m-0 line-clamp-2 text-sm leading-normal font-normal text-pretty text-on-surface-variant",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className
       )}
       {...props}
     />
+  )
+}
+
+/** Bar widths and heights of an `ItemSkeleton`'s lines: title, description, meta. */
+const SKELETON_LINES = ["h-4 w-3/5", "h-3 w-4/5", "h-3 w-2/5"] as const
+
+export interface ItemSkeletonProps extends React.ComponentProps<"div"> {
+  /** The `Item` size it stands in for. */
+  size?: VariantProps<typeof itemVariants>["size"]
+  /** Text lines, 1–3: title, description, meta. */
+  lines?: 1 | 2 | 3
+  /** An `IconTile` (`md`) at the start, as the row it stands in for has. */
+  media?: boolean
+}
+
+/**
+ * DS addition: an `Item` while it loads — the row's own padding and gap, a
+ * tile where its `IconTile` (`md`) will be, a bar per text line. Put as many
+ * as the first page will likely show into the same `ItemGroup`, so the list
+ * has its final size. Decoration: hidden from assistive technology, the
+ * region around it carries the state (`aria-busy`).
+ */
+function ItemSkeleton({ className, size = "default", lines = 2, media = true, ...props }: ItemSkeletonProps) {
+  return (
+    <div
+      data-slot="item-skeleton"
+      data-size={size}
+      aria-hidden="true"
+      className={cn(itemVariants({ size }), "flex-nowrap items-start", className)}
+      {...props}
+    >
+      {media && <Skeleton className="size-9 shrink-0 rounded-(--ui-radius-tile)" />}
+      <div className={cn("flex min-w-0 flex-1 flex-col", size === "sm" ? "gap-1.5" : "gap-2")}>
+        {SKELETON_LINES.slice(0, lines).map((bar) => <Skeleton key={bar} className={bar} />)}
+      </div>
+    </div>
   )
 }
 
@@ -153,4 +200,5 @@ export {
   ItemDescription,
   ItemHeader,
   ItemFooter,
+  ItemSkeleton,
 }

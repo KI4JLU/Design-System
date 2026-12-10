@@ -12,7 +12,7 @@ import { cva } from "class-variance-authority";
  * triggers) — no extra prop, the ARIA attribute IS the API.
  */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-action font-label-sm text-label-sm whitespace-nowrap no-underline transition-all active:scale-95 disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 rounded-action font-label-sm text-label-sm whitespace-nowrap no-underline transition disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -29,14 +29,43 @@ export const buttonVariants = cva(
           "text-on-surface hover:bg-hover",
           "aria-[pressed=true]:bg-primary/10 aria-[pressed=true]:text-primary",
           "data-[state=open]:bg-primary/10 data-[state=open]:text-primary",
+          // The current page's own control (the bell on its page): the nav row's active tint.
+          "aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary",
         ].join(" "),
+        // A quiet action in the primary colour: a „show all" link-button in a popover's footer.
+        "ghost-primary": "text-primary hover:bg-hover",
         destructive: "bg-error text-on-error shadow-sm hover:brightness-110",
         "destructive-outline":
           "border border-error bg-transparent text-error hover:bg-error hover:text-on-error",
+        // A toggle whose work is done and kept (ki-chat's speaker button once the names are saved): the
+        // success container with its own text colour (AA; `text-success` on it is 4.1:1), a light frame of
+        // the success colour, a stronger fill on hover.
+        "success-outline":
+          "border border-success/30 bg-success-container text-on-success-container hover:bg-success/15",
         "primary-outline":
           "border border-primary bg-transparent text-primary hover:bg-primary hover:text-on-primary",
         "ghost-destructive":
           "text-error hover:bg-error-container hover:text-on-error-container",
+        // An empty slot to fill: „+ Stimme hinzufügen“. A dashed frame on a quiet fill, its label bold and
+        // muted; the frame and the label take the accent colour on hover. Give it the width and the height it needs.
+        dashed: [
+          "rounded-[var(--ui-radius-box,var(--radius-xl))] border-2 border-dashed border-surface-dim bg-surface-container-low font-semibold text-on-surface-variant",
+          "hover:border-primary hover:bg-primary/5 hover:text-primary",
+        ].join(" "),
+        // One of a few picks in a row of equal chips („Beispiel 1“ … „Beispiel 5“): a quiet fill and a thin frame
+        // that darkens on hover, its label left-aligned, bold and muted. `aria-pressed` tints it with the accent
+        // (the one being played). Give it its width (`flex-1`) and, for a control over its end, room (`pr-10`).
+        chip: [
+          "justify-start border border-outline-variant bg-surface-container-lowest font-semibold text-on-surface-variant",
+          "hover:border-outline/60 hover:bg-surface-container-low",
+          "aria-[pressed=true]:border-primary aria-[pressed=true]:bg-primary/10 aria-[pressed=true]:text-primary",
+        ].join(" "),
+        // An icon alone with no fill in any state, for a control that sits over another one (the pencil over a
+        // chip): muted, full strength on hover, the accent colour while `aria-pressed`.
+        bare: [
+          "text-on-surface-variant hover:text-on-surface",
+          "aria-[pressed=true]:text-primary",
+        ].join(" "),
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -50,9 +79,9 @@ export const buttonVariants = cva(
         // A rounded square on the control radius, like the rows and fields
         // around it — not a circle (the composer's circles are its own).
         icon: "p-2 rounded-[var(--ui-radius-control)]",
-        // Square at the `sm` height (32px) with a 16px glyph, for compact
-        // headers such as a dashboard tile's actions. Needs an `aria-label`.
-        "icon-sm": "size-8 rounded-[var(--ui-radius-control)] p-0 [&_svg]:size-4",
+        // shadcn's `icon-sm`: a 32px square with a 16px glyph, for dense
+        // headers (a popover's actions) where `icon` is too heavy.
+        "icon-sm": "size-8 p-0 rounded-[var(--ui-radius-control)] [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {

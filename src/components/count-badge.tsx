@@ -16,6 +16,10 @@ import { cn } from "../lib/utils";
  * a ring in `--count-badge-ring` (default the surface colour) so it reads
  * against the icon's stroke. Error red by default (`tone="error"`); `primary`
  * for a quieter count.
+ *
+ * Without `children` the badge stands on its own, in the line: the unread
+ * dot at the end of a list row (`<CountBadge count={0} dot />`). Still
+ * decorative — say "ungelesen" in the row's text.
  */
 export interface CountBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** The number to show; 0 or less shows nothing (or the dot, see `dot`). */
@@ -26,8 +30,8 @@ export interface CountBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   dot?: boolean;
   /** Badge colour. Default `error`. */
   tone?: "error" | "primary";
-  /** The icon the badge sits on. */
-  children: React.ReactNode;
+  /** The icon the badge sits on. Without it the badge stands in the line. */
+  children?: React.ReactNode;
 }
 
 const toneClass = {
@@ -38,11 +42,13 @@ const toneClass = {
 const CountBadge = React.forwardRef<HTMLSpanElement, CountBadgeProps>(
   ({ count, max = 99, dot = false, tone = "error", className, children, ...props }, ref) => {
     const shown = count > 0 ? (count > max ? `${max}+` : String(count)) : null;
+    // No icon to sit on: the badge stands in the line, without the ring.
+    const alone = children === undefined || children === null || typeof children === "boolean";
     return (
       <span
         ref={ref}
         data-slot="count-badge"
-        className={cn("relative inline-flex shrink-0", className)}
+        className={cn("relative inline-flex shrink-0", alone && "items-center", className)}
         {...props}
       >
         {children}
@@ -51,8 +57,8 @@ const CountBadge = React.forwardRef<HTMLSpanElement, CountBadgeProps>(
             aria-hidden="true"
             data-slot="count-badge-count"
             className={cn(
-              "pointer-events-none absolute -top-1.5 -right-2 box-border h-[17px] min-w-[17px] rounded-full px-1 text-center text-[10.5px] leading-[17px] font-bold tabular-nums",
-              "ring-2 ring-[var(--count-badge-ring,var(--color-surface))]",
+              "pointer-events-none box-border h-[17px] min-w-[17px] rounded-full px-1 text-center text-[10.5px] leading-[17px] font-bold tabular-nums",
+              !alone && "absolute -top-1.5 -right-2 ring-2 ring-[var(--count-badge-ring,var(--color-surface))]",
               toneClass[tone],
             )}
           >
@@ -63,8 +69,8 @@ const CountBadge = React.forwardRef<HTMLSpanElement, CountBadgeProps>(
             aria-hidden="true"
             data-slot="count-badge-dot"
             className={cn(
-              "pointer-events-none absolute -top-px right-0 size-2 rounded-full",
-              "ring-2 ring-[var(--count-badge-ring,var(--color-surface))]",
+              "pointer-events-none size-2 rounded-full",
+              !alone && "absolute -top-px right-0 ring-2 ring-[var(--count-badge-ring,var(--color-surface))]",
               toneClass[tone],
             )}
           />

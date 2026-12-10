@@ -58,7 +58,7 @@ function VisibilityBadge({ topic }: { topic: Topic }) {
   const Icon = v.icon;
   return (
     <Badge tone={v.tone} className="ml-auto shrink-0">
-      <Icon size={10} aria-hidden="true" />
+      <Icon className="size-2.5" aria-hidden="true" />
       {v.label(topic)}
     </Badge>
   );

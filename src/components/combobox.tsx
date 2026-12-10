@@ -449,7 +449,8 @@ const ComboboxContent = React.forwardRef<
           className,
           // Over the field: the wrapper Radix positions sits under the field
           // (sideOffset 0); the panel reaches up by the field's height.
-          "pointer-events-none -mt-[var(--radix-popper-anchor-height)] w-[var(--radix-popper-anchor-width)] bg-transparent p-0",
+          // `max-w-none`: the panel is exactly the field's width, past the popovers' viewport cap.
+          "pointer-events-none -mt-[var(--radix-popper-anchor-height)] w-[var(--radix-popper-anchor-width)] max-w-none bg-transparent p-0",
           panelRadius[field.shape],
           panelFrameState(field),
         )}

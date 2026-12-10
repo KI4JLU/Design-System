@@ -4,6 +4,7 @@ import { headingTag, nextHeadingLevel, type HeadingLevel } from "../lib/heading-
 import { Container } from "../components/container";
 import { Grid } from "../components/grid";
 import { PageHeader } from "../components/page-header";
+import { PageToolbar } from "../components/page-toolbar";
 
 /** One run of cells under a small heading — „Favoriten", „Weitere Themen". */
 export interface GridLayoutGroup {
@@ -162,27 +163,7 @@ const GridLayout = React.forwardRef<HTMLElement, GridLayoutProps>(
           {title !== undefined && (
             <PageHeader title={title} headingLevel={headingLevel} description={description} />
           )}
-          {(filters || toolbarActions) && (
-            // The filters keep a usable width (20rem, or the whole row where
-            // the row is narrower): rather than squeezing them, the actions
-            // wrap onto the next line — and wrap inside themselves, so they
-            // never stick out of a narrow page.
-            <div data-slot="grid-layout-toolbar" className="flex flex-wrap items-center gap-stack-md">
-              {filters && (
-                <div data-slot="grid-layout-filters" className="min-w-[min(100%,20rem)] flex-1">
-                  {filters}
-                </div>
-              )}
-              {toolbarActions && (
-                <div
-                  data-slot="grid-layout-actions"
-                  className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-stack-md"
-                >
-                  {toolbarActions}
-                </div>
-              )}
-            </div>
-          )}
+          <PageToolbar filters={filters} actions={toolbarActions} />
           {isEmpty ? (
             emptyState
           ) : (

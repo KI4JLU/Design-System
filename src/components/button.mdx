@@ -23,11 +23,12 @@ tokens; both themes switch by themselves.
 | `default` | Primary action (save, create) — one per area |
 | `secondary` | Secondary action on a filled background |
 | `outline` | Neutral secondary action (cancel, filter); with `aria-pressed` a toggle, with `data-state="open"` an open trigger |
-| `ghost` | Quiet neutral action (icon buttons, menu triggers, close); `aria-pressed` and `data-state="open"` as with `outline` |
+| `ghost` | Quiet neutral action (icon buttons, menu triggers, close); `aria-pressed` and `data-state="open"` as with `outline`; `aria-current="page"` (the current page's own control, e.g. the bell on its page) takes the same tint |
 | `primary-outline` | Semantic "activate" toggle |
 | `destructive` | The confirmation step of a deletion ("Endgültig löschen") |
 | `destructive-outline` | Secondary danger next to other actions ("Deaktivieren", "Zugriff widerrufen") |
 | `ghost-destructive` | Delete/remove in dialog footers, toolbars and rows |
+| `ghost-primary` | A quiet action in the primary colour — the „show all" bar in a popover's footer |
 | `link` | An action that sits like a link in running text |
 
 ## Toggle and open trigger

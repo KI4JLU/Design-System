@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Plus } from "lucide-react";
 import { legibleColor } from "../lib/legible-color";
+import { useScrollFade } from "../lib/use-scroll-fade";
 import { cn } from "../lib/utils";
 import { filterChipVariants } from "./filter-chips-variants";
 
@@ -40,6 +41,13 @@ import { filterChipVariants } from "./filter-chips-variants";
  * `shrink-0` chips). Wrapping would change the height of the chrome above a
  * list as categories are added, which moves the list under the reader's cursor;
  * scrolling keeps the row one line tall whatever it holds.
+ *
+ * The scrollbar is hidden and an edge that has more chips beyond it fades out
+ * instead (`useScrollFade`, the same treatment as `PromptSuggestions`): a
+ * scrollbar on a row this short is drawn across the chips (macOS overlay bars)
+ * or adds a bar taller than the gap below it. The active chip is scrolled into
+ * view whenever `value` changes, so a stored filter is never off screen and a
+ * click on a chip half under the fade reveals the next one.
  */
 
 export interface FilterChipsOption {
@@ -62,8 +70,10 @@ export interface FilterChipsOption {
   count?: number;
 }
 
-export interface FilterChipsProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+export interface FilterChipsProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onChange"
+> {
   options: FilterChipsOption[];
   /** The active option's `value`. */
   value: string;
@@ -84,77 +94,119 @@ export interface FilterChipsProps
   addLabel?: string;
 }
 
-const FilterChips = React.forwardRef<HTMLDivElement, FilterChipsProps>(
-  ({ options, value, onValueChange, onAdd, addLabel, className, ...props }, ref) => (
-    <div
-      ref={ref}
-      role="group"
-      className={cn(
-        // `-mx-*`/`px-*` pair: the scroll area runs edge to edge so a chip
-        // scrolled to the boundary is not clipped by the page gutter, while the
-        // resting row still lines up with the content above it.
-        "flex items-center gap-stack-sm overflow-x-auto",
-        className,
-      )}
-      {...props}
-    >
-      {options.map((option) => {
-        const active = option.value === value;
-        const color = option.color && legibleColor(option.color);
-        return (
-          <button
-            key={option.value}
-            type="button"
-            // The state, not a style hook: a screen reader announces "pressed"
-            // and the class only paints it.
-            aria-pressed={active}
-            onClick={() => onValueChange(option.value)}
-            className={cn(
-              filterChipVariants({ kind: "filter", active }),
-              color && active && "text-on-surface",
-            )}
-            style={
-              color && active
-                ? {
-                    borderColor: color,
-                    backgroundColor: `color-mix(in srgb, ${color} 18%, var(--color-surface-container-lowest))`,
-                  }
-                : undefined
-            }
-          >
-            {option.icon}
-            {color && (
-              <span
-                data-slot="filter-chip-dot"
-                aria-hidden="true"
-                className="size-2 shrink-0 rounded-full"
-                style={{ backgroundColor: color }}
-              />
-            )}
-            {option.label}
-            {/* The space keeps the name "Themen 3", not "Themen3"; a flex row drops it visually. */}
-            {option.count !== undefined && " "}
-            {option.count !== undefined && (
-              <span data-slot="filter-chip-count" className="text-on-surface-variant tabular-nums">
-                {option.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
+/** Width of the edge fade in px — also the margin kept when scrolling the active chip into view. */
+const FADE = 24;
 
-      {onAdd && (
-        <button
-          type="button"
-          aria-label={addLabel}
-          onClick={onAdd}
-          className={filterChipVariants({ kind: "action" })}
-        >
-          <Plus className="h-4 w-4" aria-hidden />
-        </button>
-      )}
-    </div>
-  ),
+const FilterChips = React.forwardRef<HTMLDivElement, FilterChipsProps>(
+  (
+    {
+      options,
+      value,
+      onValueChange,
+      onAdd,
+      addLabel,
+      className,
+      style,
+      ...props
+    },
+    ref,
+  ) => {
+    const rowRef = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => rowRef.current as HTMLDivElement);
+    useScrollFade(rowRef, { axis: "x", size: FADE });
+
+    // Keep the active chip clear of the fades. Arithmetic on offsets, not
+    // `scrollIntoView`: that would also scroll the page to the strip.
+    React.useLayoutEffect(() => {
+      const row = rowRef.current;
+      const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!row || !chip) return;
+      // `relative` on the row makes it the chips' offsetParent.
+      const start = chip.offsetLeft;
+      const end = start + chip.offsetWidth;
+      if (start - FADE < row.scrollLeft)
+        row.scrollLeft = Math.max(0, start - FADE);
+      else if (end + FADE > row.scrollLeft + row.clientWidth)
+        row.scrollLeft = end + FADE - row.clientWidth;
+    }, [value]);
+
+    return (
+      <div
+        ref={rowRef}
+        role="group"
+        className={cn(
+          // `-m-1`/`p-1`: room for the chips' focus ring (2px + 2px offset),
+          // which `overflow-x-auto` would otherwise clip, without moving the row.
+          // `[scroll-padding-inline:24px]` keeps a chip focused by Tab out of the
+          // fades.
+          "relative -m-1 flex items-center gap-stack-sm overflow-x-auto p-1 [scroll-padding-inline:24px] [&::-webkit-scrollbar]:hidden",
+          className,
+        )}
+        // Inline, not a utility: an app's unlayered global scrollbar rules would beat it.
+        style={{ scrollbarWidth: "none", ...style }}
+        {...props}
+      >
+        {options.map((option) => {
+          const active = option.value === value;
+          const color = option.color && legibleColor(option.color);
+          return (
+            <button
+              key={option.value}
+              type="button"
+              // The state, not a style hook: a screen reader announces "pressed"
+              // and the class only paints it.
+              aria-pressed={active}
+              onClick={() => onValueChange(option.value)}
+              className={cn(
+                filterChipVariants({ kind: "filter", active }),
+                color && active && "text-on-surface",
+              )}
+              style={
+                color && active
+                  ? {
+                      borderColor: color,
+                      backgroundColor: `color-mix(in srgb, ${color} 18%, var(--color-surface-container-lowest))`,
+                    }
+                  : undefined
+              }
+            >
+              {option.icon}
+              {color && (
+                <span
+                  data-slot="filter-chip-dot"
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: color }}
+                />
+              )}
+              {option.label}
+              {/* The space keeps the name "Themen 3", not "Themen3"; a flex row drops it visually. */}
+              {option.count !== undefined && " "}
+              {option.count !== undefined && (
+                <span
+                  data-slot="filter-chip-count"
+                  className="text-on-surface-variant tabular-nums"
+                >
+                  {option.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+
+        {onAdd && (
+          <button
+            type="button"
+            aria-label={addLabel}
+            onClick={onAdd}
+            className={filterChipVariants({ kind: "action" })}
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+          </button>
+        )}
+      </div>
+    );
+  },
 );
 FilterChips.displayName = "FilterChips";
 

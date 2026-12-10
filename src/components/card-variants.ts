@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { cva } from "class-variance-authority";
 import { legibleColor, onColor } from "../lib/legible-color";
 
 /**
@@ -14,6 +15,22 @@ import { legibleColor, onColor } from "../lib/legible-color";
  */
 export const cardSurfaceClassName =
   "group/card rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface shadow-card has-[>[data-slot=card-band]]:flex has-[>[data-slot=card-band]]:flex-col";
+
+/**
+ * `CardStrip`: a row across the whole card, flush with its edges, a hairline on one side.
+ * `divider`: `bottom` for a strip at the head of what follows (a title, a player), `top` for one at
+ * the foot (the actions). `tone`: `plain` (the card's surface), `muted` (a quiet band: a group's
+ * row, the foot), `raised` (a band that holds a control: a player). `size`: `default` (24px side,
+ * 16px top and bottom inset) or `sm` (12px top and bottom).
+ */
+export const cardStripVariants = cva("shrink-0 px-6 border-outline-variant", {
+  variants: {
+    divider: { bottom: "border-b", top: "border-t" },
+    tone: { plain: "", muted: "bg-surface-container-low", raised: "bg-surface-container" },
+    size: { default: "py-4", sm: "py-3" },
+  },
+  defaultVariants: { divider: "bottom", tone: "plain", size: "default" },
+});
 
 /**
  * The light a card's colour casts (`CardBand`'s glow, `CardHairline`'s halo):

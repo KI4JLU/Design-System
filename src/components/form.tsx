@@ -20,6 +20,9 @@ interface FormFieldContextValue {
   descriptionId: string;
   messageId: string;
   error?: string;
+  /** A `FormDescription` is rendered: only then does the control point at it. */
+  described: boolean;
+  setDescribed: (described: boolean) => void;
   /** Rendered id of the mounted FormLabel, so FormControl only references a label that exists. */
   labelId?: string;
   registerLabel: (labelId: string) => () => void;
@@ -39,6 +42,7 @@ interface FormItemProps extends React.ComponentProps<"div"> {
 
 function FormItem({ className, error, ...props }: FormItemProps) {
   const id = React.useId();
+  const [described, setDescribed] = React.useState(false);
   const [labelId, setLabelId] = React.useState<string>();
   const registerLabel = React.useCallback((next: string) => {
     setLabelId(next);
@@ -50,10 +54,12 @@ function FormItem({ className, error, ...props }: FormItemProps) {
       descriptionId: `${id}-description`,
       messageId: `${id}-message`,
       error,
+      described,
+      setDescribed,
       labelId,
       registerLabel,
     }),
-    [id, error, labelId, registerLabel],
+    [id, error, described, labelId, registerLabel],
   );
   return (
     <FormFieldContext.Provider value={value}>
@@ -90,12 +96,14 @@ function FormLabel({
 }
 
 /**
- * Injects id + aria-* onto its single child control (e.g. <Input>).
+ * Injects id + aria-* onto its single child control (e.g. <Input>). It points
+ * `aria-describedby` only at what is rendered — the error, else a
+ * `FormDescription` — never at an id that is not in the page.
  * `aria-labelledby` points at the FormLabel too, which names controls that a
  * `<label for>` cannot (a Slider thumb, any `role`-based widget).
  */
 function FormControl({ ...props }: React.ComponentPropsWithoutRef<typeof Slot>) {
-  const { id, labelId, descriptionId, messageId, error } = useFormField();
+  const { id, labelId, descriptionId, messageId, error, described } = useFormField();
   // A name the consumer gave (aria-label / aria-labelledby on FormControl or
   // its child) wins: `aria-labelledby` would otherwise override `aria-label`.
   const child = React.isValidElement<Record<string, unknown>>(props.children)
@@ -107,14 +115,18 @@ function FormControl({ ...props }: React.ComponentPropsWithoutRef<typeof Slot>) 
       id={id}
       aria-labelledby={named ? undefined : labelId}
       aria-invalid={!!error}
-      aria-describedby={error ? messageId : descriptionId}
+      aria-describedby={error ? messageId : described ? descriptionId : undefined}
       {...props}
     />
   );
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
-  const { descriptionId } = useFormField();
+  const { descriptionId, setDescribed } = useFormField();
+  React.useLayoutEffect(() => {
+    setDescribed(true);
+    return () => setDescribed(false);
+  }, [setDescribed]);
   return (
     <p
       id={descriptionId}
