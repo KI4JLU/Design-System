@@ -26,7 +26,7 @@ describe("SpeakerColorPicker", () => {
     expect(trigger).toHaveAccessibleName("Farbe von Stimme 1: Blau");
     expect(trigger).not.toHaveAttribute("aria-pressed");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(trigger.querySelector("[data-slot=speaker-dot]")!.getAttribute("style")).toContain("var(--color-category-6)");
+    expect(trigger.querySelector("[data-slot=color-swatch]")!.getAttribute("style")).toContain("var(--color-category-6)");
   });
 
   it("opens the ten colours, the chosen one pressed and focused", async () => {
@@ -77,7 +77,7 @@ describe("SpeakerColorPicker", () => {
 
   it("grows only where motion is welcome and never on press", () => {
     const { trigger } = setup();
-    const dot = trigger.querySelector("[data-slot=speaker-dot]")!;
+    const dot = trigger.querySelector("[data-slot=color-swatch]")!;
     const classes = dot.className.split(/\s+/);
     expect(classes).toContain("motion-safe:group-hover/swatch:scale-110");
     expect(classes.filter((c) => /scale/.test(c) && !c.startsWith("motion-safe:"))).toEqual([]);
@@ -97,7 +97,7 @@ describe("SpeakerColorPicker", () => {
     // Contrast themes drop the ring's shadow: the focus is an outline there, further out than the choice's.
     expect(chosen).toHaveClass("forced-colors:focus-visible:outline-solid", "forced-colors:focus-visible:outline-offset-4");
     expect(chosen.className).not.toMatch(/aria-pressed:ring/);
-    expect(chosen.querySelector("[data-slot=speaker-dot]")).toHaveClass("forced-color-adjust-none");
+    expect(chosen.querySelector("[data-slot=color-swatch]")).toHaveClass("forced-color-adjust-none");
   });
 
   it("closes an open grid when it is disabled", async () => {
@@ -130,7 +130,7 @@ describe("SpeakerColorPicker", () => {
         <SpeakerColorPicker label="Farbe" value="category-1" onChange={vi.fn()} />
       </TooltipProvider>,
     );
-    const dot = () => screen.getByRole("button", { name: "Farbe: Pink" }).querySelector("[data-slot=speaker-dot]")!;
+    const dot = () => screen.getByRole("button", { name: "Farbe: Pink" }).querySelector("[data-slot=color-swatch]")!;
     // The trigger's `data-state` is the tooltip's: the open look follows `aria-expanded`.
     expect(dot()).toHaveClass("motion-safe:group-aria-expanded/swatch:scale-110");
     expect(dot().className).not.toMatch(/data-\[state=open\]/);

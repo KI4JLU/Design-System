@@ -5,7 +5,7 @@ import { cn } from "../lib/utils";
  * The grid of colours a colour picker opens (`ColorField`, `SpeakerColorPicker`):
  * five round swatches a row, each a toggle button (`aria-pressed` on the
  * chosen one), in a group named for the screen reader. Internal: the pickers
- * draw the swatch itself (a flat fill, a `SpeakerDot`); the grid keeps their
+ * draw the swatch itself (a flat fill, a `ColorSwatch`); the grid keeps their
  * layout, roles and focus ring the same.
  */
 

@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "../lib/utils";
 import { SPEAKER_COLORS, speakerColorVar, type SpeakerColor } from "../lib/category-color";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { SpeakerDot } from "./speaker-dot";
+import { ColorSwatch } from "./color-swatch";
 import { SwatchButton, SwatchGrid } from "./swatch-grid";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
@@ -39,7 +39,7 @@ export interface SpeakerColorPickerProps {
   onChange: (value: SpeakerColor) => void;
   /** Names the dot, with the colour after it: "Farbe von Stimme 1" → "Farbe von Stimme 1: Blau". */
   label: string;
-  /** Size of the dot: `sm` / `default` / `lg` (28 / 36 / 48px), as `SpeakerDot`. */
+  /** Size of the dot: `sm` / `default` / `lg` (28 / 36 / 48px), as `ColorSwatch`. */
   size?: "sm" | "default" | "lg";
   disabled?: boolean;
   labels?: Partial<Omit<SpeakerColorPickerLabels, "colors">> & { colors?: Partial<SpeakerColorPickerLabels["colors"]> };
@@ -63,7 +63,7 @@ const DOT_HOVER = cn(
 );
 
 /**
- * A speaker's colour, picked on the speaker's own dot: the `SpeakerDot` is a
+ * A speaker's colour, picked on the speaker's own dot: the `ColorSwatch` is a
  * button ("Farbe ändern" as its tooltip) that grows and darkens under the
  * pointer and opens a grid of the ten speaker colours (`SPEAKER_COLORS`, 5×2)
  * under it. A click picks a colour and closes the grid; Escape closes it and
@@ -120,7 +120,7 @@ const SpeakerColorPicker = React.forwardRef<HTMLButtonElement, SpeakerColorPicke
                 }}
                 className={cn("disabled:cursor-not-allowed disabled:opacity-50", className)}
               >
-                <SpeakerDot
+                <ColorSwatch
                   color={speakerColorVar(value)}
                   size={size}
                   // A disabled dot keeps its colour in contrast themes, only without the pointer's reaction.
@@ -154,7 +154,7 @@ const SpeakerColorPicker = React.forwardRef<HTMLButtonElement, SpeakerColorPicke
                 // The chosen colour has an outline (kept in forced colours); the keyboard focus a ring further out, so both show.
                 className="aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-solid aria-pressed:outline-on-surface focus-visible:ring-offset-[6px]"
               >
-                <SpeakerDot color={speakerColorVar(color)} size="sm" className={DOT_HOVER} />
+                <ColorSwatch color={speakerColorVar(color)} size="sm" className={DOT_HOVER} />
               </SwatchButton>
             ))}
           </SwatchGrid>
