@@ -304,14 +304,9 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
       };
     }, [settleFailedSwitch]);
 
-    // A list that lost the file at hand: what waited for a file no longer there is dropped. A file that only
-    // moved (one added or removed before it) keeps its request, at its new place.
+    // A list that lost the file at hand: what waited for a file no longer there is dropped.
     React.useEffect(() => {
       const waiting = pending.current;
-      if (waiting !== null && waiting.source !== undefined && files[waiting.file]?.source !== waiting.source) {
-        const at = files.findIndex((one) => one.source === waiting.source);
-        if (at >= 0) waiting.file = at;
-      }
       const gone =
         waiting !== null &&
         (waiting.file >= files.length ||

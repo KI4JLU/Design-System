@@ -606,29 +606,6 @@ describe("WaveformPlaylist", () => {
     expect(audio.currentTime).toBe(10);
   });
 
-  it("keeps a range waiting for its file when a file before it is removed", async () => {
-    const ref = React.createRef<WaveformPlayerHandle>();
-    const { container, rerender } = render(<WaveformPlaylist ref={ref} files={files} />);
-    const audio = audioOf(container);
-    reportLength(audio, 30);
-    let settled = false;
-    await act(async () => {
-      void ref.current!.playRange(40, 50).then(() => {
-        settled = true;
-      });
-    });
-    // teil-1 goes before teil-2 reported its length: teil-2 is now the first file, 10 s in.
-    rerender(<WaveformPlaylist ref={ref} files={[files[1]!]} />);
-    expect(settled).toBe(false);
-    await act(async () => {
-      reportLength(audio, 60);
-    });
-    expect(audio.getAttribute("src")).toBe("https://audio.example/teil-2.mp3");
-    expect(audio.currentTime).toBe(10);
-    expect(play).toHaveBeenCalledTimes(1);
-    expect(settled).toBe(true);
-  });
-
   it("keeps the file at hand when a file is put before it in a list that was empty at first", async () => {
     const third: WaveformPlaylistFile = {
       source: "https://audio.example/teil-0.mp3",
