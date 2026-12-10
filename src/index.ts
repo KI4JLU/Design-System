@@ -106,14 +106,6 @@ export { CodeBlock, type CodeBlockProps } from "./components/code-block";
 export { Container, type ContainerProps } from "./components/container";
 export { containerVariants } from "./components/container-variants";
 export {
-  DescriptionList,
-  DescriptionItem,
-  DescriptionTerm,
-  DescriptionDetails,
-  type DescriptionListProps,
-} from "./components/description-list";
-export { descriptionListVariants, descriptionItemVariants } from "./components/description-list-variants";
-export {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -150,7 +142,6 @@ export {
   type DialogContentProps,
   type DialogFooterProps,
 } from "./components/dialog";
-export { dialogContentVariants } from "./components/dialog-variants";
 export { dialogFooterVariants } from "./components/dialog-variants";
 export {
   Item,
@@ -205,13 +196,6 @@ export {
   ContextMenuRadioGroup,
 } from "./components/context-menu";
 export { fieldVariants } from "./components/field-variants";
-export {
-  Fieldset,
-  type FieldsetProps,
-  FieldsetLegend,
-  FieldsetDescription,
-  FieldsetMessage,
-} from "./components/fieldset";
 export { FilterChips, type FilterChipsProps, type FilterChipsOption } from "./components/filter-chips";
 export { filterChipVariants } from "./components/filter-chips-variants";
 export { FilterMenu, type FilterMenuProps, type FilterMenuOption } from "./components/filter-menu";
@@ -224,8 +208,6 @@ export {
   FormDescription,
   FormMessage,
 } from "./components/form";
-export { FormActionBar, type FormActionBarProps } from "./components/form-action-bar";
-export { formActionBarVariants } from "./components/form-action-bar-variants";
 export { Highlight, type HighlightProps } from "./components/highlight";
 export { highlightVariants } from "./components/highlight-variants";
 export { Input, type InputProps } from "./components/input";
@@ -238,8 +220,7 @@ export { logoVariants } from "./components/logo-variants";
 export { MenuItem, type MenuItemProps } from "./components/menu-item";
 export { menuItemVariants } from "./components/menu-item-variants";
 export { NavItem, type NavItemProps } from "./components/nav-item";
-export { navItemVariants, navItemDescriptionVariants } from "./components/nav-item-variants";
-export { NavGroup, type NavGroupProps } from "./components/nav-group";
+export { navItemVariants } from "./components/nav-item-variants";
 export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
 export { PageHeader, type PageHeaderProps, type PageHeaderHome } from "./components/page-header";
 export { SubViewHeader, type SubViewHeaderBack, type SubViewHeaderProps } from "./components/sub-view-header";
@@ -507,7 +488,6 @@ export {
   type SkeletonTextProps,
 } from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
-export { Slider, type SliderProps } from "./components/slider";
 export { StatusIndicator, type StatusIndicatorProps } from "./components/status-indicator";
 /** „Sounding now": a speaker whose arcs come in turn, before the label of what plays. */
 export { PlayingIndicator, type PlayingIndicatorProps } from "./components/playing-indicator";
