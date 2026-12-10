@@ -1,45 +1,10 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FileHeadphone } from "lucide-react";
 import { WaveformPlayer } from "./waveform-player";
 import { Button } from "./button";
-
-/**
- * A short mono WAV, synthesised here so the stories need no audio file: a few tones with pauses,
- * which gives the waveform some shape. 8 kHz, 16 bit.
- */
-function tones(seconds: number): Blob {
-  const rate = 8000;
-  const samples = rate * seconds;
-  const buffer = new ArrayBuffer(44 + samples * 2);
-  const view = new DataView(buffer);
-  const text = (offset: number, value: string): void => {
-    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
-  };
-  text(0, "RIFF");
-  view.setUint32(4, 36 + samples * 2, true);
-  text(8, "WAVE");
-  text(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, rate, true);
-  view.setUint32(28, rate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  text(36, "data");
-  view.setUint32(40, samples * 2, true);
-  for (let i = 0; i < samples; i++) {
-    const t = i / rate;
-    // Phrases of a second and a half with a pause between, each louder in the middle.
-    const phrase = t % 2;
-    const envelope = phrase < 1.5 ? Math.sin((phrase / 1.5) * Math.PI) : 0;
-    const pitch = 180 + 90 * Math.floor(t / 2 % 3);
-    view.setInt16(44 + i * 2, Math.sin(2 * Math.PI * pitch * t) * envelope * 0.6 * 32767, true);
-  }
-  return new Blob([buffer], { type: "audio/wav" });
-}
+import { tones } from "../test/fixtures/tones";
 
 /** The same file for every story; a story that needs a longer one makes its own. */
 function useTones(seconds = 12): Blob {
@@ -130,6 +95,56 @@ export const WithIconAndActions: Story = {
 /** For rows that show the name and time themselves: the player is the controls and the bar only. */
 export const Compact: Story = {
   render: (args) => <WaveformPlayer {...args} source={useTones()} name="notiz.wav" compact />,
+};
+
+/**
+ * `density="dense"`: one row of a list of files, as ki-chat's upload list draws it — the name bold,
+ * size and time small (11px), a 36px play button, a 32px waveform. The row's actions go in `trailing`.
+ */
+export const Dense: Story = {
+  render: (args) => <WaveformPlayer {...args} source={useTones()} name="huckfinn_01_twain_32kb.mp3" size={1_990_000} density="dense" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const play = canvas.getByRole("button", { name: "Abspielen" });
+    await expect(Math.round(play.getBoundingClientRect().height)).toBe(36);
+    const bar = canvas.getByRole("slider");
+    await expect(Math.round(bar.getBoundingClientRect().height)).toBe(32);
+    await expect(getComputedStyle(canvas.getByText("huckfinn_01_twain_32kb.mp3")).fontWeight).toBe("700");
+  },
+};
+
+/**
+ * An editable region (`onRegionChange`), as ki-chat's sample editor: two handles on the excerpt's
+ * edges, dragged or moved by the keys; play plays the excerpt. Here inside the dense player, as a
+ * sample's editor shows it.
+ */
+export const EditableRegion: Story = {
+  render: function Render(args) {
+    const [region, setRegion] = React.useState({ start: 4, end: 6 });
+    // `below`: the readout under the waveform, as wide as it, as ki-chat's start and end fields.
+    return (
+      <WaveformPlayer
+        {...args}
+        source={useTones()}
+        compact
+        density="dense"
+        region={region}
+        onRegionChange={setRegion}
+        below={
+          <span className="text-sm tabular-nums">
+            {region.start.toFixed(1)} s – {region.end.toFixed(1)} s
+          </span>
+        }
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const start = await canvas.findByRole("slider", { name: "Anfang des Ausschnitts" });
+    start.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(start).toHaveAttribute("aria-valuenow", "5");
+  },
 };
 
 /**

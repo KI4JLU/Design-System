@@ -29,6 +29,7 @@ import { Alert, AlertTitle, AlertDescription, AlertAction } from "@ki4jlu/design
 | A state the user has to know about while they stay on the page (load failed, read-only, maintenance) | `Alert` |
 | A short static hint in a form or a settings section | `Alert` without a title (`AlertDescription` only), `tone="neutral"` |
 | A confirmation that fades after a few seconds („Gespeichert") | `toast()` (`Toaster`) |
+| A file refused when it is chosen or dropped (wrong type, too large, already there) | `toast.error()` — one per choice: the first file's reason, then how many more („2 weitere Dateien …"). Not an `Alert` over the drop area |
 | A message for the whole app (outage) | `Alert layout="banner"` in `AppShellLayout`'s `notice` |
 | A question the user must answer before going on | `AlertDialog` |
 | A single field's error | the field's own `aria-invalid` and message (`Form`) |

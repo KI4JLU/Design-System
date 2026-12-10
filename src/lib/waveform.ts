@@ -68,6 +68,51 @@ export function overviewPeaks(
   return peaks.map((peak) => peak / loudest);
 }
 
+/**
+ * One waveform of several files after each other (`WaveformPlaylist`), binned on their shared time
+ * line: each of the `resolution` peaks covers the same stretch of time, so the waveform agrees with
+ * the file marks and the seek positions, which are laid out by duration. A peak is the loudest of the
+ * files' own peaks in its stretch (each file as loud as its own loudest); a file without peaks draws
+ * the placeholder's there. A file of no length takes no time, so it draws nothing; with no length at
+ * all each file takes an equal share.
+ */
+export function joinPeaks(
+  parts: ReadonlyArray<{ peaks: readonly number[] | null; duration: number }>,
+  resolution = PEAK_RESOLUTION,
+): number[] {
+  if (parts.length === 0) return placeholderPeaks(resolution);
+  const known = parts.reduce((sum, part) => sum + Math.max(0, part.duration), 0);
+  const lengths = parts.map((part) => (known > 0 ? Math.max(0, part.duration) : 1));
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  const placeholder = placeholderPeaks(resolution);
+  const starts: number[] = [];
+  lengths.reduce((start, length) => {
+    starts.push(start);
+    return start + length;
+  }, 0);
+  const joined = new Array<number>(resolution).fill(0);
+  for (let bucket = 0; bucket < resolution; bucket++) {
+    const from = (bucket * total) / resolution;
+    const to = ((bucket + 1) * total) / resolution;
+    let max = 0;
+    parts.forEach((part, index) => {
+      const length = lengths[index]!;
+      const start = starts[index]!;
+      if (length <= 0 || start >= to || start + length <= from) return;
+      const source = part.peaks;
+      if (!source || source.length === 0) {
+        max = Math.max(max, placeholder[bucket] ?? 0);
+        return;
+      }
+      const first = Math.min(source.length - 1, Math.floor(((Math.max(from, start) - start) / length) * source.length));
+      const last = Math.max(first + 1, Math.ceil(((Math.min(to, start + length) - start) / length) * source.length));
+      for (let peak = first; peak < Math.min(last, source.length); peak++) max = Math.max(max, source[peak] ?? 0);
+    });
+    joined[bucket] = max;
+  }
+  return joined;
+}
+
 export interface DecodedWaveform {
   /** Normalised peaks from 0 to 1. */
   peaks: readonly number[];
@@ -247,6 +292,8 @@ export interface WaveformColors {
   played: string;
   unplayed: string;
   region: string;
+  /** The line where one file of a joined time line ends and the next begins (`marks`). */
+  mark?: string;
 }
 
 /** A stretch of the audio drawn in its own colour, e.g. one speaker's turn. */
@@ -275,10 +322,17 @@ export interface WaveformDrawing {
   region: { start: number; end: number } | null;
   colors: WaveformColors;
   /**
+   * Seconds where one part of the time line ends and the next begins (the files of a
+   * `WaveformPlaylist`): a thin line in `colors.mark`, with no bar on it.
+   */
+  marks?: readonly number[];
+  /**
    * Turns a stretch's colour into one the canvas takes, e.g. `resolveTokenColor` for a token.
    * Called once per distinct colour and frame; `colors` are used as given.
    */
   resolveColor?: (color: string) => string;
+  /** Draws the thin playhead line; `false` when the caller shows its own (an editable region's). */
+  playhead?: boolean;
 }
 
 /** A colour the canvas cannot take as is: `var(--color-chart-1)`, with no fallback. */
@@ -300,7 +354,10 @@ const BAR = 3;
 const GAP = 3;
 /** Pixels from one bar to the next; one peak per bar is drawn as is. */
 export const BAR_STEP = BAR + GAP;
-/** Strength of a stretch's bars ahead of the playhead, so the played ones still stand out. */
+/**
+ * Strength of a coloured stretch's bars ahead of the playhead (the plain track stays full, at 3:1), so the played
+ * ones still stand out. Dimmed by strength, not by another colour, so both themes keep their token.
+ */
 export const UNPLAYED_STRETCH_ALPHA = 0.4;
 
 /** How strongly a highlighted region tints the bars' background. */
@@ -386,7 +443,8 @@ export function stretchTitle(
  * behind them and a thin playhead. A coloured stretch draws its bars in its colour (`barFill`).
  */
 export function drawWaveform(context: CanvasRenderingContext2D, drawing: WaveformDrawing): void {
-  const { width, height, peaks, duration, time, stretches, region, colors, resolveColor } = drawing;
+  const { width, height, peaks, duration, time, stretches, region, colors, resolveColor, marks = [], playhead = true } =
+    drawing;
   context.clearRect(0, 0, width, height);
   // A handful of distinct colours serve all bars: resolve each once per frame.
   const resolved = new Map<string, string>();
@@ -413,6 +471,8 @@ export function drawWaveform(context: CanvasRenderingContext2D, drawing: Wavefor
   const count = barCount(width);
   const stretchColors = barStretchColors(stretches, duration, width);
   const center = height / 2;
+  // A mark stands alone: the bars it would touch are left out, so the line does not cut through one.
+  const markXs = duration > 0 ? marks.filter((mark) => mark > 0 && mark < duration).map((mark) => timeToX(mark, duration, width)) : [];
   for (let index = 0; index < count; index++) {
     // More peaks than bars: the bar takes the loudest it covers, or a short loud sound vanishes.
     const from = Math.floor((index / count) * peaks.length);
@@ -421,6 +481,7 @@ export function drawWaveform(context: CanvasRenderingContext2D, drawing: Wavefor
     for (let at = from; at < to; at++) peak = Math.max(peak, peaks[at] ?? 0);
     const barHeight = Math.max(2, peak * (height - 2));
     const x = index * BAR_STEP;
+    if (markXs.some((markX) => x - GAP < markX && markX < x + BAR + GAP)) continue;
     const stretchColor = stretchColors[index] ?? null;
     const fill = barFill(
       stretchColor === null ? null : resolve(stretchColor),
@@ -435,7 +496,12 @@ export function drawWaveform(context: CanvasRenderingContext2D, drawing: Wavefor
     context.globalAlpha = 1;
   }
 
-  if (progressX > 0) {
+  if (markXs.length > 0) {
+    context.fillStyle = colors.mark ?? colors.unplayed;
+    for (const markX of markXs) context.fillRect(Math.round(markX) - 0.5, 0, 1, height);
+  }
+
+  if (playhead && progressX > 0) {
     context.fillStyle = colors.played;
     context.fillRect(progressX - 0.5, 0, 1, height);
   }

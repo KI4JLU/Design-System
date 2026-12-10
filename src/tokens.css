@@ -406,6 +406,19 @@
     30% { opacity: 1; transform: translateY(-25%); }
   }
 
+  /* `PlayingIndicator`: the speaker's two sound arcs come in turn — none,
+   * the small one, both — in steps, 0.9 s a round (ki-chat's sample chip). */
+  --animate-playing-arc-1: playing-arc-1 0.9s step-end infinite;
+  --animate-playing-arc-2: playing-arc-2 0.9s step-end infinite;
+  @keyframes playing-arc-1 {
+    0%, 33% { opacity: 0; }
+    34%, 100% { opacity: 1; }
+  }
+  @keyframes playing-arc-2 {
+    0%, 66% { opacity: 0; }
+    67%, 100% { opacity: 1; }
+  }
+
   /* `Skeleton` / `SkeletonText`: hidden for the first animation's delay (the
    * `delay` prop sets `animation-delay` on the element — a variable here
    * would be resolved on :root, not there), then pulsing or — `shimmer` —
@@ -708,6 +721,9 @@ body {
   --color-category-7: var(--p-category-7);
   --color-category-8: var(--p-category-8);
   --color-category-9: var(--p-category-9);
+  /* The brand blue among the speaker colours (`SPEAKER_COLORS` "brand"): the
+     JLU blue whatever accent the user chose, so a stored key keeps its hue. */
+  --color-speaker-brand: var(--p-blue-700);
 }
 
 [data-theme="dark"] {
@@ -725,6 +741,8 @@ body {
   --color-category-7: color-mix(in oklab, var(--p-category-7) var(--category-strength), var(--color-surface-container-lowest));
   --color-category-8: color-mix(in oklab, var(--p-category-8) var(--category-strength), var(--color-surface-container-lowest));
   --color-category-9: color-mix(in oklab, var(--p-category-9) var(--category-strength), var(--color-surface-container-lowest));
+  /* The deep brand blue would sink into the dark surface: its lighter step, dimmed as the categories. */
+  --color-speaker-brand: color-mix(in oklab, var(--p-blue-300) var(--category-strength), var(--color-surface-container-lowest));
 }
 
 /* ==========================================================================

@@ -47,6 +47,12 @@ export interface SidebarCardProps extends Omit<React.LiHTMLAttributes<HTMLLIElem
   /** Accessible name prefix of the actions trigger: `${actionsLabel} ${title}`. */
   actionsLabel?: string;
   active?: boolean;
+  /**
+   * How the open row (`active`) shows. `primary` (default): the primary tint and a medium primary
+   * title, as an active NavItem. `neutral`: a grey fill and the title as it is — a plain list of
+   * documents whose open one should not shout (Claude's chat list).
+   */
+  activeTone?: "primary" | "neutral";
   /** Show the selection checkbox. */
   selectable?: boolean;
   selected?: boolean;
@@ -201,7 +207,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
   (
     {
       icon, iconText, title, onOpen, meta, extra, indicator, actions, actionsLabel,
-      active, selectable, selected = false, onSelectedChange, selectLabel,
+      active, activeTone = "primary", selectable, selected = false, onSelectedChange, selectLabel,
       selectionMode, muted, error, busy, status: workStatus, statusLabel, selectionTone = "default", titleTestId, className, onClick, ...rest
     },
     ref,
@@ -250,7 +256,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
           sidebarCardVariants({
             state: selectionMode && selected
               ? (selectionTone === "destructive" ? "marked" : "active")
-              : active ? "active" : error ? "marked" : "idle",
+              : active ? (activeTone === "neutral" ? "current" : "active") : error ? "marked" : "idle",
             interactive,
           }),
           (menuOverTitle || menuOverIndicator) && "relative",
@@ -259,14 +265,17 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
         onClick={planeClick}
         {...rest}
       >
-        <span
-          aria-hidden="true"
-          data-slot="sidebar-card-icon"
-          data-status={shownStatus ?? (spinning ? "running" : undefined)}
-          className={cn(sidebarIconTileVariants({ kind: iconText && !spinning && !shownStatus ? "text" : "icon" }), active && "text-primary", interactive && "group-hover/sidebar-card:text-primary", muted && mutedClass)}
-        >
-          {glyph}
-        </span>
+        {/* No glyph, no slot: a row without an icon starts its title at the row's inset. */}
+        {glyph != null && glyph !== false && (
+          <span
+            aria-hidden="true"
+            data-slot="sidebar-card-icon"
+            data-status={shownStatus ?? (spinning ? "running" : undefined)}
+            className={cn(sidebarIconTileVariants({ kind: iconText && !spinning && !shownStatus ? "text" : "icon" }), active && activeTone === "primary" && "text-primary", interactive && "group-hover/sidebar-card:text-primary", muted && mutedClass)}
+          >
+            {glyph}
+          </span>
+        )}
         <div className={cn("min-w-0 flex-1", muted && mutedClass)}>
           {titleIsButton ? (
             <button
@@ -275,7 +284,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
               onClick={activate}
               aria-current={active ? "true" : undefined}
               aria-describedby={describedBy}
-              className={cn(titleClass, active && activeTextClass, menuOverTitle && titleFadesUnderMenu, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring")}
+              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, menuOverTitle && titleFadesUnderMenu, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring")}
             >
               {title}
             </button>
@@ -283,7 +292,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
             <span
               data-testid={titleTestId}
               aria-current={active ? "true" : undefined}
-              className={cn(titleClass, active && activeTextClass, menuOverTitle && titleFadesUnderMenu)}
+              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, menuOverTitle && titleFadesUnderMenu)}
             >
               {title}
             </span>

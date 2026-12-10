@@ -31,6 +31,14 @@ export { alertVariants, type AlertLayout, type AlertTone } from "./components/al
 export { Avatar, type AvatarProps } from "./components/avatar";
 export { Badge, type BadgeProps } from "./components/badge";
 export { CountBadge, type CountBadgeProps } from "./components/count-badge";
+export { SpeakerDot, type SpeakerDotProps } from "./components/speaker-dot";
+/** A row of equal short choices that wraps as a grid by its container's width, an action in a column beside it. */
+export { ChipGrid, type ChipGridProps } from "./components/chip-grid";
+export {
+  SpeakerColorPicker,
+  type SpeakerColorPickerLabels,
+  type SpeakerColorPickerProps,
+} from "./components/speaker-color-picker";
 export { badgeVariants } from "./components/badge-variants";
 export {
   BottomTabBar,
@@ -44,6 +52,8 @@ export {
 } from "./components/bottom-tab-bar-variants";
 export { Button, type ButtonProps } from "./components/button";
 export { IconAction, type IconActionProps } from "./components/icon-action";
+/** A removal that asks in its own place: the icon turns into ✕ / ✓. */
+export { InlineConfirm, type InlineConfirmProps } from "./components/inline-confirm";
 export {
   CopyButton,
   type CopyButtonProps,
@@ -62,6 +72,8 @@ export {
   type CardProps,
   CardBand,
   CardHairline,
+  CardStrip,
+  type CardStripProps,
   CardHeader,
   CardMeta,
   CardMetaList,
@@ -75,7 +87,9 @@ export {
   CardContent,
   CardFooter,
 } from "./components/card";
-export { cardAccentStyle, cardNeutralAccent } from "./components/card-variants";
+export { cardAccentStyle, cardNeutralAccent, cardStripVariants } from "./components/card-variants";
+/** The small capital label over a block („VORSCHAU"). */
+export { Eyebrow, type EyebrowProps } from "./components/eyebrow";
 /** A card the user picks: a radio in a SelectableCardGroup, a toggle on its own. */
 export {
   SelectableCard,
@@ -196,6 +210,7 @@ export {
 export { Input, type InputProps } from "./components/input";
 export { Kbd, KbdGroup } from "./components/kbd";
 export { Label } from "./components/label";
+export { NotchedInput, type NotchedInputProps } from "./components/notched-input";
 export { ListToolbar, type ListToolbarProps } from "./components/list-toolbar";
 export { Logo, type LogoProps } from "./components/logo";
 export { logoVariants } from "./components/logo-variants";
@@ -461,9 +476,18 @@ export {
   DrawerDescription,
 } from "./components/drawer";
 export { BottomSheet, type BottomSheetProps } from "./components/bottom-sheet";
-export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from "./components/skeleton";
+export {
+  Skeleton,
+  SkeletonCover,
+  SkeletonText,
+  type SkeletonCoverProps,
+  type SkeletonProps,
+  type SkeletonTextProps,
+} from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
 export { StatusIndicator, type StatusIndicatorProps } from "./components/status-indicator";
+/** „Sounding now": a speaker whose arcs come in turn, before the label of what plays. */
+export { PlayingIndicator, type PlayingIndicatorProps } from "./components/playing-indicator";
 export { Stack, type StackProps } from "./components/stack";
 export { stackVariants } from "./components/stack-variants";
 export { Separator, LabeledSeparator } from "./components/separator";
@@ -632,7 +656,14 @@ export {
   type WaveformPlayerProps,
   type WaveformRegion,
   type WaveformTimeline,
+  type WaveformTimelinePart,
 } from "./components/waveform-player";
+/** Several audio files as one: one waveform and one time line over all of them, played through. */
+export {
+  WaveformPlaylist,
+  type WaveformPlaylistFile,
+  type WaveformPlaylistProps,
+} from "./components/waveform-playlist";
 export {
   formatMegabytes,
   formatTime,
@@ -641,7 +672,17 @@ export {
   type DecodedWaveform,
   type WaveformStretch,
 } from "./lib/waveform";
-export { categoryColor, categoryTone, CATEGORY_COLOR_COUNT, CATEGORY_PALETTE, COLOR_PRESETS } from "./lib/category-color";
+export {
+  categoryColor,
+  categoryTone,
+  CATEGORY_COLOR_COUNT,
+  CATEGORY_PALETTE,
+  COLOR_PRESETS,
+  isSpeakerColor,
+  SPEAKER_COLORS,
+  speakerColorVar,
+  type SpeakerColor,
+} from "./lib/category-color";
 export { legibleColor, onColor } from "./lib/legible-color";
 export { SidebarRail, SidebarRailItem, type SidebarRailItemProps } from "./components/sidebar-rail";
 export { type SidebarItemStatus } from "./components/sidebar-status-label";

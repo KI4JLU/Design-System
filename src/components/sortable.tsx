@@ -182,7 +182,9 @@ function Sortable<T>({
   const [pressingId, setPressingId] = React.useState<string | null>(null);
   const [dragSerial, setDragSerial] = React.useState(0);
   const [foreign, setForeign] = React.useState<ForeignDrop | null>(null);
-  const droppedAt = React.useRef(0);
+  // When the last drag ended. -Infinity, not 0: `performance.now()` starts near 0, so a first click
+  // within CLICK_AFTER_DROP_MS of the page's start would otherwise be taken for the end of a drag.
+  const droppedAt = React.useRef(-Infinity);
   // Whether the pointer has left the list sideways (`outside`).
   const isOutside = React.useRef(false);
   // The group the carried item is over, for the auto-scroll below.

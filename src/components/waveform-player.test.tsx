@@ -48,6 +48,24 @@ describe("WaveformPlayer", () => {
     expect(screen.getByRole("slider", { name: "Position" })).toHaveAttribute("tabindex", "-1");
   });
 
+  it("draws its play button as a circle with a filled glyph", () => {
+    render(<WaveformPlayer source={null} />);
+    const play = screen.getByRole("button", { name: "Abspielen" });
+    expect(play).toHaveClass("rounded-full");
+    expect(play.querySelector("svg")).toHaveClass("fill-current");
+  });
+
+  // Oracle: ki-chat's sample editor (read 9.12.2026) — the start and end fields lie under the waveform,
+  // as wide as it, and the play button stands beside both.
+  it("puts `below` under the waveform, as wide as it, not under the play button", () => {
+    render(<WaveformPlayer source={null} below={<span data-testid="fields">Anfang: 00:04</span>} />);
+    const fields = screen.getByTestId("fields");
+    const column = fields.parentElement!;
+    expect(column).toContainElement(screen.getByRole("slider"));
+    expect(column).not.toContainElement(screen.getByRole("button", { name: "Abspielen" }));
+    expect(column).toHaveClass("flex-1", "flex-col");
+  });
+
   it("names the seek bar after the audio and shows its size, in the labels it is given", () => {
     render(
       <WaveformPlayer
@@ -379,6 +397,79 @@ describe("WaveformPlayer", () => {
     render(<WaveformPlayer source={null} timeline={{ peaks: [0.2, 1], duration: 120, time: 10, onSeek }} />);
     await userEvent.click(screen.getByRole("slider"));
     expect(onSeek).not.toHaveBeenCalled();
+  });
+
+  it("draws a list row's player when dense: bold name, small size and time, a larger play button, a lower bar", () => {
+    render(<WaveformPlayer source={null} name="Interview.mp3" size={2 * 1024 * 1024} density="dense" />);
+    expect(screen.getByText("Interview.mp3")).toHaveClass("font-bold");
+    expect(screen.getByText("2.0 MB")).toHaveClass("text-[11px]");
+    expect(screen.getByRole("button", { name: "Abspielen" })).toHaveClass("size-9", "rounded-full");
+    expect(screen.getByRole("slider")).toHaveClass("h-8");
+  });
+
+  it("keeps the default player as it was: name and size in one text, a 48px bar", () => {
+    render(<WaveformPlayer source={null} name="Interview.mp3" size={2 * 1024 * 1024} />);
+    expect(screen.getByText("Interview.mp3 · 2.0 MB")).toBeInTheDocument();
+    expect(screen.getByRole("slider")).toHaveClass("h-12");
+  });
+
+  // ORACLE: ki-chat's sample editor (the developer's screenshots, 8.12.2026): two handles on the excerpt's edges.
+  it("puts two handles on an editable region, moved by the keys and kept a second apart", async () => {
+    const onRegionChange = vi.fn();
+    const { container } = render(
+      <WaveformPlayer source={url} region={{ start: 10, end: 14 }} onRegionChange={onRegionChange} />,
+    );
+    act(() => reportLength(audioOf(container), 60));
+    const start = screen.getByRole("slider", { name: "Anfang des Ausschnitts" });
+    const end = screen.getByRole("slider", { name: "Ende des Ausschnitts" });
+    expect(start).toHaveAttribute("aria-valuenow", "10");
+    expect(start).toHaveAttribute("aria-valuetext", "00:10");
+    expect(end).toHaveAttribute("aria-valuemax", "60");
+
+    start.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onRegionChange).toHaveBeenLastCalledWith({ start: 11, end: 14 });
+    // Page Up would pass the end: it stops a second before it.
+    await userEvent.keyboard("{PageUp}");
+    expect(onRegionChange).toHaveBeenLastCalledWith({ start: 13, end: 14 });
+    end.focus();
+    await userEvent.keyboard("{End}");
+    expect(onRegionChange).toHaveBeenLastCalledWith({ start: 10, end: 60 });
+  });
+
+  // ORACLE: ki-chat's sample editor (the developer's screenshot, 9.12.2026): a dark line marks where it plays,
+  // between the region's handles, as tall as they are.
+  it("marks where an editable region plays with a line in the text colour, and no other player", () => {
+    const { container, rerender } = render(
+      <WaveformPlayer source={url} region={{ start: 10, end: 14 }} onRegionChange={() => {}} />,
+    );
+    const audio = audioOf(container);
+    act(() => reportLength(audio, 60));
+    Object.defineProperty(audio, "currentTime", { value: 12, configurable: true, writable: true });
+    act(() => {
+      fireEvent.timeUpdate(audio);
+    });
+    const line = container.querySelector<HTMLElement>("[data-slot=waveform-playhead]")!;
+    expect(line).toHaveAttribute("aria-hidden", "true");
+    expect(line).toHaveClass("bg-on-surface", "w-0.5", "pointer-events-none");
+    expect(line.style.left).toBe("20%");
+    rerender(<WaveformPlayer source={url} region={{ start: 10, end: 14 }} />);
+    expect(container.querySelector("[data-slot=waveform-playhead]")).toBeNull();
+  });
+
+  it("has no handles without onRegionChange, nor on a given timeline", () => {
+    const { container, rerender } = render(<WaveformPlayer source={url} region={{ start: 10, end: 14 }} />);
+    act(() => reportLength(audioOf(container), 60));
+    expect(screen.queryByRole("slider", { name: "Anfang des Ausschnitts" })).toBeNull();
+    rerender(
+      <WaveformPlayer
+        source={url}
+        region={{ start: 10, end: 14 }}
+        onRegionChange={() => {}}
+        timeline={{ peaks: null, duration: 60, time: 0, onSeek: () => {} }}
+      />,
+    );
+    expect(screen.queryByRole("slider", { name: "Anfang des Ausschnitts" })).toBeNull();
   });
 
   it("hides the line with name and time when compact", () => {

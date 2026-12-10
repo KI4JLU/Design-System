@@ -23,7 +23,11 @@ const meta = {
         "destructive-outline",
         "primary-outline",
         "ghost-destructive",
+        "success-outline",
         "ghost-primary",
+        "dashed",
+        "chip",
+        "bare",
         "link",
       ],
     },
@@ -52,7 +56,11 @@ export const Variants: Story = {
       <Button variant="destructive-outline">Destructive Outline</Button>
       <Button variant="primary-outline">Primary Outline</Button>
       <Button variant="ghost-destructive">Ghost Destructive</Button>
+      <Button variant="success-outline">Success Outline</Button>
       <Button variant="ghost-primary">Ghost Primary</Button>
+      <Button variant="dashed">Dashed</Button>
+      <Button variant="chip">Chip</Button>
+      <Button variant="bare">Bare</Button>
       <Button variant="link">Link</Button>
     </div>
   ),
@@ -113,8 +121,8 @@ export const SemanticOutlines: Story = {
  * Delete and remove are always destructive — never `ghost` or `outline` with
  * a trash can. Which variant goes where:
  *
- * - `ghost-destructive` in dialog footers, toolbars and rows
- *   (red text, the error container on hover),
+ * - `ghost-destructive` in dialog footers, toolbars and rows, also as an
+ *   icon next to outlined controls (red text, the error container on hover),
  * - `destructive-outline` for a secondary danger next to other actions,
  * - `destructive` for the confirmation step ("Wirklich löschen?").
  */

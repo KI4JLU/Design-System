@@ -1,7 +1,7 @@
 import * as React from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Card, CardBand, CardContent, CardFooter, CardHairline, CardMetaItem, CardMetaLabel, CardMetaList, CardMetaValue, CardTitle } from "./card";
+import { Card, CardBand, CardContent, CardFooter, CardHairline, CardStrip, CardMetaItem, CardMetaLabel, CardMetaList, CardMetaValue, CardTitle } from "./card";
 import { legibleColor, onColor } from "../lib/legible-color";
 import { cardGlowColor } from "./card-variants";
 
@@ -203,5 +203,27 @@ describe("CardMetaItem", () => {
     expect(screen.getByTestId("role")).toHaveClass("data-[tone=primary]:[&>svg]:text-primary");
     expect(screen.getByText("Admin")).toHaveClass("group-data-[tone=primary]/card-meta-item:text-primary");
     expect(screen.getByText("Du bist").className).not.toContain("text-primary");
+  });
+});
+
+describe("CardStrip", () => {
+  it("is a flush row with a hairline below and no fill by default", () => {
+    render(<CardStrip data-testid="strip">Vorschau</CardStrip>);
+    const strip = screen.getByTestId("strip");
+    expect(strip).toHaveAttribute("data-slot", "card-strip");
+    expect(strip).toHaveClass("px-6", "py-4", "border-b");
+    expect(strip.className).not.toMatch(/\bbg-/);
+  });
+
+  it("sits at the foot with the hairline on top, in a tone and a smaller inset", () => {
+    render(<CardStrip data-testid="strip" divider="top" tone="muted" size="sm" />);
+    const strip = screen.getByTestId("strip");
+    expect(strip).toHaveClass("border-t", "bg-surface-container-low", "py-3");
+    expect(strip).not.toHaveClass("border-b");
+  });
+
+  it("takes the raised tone for a band that holds a control", () => {
+    render(<CardStrip data-testid="strip" tone="raised" />);
+    expect(screen.getByTestId("strip")).toHaveClass("bg-surface-container");
   });
 });

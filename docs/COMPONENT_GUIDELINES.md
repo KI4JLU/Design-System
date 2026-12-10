@@ -266,6 +266,19 @@ import { Menu } from "lucide-react";
 - To style variants elsewhere, import `buttonVariants` from
   `@ki4jlu/design-system-variants` (not from `button.tsx`).
 
+### Growing on hover — only a colour dot (proposed)
+
+> **Proposed, not accepted yet:** the owner decides (`PATTERN_GOVERNANCE.md`). Until then it
+> describes `SpeakerColorPicker` only and is no rule for other components.
+
+A control changes its fill on hover, never its size. The one exception is a
+round colour dot that is itself the control (`SpeakerColorPicker`'s dot and the
+dots of its grid): it grows by a tenth (`scale-110`) and darkens under a 25 %
+scrim (`bg-scrim/25` on a `::before`, so the ring stays as it is), after
+ki-chat's avatar picker. The growth is `motion-safe` only and never on press
+(`no-press-squish.test`). A new component that wants to grow on hover is a new
+pattern: propose it (`PATTERN_GOVERNANCE.md`), do not copy this one.
+
 ### Delete and remove actions
 
 **Every action that deletes or removes something uses a destructive variant.**
@@ -274,7 +287,7 @@ Speichern it does not look dangerous, not even on hover. Which one fits where:
 
 | Where | Variant |
 |-------|---------|
-| Dialog footer, toolbar, selection bar, table or list row (also icon-only) | `ghost-destructive` — red text, error container on hover |
+| Dialog footer, toolbar, selection bar, table or list row (also icon-only, also next to outlined controls: a transcript's trash beside its „+“, a queued file's ✕) | `ghost-destructive` — red text, error container on hover |
 | A secondary danger standing next to other actions ("Deaktivieren", "Zugriff widerrufen") | `destructive-outline` — red border and text, fills red on hover |
 | The confirm step ("Wirklich löschen?") | `destructive` — filled red |
 
@@ -519,6 +532,13 @@ are polite (Sonner's region), errors too. Nothing essential only in a toast — 
 disappears and can't be found afterwards. A shell card that piles with the
 toasts (`AppShell` `status` at `top-end`) shows its creation time the same way:
 `<AlertTitle time={raisedAt}>`.
+
+**A file refused on upload is a toast.** A file the user chose or dropped that is
+not taken (wrong type, too large, already in the list) gets **one `toast.error`
+per choice**: the first file's reason („Das Dateiformat von „x.dmg" wird nicht
+unterstützt."), then how many more were refused. Every upload in the app says it
+the same way, never an `Alert` above the drop area. The refused file is not in
+the list, so there is nothing to find again once the toast is gone.
 
 ## Layout & Templates
 

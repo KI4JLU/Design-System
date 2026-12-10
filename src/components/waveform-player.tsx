@@ -56,16 +56,25 @@ export interface WaveformPlayerLabels {
   time: (current: string, total: string) => string;
   /** Shown below the player when the audio's waveform could not be drawn. */
   waveformUnavailable: string;
+  /** Names the handle at the start of an editable region (`onRegionChange`). */
+  regionStart?: string;
+  /** Names the handle at the end of an editable region (`onRegionChange`). */
+  regionEnd?: string;
 }
 
-const DEFAULT_LABELS: WaveformPlayerLabels = {
+const DEFAULT_LABELS: Required<WaveformPlayerLabels> = {
   play: "Abspielen",
   pause: "Pause",
   seek: (name) => `Position in ${name}`,
   seekUnnamed: "Position",
   time: (current, total) => `${current} von ${total}`,
   waveformUnavailable: "Die Wellenform ist nicht verfügbar.",
+  regionStart: "Anfang des Ausschnitts",
+  regionEnd: "Ende des Ausschnitts",
 };
+
+/** The shortest region the handles leave, in seconds. */
+const MIN_REGION = 1;
 
 /**
  * A time line the bar shows and seeks instead of this audio's own, e.g. one waveform over several
@@ -80,6 +89,20 @@ export interface WaveformTimeline {
   onSeek: (seconds: number) => void;
   /** This audio's length when its media reports none (recordings), e.g. its file's saved range. */
   sourceDuration?: number;
+  /**
+   * The files the time line is made of, in order and in its seconds (`WaveformPlaylist`): a thin
+   * line in a divider's colour marks where one ends and the next begins, and the pointer's hover text
+   * and the slider's spoken value name the file at the time. Two at least; one draws no line.
+   */
+  parts?: readonly WaveformTimelinePart[];
+}
+
+/** One file of a time line over several (`WaveformTimeline.parts`). */
+export interface WaveformTimelinePart {
+  start: number;
+  end: number;
+  /** The file's name. */
+  label: string;
 }
 
 /** A highlighted window, e.g. the sample being edited. */
@@ -128,12 +151,30 @@ export interface WaveformPlayerProps {
   /** Stretches of the audio drawn in their own colour (one per speaker turn, say). */
   stretches?: readonly WaveformStretch[];
   region?: WaveformRegion | null;
+  /**
+   * Makes the `region` editable: two handles on its edges, dragged or moved by the arrow keys
+   * (1 s, Page Up/Down 10 s, Home/End to the bounds), each reporting the new region here; the
+   * play button then plays the region, and a line in the text colour marks where it plays (ki-chat's
+   * sample editor). Not with a `timeline`.
+   */
+  onRegionChange?: (region: WaveformRegion) => void;
   /** Shows and seeks another time line than the audio's own; nothing is decoded then. */
   timeline?: WaveformTimeline;
   /** Hides the line with name, size and time, for players that show them elsewhere. */
   compact?: boolean;
+  /**
+   * `default`: the player on its own (a result page). `dense`: one row of a list of files (ki-chat's
+   * upload list): the name bold, size and time small and apart from it, a 36px play button and a
+   * 32px waveform, so a row stays low.
+   */
+  density?: "default" | "dense";
   /** Shown after the waveform on its line, e.g. the row's actions; wraps below where narrow. */
   trailing?: React.ReactNode;
+  /**
+   * Shown under the waveform, exactly as wide as it (not under the play button), e.g. a region's start
+   * and end fields, as ki-chat's sample editor. The play button then stands centred beside both.
+   */
+  below?: React.ReactNode;
   onTimeUpdate?: (seconds: number) => void;
   onPlayingChange?: (playing: boolean) => void;
   /**
@@ -168,9 +209,12 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
       maxDecodeBytes = DEFAULT_MAX_DECODE_BYTES,
       stretches,
       region,
+      onRegionChange,
       timeline,
       compact = false,
+      density = "default",
       trailing,
+      below,
       onTimeUpdate,
       onPlayingChange,
       onDuration,
@@ -179,10 +223,12 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
     },
     ref,
   ) => {
-    const text = { ...DEFAULT_LABELS, ...labels };
+    const text: Required<WaveformPlayerLabels> = { ...DEFAULT_LABELS, ...labels };
     const audioRef = React.useRef<HTMLAudioElement>(null);
     const canvasRef = React.useRef<HTMLCanvasElement>(null);
     const barRef = React.useRef<HTMLDivElement>(null);
+    /** An editable region's own playhead: moved by the draw loop, so it is the only one and follows every frame. */
+    const playheadRef = React.useRef<HTMLSpanElement>(null);
     const [decoded, setDecoded] = React.useState<{
       source: Blob | string;
       waveform: DecodedWaveform | null;
@@ -285,16 +331,27 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
         // The accent as a tint (`REGION_ALPHA`): `--color-primary-container` equals it in the
         // light theme, which would hide the bars and the playhead inside the region.
         region: cssColor(bar, "--color-primary"),
+        // Where one file ends and the next begins: at the track's own strength (3:1), not a divider's.
+        mark: cssColor(bar, "--color-outline"),
       };
       const shown = shownTimeline.current;
+      const duration = shown ? shown.duration : knownDuration;
+      const time = shown ? shown.time : (audioRef.current?.currentTime ?? 0);
+      const ownPlayhead = playheadRef.current;
+      if (ownPlayhead) {
+        const share = duration > 0 ? Math.min(100, Math.max(0, (time / duration) * 100)) : 0;
+        ownPlayhead.style.left = `${share}%`;
+      }
       drawWaveform(context, {
         width,
         height,
         peaks: (shown ? shown.peaks : waveform?.peaks) ?? placeholderPeaks(),
-        duration: shown ? shown.duration : knownDuration,
-        time: shown ? shown.time : (audioRef.current?.currentTime ?? 0),
+        duration,
+        time,
+        playhead: !ownPlayhead,
         stretches: stretches ?? [],
         region: region ?? null,
+        marks: shown?.parts && shown.parts.length > 1 ? shown.parts.slice(1).map((part) => part.start) : [],
         colors,
         // A stretch may name a token (`var(--color-chart-1)`); the canvas needs its value.
         resolveColor: (color) => resolveTokenColor(bar, color),
@@ -328,7 +385,7 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
     // Another time line is drawn whenever it changes.
     React.useEffect(() => {
       if (external) draw();
-    }, [external, timeline?.peaks, timeline?.duration, timeline?.time, draw]);
+    }, [external, timeline?.peaks, timeline?.duration, timeline?.time, timeline?.parts, draw]);
 
     /** Pauses at the end of the range being played, if the audio reached it. */
     const stopAtRangeEnd = React.useCallback((audio: HTMLAudioElement | null): void => {
@@ -375,7 +432,7 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
         onTimeUpdate?.(audio.currentTime);
         draw();
       },
-      [knownDuration, onTimeUpdate, draw],
+      [knownDuration, onTimeUpdate, draw, setTime],
     );
 
     const play = React.useCallback(async () => {
@@ -489,7 +546,21 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
     const timeLabel = `${formatTime(barTime)} / ${formatTime(barDuration)}`;
     // Who speaks at the playhead: read out with the position and shown, not only a pointer's tooltip.
     const stretchLabel = (stretches && stretchAt(stretches, barTime)?.label) || "";
-    const nameText = (
+    // The file at the playhead of a time line over several: said with the position, as the speaker is.
+    const parts = timeline?.parts && timeline.parts.length > 1 ? timeline.parts : null;
+    const partLabel = (parts && (stretchAt(parts, barTime) ?? parts[parts.length - 1])?.label) || "";
+    const dense = density === "dense";
+    // The region's handles: only on the audio's own time line, once its length is known.
+    const editable = Boolean(onRegionChange) && !timeline && barDuration > 0;
+    const nameText = dense ? (
+      // A list row: the name carries the row, its size is a small note beside it.
+      <span className="flex min-w-0 items-baseline gap-1.5">
+        <span className="min-w-0 truncate font-bold leading-tight text-on-surface">{name}</span>
+        {byteSize !== undefined ? (
+          <span className="shrink-0 text-[11px] font-semibold">{formatMegabytes(byteSize)}</span>
+        ) : null}
+      </span>
+    ) : (
       <span className="min-w-0 truncate">
         {name}
         {byteSize !== undefined ? ` · ${formatMegabytes(byteSize)}` : null}
@@ -518,7 +589,7 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
             ) : (
               nameText
             )}
-            <span aria-hidden="true" className="shrink-0 tabular-nums">
+            <span aria-hidden="true" className={cn("shrink-0 tabular-nums", dense && "text-[11px] font-semibold")}>
               {stretchLabel ? `${stretchLabel} · ${timeLabel}` : timeLabel}
             </span>
           </div>
@@ -528,11 +599,24 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
             type="button"
             variant="default"
             size="icon"
+            // A circle, as media players draw their play button (ki-chat's transcript page among them): the
+            // player's own, like the composer's circles. Other icon buttons stay rounded squares.
+            className={cn("rounded-full", dense && "size-9 p-0")}
             aria-label={playLabel}
             title={playLabel}
             disabled={!source}
             onClick={() => {
               if (playing) pause();
+              else if (editable && region) {
+                // An editable region plays itself: from its start to its end (the length is known here).
+                cancelPending();
+                const audio = audioRef.current;
+                if (!audio) return;
+                audio.currentTime = region.start;
+                setTime(region.start);
+                rangeEnd.current = region.end;
+                void play();
+              }
               else {
                 cancelPending();
                 rangeEnd.current = null;
@@ -541,12 +625,15 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
             }}
           >
             {playing ? (
-              <Pause aria-hidden="true" className="size-4" />
+              <Pause aria-hidden="true" className="size-4 fill-current" />
             ) : (
-              <Play aria-hidden="true" className="size-4" />
+              <Play aria-hidden="true" className="size-4 fill-current" />
             )}
           </Button>
-          {/* The waveform canvas is the seek bar; its focus ring comes from the tokens. */}
+          {/* The waveform canvas is the seek bar; its focus ring comes from the tokens. The handles of an
+              editable region stand beside it, over it, not inside the slider. */}
+          <div className={cn("flex min-w-0 flex-col gap-2", trailing ? "grow basis-32" : "flex-1")}>
+          <div className="relative min-w-0">
           <div
             ref={barRef}
             role="slider"
@@ -555,14 +642,15 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
             aria-valuemin={0}
             aria-valuemax={Math.round(barDuration)}
             aria-valuenow={Math.round(barTime)}
-            aria-valuetext={[text.time(formatTime(barTime), formatTime(barDuration)), stretchLabel]
+            aria-valuetext={[text.time(formatTime(barTime), formatTime(barDuration)), stretchLabel, partLabel]
               .filter(Boolean)
               .join(", ")}
             aria-disabled={!source || undefined}
             className={cn(
-              "relative h-12 min-w-0 cursor-pointer touch-none focus-visible:outline-2 focus-visible:outline-focus-ring",
+              "relative min-w-0 cursor-pointer touch-none focus-visible:outline-2 focus-visible:outline-focus-ring",
+              dense ? "h-8" : "h-12",
               // Room for some bars before what follows wraps below.
-              trailing ? "grow basis-32" : "flex-1",
+              "w-full",
             )}
             onKeyDown={onKeyDown}
             onPointerDown={(event) => {
@@ -582,10 +670,18 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
                 // here, or merely hovering would seek.
                 seeking.current = false;
               }
-              // The stretch under the pointer, as a native tooltip, which moves nothing on the page.
-              if (!stretches?.some((stretch) => stretch.label)) return;
+              // The stretch under the pointer, and on a time line over several files the time and the file,
+              // as a native tooltip, which moves nothing on the page.
+              const labelled = stretches?.some((stretch) => stretch.label) ?? false;
+              if (!labelled && !parts) return;
               const at = pointerTime(event);
-              const title = at === null ? "" : stretchTitle(stretches, at);
+              const part = at === null || !parts ? undefined : (stretchAt(parts, at) ?? parts[parts.length - 1]);
+              const title =
+                at === null
+                  ? ""
+                  : [labelled && stretches ? stretchTitle(stretches, at) : "", part ? `${formatTime(at)} · ${part.label}` : ""]
+                      .filter(Boolean)
+                      .join("\n");
               if (event.currentTarget.title !== title) event.currentTarget.title = title;
             }}
             onPointerUp={(event) => {
@@ -600,6 +696,40 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
             }}
           >
             <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
+            {/* An editable region (ki-chat's sample editor) shows where it plays: a 2px line in the text colour,
+                as tall as the handles, under them. Decoration: the slider's value says the time. */}
+            {editable && region ? (
+              <span
+                ref={playheadRef}
+                aria-hidden="true"
+                data-slot="waveform-playhead"
+                className="pointer-events-none absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-on-surface"
+                style={{ left: `${Math.min(100, Math.max(0, (barTime / barDuration) * 100))}%` }}
+              />
+            ) : null}
+          </div>
+          {editable && region ? (
+            <>
+              <RegionHandle
+                label={text.regionStart}
+                value={region.start}
+                min={0}
+                max={Math.max(0, region.end - MIN_REGION)}
+                duration={barDuration}
+                onChange={(start) => onRegionChange?.({ start, end: region.end })}
+              />
+              <RegionHandle
+                label={text.regionEnd}
+                value={region.end}
+                min={Math.min(barDuration, region.start + MIN_REGION)}
+                max={barDuration}
+                duration={barDuration}
+                onChange={(end) => onRegionChange?.({ start: region.start, end })}
+              />
+            </>
+          ) : null}
+          </div>
+          {below}
           </div>
           {trailing ? <div className="ml-auto flex shrink-0 items-center">{trailing}</div> : null}
         </div>
@@ -661,3 +791,67 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
 WaveformPlayer.displayName = "WaveformPlayer";
 
 export { WaveformPlayer };
+
+interface RegionHandleProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  duration: number;
+  onChange: (seconds: number) => void;
+}
+
+/**
+ * One edge of an editable region: a bar 8px wide that stands 4px out above and below the waveform,
+ * in the primary colour (ki-chat's handles). A slider of its own: dragged, or moved by the keys.
+ */
+function RegionHandle({ label, value, min, max, duration, onChange }: RegionHandleProps) {
+  const clamp = (seconds: number): number => Math.min(Math.max(seconds, min), max);
+  const fromPointer = (event: React.PointerEvent<HTMLSpanElement>): void => {
+    const track = event.currentTarget.parentElement;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const seconds = (Math.min(Math.max(0, event.clientX - rect.left), rect.width) / rect.width) * duration;
+    onChange(clamp(Math.round(seconds * 10) / 10));
+  };
+  return (
+    <span
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={Math.round(min)}
+      aria-valuemax={Math.round(max)}
+      aria-valuenow={Math.round(value)}
+      aria-valuetext={formatTime(value)}
+      data-slot="waveform-region-handle"
+      className="absolute -top-1 -bottom-1 w-2 -translate-x-1/2 cursor-ew-resize touch-none rounded-full bg-primary shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+      style={{ left: `${duration > 0 ? (value / duration) * 100 : 0}%` }}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.stopPropagation();
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) fromPointer(event);
+      }}
+      onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}
+      onKeyDown={(event) => {
+        const target = {
+          ArrowLeft: value - 1,
+          ArrowDown: value - 1,
+          ArrowRight: value + 1,
+          ArrowUp: value + 1,
+          PageDown: value - 10,
+          PageUp: value + 10,
+          Home: min,
+          End: max,
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onChange(clamp(target));
+      }}
+    />
+  );
+}

@@ -80,4 +80,49 @@ function SkeletonText({ className, shimmer, delay, align = "start", style, ...pr
   );
 }
 
-export { Skeleton, SkeletonText };
+/**
+ * A control as a skeleton, in its very place and measures: while `active`, the child stays where it is,
+ * invisible (it holds the size, takes no pointer or focus and is hidden from assistive technology), and a
+ * `Skeleton` covers exactly its box. Off, the child is shown as it is — the wrapper stays, so the child keeps
+ * its state. For content that is being replaced: a form whose data loads anew keeps its composition and its
+ * height, only in grey, and changes once, when the new data come. `SkeletonText` is the same for text.
+ *
+ * The wrapper is a box of its own, as large as the child (`w-fit h-fit`: a row or a grid that stretches its
+ * items does not stretch it; a one-cell grid, so no line box adds to its height): give it the layout the child had in its parent (`className`, e.g. `min-w-0 flex-1`, or `w-full`
+ * for a child that fills its place). `shape`: `rounded` (the controls' radius) or `circle` (a dot).
+ * `shimmer` and `delay` as on `Skeleton`. The region it stands in carries the state (`aria-busy`).
+ *
+ * The child is out of reach, but what it opened in a portal (a select's list, a popover) is not inside it:
+ * close that explicitly when the cover turns on — control its `open` state and set it to false. Disabling the
+ * control is not enough for every one (a `Select` keeps its list open). A covered field still belongs to its
+ * form (`FormData`, validation): disable the fields, or the submit, until the cover is off.
+ */
+export interface SkeletonCoverProps extends React.ComponentProps<"div"> {
+  active: boolean;
+  shape?: "rounded" | "circle";
+  shimmer?: boolean;
+  delay?: number;
+}
+
+function SkeletonCover({ active, shape = "rounded", shimmer, delay, className, children, ...props }: SkeletonCoverProps) {
+  return (
+    <div {...props} data-slot="skeleton-cover" data-active={active ? "" : undefined} className={cn("relative grid h-fit w-fit", className)}>
+      {/* `contents`: the child lays out as if the wrapper were not there; `invisible` and `inert` pass to it, at
+          once — no transition of the child's (an input's `transition-all`) lets the old value linger. Every
+          descendant is hidden with `!important` too: one that sets `visibility: visible` itself would show
+          through otherwise (Codex review, 10.12.2026). */}
+      <div className={cn("contents", active && "invisible [&_*]:!invisible [&_*]:!transition-none")} inert={active} aria-hidden={active || undefined}>
+        {children}
+      </div>
+      {active ? (
+        <Skeleton
+          shimmer={shimmer}
+          delay={delay}
+          className={cn("absolute inset-0", shape === "circle" ? "rounded-full" : "rounded-[var(--ui-radius-control)]")}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+export { Skeleton, SkeletonCover, SkeletonText };

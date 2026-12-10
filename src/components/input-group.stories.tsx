@@ -106,3 +106,38 @@ export const Invalid: Story = {
     await expect(getComputedStyle(group).borderTopColor).toBe(error);
   },
 };
+
+/**
+ * `size="sm"`: the small field of a dense editor, as ki-chat's sample editor („Start: 02:20"): 28px
+ * high, no shadow, the label small and semibold inside, the value small, bold and centred.
+ */
+export const Small: Story = {
+  render: () => (
+    <div className="flex max-w-xl gap-2">
+      <InputGroup size="sm" className="min-w-0 flex-1">
+        <InputGroupAddon>
+          <label htmlFor="start">Start</label>
+          <span aria-hidden="true">:</span>
+        </InputGroupAddon>
+        <InputGroupInput id="start" defaultValue="02:20" inputMode="numeric" />
+      </InputGroup>
+      <InputGroup size="sm" className="min-w-0 flex-1">
+        <InputGroupAddon>
+          <label htmlFor="end">Ende</label>
+          <span aria-hidden="true">:</span>
+        </InputGroupAddon>
+        <InputGroupInput id="end" defaultValue="02:25" inputMode="numeric" />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const field = canvasElement.querySelector<HTMLElement>("[data-slot=input-group][data-size=sm]");
+    if (!field) throw new Error("no small field");
+    await expect(Math.round(field.getBoundingClientRect().height)).toBe(28);
+    await expect(getComputedStyle(field).boxShadow).toBe("none");
+    const value = canvasElement.querySelector<HTMLInputElement>("#start");
+    if (!value) throw new Error("no value");
+    await expect(getComputedStyle(value).fontWeight).toBe("700");
+    await expect(getComputedStyle(value).textAlign).toBe("center");
+  },
+};
