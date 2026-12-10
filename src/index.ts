@@ -476,7 +476,14 @@ export {
   DrawerDescription,
 } from "./components/drawer";
 export { BottomSheet, type BottomSheetProps } from "./components/bottom-sheet";
-export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from "./components/skeleton";
+export {
+  Skeleton,
+  SkeletonCover,
+  SkeletonText,
+  type SkeletonCoverProps,
+  type SkeletonProps,
+  type SkeletonTextProps,
+} from "./components/skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner";
 export { StatusIndicator, type StatusIndicatorProps } from "./components/status-indicator";
 /** „Sounding now": a speaker whose arcs come in turn, before the label of what plays. */

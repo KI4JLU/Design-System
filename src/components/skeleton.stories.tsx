@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { Skeleton, SkeletonText } from "./skeleton";
+import * as React from "react";
+import { Button } from "./button";
+import { ChipGrid } from "./chip-grid";
+import { Input } from "./input";
+import { Skeleton, SkeletonCover, SkeletonText } from "./skeleton";
 
 const meta = {
   title: "Components/Feedback/Skeleton",
@@ -86,5 +90,60 @@ export const Text: Story = {
     // And it is drawn: a filled bar with the highlight over it.
     await expect(getComputedStyle(bar).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     await expect(getComputedStyle(bar).backgroundImage).toContain("linear-gradient");
+  },
+};
+
+/**
+ * Controls as skeletons in their own place (`SkeletonCover`): a form whose data load anew keeps its composition
+ * and its height, only in grey. Toggle it: nothing moves.
+ */
+export const Cover: Story = {
+  render: () => {
+    const [active, setActive] = React.useState(true);
+    return (
+      <div className="flex max-w-xl flex-col gap-4" aria-busy={active}>
+        <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => setActive((on) => !on)}>
+          {active ? "Daten zeigen" : "Neu laden"}
+        </Button>
+        {/* The row stretches its items (no items-center): the dot is shorter than the field and stays a circle. */}
+        <div className="flex gap-3">
+          <SkeletonCover active={active} shape="circle" className="shrink-0">
+            <span className="block size-9 rounded-full bg-[var(--color-category-6)]" />
+          </SkeletonCover>
+          <SkeletonCover active={active} className="min-w-0 flex-1">
+            <Input aria-label="Name" defaultValue="Stimme 1" />
+          </SkeletonCover>
+        </div>
+        {/* The grid that sizes its columns by the width it has (2, 3 or 5), so the labels fit on a phone too. */}
+        <ChipGrid>
+          {Array.from({ length: 7 }, (_, index) => (
+            <SkeletonCover key={index} active={active} className="w-full">
+              <Button type="button" variant="chip" size="sm" className="w-full">
+                {`Beispiel ${index + 1}`}
+              </Button>
+            </SkeletonCover>
+          ))}
+        </ChipGrid>
+      </div>
+    );
+  },
+  // ORACLES: each skeleton has the very box of its control — the dot a 36px circle beside the taller field, not an
+  // oval — and the whole keeps its height whether covered or not. It ends covered again, as it starts.
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Daten zeigen" });
+    for (const cover of canvasElement.querySelectorAll('[data-slot="skeleton-cover"]')) {
+      const child = cover.firstElementChild!.firstElementChild!.getBoundingClientRect();
+      const skeleton = cover.querySelector('[data-slot="skeleton"]')!.getBoundingClientRect();
+      await expect([Math.round(skeleton.width), Math.round(skeleton.height)]).toEqual([Math.round(child.width), Math.round(child.height)]);
+    }
+    const dot = canvasElement.querySelector('[data-slot="skeleton-cover"] [data-slot="skeleton"]')!.getBoundingClientRect();
+    await expect(Math.round(dot.height)).toBe(Math.round(dot.width));
+    const box = toggle.parentElement!;
+    const covered = box.getBoundingClientRect().height;
+    await userEvent.click(toggle);
+    await expect(await canvas.findByRole("textbox", { name: "Name" })).toHaveValue("Stimme 1");
+    await expect(box.getBoundingClientRect().height).toBe(covered);
+    await userEvent.click(await canvas.findByRole("button", { name: "Neu laden" }));
+    await expect(await canvas.findByRole("button", { name: "Daten zeigen" })).toBeInTheDocument();
   },
 };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Skeleton, SkeletonText } from "./skeleton";
+import { Skeleton, SkeletonCover, SkeletonText } from "./skeleton";
 
 describe("Skeleton", () => {
   it("is decoration: hidden from assistive technology", () => {
@@ -47,5 +47,59 @@ describe("SkeletonText", () => {
     const wrapper = screen.getByText("Text").closest('[data-slot="skeleton-text"]')!;
     expect(wrapper).not.toHaveAttribute("data-shimmer");
     expect(wrapper).toHaveAttribute("data-align", "start");
+  });
+});
+
+// ORACLE: the developer's choice (10.12.2026) for „Analyse wiederholen“: every element of the form becomes a
+// skeleton in its own place and measures, the window keeps its size, and the form changes once.
+describe("SkeletonCover", () => {
+  it("shows the child as it is while off, with no skeleton", () => {
+    render(
+      <SkeletonCover active={false}>
+        <button type="button">Beispiel 1</button>
+      </SkeletonCover>,
+    );
+    const button = screen.getByRole("button", { name: "Beispiel 1" });
+    expect(button.closest('[data-slot="skeleton-cover"]')!.querySelector('[data-slot="skeleton"]')).toBeNull();
+    expect(button.parentElement).not.toHaveClass("invisible");
+    expect(button.parentElement).not.toHaveAttribute("inert");
+  });
+
+  it("covers the child while active: it keeps its place, unseen and out of reach, a skeleton over its box", () => {
+    render(
+      <SkeletonCover active className="min-w-0 flex-1">
+        <button type="button">Beispiel 1</button>
+      </SkeletonCover>,
+    );
+    // Hidden from assistive technology: not found by its role.
+    expect(screen.queryByRole("button", { name: "Beispiel 1" })).toBeNull();
+    const button = screen.getByText("Beispiel 1");
+    const inner = button.parentElement!;
+    expect(inner).toHaveClass("contents", "invisible", "[&_*]:!transition-none");
+    // Oracle: the Codex review (10.12.2026) — a descendant that sets `visibility: visible` itself is hidden too.
+    expect(inner).toHaveClass("[&_*]:!invisible");
+    expect(inner).toHaveAttribute("inert");
+    const cover = inner.parentElement!;
+    expect(cover).toHaveClass("relative", "grid", "h-fit", "w-fit", "min-w-0", "flex-1");
+    expect(cover).toHaveAttribute("data-active");
+    const skeleton = cover.querySelector('[data-slot="skeleton"]')!;
+    expect(skeleton).toHaveClass("absolute", "inset-0", "rounded-[var(--ui-radius-control)]");
+  });
+
+  it("draws a dot as a circle, and keeps the child (and its state) when it turns off again", () => {
+    const { rerender } = render(
+      <SkeletonCover active shape="circle">
+        <input aria-label="Name" defaultValue="Frau Becker" />
+      </SkeletonCover>,
+    );
+    expect(document.querySelector('[data-slot="skeleton"]')).toHaveClass("rounded-full");
+    const input = document.querySelector("input")!;
+    rerender(
+      <SkeletonCover active={false} shape="circle">
+        <input aria-label="Name" defaultValue="Frau Becker" />
+      </SkeletonCover>,
+    );
+    // The same element: nothing was mounted anew.
+    expect(screen.getByRole("textbox", { name: "Name" })).toBe(input);
   });
 });
