@@ -11,6 +11,7 @@ import {
   drawWaveform,
   formatMegabytes,
   formatTime,
+  joinPeaks,
   nextLoad,
   overviewPeaks,
   placeholderPeaks,
@@ -60,6 +61,35 @@ describe("overviewPeaks", () => {
     // Fewer peaks than bars are stretched.
     expect(overviewPeaks([0.5, 1], 4)).toEqual([0.5, 0.5, 1, 1]);
     expect(overviewPeaks([], 3)).toEqual(placeholderPeaks(3));
+  });
+});
+
+describe("joinPeaks", () => {
+  it("gives each file the share of the peaks its length has, its own peaks resampled into it", () => {
+    // 30 s and 10 s into 8 peaks: 6 and 2; each file's loudest of its stretch.
+    expect(
+      joinPeaks(
+        [
+          { peaks: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6], duration: 30 },
+          { peaks: [1, 0.5, 0.25, 0.75], duration: 10 },
+        ],
+        8,
+      ),
+    ).toEqual([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 1, 0.75]);
+  });
+
+  it("draws the placeholder in the share of a file without peaks; a file of no length takes no time", () => {
+    expect(joinPeaks([{ peaks: null, duration: 10 }, { peaks: [1], duration: 0 }], 4)).toEqual([0.45, 0.45, 0.45, 0.45]);
+  });
+
+  it("bins on the shared time line: many short files take only their share of the time", () => {
+    // 10 clips of 1 s (loud) and one of 90 s (quiet) into 10 peaks of 10 s each: the clips fill the first
+    // peak only, as the file marks and the seek bar place them; a peak per clip would take 10 of the 10.
+    const clips = Array.from({ length: 10 }, () => ({ peaks: [1], duration: 1 }));
+    const joined = joinPeaks([...clips, { peaks: [0.25, 0.25, 0.25], duration: 90 }], 10);
+    expect(joined).toHaveLength(10);
+    expect(joined[0]).toBe(1);
+    expect(joined.slice(1)).toEqual([0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]);
   });
 });
 
@@ -301,6 +331,8 @@ describe("drawWaveform", () => {
       "purple", "purple", "purple", "purple",
       "unplayed", "unplayed", "unplayed",
     ]);
+    // The coloured bars ahead of the playhead are dimmed; the stretch without a colour keeps the
+    // neutral track at full strength, so the seek bar stays at 3:1 against the surface.
     expect(alphas.slice(0, 10)).toEqual([
       1, 1, 1, 1, 1,
       UNPLAYED_STRETCH_ALPHA, UNPLAYED_STRETCH_ALPHA,
@@ -325,11 +357,35 @@ describe("drawWaveform", () => {
     expect(resolveColor).toHaveBeenCalledWith("var(--color-chart-1)");
   });
 
+  it("marks where one file ends and the next begins: a 1px line in the mark colour, no bar on it", () => {
+    const { context, fills, rects } = recordingContext();
+    drawWaveform(context, { ...base, time: 0, colors: { ...colors, mark: "mark" }, marks: [5] });
+    // Ten bars of 6px; the mark at 5 of 10 s is x 30, where the sixth bar (x 30) would stand.
+    expect(fills.filter((fill) => fill === "unplayed")).toHaveLength(9);
+    expect(fills[9]).toBe("mark");
+    expect(rects).toEqual([[29.5, 0, 1, 40]]);
+  });
+
+  it("draws no mark at the very start or end, nor while the length is unknown", () => {
+    const { context, rects } = recordingContext();
+    drawWaveform(context, { ...base, time: 0, marks: [0, 10] });
+    drawWaveform(context, { ...base, time: 0, duration: 0, marks: [5] });
+    expect(rects).toEqual([]);
+  });
+
+  // Oracle: the Codex review (10.12.2026) — an editable region shows its own playhead, so the canvas draws none.
+  it("leaves the playhead line out when the caller shows its own", () => {
+    const { context, rects } = recordingContext();
+    drawWaveform(context, { ...base, playhead: false });
+    expect(rects).toEqual([]);
+  });
+
   it("draws bars without stretches as played and unplayed only", () => {
     const { context, fills, alphas } = recordingContext();
     drawWaveform(context, base);
     expect(new Set(fills.slice(0, 10))).toEqual(new Set(["played", "unplayed"]));
-    expect(alphas.every((alpha) => alpha === 1)).toBe(true);
+    // Both at full strength: the unplayed colour alone sets them apart, the track stays at 3:1.
+    expect(new Set(alphas.slice(0, 10))).toEqual(new Set([1]));
   });
 });
 
@@ -394,6 +450,8 @@ describe("barFill", () => {
 
   it("keeps the neutral colours for a bar without a stretch", () => {
     expect(barFill(null, true, tokens)).toEqual({ color: "played", alpha: 1 });
+    // Oracle: DESIGN_SYSTEM.md §5 (3:1 for a control's track) and the developer's decision after the Codex
+    // review (10.12.2026): the plain track is not dimmed, only a speaker's coloured stretch is.
     expect(barFill(null, false, tokens)).toEqual({ color: "unplayed", alpha: 1 });
   });
 });

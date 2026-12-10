@@ -62,7 +62,7 @@ describe("SidebarCard", () => {
   it("muted dims tile, title and meta, but not the checkbox or menu, and still opens", async () => {
     const onOpen = vi.fn();
     const { container } = render(card({
-      onOpen, muted: true, meta: <span>Ausgeschlossen</span>,
+      onOpen, muted: true, icon: <svg />, meta: <span>Ausgeschlossen</span>,
       selectable: true, selectLabel: "Auswählen", actions: [{ label: "Umbenennen", onSelect: () => {} }], actionsLabel: "Aktionen für",
     }));
     const li = container.querySelector("[data-slot=sidebar-card]")!;
@@ -722,4 +722,24 @@ describe("SidebarCardList — keyboard navigation", () => {
     expect(title("Gestern 1")).toHaveFocus();
     expect(tabStops(container)).toEqual([title("Gestern 1")]);
   });
+
+  // Oracle: the developer's screenshot of Claude's chat list (8.12.2026): no icon, the open row grey, its title as it is.
+  it("leaves no icon slot when there is no icon, so the title starts at the row's inset", () => {
+    const { container } = render(card());
+    expect(container.querySelector("[data-slot=sidebar-card-icon]")).toBeNull();
+    const { container: withIcon } = render(card({ icon: <svg /> }));
+    expect(withIcon.querySelector("[data-slot=sidebar-card-icon]")).not.toBeNull();
+  });
+
+  it("marks the open row grey with its title as it is when activeTone is neutral", () => {
+    const { container } = render(card({ active: true, activeTone: "neutral" }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    expect(li).toHaveClass("bg-hover-raised");
+    expect(li).not.toHaveClass("bg-primary/10");
+    const title = screen.getByRole("button", { name: "Budget" });
+    expect(title).toHaveAttribute("aria-current", "true");
+    expect(title).not.toHaveClass("text-primary");
+    expect(title).not.toHaveClass("font-medium");
+  });
 });
+

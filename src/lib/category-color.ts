@@ -43,3 +43,36 @@ export function categoryColor(key: string): string {
 export function categoryTone(color: string): string {
   return `color-mix(in oklab, ${legibleColor(color)} var(--category-strength, 100%), var(--color-surface-container-lowest))`;
 }
+
+/**
+ * The colours a speaker can wear (`SpeakerColorPicker`), as keys: the nine
+ * category hues, then the JLU brand blue (`--color-speaker-brand`, apart from
+ * the accent the user picks, so a key keeps its hue for everyone). Store the key, never the colour: the
+ * key outlives a change of the hues and dims in dark mode with its token. The
+ * list is apart from the category palette on purpose: `categoryColor` hashes
+ * over that one, so a tenth hue there would move every category's colour.
+ */
+export const SPEAKER_COLORS = [
+  "category-1",
+  "category-2",
+  "category-3",
+  "category-4",
+  "category-5",
+  "category-6",
+  "category-7",
+  "category-8",
+  "category-9",
+  "brand",
+] as const;
+
+export type SpeakerColor = (typeof SPEAKER_COLORS)[number];
+
+/** Whether a stored value (from a server, say) is one of `SPEAKER_COLORS`. */
+export function isSpeakerColor(value: unknown): value is SpeakerColor {
+  return typeof value === "string" && (SPEAKER_COLORS as readonly string[]).includes(value);
+}
+
+/** A speaker colour's token: `"category-3"` → `var(--color-category-3)`, `"brand"` → `var(--color-speaker-brand)`. */
+export function speakerColorVar(color: SpeakerColor): string {
+  return color === "brand" ? "var(--color-speaker-brand)" : `var(--color-${color})`;
+}

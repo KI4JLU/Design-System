@@ -7,14 +7,27 @@ import { Input } from "./input"
 import { Textarea } from "./textarea"
 import { promptInputControlShape } from "./prompt-input-variants"
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * `size="sm"`: a small field in a dense editor (ki-chat's „Start: 02:20"), 28px high on the field
+ * surface without the card shadow, the control radius; its label (`InputGroupAddon`) small and
+ * semibold, the value small, bold and centred in the room the label leaves.
+ */
+function InputGroup({ className, size = "default", ...props }: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
   return (
     <div
       data-slot="input-group"
+      data-size={size}
       role="group"
       className={cn(
-        "group/input-group border-outline-variant shadow-card relative flex w-full items-center rounded-xl border outline-none transition-[color,box-shadow]",
-        "h-9 has-[>textarea]:h-auto",
+        "group/input-group border-outline-variant relative flex w-full items-center border outline-none transition-[color,box-shadow]",
+        size === "sm"
+          ? [
+              // A one-line field only: a textarea keeps its own height and padding.
+              "h-7 rounded-[var(--ui-radius-control)] bg-surface-container-lowest has-[>textarea]:h-auto",
+              "[&>[data-slot=input-group-addon]]:py-0 [&>[data-slot=input-group-addon]]:pl-2 [&>[data-slot=input-group-addon]]:text-xs [&>[data-slot=input-group-addon]]:font-semibold",
+              "[&>input[data-slot=input-group-control]]:h-full [&>input[data-slot=input-group-control]]:px-2 [&>input[data-slot=input-group-control]]:text-center [&>input[data-slot=input-group-control]]:text-xs [&>input[data-slot=input-group-control]]:font-bold [&>input[data-slot=input-group-control]]:tabular-nums",
+            ]
+          : "shadow-card h-9 rounded-xl has-[>textarea]:h-auto",
 
         // Variants based on alignment.
         "has-[>[data-align=inline-start]]:[&>input]:pl-2",

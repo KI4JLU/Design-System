@@ -296,3 +296,24 @@ export const MenuOverTitle: Story = {
     await expect(getComputedStyle(plainTitle).maskImage).toBe("none");
   },
 };
+
+/**
+ * A plain list of documents, as Claude's chat list: no icon (no slot either, the titles start at the
+ * row's inset) and the open row grey with its title as it is (`activeTone="neutral"`).
+ */
+export const PlainList: Story = {
+  args: { title: "" },
+  render: () => (
+    <ul className="flex w-72 flex-col gap-0.5">
+      <SidebarCard title="huckfinn_01_twain_32kb" onOpen={() => {}} active activeTone="neutral" actions={actions} actionsLabel="Aktionen für" />
+      <SidebarCard title="huckfinn_02_twain_32kb" onOpen={() => {}} activeTone="neutral" actions={actions} actionsLabel="Aktionen für" />
+      <SidebarCard title="Sitzung_Fachbereichsrat" onOpen={() => {}} activeTone="neutral" actions={actions} actionsLabel="Aktionen für" />
+    </ul>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("[data-slot=sidebar-card-icon]")).toBeNull();
+    const open = canvasElement.querySelector<HTMLElement>("[aria-current=true]");
+    if (!open) throw new Error("no open row");
+    await expect(getComputedStyle(open).fontWeight).toBe("400");
+  },
+};

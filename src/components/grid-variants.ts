@@ -22,6 +22,9 @@ import { cva } from "class-variance-authority";
  * (default 18rem, set it on the grid or an ancestor), and from `lg` down both
  * stack in one column, the aside after the content. The cells keep their own
  * height (`items-start`): a settings column must not stretch to a tall board.
+ * **`cols="aside-start"`** is the same pair the other way round: the fixed
+ * column first (a list of choices beside the preview of the one chosen), the
+ * content in the rest; stacked, the narrow column comes first, as in the DOM.
  *
  * `auto-fill` rather than `auto-fit`: `auto-fit` collapses the empty tracks, so
  * a grid holding one card stretches it across the whole row. A card that is
@@ -39,6 +42,8 @@ export const gridVariants = cva("grid", {
       tiles: "grid-cols-[repeat(auto-fill,minmax(min(9.5rem,100%),1fr))]",
       // A main column and a fixed side column (settings beside a board).
       aside: "grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_var(--grid-aside-width,18rem)]",
+      // The fixed column first, the content in the rest (a list of choices beside its preview).
+      "aside-start": "grid-cols-1 items-start lg:grid-cols-[var(--grid-aside-width,18rem)_minmax(0,1fr)]",
     },
     gap: {
       sm: "gap-stack-sm",

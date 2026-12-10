@@ -5,6 +5,7 @@ import {
   Card,
   CardBand,
   CardHairline,
+  CardStrip,
   CardMeta,
   CardMetaList,
   CardMetaItem,
@@ -21,6 +22,7 @@ import { ScrollingText } from "./scrolling-text";
 import { cardNeutralAccent } from "./card-variants";
 import { Badge } from "./badge";
 import { ActionMenu } from "./action-menu";
+import { Eyebrow } from "./eyebrow";
 
 const meta = {
   title: "Components/Data Display/Card",
@@ -590,4 +592,40 @@ export const Row: Story = {
       ))}
     </div>
   ),
+};
+
+/**
+ * `CardStrip`: rows across the whole card. A plain strip at the head names the content (`Eyebrow`
+ * as the card's heading), a raised band holds a control, the foot is `divider="top"` in the muted
+ * tone. The strips are flush with the card's edges; the card clips them to its corners.
+ */
+export const Strips: Story = {
+  render: () => (
+    <Card className="max-w-xl overflow-hidden">
+      <CardStrip>
+        <Eyebrow asChild>
+          <h2>Vorschau</h2>
+        </Eyebrow>
+      </CardStrip>
+      <CardStrip tone="raised" size="sm">
+        <div className="h-10 rounded-md bg-surface-container-highest" />
+      </CardStrip>
+      <div className="p-6 text-sm">Der Inhalt der Karte steht zwischen den Streifen.</div>
+      <CardStrip divider="top" tone="muted" className="flex items-center justify-between gap-3">
+        <Eyebrow tone="muted">Herunterladen als</Eyebrow>
+        <Button size="sm">Herunterladen</Button>
+      </CardStrip>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 2, name: "Vorschau" })).toBeInTheDocument();
+    const card = canvasElement.querySelector<HTMLElement>("[data-slot=card]");
+    if (!card) throw new Error("no card");
+    const strips = Array.from(canvasElement.querySelectorAll<HTMLElement>("[data-slot=card-strip]"));
+    await expect(strips).toHaveLength(3);
+    // Flush with the card: as wide as its inner box (the card's 1px border on each side).
+    const inner = card.getBoundingClientRect().width - 2;
+    for (const strip of strips) await expect(Math.round(strip.getBoundingClientRect().width)).toBe(Math.round(inner));
+  },
 };

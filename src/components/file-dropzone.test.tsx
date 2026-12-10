@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { FileDropzone } from "./file-dropzone";
 import { useWindowFileDrag } from "../lib/use-window-file-drag";
 
@@ -82,6 +83,155 @@ describe("FileDropzone onBrowse", () => {
     fireEvent.keyDown(zone, { key: "Enter" });
     fireEvent.keyDown(zone, { key: " " });
     expect(onBrowse).toHaveBeenCalledTimes(3);
+  });
+});
+
+// Oracle: the developer's decision (3.12.2026, ki-chat's /transcript) — a click on the zone opens the
+// picker for the pointer, and a button inside it is the keyboard path; the zone is then no button.
+describe("FileDropzone action", () => {
+  const setup = () => {
+    const onBrowse = vi.fn();
+    const onAction = vi.fn();
+    render(
+      <FileDropzone
+        onFiles={() => {}}
+        onBrowse={onBrowse}
+        title="Dokumente hierher ziehen, oder"
+        action={<button type="button" onClick={onAction}>Vom Computer auswählen</button>}
+        data-testid="zone"
+      />,
+    );
+    return { onBrowse, onAction, zone: screen.getByTestId("zone") };
+  };
+
+  it("is not a button itself and takes no focus, so the action is the only control", () => {
+    const { zone } = setup();
+    expect(zone).not.toHaveAttribute("role");
+    expect(zone).not.toHaveAttribute("tabindex");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  it("opens the picker by a click on its empty area", () => {
+    const { zone, onBrowse } = setup();
+    fireEvent.click(zone);
+    fireEvent.click(screen.getByText("Dokumente hierher ziehen, oder"));
+    expect(onBrowse).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves a click on the action to the action, so the picker is not asked twice", () => {
+    const { onBrowse, onAction } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Vom Computer auswählen" }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  // Oracle: a disabled DS button has `pointer-events-none`, so a real click on it lands on what is under it;
+  // the wrapper around the action is that element and must not count as the empty area.
+  it("does not open the picker from the area of a disabled action", () => {
+    const onBrowse = vi.fn();
+    render(<FileDropzone onFiles={() => {}} onBrowse={onBrowse} title="Z" action={<button type="button" disabled>Wählen</button>} />);
+    const wrapper = screen.getByRole("button", { name: "Wählen" }).closest("[data-slot=file-dropzone-action]") as HTMLElement;
+    fireEvent.click(wrapper);
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  // Oracle: React's event bubbling follows the component tree, not the DOM: a click in a dialog the action
+  // opened (a portal) reaches the zone's handler, and the zone does not contain that target.
+  it("does not open the picker from a click in a portal of the action", () => {
+    const onBrowse = vi.fn();
+    render(
+      <FileDropzone
+        onFiles={() => {}}
+        onBrowse={onBrowse}
+        title="Z"
+        action={
+          <>
+            <button type="button">Wählen</button>
+            {createPortal(<div data-testid="dialog">Dialog</div>, document.body)}
+          </>
+        }
+      />,
+    );
+    fireEvent.click(screen.getByTestId("dialog"));
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  // Oracle: a click on a `label` is handed to its input by the browser; the picker must not open as well.
+  it("does not open the picker from a label inside the zone", () => {
+    const onBrowse = vi.fn();
+    render(
+      <FileDropzone
+        onFiles={() => {}}
+        onBrowse={onBrowse}
+        title="Z"
+        hint={<label>Merken <input type="checkbox" /></label>}
+        action={<button type="button">Wählen</button>}
+      />,
+    );
+    fireEvent.click(screen.getByText("Merken"));
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  // Oracle: the inline zone replaces a 32px toolbar row, a 36px button would not fit; without the action
+  // it is the button it was before the action existed (`onBrowse`: click, Enter, Space).
+  it("is left out of the inline layout, which stays a button itself", () => {
+    const onBrowse = vi.fn();
+    render(
+      <FileDropzone layout="inline" title="Z" onFiles={() => {}} onBrowse={onBrowse} action={<button type="button">Wählen</button>} data-testid="zone" />,
+    );
+    expect(screen.queryByText("Wählen")).toBeNull();
+    const zone = screen.getByTestId("zone");
+    expect(zone).toHaveAttribute("role", "button");
+    fireEvent.keyDown(zone, { key: "Enter" });
+    expect(onBrowse).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not react to Enter on the zone itself", () => {
+    const { zone, onBrowse } = setup();
+    fireEvent.keyDown(zone, { key: "Enter" });
+    expect(onBrowse).not.toHaveBeenCalled();
+  });
+
+  it("still takes a drop", () => {
+    const onFiles = vi.fn();
+    render(<FileDropzone onFiles={onFiles} title="Z" action={<button type="button">Wählen</button>} data-testid="zone" />);
+    fireEvent.drop(screen.getByTestId("zone"), { dataTransfer: dt([file]) });
+    expect(onFiles).toHaveBeenCalledWith([file]);
+  });
+});
+
+// Oracle: ki-chat's drop zone, measured on the live page — a 40px inset, a 48px icon and an 18px title
+// when it is the page; a compact row without the icon beside a queue.
+describe("FileDropzone size", () => {
+  it("keeps the panel size by default", () => {
+    render(<FileDropzone title="Z" onFiles={() => undefined} data-testid="zone" />);
+    const zone = screen.getByTestId("zone");
+    expect(zone).toHaveAttribute("data-size", "default");
+    expect(zone).toHaveClass("p-6", "border-primary");
+  });
+
+  it("is roomy as lg", () => {
+    render(<FileDropzone size="lg" title="Z" onFiles={() => undefined} data-testid="zone" />);
+    expect(screen.getByTestId("zone")).toHaveClass("p-10", "gap-5");
+    expect(screen.getByText("Z")).toHaveClass("text-lg");
+  });
+
+  it("is one wrapping row without the icon as compact", () => {
+    render(<FileDropzone size="compact" title="Z" onFiles={() => undefined} data-testid="zone" icon={<svg data-testid="icon" />} />);
+    const zone = screen.getByTestId("zone");
+    expect(zone).toHaveClass("flex-row", "flex-wrap");
+    expect(zone).not.toHaveClass("flex-col");
+    expect(screen.getByTestId("icon").parentElement).toHaveClass("hidden");
+  });
+
+  // Oracle: ki-chat's compact zone (read 3.12.2026) — the accepted types stand on a line of their own
+  // below the title and the button.
+  it("puts the hint on its own line below the title and the action as compact", () => {
+    render(
+      <FileDropzone size="compact" title="Z" hint="MP3, WAV" action={<button type="button">Wählen</button>} onFiles={() => undefined} />,
+    );
+    expect(screen.getByText("MP3, WAV")).toHaveClass("w-full");
+    expect(screen.getByText("Z")).not.toHaveClass("w-full");
   });
 });
 
