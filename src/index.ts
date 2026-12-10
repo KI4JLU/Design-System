@@ -32,6 +32,8 @@ export { Avatar, type AvatarProps } from "./components/avatar";
 export { Badge, type BadgeProps } from "./components/badge";
 export { CountBadge, type CountBadgeProps } from "./components/count-badge";
 export { SpeakerDot, type SpeakerDotProps } from "./components/speaker-dot";
+/** A row of equal short choices that wraps as a grid by its container's width, an action in a column beside it. */
+export { ChipGrid, type ChipGridProps } from "./components/chip-grid";
 export {
   SpeakerColorPicker,
   type SpeakerColorPickerLabels,

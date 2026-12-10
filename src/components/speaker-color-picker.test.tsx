@@ -92,9 +92,11 @@ describe("SpeakerColorPicker", () => {
     // Oracle: COMPONENT_GUIDELINES' visible focus — the choice is an outline (it survives forced colours),
     // the focus the ring further out; neither paints over the other.
     expect(chosen).toHaveClass("aria-pressed:outline-2", "focus-visible:ring-2", "focus-visible:ring-offset-[6px]");
-    expect(chosen.className).not.toMatch(/aria-pressed:ring/);
-    // `outline-none` on the swatch sets the outline style to none: the chosen one sets it back (Codex review, 10.12.2026).
+    // The swatch's `outline-none` sets the outline style to none: the chosen one names its style again.
     expect(chosen).toHaveClass("aria-pressed:outline-solid");
+    // Contrast themes drop the ring's shadow: the focus is an outline there, further out than the choice's.
+    expect(chosen).toHaveClass("forced-colors:focus-visible:outline-solid", "forced-colors:focus-visible:outline-offset-4");
+    expect(chosen.className).not.toMatch(/aria-pressed:ring/);
     expect(chosen.querySelector("[data-slot=speaker-dot]")).toHaveClass("forced-color-adjust-none");
   });
 
@@ -113,21 +115,32 @@ describe("SpeakerColorPicker", () => {
       </TooltipProvider>,
     );
     expect(screen.queryByRole("group", { name: "Farben" })).not.toBeInTheDocument();
+    // Enabled again, it stays closed: nothing opens without the user.
+    rerender(
+      <TooltipProvider>
+        <SpeakerColorPicker label="Farbe" value="category-1" onChange={onChange} />
+      </TooltipProvider>,
+    );
+    expect(screen.queryByRole("group", { name: "Farben" })).not.toBeInTheDocument();
   });
 
-  // Oracle: the Codex review (10.12.2026) — enabling it again must not open it without a click.
-  it("stays closed when enabled again after it was disabled while open", async () => {
-    const onChange = vi.fn();
-    const picker = (disabled: boolean) => (
+  it("keeps the open look from its own expanded state, and a disabled dot its colour in contrast themes", () => {
+    const { rerender } = render(
       <TooltipProvider>
-        <SpeakerColorPicker label="Farbe" value="category-1" onChange={onChange} disabled={disabled} />
-      </TooltipProvider>
+        <SpeakerColorPicker label="Farbe" value="category-1" onChange={vi.fn()} />
+      </TooltipProvider>,
     );
-    const { rerender } = render(picker(false));
-    await userEvent.click(screen.getByRole("button", { name: "Farbe: Pink" }));
-    rerender(picker(true));
-    rerender(picker(false));
-    expect(screen.queryByRole("group", { name: "Farben" })).not.toBeInTheDocument();
+    const dot = () => screen.getByRole("button", { name: "Farbe: Pink" }).querySelector("[data-slot=speaker-dot]")!;
+    // The trigger's `data-state` is the tooltip's: the open look follows `aria-expanded`.
+    expect(dot()).toHaveClass("motion-safe:group-aria-expanded/swatch:scale-110");
+    expect(dot().className).not.toMatch(/data-\[state=open\]/);
+    rerender(
+      <TooltipProvider>
+        <SpeakerColorPicker label="Farbe" value="category-1" onChange={vi.fn()} disabled />
+      </TooltipProvider>,
+    );
+    expect(dot()).toHaveClass("forced-color-adjust-none");
+    expect(dot().className).not.toMatch(/scale-110/);
   });
 
   it("does not open when disabled", async () => {

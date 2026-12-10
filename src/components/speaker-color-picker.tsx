@@ -57,8 +57,9 @@ export interface SpeakerColorPickerProps {
 const DOT_HOVER = cn(
   "forced-color-adjust-none",
   "relative before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-scrim/25 before:opacity-0 before:transition-opacity",
-  "group-hover/swatch:before:opacity-100 group-data-[state=open]/swatch:before:opacity-100",
-  "motion-safe:transition-transform motion-safe:group-hover/swatch:scale-110 motion-safe:group-data-[state=open]/swatch:scale-110",
+  // Open: the trigger's own `aria-expanded` (its `data-state` is the tooltip's, which is closed while the grid is open).
+  "group-hover/swatch:before:opacity-100 group-aria-expanded/swatch:before:opacity-100",
+  "motion-safe:transition-transform motion-safe:group-hover/swatch:scale-110 motion-safe:group-aria-expanded/swatch:scale-110",
 );
 
 /**
@@ -92,7 +93,8 @@ const SpeakerColorPicker = React.forwardRef<HTMLButtonElement, SpeakerColorPicke
       }
     };
 
-    // A picker disabled while open closes, and stays closed once enabled again.
+    // A picker disabled while open closes, and stays closed once enabled again: its colours must not change the
+    // value any more, and nothing opens without the user (set while rendering, not in an effect).
     if (disabled && open) setOpen(false);
     return (
       <Popover open={open && !disabled} onOpenChange={setGrid}>
@@ -118,7 +120,12 @@ const SpeakerColorPicker = React.forwardRef<HTMLButtonElement, SpeakerColorPicke
                 }}
                 className={cn("disabled:cursor-not-allowed disabled:opacity-50", className)}
               >
-                <SpeakerDot color={speakerColorVar(value)} size={size} className={cn(!disabled && DOT_HOVER)} />
+                <SpeakerDot
+                  color={speakerColorVar(value)}
+                  size={size}
+                  // A disabled dot keeps its colour in contrast themes, only without the pointer's reaction.
+                  className={disabled ? "forced-color-adjust-none" : DOT_HOVER}
+                />
               </SwatchButton>
             </PopoverTrigger>
           </TooltipTrigger>
@@ -145,7 +152,7 @@ const SpeakerColorPicker = React.forwardRef<HTMLButtonElement, SpeakerColorPicke
                   setGrid(false);
                 }}
                 // The chosen colour has an outline (kept in forced colours); the keyboard focus a ring further out, so both show.
-                className="aria-pressed:outline-2 aria-pressed:outline-solid aria-pressed:outline-offset-2 aria-pressed:outline-on-surface focus-visible:ring-offset-[6px]"
+                className="aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-solid aria-pressed:outline-on-surface focus-visible:ring-offset-[6px]"
               >
                 <SpeakerDot color={speakerColorVar(color)} size="sm" className={DOT_HOVER} />
               </SwatchButton>
