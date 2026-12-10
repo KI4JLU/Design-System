@@ -331,7 +331,8 @@ const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProp
         // The accent as a tint (`REGION_ALPHA`): `--color-primary-container` equals it in the
         // light theme, which would hide the bars and the playhead inside the region.
         region: cssColor(bar, "--color-primary"),
-        mark: cssColor(bar, "--color-outline-variant"),
+        // Where one file ends and the next begins: at the track's own strength (3:1), not a divider's.
+        mark: cssColor(bar, "--color-outline"),
       };
       const shown = shownTimeline.current;
       const duration = shown ? shown.duration : knownDuration;

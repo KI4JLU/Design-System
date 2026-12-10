@@ -165,6 +165,8 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
     };
     /** Where a range ends, in the time line's seconds; `Infinity` while play runs to the end. */
     const rangeEnd = React.useRef(Infinity);
+    /** `pause()` was asked for and the element has not started again since. */
+    const halted = React.useRef(false);
     /** A switch to another file pauses the element on the way: the page is not told it stopped. */
     const switching = React.useRef(false);
 
@@ -221,7 +223,11 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
       // No file to go to: nothing waits.
       if (live.current.files.length === 0) return Promise.resolve();
       const { file, at } = locate(seconds);
-      const { current: from, files: all, playing: wasPlaying } = live.current;
+      const { current: from, files: all } = live.current;
+      // A `pause()` just before counts at once (the state hears of it only with the element's event); a
+      // handoff or a request waiting to play counts as playing.
+      const wasPlaying =
+        switching.current || pending.current?.play === true || (live.current.playing && !halted.current);
       const offset = live.current.parts[file]?.start ?? 0;
       setLocal(at);
       onTimeUpdate?.(offset + at);
@@ -298,9 +304,14 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
       };
     }, [settleFailedSwitch]);
 
-    // A list that lost the file at hand: what waited for a file no longer there is dropped.
+    // A list that lost the file at hand: what waited for a file no longer there is dropped. A file that only
+    // moved (one added or removed before it) keeps its request, at its new place.
     React.useEffect(() => {
       const waiting = pending.current;
+      if (waiting !== null && waiting.source !== undefined && files[waiting.file]?.source !== waiting.source) {
+        const at = files.findIndex((one) => one.source === waiting.source);
+        if (at >= 0) waiting.file = at;
+      }
       const gone =
         waiting !== null &&
         (waiting.file >= files.length ||
@@ -313,8 +324,10 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
           report(false);
         }
       }
-      if (current !== index) setHeld({ index: current, source: files[current]?.source ?? null });
-    }, [files, index, current, report]);
+      // The file at hand is held by its source too, also when the list was empty at first.
+      const source = files[current]?.source ?? null;
+      if (current !== index || held.source !== source) setHeld({ index: current, source });
+    }, [files, index, current, held.source, report]);
 
     // A request still waiting when the playlist goes is settled: no one plays it any more.
     React.useEffect(
@@ -388,9 +401,26 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
     React.useImperativeHandle(ref, () => ({
       play: () => {
         rangeEnd.current = Infinity;
+        halted.current = false;
+        // A seek still waiting for its file (`seek(); play()` in one handler): the element still holds the
+        // file before, so play is that request's, once its file reported its length.
+        const waiting = pending.current;
+        if (waiting) {
+          waiting.play = true;
+          waiting.id = ++request.current;
+          if (waiting.file !== live.current.current || !isReady(waiting.file)) switching.current = true;
+          return new Promise<void>((resolve) => {
+            const before = waiting.done;
+            waiting.done = () => {
+              before?.();
+              resolve();
+            };
+          });
+        }
         return player.current?.play() ?? Promise.resolve();
       },
       pause: () => {
+        halted.current = true;
         setPending(null);
         // Between two files the element is already paused and tells nothing: the stop is reported here.
         const handingOff = switching.current;
@@ -401,6 +431,7 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
       seek: (seconds) => void goToRef.current(seconds, false),
       playRange: (start, end) => {
         rangeEnd.current = end;
+        halted.current = false;
         return goToRef.current(start, true);
       },
       currentTime: () => live.current.time,
@@ -437,6 +468,9 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
         onTimeUpdate={(seconds) => {
           // The element counts in its own file; the page in the time line's seconds. The file is read
           // live: a seek on a switch to another entry of the same source reports before the next render.
+          // A request still waiting for the file at hand: the element reports its reset to the new source's
+          // start, not where the page asked to go. The time stays where the request put it.
+          if (pending.current !== null && pending.current.file === live.current.current) return;
           const part = live.current.parts[live.current.current];
           // Held within the file's share: a duration given a little short does not pass the next mark.
           // Just short of the mark, where the next file begins (a part's start counts as that file); the
@@ -449,6 +483,7 @@ const WaveformPlaylist = React.forwardRef<WaveformPlayerHandle, WaveformPlaylist
         }}
         onPlayingChange={(next) => {
           if (next) {
+            halted.current = false;
             switching.current = false;
             report(true);
             return;

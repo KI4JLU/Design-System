@@ -557,6 +557,108 @@ describe("WaveformPlaylist", () => {
     expect(onTimeUpdate.mock.lastCall![0]).toBeLessThan(30);
     expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toContain("teil-1.mp3");
   });
+
+  it("plays a seek into another file asked for in the same handler: the new file, not the one before", async () => {
+    const ref = React.createRef<WaveformPlayerHandle>();
+    const { container } = render(<WaveformPlaylist ref={ref} files={files} />);
+    const audio = audioOf(container);
+    reportLength(audio, 30);
+    let settled = false;
+    await act(async () => {
+      ref.current!.seek(40);
+      void ref.current!.play().then(() => {
+        settled = true;
+      });
+    });
+    // The element still held teil-1 when play was asked: nothing plays before teil-2 is there.
+    expect(play).not.toHaveBeenCalled();
+    expect(audio.getAttribute("src")).toBe("https://audio.example/teil-2.mp3");
+    await act(async () => {
+      reportLength(audio, 60);
+    });
+    expect(audio.currentTime).toBe(10);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(settled).toBe(true);
+  });
+
+  it("does not play again on a seek right after pause, in the file at hand or in another", async () => {
+    const ref = React.createRef<WaveformPlayerHandle>();
+    const { container } = render(<WaveformPlaylist ref={ref} files={files} />);
+    const audio = audioOf(container);
+    reportLength(audio, 30);
+    fireEvent.play(audio);
+    play.mockClear();
+    // The element's pause event has not come yet: the state still says playing.
+    await act(async () => {
+      ref.current!.pause();
+      ref.current!.seek(2);
+    });
+    expect(play).not.toHaveBeenCalled();
+    expect(audio.currentTime).toBe(2);
+    await act(async () => {
+      ref.current!.pause();
+      ref.current!.seek(40);
+    });
+    await act(async () => {
+      reportLength(audio, 60);
+    });
+    expect(play).not.toHaveBeenCalled();
+    expect(audio.currentTime).toBe(10);
+  });
+
+  it("keeps a range waiting for its file when a file before it is removed", async () => {
+    const ref = React.createRef<WaveformPlayerHandle>();
+    const { container, rerender } = render(<WaveformPlaylist ref={ref} files={files} />);
+    const audio = audioOf(container);
+    reportLength(audio, 30);
+    let settled = false;
+    await act(async () => {
+      void ref.current!.playRange(40, 50).then(() => {
+        settled = true;
+      });
+    });
+    // teil-1 goes before teil-2 reported its length: teil-2 is now the first file, 10 s in.
+    rerender(<WaveformPlaylist ref={ref} files={[files[1]!]} />);
+    expect(settled).toBe(false);
+    await act(async () => {
+      reportLength(audio, 60);
+    });
+    expect(audio.getAttribute("src")).toBe("https://audio.example/teil-2.mp3");
+    expect(audio.currentTime).toBe(10);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(settled).toBe(true);
+  });
+
+  it("keeps the file at hand when a file is put before it in a list that was empty at first", async () => {
+    const third: WaveformPlaylistFile = {
+      source: "https://audio.example/teil-0.mp3",
+      name: "teil-0.mp3",
+      duration: 20,
+      waveform: { peaks: [1], duration: 20 },
+    };
+    const { container, rerender } = render(<WaveformPlaylist files={[]} />);
+    rerender(<WaveformPlaylist files={files} />);
+    const audio = audioOf(container);
+    expect(audio.getAttribute("src")).toBe("https://audio.example/teil-1.mp3");
+    rerender(<WaveformPlaylist files={[third, ...files]} />);
+    expect(audio.getAttribute("src")).toBe("https://audio.example/teil-1.mp3");
+  });
+
+  it("does not report the new file's start while a seek into it waits for its length", async () => {
+    const ref = React.createRef<WaveformPlayerHandle>();
+    const onTimeUpdate = vi.fn();
+    const { container } = render(<WaveformPlaylist ref={ref} files={files} onTimeUpdate={onTimeUpdate} />);
+    const audio = audioOf(container);
+    reportLength(audio, 30);
+    await act(async () => {
+      ref.current!.seek(40);
+    });
+    // The element resets to the new source's start before its metadata.
+    audio.currentTime = 0;
+    fireEvent.timeUpdate(audio);
+    expect(onTimeUpdate).toHaveBeenLastCalledWith(40);
+    expect(onTimeUpdate).not.toHaveBeenCalledWith(30);
+  });
 });
 
 describe("WaveformPlaylist decoding", () => {
