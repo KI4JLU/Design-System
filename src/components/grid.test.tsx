@@ -32,3 +32,10 @@ describe("Grid cols=\"aside-start\"", () => {
     expect(grid).toHaveClass("items-start");
   });
 });
+
+describe("Grid cols=\"pair\"", () => {
+  it("fills to the container at a 28rem minimum and never beyond two tracks", () => {
+    render(<Grid cols="pair" data-testid="grid" />);
+    expect(screen.getByTestId("grid")).toHaveClass("grid-cols-[repeat(auto-fill,minmax(min(100%,max(28rem,34%)),1fr))]");
+  });
+});
