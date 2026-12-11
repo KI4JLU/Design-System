@@ -17,6 +17,12 @@ import { cva } from "class-variance-authority";
  * 280px), so the count follows the actual width of the container and keeps
  * following it inside a shell whose side columns collapse and expand.
  *
+ * **`cols="pair"` is `auto` for wide cards, at most two**: two columns once
+ * each card gets 28rem, otherwise ONE card across the whole width (a card
+ * with a description and a row of facts that must not wrap). The count follows
+ * the container, so a shell's sidebar or a narrow window gives one column even
+ * at a desktop viewport, where `cols={2}` would already split at `md`.
+ *
  * **`cols="aside"` is a main column and a fixed side column**, not a count: the
  * content takes the rest, the side column is `--grid-aside-width` wide
  * (default 18rem, set it on the grid or an ancestor), and from `lg` down both
@@ -38,6 +44,10 @@ export const gridVariants = cva("grid", {
       3: "grid-cols-1 md:grid-cols-2 xl:grid-cols-3",
       4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
       auto: "grid-cols-[repeat(auto-fill,minmax(min(17.5rem,100%),1fr))]",
+      // At most two wide cards, as many as fit: two tracks once each gets
+      // 28rem (448px), else one card across the whole width. `max(28rem, 34%)`
+      // caps it at two — three tracks of 34% never fit.
+      pair: "grid-cols-[repeat(auto-fill,minmax(min(100%,max(28rem,34%)),1fr))]",
       // Like `auto` for small portrait tiles (FileTile, 9.5rem / 152px).
       tiles: "grid-cols-[repeat(auto-fill,minmax(min(9.5rem,100%),1fr))]",
       // A main column and a fixed side column (settings beside a board).

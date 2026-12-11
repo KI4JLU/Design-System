@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Grid } from "./grid";
+import { useState } from "react";
+import { Grid, type GridProps } from "./grid";
 import { Card, CardHeader, CardTitle, CardDescription } from "./card";
 
 const meta = {
   title: "Primitives/Grid",
   component: Grid,
   argTypes: {
-    cols: { control: "select", options: [1, 2, 3, 4, "auto", "tiles", "aside", "aside-start"] },
+    cols: { control: "select", options: [1, 2, 3, 4, "auto", "pair", "tiles", "aside", "aside-start"] },
     gap: { control: "select", options: ["sm", "md", "lg", "gutter"] },
     asChild: { control: false },
   },
@@ -72,6 +73,86 @@ export const AutoFillsToWidth: Story = {
        (3*280 + 2*24 = 888 <= 960) and not four (4*280 + 3*24 = 1192). The
        numbered `cols={3}` would give TWO here, which is the bug. */
     await expect(tracks).toHaveLength(3);
+  },
+};
+
+/**
+ * `cols="pair"`: at most two wide cards, as many as fit at 28rem.
+ *
+ * ORACLE: Chromium's resolved `grid-template-columns` (as for `auto`). The
+ * two-column boundary is DERIVED in the test from the root font size and the
+ * resolved gap (2 × 28rem + gap), not assumed at 16px; the grids are then laid
+ * out 1px below it (ONE track, the whole width), at it (two) and at 1600px
+ * (still two, never three). Two more: a 320px container (one track, no
+ * overflow) and a single card at the boundary width (half the row, not
+ * stretched across it — `auto-fill`).
+ */
+function PairGrid({ width, cards = 3, id, gap }: { width: number; cards?: number; id: string; gap?: GridProps["gap"] }) {
+  return (
+    <div style={{ width }}>
+      <Grid cols="pair" gap={gap} data-testid={id}>
+        {Array.from({ length: cards }, (_, i) => (
+          <Card key={i}>
+            <CardHeader>
+              <CardTitle className="text-body-base">Thema {i + 1}</CardTitle>
+              <CardDescription>2 Dokumente · 4 Mitglieder · letzten Monat</CardDescription>
+            </CardHeader>
+          </Card>
+        ))}
+      </Grid>
+    </div>
+  );
+}
+
+export const PairFillsToWidth: Story = {
+  args: { cols: "pair", gap: "gutter" },
+  render: function Render(args) {
+    const [boundary, setBoundary] = useState<number | null>(null);
+    return (
+      <div className="flex flex-col gap-8">
+        {/* A probe grid, only to read the root font size and the gap. */}
+        <div
+          ref={(el) => {
+            if (!el || boundary !== null) return;
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const gap = parseFloat(getComputedStyle(el.firstElementChild as Element).columnGap) || 0;
+            setBoundary(Math.ceil(2 * 28 * rem + gap));
+          }}
+        >
+          <Grid cols="pair" gap={args.gap} />
+        </div>
+        {boundary !== null && (
+          <>
+            <PairGrid id="pair-below" width={boundary - 1} gap={args.gap} />
+            <PairGrid id="pair-at" width={boundary} gap={args.gap} />
+            <PairGrid id="pair-wide" width={1600} gap={args.gap} />
+            <PairGrid id="pair-narrow" width={320} gap={args.gap} />
+            <PairGrid id="pair-one" width={boundary} cards={1} gap={args.gap} />
+          </>
+        )}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tracks = async (id: string) =>
+      getComputedStyle(await canvas.findByTestId(id)).gridTemplateColumns.split(" ").filter(Boolean).map(parseFloat);
+    const width = async (id: string) => (await canvas.findByTestId(id)).getBoundingClientRect().width;
+
+    const below = await tracks("pair-below");
+    await expect(below).toHaveLength(1);
+    await expect(below[0]).toBeCloseTo(await width("pair-below"), 0);
+    await expect(await tracks("pair-at")).toHaveLength(2);
+    await expect(await tracks("pair-wide")).toHaveLength(2);
+
+    const narrow = await canvas.findByTestId("pair-narrow");
+    await expect(await tracks("pair-narrow")).toHaveLength(1);
+    await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
+
+    // One card at the two-column width: half the row, as with three.
+    const one = (await canvas.findByTestId("pair-one")).firstElementChild as HTMLElement;
+    const [half] = await tracks("pair-at");
+    await expect(one.getBoundingClientRect().width).toBeCloseTo(half, 0);
   },
 };
 
