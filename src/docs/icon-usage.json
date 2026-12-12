@@ -234,6 +234,9 @@
     "Pause": [
       "waveform-player"
     ],
+    "PencilLine": [
+      "sidebar-status"
+    ],
     "Pipette": [
       "color-field"
     ],
