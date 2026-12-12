@@ -135,12 +135,14 @@ export {
   DialogContent,
   DialogHeader,
   DialogEyebrow,
+  DialogPager,
   DialogBody,
   DialogFooter,
   DialogTitle,
   DialogDescription,
   type DialogContentProps,
   type DialogFooterProps,
+  type DialogPagerProps,
 } from "./components/dialog";
 export { dialogFooterVariants } from "./components/dialog-variants";
 export {
@@ -150,6 +152,7 @@ export {
   ItemActions,
   ItemGroup,
   ItemSeparator,
+  ItemTrigger,
   ItemTitle,
   ItemDescription,
   ItemHeader,
@@ -157,7 +160,16 @@ export {
   ItemSkeleton,
   type ItemSkeletonProps,
 } from "./components/item";
-export { itemVariants, itemMediaVariants, itemGroupVariants } from "./components/item-variants";
+export { itemVariants, itemMediaVariants, itemGroupVariants, itemTriggerLift } from "./components/item-variants";
+export {
+  Pagination,
+  PaginationContent,
+  PaginationLink,
+  PaginationItem,
+  PaginationPrevious,
+  PaginationNext,
+  PaginationEllipsis,
+} from "./components/pagination";
 export { IconTile, type IconTileProps } from "./components/icon-tile";
 export { FileTile, type FileTileProps } from "./components/file-tile";
 export { SelectionActionBar, type SelectionActionBarProps } from "./components/selection-action-bar";

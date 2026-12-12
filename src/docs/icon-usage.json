@@ -57,14 +57,18 @@
     ],
     "ChevronLeft": [
       "breadcrumb",
+      "dialog",
       "message",
+      "pagination",
       "prompt-suggestions"
     ],
     "ChevronRight": [
       "breadcrumb",
       "context-menu",
+      "dialog",
       "dropdown-menu",
       "message",
+      "pagination",
       "prompt-suggestions",
       "sidebar-section",
       "tree-grid"
@@ -119,7 +123,8 @@
     ],
     "Ellipsis": [
       "action-menu",
-      "breadcrumb"
+      "breadcrumb",
+      "pagination"
     ],
     "File": [
       "file-preview"
