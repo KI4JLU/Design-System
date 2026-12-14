@@ -185,7 +185,14 @@ const FilterChips = React.forwardRef<HTMLDivElement, FilterChipsProps>(
               {option.count !== undefined && (
                 <span
                   data-slot="filter-chip-count"
-                  className="text-on-surface-variant tabular-nums"
+                  // A pill, not bare text: "Februar 2026 2" read as a date
+                  // (the 2nd), the pill reads as "2 in this month".
+                  className={cn(
+                    "-me-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold tabular-nums",
+                    active
+                      ? "bg-[color-mix(in_srgb,var(--color-primary)_18%,transparent)] text-primary"
+                      : "bg-surface-container-high text-on-surface-variant",
+                  )}
                 >
                   {option.count}
                 </span>

@@ -23,4 +23,19 @@ describe("Pagination", () => {
     expect(screen.getByRole("link", { name: "Zurück zur vorherigen Seite" })).toHaveAttribute("href", "?page=1");
     expect(screen.getByRole("link", { name: "Weiter zur nächsten Seite" })).toHaveAttribute("href", "?page=3");
   });
+
+  // jsdom has no layout, so the geometry is pinned by class: an unstyled
+  // list (no bullets under a consumer that restores markers) and page links
+  // as 40px squares like the arrow links.
+  it("is an unstyled list of 40px square page links", () => {
+    render(
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem><PaginationLink href="?page=1">1</PaginationLink></PaginationItem>
+        </PaginationContent>
+      </Pagination>,
+    );
+    expect(screen.getByRole("list").className).toMatch(/\blist-none\b.*\bp-0\b|\bp-0\b.*\blist-none\b/);
+    expect(screen.getByRole("link", { name: "1" }).className).toMatch(/\bsize-10\b/);
+  });
 });

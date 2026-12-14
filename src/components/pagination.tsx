@@ -28,7 +28,9 @@ function PaginationContent({
   return (
     <ul
       data-slot="pagination-content"
-      className={cn("flex flex-row items-center gap-1", className)}
+      // m-0 list-none p-0: a consumer that restores list markers over
+      // Preflight (JustRAG, for markdown) would put a bullet on every page.
+      className={cn("m-0 flex list-none flex-row items-center gap-1 p-0", className)}
       {...props}
     />
   )
@@ -59,6 +61,9 @@ function PaginationLink({
           variant: isActive ? "outline" : "ghost",
           size,
         }),
+        // The DS `icon` size is padding only, so a page number would be
+        // narrower than an arrow link; pin the 40px square both share.
+        size === "icon" && "size-10 p-0",
         className
       )}
       {...props}

@@ -220,6 +220,25 @@ describe("FilterChips count", () => {
     expect(screen.getByRole("button", { name: "Alle" })).toBeInTheDocument();
   });
 
+  it("shows the count as a pill, tinted on the active chip", () => {
+    render(
+      <FilterChips
+        aria-label="Monat"
+        value="feb"
+        onValueChange={() => {}}
+        options={[
+          { value: "feb", label: "Februar 2026", count: 2 },
+          { value: "jan", label: "Januar 2026", count: 2 },
+        ]}
+      />,
+    );
+    const count = (name: string) =>
+      screen.getByRole("button", { name }).querySelector('[data-slot="filter-chip-count"]')!;
+    expect(count("Februar 2026 2").className).toMatch(/\brounded-full\b/);
+    expect(count("Februar 2026 2").className).toMatch(/\btext-primary\b/);
+    expect(count("Januar 2026 2").className).toMatch(/\bbg-surface-container-high\b/);
+  });
+
   it("scrolls without a visible scrollbar", () => {
     render(<FilterChips aria-label="Typ" value="a" onValueChange={() => {}} options={[{ value: "a", label: "A" }]} />);
     const strip = screen.getByRole("group", { name: "Typ" });
