@@ -100,4 +100,11 @@ describe("Tooltip", () => {
     expect(host.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent("Im Container");
     host.remove();
   });
+
+  it("wraps a word longer than the line instead of letting it run out", async () => {
+    renderTooltip();
+    await userEvent.hover(screen.getByRole("button", { name: "Aktualisieren" }));
+    await screen.findByRole("tooltip");
+    expect(document.querySelector('[data-slot="tooltip-content"]')).toHaveClass("max-w-72", "wrap-break-word");
+  });
 });

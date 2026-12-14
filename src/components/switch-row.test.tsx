@@ -44,4 +44,9 @@ describe("SwitchRow", () => {
     const { container } = render(<SwitchRow label="Live" checked={false} onCheckedChange={() => {}} />);
     expect(container.firstElementChild).toHaveClass("flex-row-reverse", "min-h-10");
   });
+
+  it("gives the label a line box taller than its font, so the dots of Ü are not clipped", () => {
+    render(<SwitchRow label="Live-Übersetzung" checked={false} onCheckedChange={() => {}} />);
+    expect(screen.getByText("Live-Übersetzung")).toHaveClass("truncate", "leading-4");
+  });
 });

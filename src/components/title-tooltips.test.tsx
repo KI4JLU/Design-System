@@ -679,4 +679,17 @@ describe("TitleTooltips", () => {
     await user.tab();
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Hinweis");
   });
+
+  it("cuts a long title after three lines", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <TitleTooltips />
+        <span title="https://example.org/a/very/long/address/that/goes/on">Bild</span>
+      </>,
+    );
+    await user.hover(screen.getByText("Bild"));
+    await screen.findByRole("tooltip");
+    expect(document.querySelector("[data-title-tooltip] [data-title-text]")).toHaveClass("line-clamp-3");
+  });
 });
