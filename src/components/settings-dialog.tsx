@@ -30,6 +30,20 @@ export interface SettingsSection {
    * and `title` stays the dialog's accessible name.
    */
   group?: string;
+  /**
+   * Controls on the section's title row, at its end (before the dialog's own
+   * maximize and close buttons): a refresh, an auto-refresh toggle — what acts
+   * on the whole section and is not a dialog action (those go in `footer`).
+   * Keep it to one or two small controls; on a phone they wrap under the title.
+   */
+  actions?: React.ReactNode;
+  /**
+   * A section that is one wide list or table rather than a column of form
+   * rows. Maximized, it keeps a narrow side inset (32px, 48px from `lg`)
+   * instead of the growing one that keeps form rows readable, so its columns
+   * get the window's width. No effect on the restored dialog.
+   */
+  wide?: boolean;
   content: React.ReactNode;
 }
 
@@ -319,8 +333,11 @@ function SettingsDialog({
   // The section pane's side inset — title, content and footer share it. Maximized, the pane is as wide as
   // the window, so it grows with it (64px from `lg`, 192px from `xl`); rows would otherwise run from the
   // column's edge to the window's. Below `lg` the 240px column and a wide inset leave no room for the rows.
-  const inset = maximized ? "px-8 lg:px-16 xl:px-48" : "px-8";
-  const titleInset = maximized ? "pl-8 lg:pl-16 xl:pl-48" : "pl-8";
+  // A `wide` section (one list or table) keeps a narrow inset: its columns want the width.
+  const [inner, setInner] = React.useState(sections[0]?.value);
+  const wideShown = sections.find((s) => s.value === (valueProp ?? inner))?.wide === true;
+  const inset = !maximized ? "px-8" : wideShown ? "px-8 lg:px-12" : "px-8 lg:px-16 xl:px-48";
+  const titleInset = !maximized ? "pl-8" : wideShown ? "pl-8 lg:pl-12" : "pl-8 lg:pl-16 xl:pl-48";
   // Measured only while open: a dialog mounted closed would otherwise keep the
   // box from mount time, wherever the page has scrolled since.
   const box = useElementBox(open && size === "xl" && !maximized ? fitTo : undefined);
@@ -329,7 +346,6 @@ function SettingsDialog({
   // The box radius; full screen below `sm` has no corners.
   const radius = "rounded-[var(--ui-radius-box)]";
   const smRadius = "sm:rounded-[var(--ui-radius-box)]";
-  const [inner, setInner] = React.useState(sections[0]?.value);
   const [query, setQuery] = React.useState("");
   const desktop = useIsDesktop();
   const [phoneLevel, setPhoneLevel] = React.useState<"list" | "section" | null>(null);
@@ -556,18 +572,39 @@ function SettingsDialog({
                       />
                     </div>
                   )}
-                  <h2
-                    ref={headingRef}
-                    tabIndex={phoneDetail ? -1 : undefined}
-                    id={`settings-section-${shown.value}`}
-                    className={cn(
-                      "m-0 shrink-0 pt-7 pb-2 text-[17px] font-semibold text-on-surface max-sm:pl-4",
-                      phoneDetail ? "pt-2 pl-4" : titleInset,
-                      maximizable ? "pr-28 max-sm:pr-24" : "pr-20 max-sm:pr-16",
-                    )}
-                  >
-                    {shown.label}
-                  </h2>
+                  {(() => {
+                    const heading = (
+                      <h2
+                        ref={headingRef}
+                        tabIndex={phoneDetail ? -1 : undefined}
+                        id={`settings-section-${shown.value}`}
+                        className={cn(
+                          "m-0 text-[17px] font-semibold text-on-surface",
+                          !shown.actions && "shrink-0 pt-7 pb-2 max-sm:pl-4",
+                          !shown.actions && (phoneDetail ? "pt-2 pl-4" : titleInset),
+                          !shown.actions && (maximizable ? "pr-28 max-sm:pr-24" : "pr-20 max-sm:pr-16"),
+                        )}
+                      >
+                        {shown.label}
+                      </h2>
+                    );
+                    if (!shown.actions) return heading;
+                    // With actions the row carries the inset: heading at the start, the
+                    // controls at the end, clear of the dialog's own buttons.
+                    return (
+                      <div
+                        data-slot="settings-section-title"
+                        className={cn(
+                          "flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-7 pb-2 max-sm:pl-4",
+                          phoneDetail ? "pt-2 pl-4" : titleInset,
+                          maximizable ? "pr-28 max-sm:pr-24" : "pr-20 max-sm:pr-16",
+                        )}
+                      >
+                        {heading}
+                        <div className="flex items-center gap-3">{shown.actions}</div>
+                      </div>
+                    );
+                  })()}
                   <SettingsContent
                     section={shown.value}
                     inset={inset}

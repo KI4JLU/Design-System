@@ -381,7 +381,7 @@ function DictionaryIcon({ name }: { name: string }) {
  */
 export const Dictionary: Story = {
   render: () => (
-    <Table aria-label="Icon per action" className="max-w-[56rem]">
+    <Table variant="grid" aria-label="Icon per action" className="max-w-[56rem]">
       <TableHeader>
         <TableRow>
           <TableHead>Meaning</TableHead>

@@ -198,7 +198,7 @@ function RightsSection({ onAssignPeople }: { onAssignPeople: () => void }) {
           Personen zuweisen
         </Button>
       </div>
-      <Table aria-label="Rechte je Rolle">
+      <Table variant="grid" aria-label="Rechte je Rolle">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead wrap="words" className="align-bottom">

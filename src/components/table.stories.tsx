@@ -78,7 +78,7 @@ export const DataTable: Story = {
 export const CaptionAndFooter: Story = {
   render: () => (
     <Card className="max-w-2xl">
-      <Table>
+      <Table variant="grid">
         <TableCaption>Abrechnung März 2026 — alle Beträge netto.</TableCaption>
         <TableHeader>
           <TableRow>
@@ -230,7 +230,7 @@ export const Empty: Story = {
 export const ArbitraryContent: Story = {
   render: () => (
     <Card className="max-w-sm">
-      <Table>
+      <Table variant="grid">
         <TableHeader>
           <TableRow>
             <TableHead>Quelle</TableHead>
@@ -275,7 +275,7 @@ const RIGHT_ROWS: { role: string; cells: (boolean | "edit")[] }[] = [
 function RightsMatrix({ density, className }: { density?: TableDensity; className?: string }) {
   return (
     <Card className={className}>
-      <Table density={density}>
+      <Table variant="grid" density={density}>
         <TableCaption>Rollen und Rechte</TableCaption>
         <TableHeader>
           <TableRow>
@@ -434,7 +434,7 @@ function RightsByRole({ banded }: { banded: boolean }) {
     !banded || j >= fixedCount ? undefined : j === 0 ? "start" : j === fixedCount - 1 ? "end" : "middle";
   return (
     <Card className="max-w-2xl p-0">
-      <Table>
+      <Table variant="grid">
         <TableCaption>Rechte je Rolle</TableCaption>
         <TableHeader>
           <TableRow>
@@ -632,5 +632,51 @@ export const RotatedMatrixPlain: Story = {
     await expect(last).toHaveAttribute("data-muted-edge", "bottom");
     await expect(band(last).borderBottomRightRadius).not.toBe("0px");
     await expect(band(last).bottom).toBe("0px");
+  },
+};
+
+const TOPICS = [
+  { name: "Akkreditierung", owner: "Jana Wolf", files: 2, size: "132 KB", last: "vor 46 Tagen" },
+  { name: "Akustische Dokumente", owner: "Tobias Brandt", files: 1, size: "25,4 MB", last: "vor 43 Tagen", accent: "error" as const },
+  { name: "Bildverarbeitung", owner: "Max Keller", files: 3, size: "3,1 MB", last: "vor 43 Tagen", accent: "warning" as const },
+  { name: "Prüfungsordnungen", owner: "Sara Lehmann", files: 11, size: "985 KB", last: "vor 2 Std." },
+];
+
+/**
+ * `variant="cards"`: every body row a card of its own, 8px apart, with a 3px
+ * start rule that `TableRow accent` colours (`error`, `warning`); the header
+ * is a plain line of labels. Columns still line up and the table keeps its
+ * roles — for a list of records read one at a time.
+ */
+export const Cards: Story = {
+  render: () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Thema</TableHead>
+          <TableHead className="text-right">Quellen</TableHead>
+          <TableHead className="text-right">Größe</TableHead>
+          <TableHead>Zuletzt aktiv</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {TOPICS.map((t) => (
+          <TableRow key={t.name} accent={t.accent}>
+            <TableCell className="w-full">
+              <div className="font-semibold">{t.name}</div>
+              <div className="text-xs text-on-surface-variant">{t.owner}</div>
+            </TableCell>
+            <TableCell className="text-right tabular-nums">{t.files}</TableCell>
+            <TableCell className="whitespace-nowrap text-right tabular-nums">{t.size}</TableCell>
+            <TableCell className="whitespace-nowrap">{t.last}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvas }) => {
+    const rows = canvas.getAllByRole("row");
+    await expect(rows).toHaveLength(TOPICS.length + 1);
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(4);
   },
 };

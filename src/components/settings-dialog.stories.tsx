@@ -453,3 +453,37 @@ export const DesktopSectionEditor: Story = {
   ...TabletSectionEditor,
   ...viewportStory("desktop"),
 };
+
+function WideDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="p-6">
+      <Button onClick={() => setOpen(true)}>Übersicht öffnen</Button>
+      <SettingsDialog
+        open={open}
+        onOpenChange={setOpen}
+        size="xl"
+        maximizable
+        sections={[
+          {
+            value: "overview",
+            label: "Themen-Übersicht",
+            wide: true,
+            actions: <Button variant="outline" size="sm">Aktualisieren</Button>,
+            content: <div className="rounded-xl border border-outline-variant p-4">Eine breite Liste</div>,
+          },
+          { value: "profile", label: "Profil", content: <SettingsRow label="E-Mail" control={<span>grace@uni-giessen.de</span>} /> },
+        ]}
+      />
+    </div>
+  );
+}
+
+/**
+ * A section that is one wide list: `wide` keeps a narrow side inset when the
+ * dialog is maximized, and `actions` puts its refresh control on the title row.
+ */
+export const WideSectionWithActions: Story = {
+  args: { open: false, onOpenChange: () => {}, sections: [] },
+  render: () => <WideDemo />,
+};

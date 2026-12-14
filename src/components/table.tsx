@@ -11,6 +11,39 @@ import { cn } from "../lib/utils";
  */
 export type TableDensity = "default" | "compact";
 
+/**
+ * How the table is drawn.
+ *
+ * `cards` (default) — a list of records the eye takes one at a time (topics,
+ * keys, reports): every body row is a card of its own — a rounded, outlined
+ * `surface-container-lowest` box 8px from the next, with a 3px rule on its
+ * start edge that `TableRow accent` colours — and the header is a plain line
+ * of labels above them. Under the separated border model the corners and
+ * borders are the cells' (a row has no box of its own), so the first and last
+ * cell of a row carry its rounded ends.
+ *
+ * `grid` — cells read across rows AND down columns: a role × rights matrix
+ * (muted column bands, column groups, row-group headings) or a content table
+ * (Markdown, a reference). One surface, a rule under each row. The muted,
+ * group and section features are made for it.
+ *
+ * Either way the table stays a table: columns line up, headers stay
+ * `columnheader`s.
+ */
+export type TableVariant = "cards" | "grid";
+
+const cardsClasses = cn(
+  "-my-2 border-separate border-spacing-x-0 border-spacing-y-2",
+  "[&>thead>tr]:border-b-0 [&>thead>tr>th]:h-auto [&>thead>tr>th]:pb-0",
+  "[&>tbody>tr]:border-b-0 [&>tbody>tr:hover]:bg-transparent",
+  "[&>tbody>tr>td]:border-y [&>tbody>tr>td]:border-outline-variant [&>tbody>tr>td]:bg-surface-container-lowest [&>tbody>tr>td]:transition-colors",
+  "[&>tbody>tr:hover>td]:bg-surface-container-low",
+  "[&>tbody>tr>td:first-child]:rounded-s-[var(--ui-radius-card)] [&>tbody>tr>td:first-child]:border-s-[3px] [&>tbody>tr>td:first-child]:ps-3.5",
+  "[&>tbody>tr[data-accent=error]>td:first-child]:border-s-error [&>tbody>tr[data-accent=warning]>td:first-child]:border-s-warning",
+  "[&>tbody>tr>td:last-child]:rounded-e-[var(--ui-radius-card)] [&>tbody>tr>td:last-child]:border-e [&>tbody>tr>td:last-child]:pe-2",
+  "[&>thead>tr>th:first-child]:ps-[1.0625rem]",
+);
+
 const TableDensityContext = React.createContext<TableDensity>("default");
 
 /**
@@ -43,18 +76,22 @@ export interface TableProps extends React.ComponentProps<"table"> {
   containerClassName?: string;
   /** Text size and cell padding of the whole table. Default `"default"`. */
   density?: TableDensity;
+  /** `cards` (default): a list, every body row its own card. `grid`: a matrix or content table. See `TableVariant`. */
+  variant?: TableVariant;
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, containerClassName, density = "default", ...props }, ref) => (
+  ({ className, containerClassName, density = "default", variant = "cards", ...props }, ref) => (
     <TableDensityContext.Provider value={density}>
       <div className={cn("relative w-full overflow-x-auto", containerClassName)}>
         <table
           ref={ref}
           data-density={density}
+          data-variant={variant}
           className={cn(
             "w-full caption-bottom text-on-surface",
             density === "compact" ? "text-xs" : "text-sm",
+            variant === "cards" && cardsClasses,
             className,
           )}
           {...props}
@@ -111,10 +148,20 @@ const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = "TableFooter";
 
-const TableRow = React.forwardRef<HTMLTableRowElement, React.ComponentProps<"tr">>(
-  ({ className, ...props }, ref) => (
+export interface TableRowProps extends React.ComponentProps<"tr"> {
+  /**
+   * In a `cards` table: colours the card's 3px start rule — `error` (something
+   * failed), `warning` (needs a look). Unset, the rule is the outline colour.
+   * Say the state in the row's text too; the colour only repeats it.
+   */
+  accent?: "error" | "warning";
+}
+
+const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
+  ({ className, accent, ...props }, ref) => (
     <tr
       ref={ref}
+      data-accent={accent}
       // A row holding a row-group heading (`TableHead section`) is a label,
       // not data: no rule under it and no hover tint (`has-…:hover:` outranks
       // the plain `hover:` by one more pseudo-class). With `section="band"`

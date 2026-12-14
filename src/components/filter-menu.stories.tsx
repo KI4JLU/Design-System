@@ -45,3 +45,8 @@ export const Playground: Story = {
 export const ActiveSelection: Story = {
   args: { value: "conversations" },
 };
+
+/** `showValue`: the chosen option always in the label, „Sortieren: Name ▾" — for a sort order. No icon needed. */
+export const ShowValue: Story = {
+  args: { icon: undefined, showValue: true, value: "conversations" },
+};

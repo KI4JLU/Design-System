@@ -736,3 +736,33 @@ describe("Table — row-group heading (section)", () => {
     expect(head).not.toHaveClass("pt-5");
   });
 });
+
+// Oracle: the props handed in, read back as data attributes and roles — not the classes they map to.
+describe("Table — variants", () => {
+  it("marks the table and keeps rows, headers and cells in the accessibility tree", () => {
+    render(
+      <Table>
+        <TableHeader><TableRow><TableHead>Thema</TableHead></TableRow></TableHeader>
+        <TableBody>
+          <TableRow accent="error"><TableCell>A</TableCell></TableRow>
+          <TableRow><TableCell>B</TableCell></TableRow>
+        </TableBody>
+      </Table>,
+    );
+    expect(screen.getByRole("table")).toHaveAttribute("data-variant", "cards");
+    expect(screen.getByRole("columnheader", { name: "Thema" })).toBeInTheDocument();
+    const [, a, b] = screen.getAllByRole("row");
+    expect(a).toHaveAttribute("data-accent", "error");
+    expect(b).not.toHaveAttribute("data-accent");
+  });
+  it("draws a list as cards unless asked for a grid", () => {
+    render(
+      <>
+        <Table aria-label="Liste"><TableBody><TableRow><TableCell>x</TableCell></TableRow></TableBody></Table>
+        <Table aria-label="Matrix" variant="grid"><TableBody><TableRow><TableCell>y</TableCell></TableRow></TableBody></Table>
+      </>,
+    );
+    expect(screen.getByRole("table", { name: "Liste" })).toHaveAttribute("data-variant", "cards");
+    expect(screen.getByRole("table", { name: "Matrix" })).toHaveAttribute("data-variant", "grid");
+  });
+});

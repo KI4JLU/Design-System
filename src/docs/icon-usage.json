@@ -46,6 +46,7 @@
     "ChevronDown": [
       "accordion",
       "chain-of-thought",
+      "filter-menu",
       "pdf-viewer",
       "reasoning",
       "select",

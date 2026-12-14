@@ -35,7 +35,10 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
    * `status` slot (reduced operation). In `banner` and `pill` the title, the
    * text and an `AlertAction` flow on one line — „**Titel** · Text Aktion" —
    * and wrap on a narrow screen. `toast`: a floating card for the `status`
-   * slot at the bottom end, laid out like `box`.
+   * slot at the bottom end, laid out like `box`. `row`: a `box` on one line —
+   * the message at the start, an `AlertAction` at the end — for a notice over
+   * a list („3 Themen haben Fehler · Nur diese zeigen"); it wraps on a narrow
+   * screen, the action under the text.
    */
   layout?: AlertLayout;
   /**
@@ -103,13 +106,14 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     const hasIcon = iconNode != null && iconNode !== false;
     // Title over text, actions on their own row; banner and pill run inline.
     const blockFlow = layout === "box" || layout === "toast";
+    const rowFlow = layout === "row";
 
     return (
       <div
         ref={ref}
         role={LIVE_ROLES[live]}
         data-layout={layout}
-        data-flow={blockFlow ? undefined : "inline"}
+        data-flow={rowFlow ? "row" : blockFlow ? undefined : "inline"}
         className={cn(
           alertVariants({ tone, layout }),
           // Symmetric room for the pinned close button keeps the text centred.
@@ -129,7 +133,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
             // Inline flow: title, text and action are inline boxes, so a
             // long message wraps like a sentence (and stays centred in a
             // banner) instead of breaking into columns.
-            blockFlow ? "flex flex-1 flex-col gap-1" : "block",
+            rowFlow
+              ? "flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1"
+              : blockFlow ? "flex flex-1 flex-col gap-1" : "block",
           )}
         >
           {/* In a banner the icon is part of the centred line: wrapped on a
@@ -255,6 +261,8 @@ const AlertAction = React.forwardRef<
     // Inline flow (banner, pill): the actions follow the text on its line.
     className={cn(
       "mt-2 flex flex-wrap items-center gap-2",
+      // Row: at the end of the message's line.
+      "[[data-flow=row]_&]:mt-0 [[data-flow=row]_&]:-my-1",
       "[[data-flow=inline]_&]:mt-0 [[data-flow=inline]_&]:ml-3 [[data-flow=inline]_&]:inline-flex [[data-flow=inline]_&]:align-baseline",
       className,
     )}

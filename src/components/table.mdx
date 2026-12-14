@@ -17,10 +17,26 @@ accessibility contract; a JS layer on top could only break it.
 
 <Canvas of={TableStories.DataTable} />
 
+## Two variants: a list or a grid
+
+`variant="cards"` (default) is for a **list of records** read one at a time —
+topics, keys, reports: every body row is a card of its own (rounded, outlined,
+8px apart) with a 3px start rule that `TableRow accent` colours
+(`"error"`, `"warning"`); the header is a plain line of labels.
+
+`variant="grid"` is for cells read **across and down** — a role × rights
+matrix, a Markdown or reference table: one surface, a rule under each row. The
+muted column bands, column groups and row-group headings below are grid
+features.
+
+<Canvas of={TableStories.Cards} />
+
 ## Props
 
 | Prop | Part | Type | Meaning |
 |---|---|---|---|
+| `variant` | `Table` | `'cards' \| 'grid'` | Default `'cards'`: a list, every body row its own card. `'grid'`: a matrix or content table, one surface with row rules. |
+| `accent` | `TableRow` | `'error' \| 'warning'` | In a `cards` table: colours the card's 3px start rule. Say the state in the row's text too. |
 | `containerClassName` | `Table` | `string` | Classes for the scroll container **around** the table (layout, e.g. `max-h-72` for vertical scrolling). The only access to that container. |
 | `className` | `Table` | `string` | Classes for the `<table>` itself (e.g. `table-fixed`). |
 | `scope` | `TableHead` | `'col' \| 'row' \| …` | Default `'col'`. Decides whether the cell is announced as a `columnheader` or a `rowheader` — not how it looks. |
@@ -198,7 +214,7 @@ it must not be spread onto a DOM element. The call site filters it out:
 ```tsx
 <ReactMarkdown
   components={{
-    table: ({ node, ...p }) => <Table {...p} />,
+    table: ({ node, ...p }) => <Table variant="grid" {...p} />,
     thead: ({ node, ...p }) => <TableHeader {...p} />,
     tbody: ({ node, ...p }) => <TableBody {...p} />,
     tr: ({ node, ...p }) => <TableRow {...p} />,
