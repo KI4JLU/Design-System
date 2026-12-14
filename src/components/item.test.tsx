@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSkeleton, ItemTitle } from "./item";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSkeleton, ItemTitle, ItemTrigger } from "./item";
 
 describe("Item", () => {
   it("renders its parts with data-slot and the variant as data attributes", () => {
@@ -67,5 +67,41 @@ describe("Item", () => {
     const content = screen.getByText("Inhalt");
     expect(content).toHaveClass("gap-3");
     expect(content.className).not.toMatch(/item-content-gap/);
+  });
+});
+
+describe("ItemTrigger", () => {
+  it("is the row's main action, stretched over the row, with media and actions above it", () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <Item>
+        <ItemMedia>i</ItemMedia>
+        <ItemContent>
+          <ItemTitle><ItemTrigger onClick={onClick}>Öffnen</ItemTrigger></ItemTitle>
+        </ItemContent>
+        <ItemActions>m</ItemActions>
+      </Item>,
+    );
+    const trigger = screen.getByRole("button", { name: "Öffnen" });
+    expect(trigger).toHaveAttribute("type", "button");
+    expect(trigger).toHaveClass("after:absolute", "after:inset-0");
+    fireEvent.click(trigger);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(container.querySelector('[data-slot="item"]')).toHaveClass(
+      "has-[[data-slot=item-trigger]]:relative",
+      "has-[[data-slot=item-trigger]]:hover:bg-hover",
+    );
+    // Media and actions let the click through, except on their controls.
+    expect(screen.getByText("i")).toHaveClass("group-has-[[data-slot=item-trigger]]/item:pointer-events-none");
+    expect(screen.getByText("m")).toHaveClass("group-has-[[data-slot=item-trigger]]/item:pointer-events-none");
+    // The focus ring is an outline, which forced colours keep.
+    expect(trigger).toHaveClass("focus-visible:after:outline-2");
+  });
+
+  it("renders onto a link with asChild", () => {
+    render(<Item><ItemTitle><ItemTrigger asChild><a href="#x">Link</a></ItemTrigger></ItemTitle></Item>);
+    const link = screen.getByRole("link", { name: "Link" });
+    expect(link).toHaveAttribute("data-slot", "item-trigger");
+    expect(link).not.toHaveAttribute("type");
   });
 });

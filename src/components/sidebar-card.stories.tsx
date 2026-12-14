@@ -111,7 +111,8 @@ export const DeleteSelection: Story = {
  * The state of a row's own work replaces its icon: an answer being written
  * (a pulsing dot in the text colour), a question waiting
  * for the user (question mark), a failed answer (alert mark), a finished
- * answer not read yet (a dot in the accent colour). The icon only shows on a row with
+ * answer not read yet (a dot in the accent colour), text left unsent in the
+ * composer (a pencil in the caution orange). The icon only shows on a row with
  * nothing to report; the trailing indicator stays.
  */
 export const WorkStatus: Story = {
@@ -127,6 +128,8 @@ export const WorkStatus: Story = {
           indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
         <SidebarCard title="Projektstatusbericht" icon={<MessageSquare />} onOpen={() => {}} status="unread" statusLabel="Neue Antwort"
           indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
+        <SidebarCard title="Gliederung Hausarbeit" icon={<MessageSquare />} onOpen={() => {}} status="draft" statusLabel="Entwurf nicht gesendet"
+          indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
         <SidebarCard title="🧪 Chemische Formelextraktion" icon="🧪" onOpen={() => {}}
           indicator={<Plus aria-hidden="true" />} actions={actions} actionsLabel="Aktionen für" />
         <SidebarCard title="Aktiver Chat" icon={<MessageSquare />} onOpen={() => {}} active status="running" statusLabel="Antwort wird erstellt"
@@ -138,6 +141,7 @@ export const WorkStatus: Story = {
           <li><SidebarRailItem aria-label="Quelle in die Bibliothek?, wartet auf deine Antwort" status="attention"><MessageSquare /></SidebarRailItem></li>
           <li><SidebarRailItem aria-label="Haushaltsplan 2027, Antwort fehlgeschlagen" status="failed"><MessageSquare /></SidebarRailItem></li>
           <li><SidebarRailItem aria-label="Projektstatusbericht, neue Antwort" status="unread"><MessageSquare /></SidebarRailItem></li>
+          <li><SidebarRailItem aria-label="Gliederung Hausarbeit, Entwurf nicht gesendet" status="draft"><MessageSquare /></SidebarRailItem></li>
           <li><SidebarRailItem aria-label="Chemische Formelextraktion">🧪</SidebarRailItem></li>
         </SidebarRail>
       </div>
@@ -145,12 +149,12 @@ export const WorkStatus: Story = {
   ),
   play: async ({ canvasElement }) => {
     const slots = canvasElement.querySelectorAll("[data-slot=sidebar-card-icon]");
-    for (const [i, status] of ["running", "attention", "failed", "unread"].entries()) {
+    for (const [i, status] of ["running", "attention", "failed", "unread", "draft"].entries()) {
       await expect(slots[i]).toHaveAttribute("data-status", status);
     }
-    await expect(slots[4]).not.toHaveAttribute("data-status");
+    await expect(slots[5]).not.toHaveAttribute("data-status");
     // Each row keeps its trailing indicator: the state lives on the left.
-    await expect(canvasElement.querySelectorAll("[data-slot=sidebar-card-indicator]")).toHaveLength(6);
+    await expect(canvasElement.querySelectorAll("[data-slot=sidebar-card-indicator]")).toHaveLength(7);
   },
 };
 

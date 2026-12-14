@@ -12,6 +12,7 @@ import {
   ItemSeparator,
   ItemSkeleton,
   ItemTitle,
+  ItemTrigger,
 } from "./item";
 import { IconTile } from "./icon-tile";
 import { Button } from "./button";
@@ -135,6 +136,30 @@ export const CardGroup: Story = {
               <ItemTitle>{n.title}</ItemTitle>
               <ItemDescription>{n.text}</ItemDescription>
             </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </div>
+  ),
+};
+
+/**
+ * `ItemTrigger`: the row's main action as its title, stretched over the row — a click anywhere
+ * opens it and the row lights up on hover, like a chat in the history. The tile and the menu stay
+ * controls of their own.
+ */
+export const ClickableRows: Story = {
+  render: () => (
+    <div className="max-w-xl">
+      <ItemGroup variant="card">
+        {["Neue Quelle in „Prüfungsordnung“", "Thema geteilt", "Version v26.12.1"].map((title) => (
+          <Item key={title} role="listitem" size="sm">
+            <ItemMedia><IconTile size="md"><Star /></IconTile></ItemMedia>
+            <ItemContent>
+              <ItemTitle className="block w-full truncate"><ItemTrigger onClick={() => {}}>{title}</ItemTrigger></ItemTitle>
+              <ItemDescription className="truncate">Ein Klick auf die Zeile öffnet den Eintrag.</ItemDescription>
+            </ItemContent>
+            <ItemActions><Button variant="ghost" size="icon-sm" aria-label="Mehr"><Eye /></Button></ItemActions>
           </Item>
         ))}
       </ItemGroup>

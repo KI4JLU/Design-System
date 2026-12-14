@@ -19,8 +19,11 @@ export const dialogFooterVariants = cva("flex flex-col-reverse gap-2", {
 
 /**
  * DialogContent size and scrolling (cva). `size` names how wide the dialog may be, as `Container`
- * names a page's width: `md` (default, 32rem), `lg` (36rem, a few fields or an invitation) and
- * `xl` (42rem, a form with lists). Never set the width with a `max-w-*` class at the call site.
+ * names a page's width: `md` (default, 32rem), `lg` (36rem, a few fields or an invitation),
+ * `xl` (42rem, a form with lists) and `reading` (48rem, text to read — release notes, an article),
+ * which also takes a wider inset on every side (2.5rem from `sm` up) so the text sits away from the edges,
+ * a page's headline type for the `DialogTitle` and a step of room above the `DialogBody`.
+ * Never set the width or the inset with a class at the call site.
  *
  * `scrollable`: content taller than 90% of the viewport scrolls inside the dialog instead of
  * leaving the screen. The content grid then has one column that can shrink (`minmax(0, 1fr)`), so
@@ -35,6 +38,7 @@ export const dialogContentVariants = cva("", {
       md: "max-w-lg",
       lg: "max-w-xl",
       xl: "max-w-2xl",
+      reading: "max-w-3xl sm:[--dialog-inset:2.5rem]",
     },
     scrollable: {
       true: "max-h-9/10 grid-cols-[minmax(0,1fr)] overflow-y-auto",

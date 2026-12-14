@@ -5,7 +5,7 @@ import { cn } from "../lib/utils"
 
 import { Separator } from "./separator"
 import { Skeleton } from "./skeleton"
-import { itemGroupVariants, itemMediaVariants, itemVariants } from "./item-variants"
+import { itemGroupVariants, itemMediaVariants, itemTriggerLift, itemVariants } from "./item-variants"
 
 /** `variant="card"` frames the group as one card (DS addition, see item-variants.ts). */
 function ItemGroup({
@@ -109,6 +109,8 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
       // row. Pretty fills each line and only avoids a lone last word.
       className={cn(
         "m-0 line-clamp-2 text-sm leading-normal font-normal text-pretty text-on-surface-variant",
+        // A link stays above an `ItemTrigger` stretched over the row.
+        "[&_a]:relative [&_a]:z-10",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className
       )}
@@ -153,11 +155,41 @@ function ItemSkeleton({ className, size = "default", lines = 2, media = true, ..
   )
 }
 
+/**
+ * DS addition: the row's main action, as its title text (inside `ItemTitle`). A button — or,
+ * with `asChild`, a link — stretched over the whole `Item` (`::after`), so a click anywhere on the
+ * row runs it and the row lights up on hover. The controls in `ItemMedia` and `ItemActions` and a
+ * link in `ItemDescription` stay above it as controls of their own; their other content (an
+ * `IconTile`, a time) lets the click through to the row. Its focus ring is the row's outline (an
+ * `outline`, so it also shows in forced colours). The row's other actions (a menu)
+ * should offer this one too, first.
+ */
+function ItemTrigger({
+  className,
+  asChild = false,
+  type,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot : "button"
+  return (
+    <Comp
+      data-slot="item-trigger"
+      type={asChild ? type : (type ?? "button")}
+      className={cn(
+        "min-w-0 cursor-pointer truncate text-start outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-actions"
-      className={cn("flex items-center gap-2", className)}
+      // Its controls stay above an `ItemTrigger` stretched over the row (`liftControls`).
+      className={cn("flex items-center gap-2", itemTriggerLift, className)}
       {...props}
     />
   )
@@ -197,6 +229,7 @@ export {
   ItemGroup,
   ItemSeparator,
   ItemTitle,
+  ItemTrigger,
   ItemDescription,
   ItemHeader,
   ItemFooter,

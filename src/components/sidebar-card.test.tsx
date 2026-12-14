@@ -125,6 +125,7 @@ describe("SidebarCard", () => {
     ["attention", "Wartet auf deine Antwort"],
     ["failed", "Antwort fehlgeschlagen"],
     ["unread", "Neue Antwort"],
+    ["draft", "Entwurf nicht gesendet"],
   ] as const)("status %s replaces the icon and describes the row", (status, label) => {
     const { container } = render(card({ icon: <svg data-testid="glyph" />, indicator: <svg data-testid="area" />, status, statusLabel: label }));
     const li = container.querySelector("[data-slot=sidebar-card]")!;

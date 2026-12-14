@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Dialog,
@@ -9,6 +10,8 @@ import {
   DialogFooter,
   DialogClose,
   DialogEyebrow,
+  DialogPager,
+  DialogBody,
 } from "./dialog";
 import { Button } from "./button";
 import { Badge } from "./badge";
@@ -240,5 +243,68 @@ export const ScrollableForm: Story = {
     await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
     // The long unbreakable word did not push the dialog wider than the viewport.
     await expect(box.width).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
+
+const RELEASES = [
+  { version: "v26.12.1", title: "Neu: Dateien, Benachrichtigungen und öffentliche Themen" },
+  { version: "v26.12.0", title: "Themen veröffentlichen" },
+  { version: "v26.11.0", title: "Übersetzen mit Glossaren" },
+];
+
+/**
+ * **`size="reading"`** — text to read (release notes): 48rem, a 2.5rem inset on every side,
+ * the title in a page's headline type. Title, `DialogPager` and close button share the eyebrow's
+ * line; header and footer stay in view (`scrollable="body"`) while the `DialogBody` scrolls and
+ * fades at its edges.
+ */
+export const Reading: Story = {
+  render: function Render() {
+    const [index, setIndex] = React.useState(0);
+    const release = RELEASES[index];
+    return (
+      <Dialog defaultOpen>
+        <DialogTrigger asChild>
+          <Button variant="outline">Neuigkeiten</Button>
+        </DialogTrigger>
+        <DialogContent size="reading" scrollable="body">
+          <DialogHeader className="text-left">
+            <DialogEyebrow>
+              <DialogTitle>Neuigkeiten</DialogTitle>
+              <DialogPager
+                position={`${RELEASES.length - index} von ${RELEASES.length}`}
+                previousLabel="Vorherige Version"
+                nextLabel="Nächste Version"
+                onPrevious={index < RELEASES.length - 1 ? () => setIndex(index + 1) : undefined}
+                onNext={index > 0 ? () => setIndex(index - 1) : undefined}
+              />
+            </DialogEyebrow>
+            <DialogDescription>Was sich in JLU RAG geändert hat.</DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            <p className="m-0 text-label-sm text-on-surface-variant">{release.version}</p>
+            <h3 className="m-0 text-body-base font-semibold">{release.title}</h3>
+            {Array.from({ length: 12 }, (_, i) => (
+              <p key={i} className="text-body-base text-on-surface-variant">
+                Ein Absatz der Versionshinweise, lang genug, dass der Text im Dialog scrollt und an den Rändern ausblendet.
+              </p>
+            ))}
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Schließen</Button>
+            </DialogClose>
+            <Button>Alle Neuigkeiten ansehen</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = await body.findByRole("dialog", { name: "Neuigkeiten" });
+    await expect(body.getByRole("button", { name: "Nächste Version" })).toBeDisabled();
+    body.getByRole("button", { name: "Vorherige Version" }).click();
+    await waitFor(() => expect(within(dialog).getByText("2 von 3")).toBeInTheDocument());
   },
 };

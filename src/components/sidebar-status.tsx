@@ -1,4 +1,4 @@
-import { CircleAlert, CircleQuestionMark } from "lucide-react";
+import { CircleAlert, CircleQuestionMark, PencilLine } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import type { SidebarItemStatus } from "./sidebar-status-label";
@@ -21,5 +21,8 @@ export function SidebarStatusGlyph({ status }: { status: SidebarItemStatus }) {
       return <CircleAlert data-status-glyph="failed" className="text-error" />;
     case "unread":
       return <span data-status-glyph="unread" className={cn(dot, "bg-primary forced-colors:border-4")} />;
+    case "draft":
+      // The caution orange: text left behind, not sent.
+      return <PencilLine data-status-glyph="draft" className="text-caution" />;
   }
 }
