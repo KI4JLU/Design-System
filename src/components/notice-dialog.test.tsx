@@ -117,4 +117,34 @@ describe("NoticeDialog", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(opener).toHaveFocus();
   });
+
+  it("keeps details out of the description, between the text and the checkbox", () => {
+    renderNotice({
+      newTabLabel: "neuer Tab",
+      details: (
+        <p>
+          Mehr: <NoticeDialogLink href="/privacy">Datenschutzerklärung</NoticeDialogLink>
+        </p>
+      ),
+    });
+    const dialog = screen.getByRole("alertdialog", { name: "Hinweis" });
+    expect(dialog).toHaveAccessibleDescription(
+      /^Erster Absatz\. Es gelten die Nutzungsbedingungen ?\(neuer Tab\)\.$/,
+    );
+    const describedBy = document.getElementById(dialog.getAttribute("aria-describedby") ?? "");
+    const details = screen.getByText(/^Mehr:/);
+    expect(describedBy).not.toBeNull();
+    expect(describedBy!.contains(details)).toBe(false);
+    expect(describedBy!.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      details.compareDocumentPosition(screen.getByRole("checkbox", { name: "Gelesen" })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Datenschutzerklärung ?\(neuer Tab\)$/ })).toBeInTheDocument();
+  });
+
+  it("renders no details slot for a false or empty value", () => {
+    renderNotice({ details: false });
+    expect(document.querySelector('[data-slot="notice-dialog-details"]')).toBeNull();
+  });
 });
