@@ -62,8 +62,9 @@ function PaginationLink({
           size,
         }),
         // The DS `icon` size is padding only, so a page number would be
-        // narrower than an arrow link; pin the 40px square both share.
-        size === "icon" && "size-10 p-0",
+        // narrower than an arrow link; pin one square for both: 32px on a
+        // phone (seven pages and two arrows fit 375px), 40px from `sm`.
+        size === "icon" && "size-8 p-0 sm:size-10",
         className
       )}
       {...props}

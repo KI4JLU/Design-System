@@ -26,8 +26,8 @@ describe("Pagination", () => {
 
   // jsdom has no layout, so the geometry is pinned by class: an unstyled
   // list (no bullets under a consumer that restores markers) and page links
-  // as 40px squares like the arrow links.
-  it("is an unstyled list of 40px square page links", () => {
+  // as squares like the arrow links.
+  it("is an unstyled list of square page links, 32px on a phone", () => {
     render(
       <Pagination>
         <PaginationContent>
@@ -36,6 +36,6 @@ describe("Pagination", () => {
       </Pagination>,
     );
     expect(screen.getByRole("list").className).toMatch(/\blist-none\b.*\bp-0\b|\bp-0\b.*\blist-none\b/);
-    expect(screen.getByRole("link", { name: "1" }).className).toMatch(/\bsize-10\b/);
+    expect(screen.getByRole("link", { name: "1" }).className).toMatch(/\bsize-8\b.*\bsm:size-10\b/);
   });
 });

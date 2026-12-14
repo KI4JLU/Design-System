@@ -635,9 +635,10 @@ Until then the git path carries us; keep the README's git section first.
 - **0.130.0** — **`Pagination` and `FilterChips` count fixes** (no API change).
   - `PaginationContent` is an unstyled list (`m-0 list-none p-0`): a consumer that restores list
     markers over Preflight (JustRAG, for markdown) put a bullet and a 40px indent on the page row.
-  - `PaginationLink` at the default `size="icon"` is a 40px square, the size of the arrow links; the
-    button's `icon` size is padding only, so a page number was narrower than its neighbours.
-  - `FilterChips` `count` sits in a pill (neutral, primary-tinted on the active chip): bare
+  - `PaginationLink` at the default `size="icon"` is a square, the size of the arrow links (32px on a
+    phone, so seven pages and both arrows fit 375px; 40px from `sm`); the button's `icon` size is
+    padding only, so a page number was narrower than its neighbours.
+  - `FilterChips` `count` sits in a pill (neutral, primary-tinted on the active chip, text in `on-surface` for 4.5:1): bare
     „Februar 2026 2" read as a date. JustRAG's changelog month chips (Atlas#348).
 - **0.129.0** — **⚠ `Table` rows are cards by default; `variant="grid"` for matrices.** A bare
   `<Table>` now draws every body row as its own outlined card (8px apart, a 3px start rule) under a

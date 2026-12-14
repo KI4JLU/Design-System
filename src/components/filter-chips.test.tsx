@@ -235,7 +235,7 @@ describe("FilterChips count", () => {
     const count = (name: string) =>
       screen.getByRole("button", { name }).querySelector('[data-slot="filter-chip-count"]')!;
     expect(count("Februar 2026 2").className).toMatch(/\brounded-full\b/);
-    expect(count("Februar 2026 2").className).toMatch(/\btext-primary\b/);
+    expect(count("Februar 2026 2").className).toMatch(/\bbg-\[color-mix\(in_srgb,var\(--color-primary\)/);
     expect(count("Januar 2026 2").className).toMatch(/\bbg-surface-container-high\b/);
   });
 

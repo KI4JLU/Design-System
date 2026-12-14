@@ -190,7 +190,7 @@ const FilterChips = React.forwardRef<HTMLDivElement, FilterChipsProps>(
                   className={cn(
                     "-me-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold tabular-nums",
                     active
-                      ? "bg-[color-mix(in_srgb,var(--color-primary)_18%,transparent)] text-primary"
+                      ? "bg-[color-mix(in_srgb,var(--color-primary)_18%,transparent)] text-on-surface"
                       : "bg-surface-container-high text-on-surface-variant",
                   )}
                 >
