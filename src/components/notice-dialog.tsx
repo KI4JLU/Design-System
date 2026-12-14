@@ -157,7 +157,7 @@ function NoticeDialog({
                   )}
                 </div>
               </AlertDialogDescription>
-              {details != null && (
+              {details != null && typeof details !== "boolean" && details !== "" && (
                 <div
                   data-slot="notice-dialog-details"
                   className="flex flex-col gap-3 text-sm/6 text-on-surface [&>p]:m-0"

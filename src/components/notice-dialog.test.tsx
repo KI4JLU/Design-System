@@ -118,8 +118,9 @@ describe("NoticeDialog", () => {
     expect(opener).toHaveFocus();
   });
 
-  it("keeps details out of the description, in reading order after it", () => {
+  it("keeps details out of the description, between the text and the checkbox", () => {
     renderNotice({
+      newTabLabel: "neuer Tab",
       details: (
         <p>
           Mehr: <NoticeDialogLink href="/privacy">Datenschutzerklärung</NoticeDialogLink>
@@ -128,11 +129,22 @@ describe("NoticeDialog", () => {
     });
     const dialog = screen.getByRole("alertdialog", { name: "Hinweis" });
     expect(dialog).toHaveAccessibleDescription(
-      /^Erster Absatz\. Es gelten die Nutzungsbedingungen ?\(öffnet in neuem Tab\)\.$/,
+      /^Erster Absatz\. Es gelten die Nutzungsbedingungen ?\(neuer Tab\)\.$/,
     );
+    const describedBy = document.getElementById(dialog.getAttribute("aria-describedby") ?? "");
     const details = screen.getByText(/^Mehr:/);
-    const description = screen.getByText("Erster Absatz.");
-    expect(description.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole("link", { name: /^Datenschutzerklärung ?\(öffnet in neuem Tab\)$/ })).toBeInTheDocument();
+    expect(describedBy).not.toBeNull();
+    expect(describedBy!.contains(details)).toBe(false);
+    expect(describedBy!.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      details.compareDocumentPosition(screen.getByRole("checkbox", { name: "Gelesen" })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Datenschutzerklärung ?\(neuer Tab\)$/ })).toBeInTheDocument();
+  });
+
+  it("renders no details slot for a false or empty value", () => {
+    renderNotice({ details: false });
+    expect(document.querySelector('[data-slot="notice-dialog-details"]')).toBeNull();
   });
 });
