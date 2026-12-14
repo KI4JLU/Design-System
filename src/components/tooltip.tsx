@@ -81,7 +81,8 @@ const TooltipContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={padding}
       className={cn(
-        "z-50 max-w-72 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-balance text-on-primary shadow-overlay",
+        // A word longer than the line (an address) wraps instead of running out of the hint.
+        "z-50 max-w-72 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-balance wrap-break-word text-on-primary shadow-overlay",
         className,
       )}
       {...props}

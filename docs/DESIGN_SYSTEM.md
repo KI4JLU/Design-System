@@ -632,6 +632,13 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.132.0** — **Tooltip and `SwitchRow` label fixes** (no API change).
+  - `TooltipContent` breaks a word longer than the line (`wrap-break-word`): an address ran out of
+    the 288px hint.
+  - `TitleTooltips` cuts a title after three lines with an ellipsis (`line-clamp-3` on the text, inside the padding), so a long chat
+    title or address stays a hint; the full text stays in the name or description.
+  - `SwitchRow`'s label gets a 16px line box (`leading-4`): `truncate` clipped it at label-sm's 12px
+    leading and cut off the dots of „Ü". JustRAG's translator settings (Atlas#356).
 - **0.131.0** — **`Pagination` and `FilterChips` count fixes** (no API change).
   - `PaginationContent` is an unstyled list (`m-0 list-none p-0`): a consumer that restores list
     markers over Preflight (JustRAG, for markdown) put a bullet and a 40px indent on the page row.

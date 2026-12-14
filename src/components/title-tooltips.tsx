@@ -30,7 +30,8 @@ import { TooltipContent } from "./tooltip";
  * Tone: primary like `Tooltip`; inverse inside `[data-tooltip-tone="inverse"]`
  * (set by `Message`, matching `MessageAction`).
  *
- * Scope: plain text only (`white-space: pre-line` keeps line breaks). Touch
+ * Scope: plain text only (`white-space: pre-line` keeps line breaks), at most
+ * three lines — a longer title ends in an ellipsis. Touch
  * is ignored, as the native tooltip is. Opt out per subtree with
  * `data-native-title`. Elements inside an explicit `TooltipTrigger` are
  * skipped, so they never show two tooltips.
@@ -500,7 +501,9 @@ export function TitleTooltips({ delayDuration = 0 }: TitleTooltipsProps) {
             tip?.tone === "inverse" && "bg-inverse-surface text-inverse-on-surface",
           )}
         >
-          {tip?.text}
+          {/* A long title (a chat's, an address) is cut after three lines: the hint names, it does not read
+              out. The clamp sits inside the padding, so no part of a fourth line shows below the ellipsis. */}
+          <span data-title-text="" className="line-clamp-3">{tip?.text}</span>
         </TooltipContent>
       </TooltipPrimitive.Root>
     </TooltipPrimitive.Provider>

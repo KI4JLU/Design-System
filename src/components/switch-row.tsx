@@ -45,7 +45,8 @@ const SwitchRow = React.forwardRef<HTMLDivElement, SwitchRowProps>(
           className="flex min-w-0 items-center gap-3 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 [&_svg]:shrink-0"
         >
           {icon ? <span aria-hidden="true" className="contents">{icon}</span> : null}
-          <span className="truncate">{label}</span>
+          {/* `truncate` clips the line box: label-sm sets its leading to the font size, which cuts off the dots of „Ü". */}
+          <span className="truncate leading-4">{label}</span>
         </Label>
       </div>
     );
