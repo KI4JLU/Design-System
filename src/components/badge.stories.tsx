@@ -135,3 +135,60 @@ export const IconSizedToText: Story = {
     await expect(spin.width).toBeCloseTo(spinRef.width, 1);
   },
 };
+
+/**
+ * Clickable badges (`asChild` on a `<button>` or `<a>`): a keyword that starts a search, a
+ * category that opens its list. Same pill, plus the pointer, a hover layer and a focus ring.
+ */
+export const Clickable: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge asChild tone="primary">
+        <button type="button">Dateiformate</button>
+      </Badge>
+      <Badge asChild tone="primary">
+        <button type="button">Upload</button>
+      </Badge>
+      <Badge asChild color="var(--color-category-8)">
+        <button type="button">Dateien &amp; Wissensgrundlage</button>
+      </Badge>
+      <Badge asChild tone="info">
+        <a href="#beta">Beta</a>
+      </Badge>
+      <Badge asChild tone="primary">
+        <button type="button" disabled>
+          Gesperrt
+        </button>
+      </Badge>
+      <Badge asChild appearance="text" tone="primary">
+        <button type="button">Mehr zum Thema</button>
+      </Badge>
+    </div>
+  ),
+  // ORACLE: the element the user clicks is the button itself (no wrapping span), it is
+  // reachable with Tab, and it carries the badge's pill.
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Dateiformate" });
+    await expect(button.parentElement?.tagName).toBe("DIV");
+    await expect(button).toHaveClass("rounded-full", "bg-primary/10");
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await expect(getComputedStyle(button).cursor).toBe("pointer");
+  },
+};
+
+/**
+ * A colour outside the status tones (`color`): a category from the category palette. The
+ * fill is the colour at 18 %, the text the colour pulled towards on-surface.
+ */
+export const CategoryColor: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      {[1, 2, 4, 6, 8, 9].map((n) => (
+        <Badge key={n} color={`var(--color-category-${n})`}>
+          Kategorie {n}
+        </Badge>
+      ))}
+    </div>
+  ),
+};
