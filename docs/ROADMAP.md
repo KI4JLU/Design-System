@@ -1,0 +1,200 @@
+# Roadmap — one source, everything generated
+
+Status: **plan, nothing built yet** (2026-12-13). This page says where the design system is going
+and in which order. Each phase lists what counts as done. Do not describe a phase as existing until
+it does.
+
+## Ground rule
+
+**Every fact has exactly one source. Everything else is generated from it, and CI fails when a
+generated file is out of date.** Hand-written documentation is kept to the minimum that cannot be
+derived.
+
+Why: the repo has needed two manual deprecation scans so far, because the same fact was written
+down in several places and the copies went stale. That must not be needed a third time.
+
+The pattern already exists once: [`scripts/icon-usage.mjs`](../scripts/icon-usage.mjs) generates
+the data behind `Foundations/Icons`, and `src/docs/icon-usage.test.ts` fails when a component's
+icons and the generated file drift apart. This roadmap extends that pattern to everything else.
+
+## Where we stand
+
+The plan follows a comparison with the QuantumBlack Design System
+([repo](https://github.com/mckinsey/quantumblack-design-system),
+[site](https://designsystem.quantumblack.com/)) on 2026-12-12.
+
+- **Ahead:** component depth, releases and changelog, token enforcement (the ESLint plugin), tests
+  (stories run in Chromium).
+- **Behind:** documentation structure for humans, a machine-readable surface, and a layer for
+  agents that build with the system.
+
+Their docs site is generated from data, so every component page has the same skeleton. Ours is
+Storybook with 19 hand-written MDX pages for 125 component story files (0.129.0); the rest is
+autodocs. Our
+written pages carry more guidance than theirs; the gap is uniformity and lookup, not depth.
+
+We keep Storybook and the npm package. Parity comes from generating the pages, not from a custom
+site or a shadcn registry.
+
+## Sources of truth
+
+| Fact | Single source | Copies to remove |
+|---|---|---|
+| Tokens: names, values, purpose | `src/tokens.css`, with a purpose comment per token | `src/docs/Tokens.mdx`, the cheat sheet in `COMPONENT_GUIDELINES.md` |
+| Component: description, props, variants | JSDoc and types in the component file | the inventory table in `DESIGN_SYSTEM.md` §4, parts of the MDX pages |
+| Template slots | the template's props typed `ReactNode` | prose in the template MDX pages |
+| Examples and usage | stories | code snippets in MDX |
+| Since-version, deprecated, replacement | `@since` / `@deprecated` tags in source | changelog prose, the inventory table |
+| Changelog | pull requests (source still to decide, see below) | the changelog in `DESIGN_SYSTEM.md` §7 |
+| Rules and patterns | one record per rule, in the format of [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md) §4 | prose spread over three docs |
+| Install and setup | one file | `README.md` and `src/docs/Introduction.mdx`, which contradict each other today |
+
+## What gets generated
+
+One manifest (JSON), built from the sources above, feeds every output. The manifest is independent
+of any tool: Storybook, a later docs site or an MCP server are renderers of the same data.
+
+- **For people, in Storybook:** component pages from one skeleton, a components overview, the
+  tokens page with swatches, template anatomy and slot tables, the changelog, the rule index, a
+  page of deprecated APIs.
+- **For agents:** an `AGENTS.md` routing table, flat token and component references, and the
+  reference files of a consumer skill. All of it ships inside the npm package, so an agent working
+  in a consumer can read it from `node_modules`.
+- **For enforcement:** ESLint rules that cite rule IDs, and a rule that flags use of `@deprecated`
+  APIs in a consumer.
+
+## What stays hand-written
+
+Only what cannot be derived:
+
+- **Why** a decision was made.
+- **When not** to use a component or pattern.
+
+Each is one or two sentences and lives next to what it describes: in JSDoc or in a rule record,
+never in a separate overview file.
+
+"How to use it", "where it is used", "do" and "don't" are not prose. They are stories and a usage
+scan: a do/don't story is code, so it stops compiling or fails its test when the API changes.
+
+## Vocabulary
+
+| Term | Meaning |
+|---|---|
+| **Template** | A page layout with slots and no product content, e.g. `PageLayout`. Lives in `src/templates/`. |
+| **Anatomy** | A view of a template with every slot drawn as a labelled placeholder. |
+| **Pattern** | A rule about how components are combined, smaller than a page. |
+| **Example screen** | A template filled with a product's real content. |
+
+## Phases
+
+### 1. Manifest and drift gate
+
+- A generator that reads the sources and writes the manifest.
+- A CI check that fails when any generated file is out of date.
+
+Done when: the check runs in CI and fails on a deliberately stale file. Nothing visible changes.
+
+### 2. Tokens
+
+- A purpose comment on every semantic token in `src/tokens.css`.
+- A generated tokens page: per token a swatch in light and dark, the utility class and the resolved
+  value, read from the stylesheet at render time. Rendered samples for typography, spacing, radius
+  and elevation.
+- The existing guidance (two layers, primary flips in dark mode, tints) stays as the page's
+  introduction.
+- The cheat sheet in `COMPONENT_GUIDELINES.md` is generated.
+
+Done when: adding a token to `tokens.css` makes it appear on the page with no other edit.
+
+### 3. Templates and example screens
+
+Decided 2026-12-13. It replaces the rule "template stories are generic but show JustRAG's features
+by default".
+
+| Layer | Content | Branding | Storybook section |
+|---|---|---|---|
+| Template | generated anatomy, generated slots table, one neutral example in English | "JLU" and "JLU App" | `Templates/` |
+| Example screens | the product's real screens, German content, product features | "JLU Atlas" | `Examples/JLU Atlas/` |
+
+- The existing JustRAG stories and their interaction tests move to `Examples/JLU Atlas/`. They are
+  moved, not rewritten. "JLU Atlas" is the name JustRAG takes with its next major release.
+- A "show slots" toggle in the Storybook toolbar outlines and labels every element with a
+  `data-slot` attribute, on any story.
+- Rewrite the rule in `CLAUDE.md` and in `DESIGN_SYSTEM.md` §6.
+
+Prerequisite, not yet checked: whether the `data-slot` names match the slot prop names. If they
+differ, align them first, or the toggle and the anatomy label the same region differently.
+
+Done when: all eight templates have an anatomy, a slots table and a neutral example, and no story
+under `Templates/` carries product content.
+
+### 4. Component pages
+
+- One page skeleton: description, usage, examples, when to use, props, accessibility.
+- JSDoc for the component files that have none (13 of 136 at 0.129.0).
+- The 19 MDX pages are reduced to their guidance; everything derivable comes from the manifest.
+- A generated components overview page.
+
+Done when: every component has a page with the same skeleton and no page repeats a fact that is in
+the source.
+
+### 5. Delete the duplicates
+
+- The inventory table in `DESIGN_SYSTEM.md` §4, the hand-written changelog in §7 and the second
+  install guide are replaced by their generated versions.
+- A CI check for retired terms, such as old consumer names.
+
+Done when: each fact in the table under "Sources of truth" exists once.
+
+### 6. Rules as records
+
+- The pattern registry from [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md): one record per rule,
+  a generated index, rule IDs in lint messages.
+- Do and don't as tagged stories, collected onto the rule's page.
+- The existing guideline rules move into records.
+
+Done when: the pilot rules of PATTERN_GOVERNANCE.md §8 are records with enforcement, and the index
+is generated.
+
+### 7. Lifecycle
+
+- `@deprecated` with replacement and removal version on every deprecated API.
+- A lint rule that reports deprecated use in a consumer.
+- A generated page of deprecated APIs.
+- A usage scan against the consumer that reports templates and components it no longer uses.
+
+Done when: a deprecation scan is a CI result, not a manual task.
+
+### 8. Agent layer
+
+- A consumer skill for building product UI with the design system: which template, which
+  component, which token.
+- `AGENTS.md` with a task-to-skill routing table; maintainer skills for importing a shadcn
+  component and for adding a template.
+- A small set of evals for the consumer skill.
+
+Done when: the skill's reference files are generated from the manifest and the evals run.
+
+## Also on the list
+
+- **Visual regression** and the **accessibility check** (`a11y.test` is `todo` in
+  `.storybook/preview.tsx`) are switched on as real failures, or stay out. No gate that cannot fail.
+- A pre-commit hook for lint and typecheck.
+
+## Open decisions
+
+- **Changelog source:** pull-request titles only, or one release-note line per pull request.
+  `// TODO: not yet decided`
+- **Order:** whether phase 7 moves up, since the deprecation scans are the main pain.
+  `// TODO: not yet decided`
+- **Repo-wide rename** of "JustRAG" / "JLU RAG" to "JLU Atlas": not ordered. Proposed to happen
+  with the product's major release.
+- **Figma:** still open in PATTERN_GOVERNANCE.md. Code Connect and token sync only matter if Figma
+  becomes the design stage.
+
+## Out of scope
+
+- A shadcn registry or copy-in distribution. The package stays, so that defects are fixed in the
+  design system and not edited locally in a consumer.
+- A custom documentation site.
+- Chart themes, a CDN stylesheet and a playground, unless a product needs them.
