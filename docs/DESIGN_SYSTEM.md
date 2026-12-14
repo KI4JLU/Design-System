@@ -632,6 +632,14 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.131.0** — **`Pagination` and `FilterChips` count fixes** (no API change).
+  - `PaginationContent` is an unstyled list (`m-0 list-none p-0`): a consumer that restores list
+    markers over Preflight (JustRAG, for markdown) put a bullet and a 40px indent on the page row.
+  - `PaginationLink` at the default `size="icon"` is a square, the size of the arrow links (32px on a
+    phone, so seven pages and both arrows fit 375px; 40px from `sm`); the button's `icon` size is
+    padding only, so a page number was narrower than its neighbours.
+  - `FilterChips` `count` sits in a pill (neutral, primary-tinted on the active chip, text in `on-surface` for 4.5:1): bare
+    „Februar 2026 2" read as a date. JustRAG's changelog month chips (Atlas#348).
 - **0.130.0** — **`NoticeDialog` `details`** (additive). Content under the text, outside the
   dialog's description: a disclosure or another control there is reached as a control, not read out
   with the notice when the dialog opens. JustRAG's re-acceptance notice (Atlas#347).
