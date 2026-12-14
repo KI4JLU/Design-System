@@ -64,7 +64,15 @@ export interface NoticeDialogProps {
    * documents the text does not name; otherwise link them in the text.
    */
   links?: NoticeDialogLinkItem[];
-  /** Read by screen readers after each link, in the text and in `links`. */
+  /**
+   * Content below the text that is not part of the dialog's description —
+   * for controls such as a disclosure with the full text of a notice the
+   * user has read before. Screen readers reach it as controls in reading
+   * order instead of hearing it in the announcement when the notice opens.
+   * Same text style as `children`; links in it as `NoticeDialogLink`.
+   */
+  details?: React.ReactNode;
+  /** Read by screen readers after each link, in the text, `details` and `links`. */
   newTabLabel?: string;
   /** A checkbox the user has to tick before accepting; without it, accepting needs no tick. */
   confirmLabel?: React.ReactNode;
@@ -83,7 +91,8 @@ export interface NoticeDialogProps {
  * usually signs out).
  *
  * Focus starts on the title, not on an action, so a screen reader reads the
- * notice from the top; the text and the links are the dialog's description.
+ * notice from the top; the text and the links are the dialog's description,
+ * `details` below them is not.
  * With `confirmLabel`, accepting is disabled until the checkbox is ticked;
  * the tick resets whenever the notice opens again. On close, focus returns
  * to where it was before the notice opened.
@@ -93,6 +102,7 @@ function NoticeDialog({
   title,
   children,
   links,
+  details,
   newTabLabel = "öffnet in neuem Tab",
   confirmLabel,
   acceptLabel = "Akzeptieren",
@@ -131,22 +141,32 @@ function NoticeDialog({
           <AlertDialogTitle ref={titleRef} tabIndex={-1} className="outline-none">
             {title}
           </AlertDialogTitle>
-          <AlertDialogDescription asChild>
-            <div>
-              <NewTabLabelContext.Provider value={newTabLabel}>
-                {children}
-                {links && links.length > 0 && (
-                  <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
-                    {links.map((link) => (
-                      <li key={link.href}>
-                        <NoticeDialogLink href={link.href}>{link.label}</NoticeDialogLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </NewTabLabelContext.Provider>
+          <NewTabLabelContext.Provider value={newTabLabel}>
+            <div className="flex flex-col gap-3">
+              <AlertDialogDescription asChild>
+                <div>
+                  {children}
+                  {links && links.length > 0 && (
+                    <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
+                      {links.map((link) => (
+                        <li key={link.href}>
+                          <NoticeDialogLink href={link.href}>{link.label}</NoticeDialogLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </AlertDialogDescription>
+              {details != null && (
+                <div
+                  data-slot="notice-dialog-details"
+                  className="flex flex-col gap-3 text-sm/6 text-on-surface [&>p]:m-0"
+                >
+                  {details}
+                </div>
+              )}
             </div>
-          </AlertDialogDescription>
+          </NewTabLabelContext.Provider>
         </AlertDialogHeader>
         {confirmLabel && (
           <div className="mt-1 flex items-start gap-3">

@@ -117,4 +117,22 @@ describe("NoticeDialog", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(opener).toHaveFocus();
   });
+
+  it("keeps details out of the description, in reading order after it", () => {
+    renderNotice({
+      details: (
+        <p>
+          Mehr: <NoticeDialogLink href="/privacy">Datenschutzerklärung</NoticeDialogLink>
+        </p>
+      ),
+    });
+    const dialog = screen.getByRole("alertdialog", { name: "Hinweis" });
+    expect(dialog).toHaveAccessibleDescription(
+      /^Erster Absatz\. Es gelten die Nutzungsbedingungen ?\(öffnet in neuem Tab\)\.$/,
+    );
+    const details = screen.getByText(/^Mehr:/);
+    const description = screen.getByText("Erster Absatz.");
+    expect(description.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Datenschutzerklärung ?\(öffnet in neuem Tab\)$/ })).toBeInTheDocument();
+  });
 });
