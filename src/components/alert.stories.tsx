@@ -317,3 +317,19 @@ export const InlineSeparator: Story = {
     }
   },
 };
+
+/**
+ * `layout="row"`: a `box` on one line, the message at the start and the
+ * action at its end — a notice over a list. On a narrow screen the action
+ * wraps under the text.
+ */
+export const RowWithAction: Story = {
+  render: () => (
+    <Alert tone="warning" layout="row">
+      <AlertDescription>2 von 412 Themen haben fehlgeschlagene oder auffällige Quellen.</AlertDescription>
+      <AlertAction>
+        <Button variant="ghost" size="sm">Nur diese zeigen</Button>
+      </AlertAction>
+    </Alert>
+  ),
+};

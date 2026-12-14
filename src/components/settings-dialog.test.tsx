@@ -434,4 +434,18 @@ describe("SettingsDialog on phones", () => {
     rerender(<SettingsDialog open {...props} />);
     expect(screen.getByRole("heading", { name: "Profil" })).toHaveFocus();
   });
+  it("puts a section's actions on its title row", () => {
+    const media = window.matchMedia("(min-width: 48rem)");
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({ ...media, media: query, matches: query === "(min-width: 48rem)" }));
+    render(
+      <SettingsDialog
+        open
+        onOpenChange={() => {}}
+        sections={[{ value: "list", label: "Liste", actions: <button type="button">Aktualisieren</button>, content: <p>x</p> }]}
+      />,
+    );
+    const heading = screen.getByRole("heading", { level: 2, name: "Liste" });
+    const button = screen.getByRole("button", { name: "Aktualisieren" });
+    expect(heading.parentElement).toContainElement(button);
+  });
 });

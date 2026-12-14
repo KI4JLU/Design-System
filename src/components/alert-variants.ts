@@ -24,7 +24,7 @@ export type AlertTone = "neutral" | "info" | "success" | "warning" | "error";
  * and the overlay shadow with no visible frame, like every toast, and the
  * box's flow: title over text, actions on their own row, as wide as the slot.
  */
-export type AlertLayout = "box" | "banner" | "pill" | "toast";
+export type AlertLayout = "box" | "banner" | "pill" | "toast" | "row";
 
 /**
  * Alert surface (cva); `alertToneSurfaces` is shared with `Toast`, so an
@@ -60,6 +60,7 @@ export const alertVariants = cva(
           "relative w-full items-center justify-center gap-2 rounded-none border-x-0 border-t-0 py-2 text-center",
         pill: "w-fit max-w-full items-center gap-2 rounded-[var(--ui-radius-box)] py-2 text-left shadow-overlay",
         toast: "w-full items-start rounded-[var(--ui-radius-box)] py-3 text-left shadow-overlay",
+        row: "w-full items-center rounded-[var(--ui-radius-box)] py-2.5 text-left",
       },
     },
     compoundVariants: [

@@ -257,3 +257,18 @@ describe("Alert", () => {
     expect(ref.current).toHaveClass("mt-4");
   });
 });
+
+describe("Alert layout row", () => {
+  it("puts the message and its action in one row-flow container", () => {
+    const { container } = render(
+      <Alert tone="warning" layout="row">
+        <AlertDescription>2 Themen haben Fehler.</AlertDescription>
+        <AlertAction><Button size="sm">Nur diese zeigen</Button></AlertAction>
+      </Alert>,
+    );
+    const root = container.firstElementChild!;
+    expect(root).toHaveAttribute("data-layout", "row");
+    expect(root).toHaveAttribute("data-flow", "row");
+    expect(screen.getByRole("button", { name: "Nur diese zeigen" })).toBeInTheDocument();
+  });
+});
