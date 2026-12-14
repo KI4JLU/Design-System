@@ -28,11 +28,26 @@ export const badgeFilledTones = {
 // (12px filled, 14px text) unless the icon sets its own font size. shadcn's badge does the same
 // for its direct svg children with a fixed size-3. Direct children only, so a nested Spinner
 // keeps its `size`; an icon library's default 24px would otherwise tower over the label.
-export const badgeVariants = cva("inline-flex items-center whitespace-nowrap [&_svg]:shrink-0 [&>svg:not([class*='size-'])]:size-[1em]", {
+//
+// A badge rendered as a button or link (`asChild`) is clickable: the pointer, a focus ring as a
+// button's, and on hover a state layer — the text colour at 10 % over the fill — so every tone
+// darkens (light) or lightens (dark) by the same step without a hover colour per tone.
+const interactive = [
+  "[:is(a,button)&]:cursor-pointer [:is(a,button)&]:transition-shadow",
+  // A clickable badge is an action, and its label may be long (a whole category): it wraps inside
+  // the pill instead of pushing its container wider. A plain status badge never wraps.
+  "[:is(a,button)&]:max-w-full [:is(a,button)&]:whitespace-normal [:is(a,button)&]:text-start [:is(a,button)&]:break-words",
+  "[:is(a,button)&]:focus-visible:outline-hidden [:is(a,button)&]:focus-visible:ring-2 [:is(a,button)&]:focus-visible:ring-focus-ring [:is(a,button)&]:focus-visible:ring-offset-2 [:is(a,button)&]:focus-visible:ring-offset-surface",
+  "[:is(a,button)&]:disabled:cursor-default [:is(a,button)&]:disabled:opacity-60",
+].join(" ");
+
+export const badgeVariants = cva(`inline-flex items-center whitespace-nowrap [&_svg]:shrink-0 [&>svg:not([class*='size-'])]:size-[1em] ${interactive}`, {
   variants: {
     appearance: {
-      filled: "gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
-      text: "gap-1 text-sm",
+      filled:
+        "gap-1 rounded-full px-2 py-0.5 text-xs font-semibold [button&]:enabled:hover:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,currentColor_10%,transparent)] [a&]:hover:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,currentColor_10%,transparent)]",
+      // A clickable text badge has no fill to tint: it underlines on hover, as a link.
+      text: "gap-1 text-sm [:is(a,button)&]:rounded-sm [:is(a,button)&]:underline-offset-2 [a&]:hover:underline [button&]:enabled:hover:underline",
     },
     tone: {
       neutral: "",
