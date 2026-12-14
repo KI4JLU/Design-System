@@ -263,11 +263,19 @@ export {
 } from "./components/empty";
 /** A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`). */
 export { ProgressRing, type ProgressRingProps } from "./components/progress-ring";
+/** A level on a known scale — a quota, a microphone's input level (Hirael `meter`, `role="meter"`). */
+export {
+  Meter, MeterHeader, MeterLabel, MeterValue, MeterTrack, MeterIndicator, MeterSegment, MeterLegend,
+  type MeterProps, type MeterTone, type MeterSize, type MeterThreshold, type MeterSegmentData,
+  type MeterValueProps, type MeterSegmentProps, type MeterLegendProps,
+} from "./components/meter";
 export {
   SegmentedMeter, SegmentedMeterLegend,
   type SegmentedMeterProps, type SegmentedMeterLegendProps, type SegmentedMeterShare,
 } from "./components/segmented-meter";
 export { Progress } from "./components/progress";
+/** A microphone's live level as bars on a canvas, static or scrolling (ElevenLabs UI `live-waveform`). */
+export { LiveWaveform, type LiveWaveformProps } from "./components/live-waveform";
 export { emptyMediaVariants } from "./components/empty-variants";
 export {
   FloatingToolbar,
