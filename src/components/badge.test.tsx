@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Badge } from "./badge";
 
 describe("Badge", () => {
@@ -38,5 +38,45 @@ describe("Badge", () => {
   it("renders no dot by default", () => {
     render(<Badge>Entwurf</Badge>);
     expect(screen.getByText("Entwurf").querySelector("[aria-hidden='true']")).toBeNull();
+  });
+
+  it("renders on its child with asChild, keeping the dot and the click", () => {
+    let clicks = 0;
+    render(
+      <Badge asChild dot tone="primary">
+        <button type="button" onClick={() => clicks++}>
+          RAG
+        </button>
+      </Badge>,
+    );
+    const button = screen.getByRole("button", { name: "RAG" });
+    expect(button).toHaveAttribute("data-slot", "badge");
+    expect(button).toHaveClass("bg-primary/10", "rounded-full");
+    expect(button.querySelector("[aria-hidden='true']")).toHaveClass("bg-current");
+    expect(button.parentElement?.tagName).not.toBe("SPAN");
+    fireEvent.click(button);
+    expect(clicks).toBe(1);
+  });
+
+  it("forwards the ref to the child with asChild", () => {
+    const ref = { current: null as HTMLElement | null };
+    render(
+      <Badge asChild ref={ref}>
+        <a href="#x">Link</a>
+      </Badge>,
+    );
+    expect(ref.current?.tagName).toBe("A");
+  });
+
+  it("tints a filled badge in a given colour instead of its tone", () => {
+    render(
+      <Badge tone="primary" color="var(--color-category-8)">
+        Kategorie
+      </Badge>,
+    );
+    const badge = screen.getByText("Kategorie");
+    expect(badge).not.toHaveClass("bg-primary/10");
+    expect(badge.style.backgroundColor).toContain("var(--color-category-8) 18%");
+    expect(badge.style.color).toContain("var(--color-category-8) 45%");
   });
 });

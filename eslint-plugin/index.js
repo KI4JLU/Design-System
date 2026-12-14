@@ -92,10 +92,30 @@ const noRawUiElements = {
     schema: [],
   },
   create(context) {
+    // `<Badge asChild><button>…</button></Badge>`: the raw button or link is the DS
+    // component's own render target (Slot), not a hand-rolled control. Only a
+    // <button>/<a> directly inside a DS slot component with a literal `asChild`.
+    const SLOT_HOSTS = new Set(["Badge", "Button"]);
+    const isAsChildTarget = (node) => {
+      if (node.name.name !== "button") return false;
+      let parent = node.parent && node.parent.parent;
+      if (parent && parent.type === "JSXExpressionContainer") parent = parent.parent;
+      if (!parent || parent.type !== "JSXElement") return false;
+      const host = parent.openingElement;
+      if (host.name.type !== "JSXIdentifier" || !SLOT_HOSTS.has(host.name.name)) return false;
+      return host.attributes.some(
+        (a) =>
+          a.type === "JSXAttribute" &&
+          a.name.name === "asChild" &&
+          (a.value === null ||
+            (a.value.type === "JSXExpressionContainer" && a.value.expression.value === true)),
+      );
+    };
     return {
       JSXOpeningElement(node) {
         const name = node.name;
         if (name.type !== "JSXIdentifier") return;
+        if (isAsChildTarget(node)) return;
         if (name.name === "button") context.report({ node, messageId: "button" });
         else if (name.name === "input") context.report({ node, messageId: "input" });
       },
