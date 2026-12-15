@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { FileTextIcon, ImageIcon, SearchIcon } from "lucide-react";
+import { BrainIcon, FileTextIcon, GlobeIcon, ImageIcon, SearchIcon, WrenchIcon } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "./button";
 import { keyboardFocusRings } from "../test/fixtures/focus-ring";
@@ -165,5 +165,46 @@ export const KeyboardFocus: Story = {
     // The Button recipe: a 2px ring outside a 2px offset, i.e. a 4px spread shadow.
     await expect(rings.reference.boxShadow).toMatch(/rgb\(\d+, \d+, \d+\) 0px 0px 0px 4px/);
     await expect(rings.target).toEqual(rings.reference);
+  },
+};
+
+/**
+ * A work log: every step carries its lifecycle status, and a step's detail
+ * folds under its label (`collapsible`). The live step is `active`, the one
+ * waiting for an approval `waiting`; settled steps are `complete`, `failed`,
+ * `declined` or `stopped`.
+ */
+export const StepStatuses: Story = {
+  render: () => (
+    <ChainOfThought defaultOpen>
+      <ChainOfThoughtContent>
+        <ChainOfThoughtStep icon={BrainIcon} label="Nachgedacht" collapsible>
+          <p className="m-0 text-xs">Die Frage nennt eine Stadt und einen Tag.</p>
+        </ChainOfThoughtStep>
+        <ChainOfThoughtStep icon={SearchIcon} label="In den Quellen gesucht" status="complete" />
+        <ChainOfThoughtStep icon={GlobeIcon} label="Websuche fehlgeschlagen" status="failed" />
+        <ChainOfThoughtStep icon={GlobeIcon} label="Websuche abgelehnt" status="declined" />
+        <ChainOfThoughtStep icon={WrenchIcon} label="Code-Ausführung gestoppt" status="stopped" />
+        <ChainOfThoughtStep icon={GlobeIcon} label="Websuche wartet auf Freigabe" status="waiting" />
+        <ChainOfThoughtStep icon={GlobeIcon} label="Sucht im Web …" status="active" collapsible defaultOpen>
+          <p className="m-0 text-xs">„Wetter Gießen morgen"</p>
+        </ChainOfThoughtStep>
+      </ChainOfThoughtContent>
+    </ChainOfThought>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const thinking = canvas.getByRole("button", { name: "Nachgedacht" });
+    await expect(thinking).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(thinking);
+    await expect(canvas.getByText("Die Frage nennt eine Stadt und einen Tag.")).toBeVisible();
+    await expect(canvas.getByText("„Wetter Gießen morgen\"")).toBeVisible();
+    // WCAG 1.4.3: every label stays readable whatever its status.
+    for (const label of ["Websuche fehlgeschlagen", "Websuche abgelehnt", "Code-Ausführung gestoppt", "Websuche wartet auf Freigabe"]) {
+      const el = canvas.getByText(label);
+      const bg = backgroundBehind(el);
+      const ratio = contrastRatio(paintedOver(getComputedStyle(el).color, bg), bg);
+      await expect(ratio, `${label}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+    }
   },
 };

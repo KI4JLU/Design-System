@@ -406,6 +406,7 @@ export {
   type ChainOfThoughtContentProps,
   ChainOfThoughtStep,
   type ChainOfThoughtStepProps,
+  type ChainOfThoughtStepStatus,
   ChainOfThoughtSearchResults,
   type ChainOfThoughtSearchResultsProps,
   ChainOfThoughtSearchResult,

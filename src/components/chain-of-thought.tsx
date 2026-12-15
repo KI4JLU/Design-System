@@ -9,7 +9,7 @@ import {
 } from "./collapsible";
 import { cn } from "../lib/utils";
 import type { LucideIcon } from "lucide-react";
-import { BrainIcon, ChevronDownIcon, DotIcon } from "lucide-react";
+import { BrainIcon, ChevronDownIcon, ChevronRightIcon, DotIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { createContext, memo, useContext, useId, useMemo } from "react";
 
@@ -110,17 +110,61 @@ export const ChainOfThoughtHeader = memo(
   }
 );
 
-export type ChainOfThoughtStepProps = ComponentProps<"div"> & {
+export type ChainOfThoughtStepStatus =
+  | "complete"
+  | "active"
+  | "pending"
+  | "waiting"
+  | "failed"
+  | "declined"
+  | "stopped";
+
+export type ChainOfThoughtStepProps = Omit<ComponentProps<"div">, "onToggle"> & {
   icon?: LucideIcon;
   label: ReactNode;
   description?: ReactNode;
-  status?: "complete" | "active" | "pending";
+  /**
+   * Where the step is in its lifecycle. `active` runs now, `waiting` waits
+   * for someone (an approval), `pending` has not started; a settled step is
+   * `complete`, `failed`, `declined` (refused by someone) or `stopped`
+   * (ended before it finished). The icon carries the status: tinted for
+   * `failed` and `waiting`, muted for `pending`, `declined` and `stopped`.
+   */
+  status?: ChainOfThoughtStepStatus;
+  /**
+   * The step's detail (children) folds under its label: the label becomes a
+   * toggle with a chevron. Without children there is nothing to fold.
+   */
+  collapsible?: boolean;
+  /** Controlled open state of a collapsible step's detail. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Fade and slide in on mount (default). A list that re-mounts rows it
+   * already showed passes false for those, so only new steps move.
+   */
+  appear?: boolean;
 };
 
-const stepStatusStyles = {
+const stepStatusStyles: Record<ChainOfThoughtStepStatus, string> = {
   active: "text-on-surface",
   complete: "text-on-surface-variant",
   pending: "text-on-surface-variant",
+  waiting: "text-on-surface",
+  failed: "text-on-surface-variant",
+  declined: "text-on-surface-variant",
+  stopped: "text-on-surface-variant",
+};
+
+const stepIconStyles: Record<ChainOfThoughtStepStatus, string | undefined> = {
+  active: "motion-safe:animate-pulse",
+  complete: undefined,
+  pending: "text-outline",
+  waiting: "text-warning",
+  failed: "text-error",
+  declined: "text-outline",
+  stopped: "text-outline",
 };
 
 export const ChainOfThoughtStep = memo(
@@ -130,31 +174,71 @@ export const ChainOfThoughtStep = memo(
     label,
     description,
     status = "complete",
+    collapsible = false,
+    open,
+    defaultOpen = false,
+    onOpenChange,
+    appear = true,
     children,
     ...props
-  }: ChainOfThoughtStepProps) => (
-    <div
-      className={cn(
-        "flex gap-2 text-sm",
-        stepStatusStyles[status],
-        "fade-in-0 slide-in-from-top-2 animate-in",
-        className
-      )}
-      {...props}
-    >
-      <div className="relative mt-0.5">
-        <Icon className={cn("size-4", status === "pending" && "text-outline")} />
-        <div className="absolute top-7 bottom-0 left-1/2 -mx-px w-px bg-outline-variant" />
-      </div>
-      <div className="flex-1 space-y-2 overflow-hidden">
-        <div>{label}</div>
-        {description && (
-          <div className="text-on-surface-variant text-xs">{description}</div>
+  }: ChainOfThoughtStepProps) => {
+    const [isOpen, setIsOpen] = useControllableState({
+      defaultProp: defaultOpen,
+      onChange: onOpenChange,
+      prop: open,
+    });
+    const folds = collapsible && children != null && children !== false;
+    const descriptionNode = description && (
+      <div className="text-on-surface-variant text-xs">{description}</div>
+    );
+    return (
+      <div
+        data-slot="chain-of-thought-step"
+        data-status={status}
+        className={cn(
+          "flex gap-2 text-sm",
+          stepStatusStyles[status],
+          appear && "fade-in-0 slide-in-from-top-2 animate-in motion-reduce:animate-none",
+          className
         )}
-        {children}
+        {...props}
+      >
+        <div className="relative mt-0.5 shrink-0">
+          <Icon aria-hidden="true" className={cn("size-4", stepIconStyles[status])} />
+          <div className="absolute top-7 bottom-0 left-1/2 -mx-px w-px bg-outline-variant" />
+        </div>
+        <div className="min-w-0 flex-1 space-y-2 overflow-hidden">
+          {folds ? (
+            <Collapsible onOpenChange={setIsOpen} open={isOpen}>
+              <CollapsibleTrigger
+                className={cn(
+                  "group/step flex min-w-0 max-w-full items-center gap-1 text-left transition-colors hover:text-on-surface",
+                  // Inset: the step's content column clips overflow, an outer ring would be cut off.
+                  "rounded-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+                )}
+              >
+                <span className="min-w-0">{label}</span>
+                <ChevronRightIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0 transition-transform group-data-[state=open]/step:rotate-90 motion-reduce:transition-none"
+                />
+              </CollapsibleTrigger>
+              {descriptionNode}
+              <CollapsibleContent className="mt-2 space-y-2">
+                {children}
+              </CollapsibleContent>
+            </Collapsible>
+          ) : (
+            <>
+              <div>{label}</div>
+              {descriptionNode}
+              {children}
+            </>
+          )}
+        </div>
       </div>
-    </div>
-  )
+    );
+  }
 );
 
 export type ChainOfThoughtSearchResultsProps = ComponentProps<"div">;
