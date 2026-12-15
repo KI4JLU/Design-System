@@ -76,6 +76,11 @@ export const buttonVariants = cva(
         // (py-3 + 24px line + 1px border top and bottom = 50px) and body text.
         // A fixed height, so a bordered variant (outline) does not grow.
         field: "h-12.5 px-5 text-base font-medium leading-6",
+        // A row of controls with no field beside it (a recording's start button
+        // and its microphone picker): one fixed height, so a bordered variant
+        // (outline) is as tall as a filled one, at the 44px touch target, with
+        // 14px text.
+        control: "h-11 px-5 text-sm font-medium",
         // A rounded square on the control radius, like the rows and fields
         // around it — not a circle (the composer's circles are its own).
         icon: "p-2 rounded-[var(--ui-radius-control)]",

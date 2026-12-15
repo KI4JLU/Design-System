@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { ListFilter, Trash2 } from "lucide-react";
+import { ChevronDown, ListFilter, Mic, Square, Trash2 } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import { Button } from "./button";
 import { resolvedColor } from "../test/fixtures/combobox-panel";
@@ -33,7 +33,7 @@ const meta = {
     },
     size: {
       control: "select",
-      options: ["default", "sm", "lg", "field", "icon", "icon-sm"],
+      options: ["default", "sm", "lg", "field", "control", "icon", "icon-sm"],
     },
     asChild: { control: false },
   },
@@ -191,6 +191,36 @@ export const Disabled: Story = {
       </Button>
     </div>
   ),
+};
+
+/**
+ * `size="control"`: a row of controls with no field beside it — a recording's
+ * start (or stop) button and its microphone picker. One fixed height (44px,
+ * the touch target), so the bordered picker is exactly as tall as the filled
+ * button; 14px text. Next to a framed field use `size="field"` instead.
+ */
+export const ControlRow: Story = {
+  render: () => (
+    <div className="flex max-w-2xl flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap gap-3">
+        <Button size="control"><Mic aria-hidden className="size-4" />Aufnahme starten</Button>
+        <Button size="control" variant="destructive-outline"><Square aria-hidden className="size-4" />Aufnahme beenden</Button>
+      </div>
+      <Button size="control" variant="outline" className="w-80 max-w-full justify-start">
+        <Mic aria-hidden className="size-4 text-on-surface-variant" />
+        <span className="min-w-0 flex-1 text-left">Standardmikrofon</span>
+        <ChevronDown aria-hidden className="size-4 text-on-surface-variant" />
+      </Button>
+    </div>
+  ),
+  // ORACLE: the browser's layout — filled and bordered buttons share one
+  // rendered height (44px) and the 14px text.
+  play: async ({ canvas }) => {
+    for (const button of canvas.getAllByRole("button")) {
+      await expect(Math.round(button.getBoundingClientRect().height)).toBe(44);
+      await expect(getComputedStyle(button).fontSize).toBe("14px");
+    }
+  },
 };
 
 /**
