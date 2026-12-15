@@ -104,6 +104,57 @@ describe("ChainOfThought", () => {
     expect(screen.getByRole("button", { name: "Gedankengang" }).tagName).toBe("BUTTON");
   });
 
+  // Step lifecycle and per-row disclosure (DS additions, not upstream).
+  it("marks each status on the step and tints the icon of failed and waiting steps", () => {
+    // Oracle: the status contract in ChainOfThoughtStepProps — failed is
+    // error-tinted, waiting warning-tinted, declined and stopped muted.
+    const statuses = ["complete", "active", "waiting", "failed", "declined", "stopped"] as const;
+    render(<>{statuses.map(status => <ChainOfThoughtStep key={status} label={status} status={status} />)}</>);
+    const icon = (status: string) => screen.getByText(status).closest("[data-slot=chain-of-thought-step]")!.querySelector("svg")!;
+    for (const status of statuses) {
+      expect(screen.getByText(status).closest("[data-slot=chain-of-thought-step]")).toHaveAttribute("data-status", status);
+    }
+    expect(icon("failed")).toHaveClass("text-error");
+    expect(icon("waiting")).toHaveClass("text-warning");
+    expect(icon("declined")).toHaveClass("text-outline");
+    expect(icon("stopped")).toHaveClass("text-outline");
+    expect(icon("active")).toHaveClass("motion-safe:animate-pulse");
+  });
+
+  it("folds a collapsible step's detail under its label (APG disclosure)", () => {
+    // Oracle: APG disclosure — the label is a button whose aria-expanded
+    // follows the detail; the detail is not rendered while folded.
+    const onOpenChange = vi.fn();
+    render(<ChainOfThoughtStep label="Websuche" collapsible onOpenChange={onOpenChange}><p>Treffer</p></ChainOfThoughtStep>);
+    const toggle = screen.getByRole("button", { name: "Websuche" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Treffer")).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Treffer")).toBeInTheDocument();
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+  });
+
+  it("keeps a collapsible step without detail a plain row, and a controlled one closed", () => {
+    render(<>
+      <ChainOfThoughtStep label="Ohne Detail" collapsible />
+      <ChainOfThoughtStep label="Gesteuert" collapsible open={false}><p>Verborgen</p></ChainOfThoughtStep>
+    </>);
+    expect(screen.queryByRole("button", { name: "Ohne Detail" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Gesteuert" }));
+    expect(screen.queryByText("Verborgen")).not.toBeInTheDocument();
+  });
+
+  it("animates in by default and not with appear={false}", () => {
+    render(<>
+      <ChainOfThoughtStep label="Neu" />
+      <ChainOfThoughtStep label="Alt" appear={false} />
+    </>);
+    const step = (label: string) => screen.getByText(label).closest("[data-slot=chain-of-thought-step]");
+    expect(step("Neu")).toHaveClass("animate-in");
+    expect(step("Alt")).not.toHaveClass("animate-in");
+  });
+
   it("throws when a part is used outside ChainOfThought", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<ChainOfThoughtHeader />)).toThrow(
