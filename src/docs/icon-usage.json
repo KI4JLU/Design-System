@@ -65,6 +65,7 @@
     ],
     "ChevronRight": [
       "breadcrumb",
+      "chain-of-thought",
       "context-menu",
       "dialog",
       "dropdown-menu",
