@@ -47,7 +47,10 @@ Tabs.displayName = "Tabs";
  * The strip's look. `underline` (default): triggers on a divider, the active
  * one underlined. `segmented`: the triggers share one tinted track and split
  * its width equally; the active one is a raised surface pill — for a few
- * modes of one task inside a dialog (e.g. invite one / many / by link).
+ * modes of one task (e.g. invite one / many / by link in a dialog, the views
+ * of a page). It looks like the default `SegmentedControl` (same track,
+ * padding, 32px segments, 14px text, raised chip with a hairline ring), so a
+ * tablist and a value switch side by side read as one kind of control.
  * `enclosed`: separated, flat tabs like a workbook's sheet tabs (SeaTable,
  * Excel) — for many same-kind tabs over one content area, on the panel's own
  * surface. Inactive tabs are light grey boxes (`surface-container-low`, the
@@ -91,7 +94,7 @@ const TabsList = React.forwardRef<
       data-variant={variant}
       className={cn(
         variant === "segmented"
-          ? "flex items-center gap-1 rounded-[var(--ui-radius-control)] bg-surface-container-high p-1"
+          ? "flex items-center gap-0.5 rounded-[var(--ui-radius-control)] bg-surface-container-low p-0.5"
           : variant === "enclosed"
             ? "flex items-end gap-1 shadow-[inset_0_-1px_0_var(--color-outline-variant)]"
             : [
@@ -154,8 +157,13 @@ const TabsTrigger = React.forwardRef<
               // labels overflows, like the underline strip (call-site recipe
               // `overflow-x-auto`, see the "SegmentedNarrow" story). The active
               // segment is a raised surface pill, recoloured, never resized.
-              "flex-1 justify-center rounded-[calc(var(--ui-radius-control)-4px)]",
-              "data-[state=active]:bg-surface-container-lowest data-[state=active]:text-primary data-[state=active]:shadow-card",
+              // Sizes and colours are the default `SegmentedControl`'s: at least 32px
+              // tall, 14px text, the chip with `shadow-sm` and a hairline ring.
+              "min-h-8 flex-1 justify-center gap-1.5 py-0 text-sm rounded-[calc(var(--ui-radius-control)-2px)]",
+              "data-[state=active]:bg-surface-container-lowest data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-outline-variant",
+              // The hairline comes after `focus-visible` in the CSS and would
+              // thin the focus ring on the active tab: give it back there.
+              "data-[state=active]:focus-visible:ring-2 data-[state=active]:focus-visible:ring-focus-ring",
             ]
           : [
               "-mb-px shrink-0 border-b-2 border-transparent",
