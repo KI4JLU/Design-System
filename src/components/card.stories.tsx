@@ -23,6 +23,7 @@ import { cardNeutralAccent } from "./card-variants";
 import { Badge } from "./badge";
 import { ActionMenu } from "./action-menu";
 import { Eyebrow } from "./eyebrow";
+import { PageHeader } from "./page-header";
 
 const meta = {
   title: "Components/Data Display/Card",
@@ -49,6 +50,39 @@ export const Basic: Story = {
       </CardFooter>
     </Card>
   ),
+};
+
+/**
+ * `CardTitle size="sm"`: a card that names one section of a page, under the
+ * page's own 24px title — 18px, so the section reads below the page (on a
+ * phone the page title is 20px, the default card title would be larger).
+ * The title still wraps; the default stays 24px.
+ */
+export const SectionTitle: Story = {
+  render: () => (
+    <div className="flex max-w-md flex-col gap-4">
+      <PageHeader title="Transkription" />
+      <Card>
+        <CardHeader>
+          <CardTitle asChild size="sm">
+            <h2>Aufnahmen und Audiodateien</h2>
+          </CardTitle>
+          <CardDescription>Audiodateien hierher ziehen oder auswählen.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="m-0 text-on-surface-variant">Noch keine Dateien.</p>
+        </CardContent>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByRole("heading", { level: 2 });
+    await expect(getComputedStyle(title).fontSize).toBe("18px");
+    await expect(getComputedStyle(title).fontWeight).toBe("600");
+    const page = canvas.getByRole("heading", { level: 1 });
+    await expect(parseFloat(getComputedStyle(page).fontSize)).toBeGreaterThan(18);
+  },
 };
 
 /**

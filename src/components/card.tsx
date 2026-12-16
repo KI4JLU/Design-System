@@ -197,15 +197,22 @@ CardHeader.displayName = "CardHeader";
  * reverts element margins in `@layer base` would otherwise push the title
  * apart from its description.
  *
+ * `size="sm"` (0.134.0) is the band's size (18px, `text-lg`, a snug line)
+ * for a card in a `CardHeader` that names one section of a page under the
+ * page's own title (24px, 20px on a phone) — so the section reads below the
+ * page, also on a phone. The title still wraps. Opt-in: `default` keeps 24px.
+ *
  * In a `CardBand` the title takes the band's size and is one scrolling line (see there).
  */
 export interface CardTitleProps extends React.ComponentProps<"div"> {
   /** Render the single child element instead of a `div` (e.g. an `<h1>`). */
   asChild?: boolean;
+  /** `default`: 24px (`headline-md`). `sm`: 18px, a section's card under a page title. */
+  size?: "default" | "sm";
 }
 
 const CardTitle = React.forwardRef<HTMLDivElement, CardTitleProps>(
-  ({ className, asChild = false, onFocus, ...props }, ref) => {
+  ({ className, asChild = false, size = "default", onFocus, ...props }, ref) => {
     const Comp = asChild ? Slot : "div";
     // In a band the title is one line that scrolls to its end under the
     // pointer; the card measures it, the title itself only for the focus.
@@ -214,12 +221,19 @@ const CardTitle = React.forwardRef<HTMLDivElement, CardTitleProps>(
       <Comp
         ref={ref}
         data-slot="card-title"
+        data-size={size}
         {...(inBand ? { [scrollingTextAttribute]: "" } : null)}
         onFocus={(e) => {
           if (inBand) measureScrollingText(e.currentTarget);
           onFocus?.(e);
         }}
-        className={cn("m-0 font-headline-md text-headline-md font-semibold text-on-surface", inBand && scrollingTextClassName, className)}
+        className={cn(
+          "m-0 font-semibold text-on-surface",
+          // One size class each, never two for tailwind-merge to settle.
+          size === "sm" ? "font-sans text-lg leading-snug" : "font-headline-md text-headline-md",
+          inBand && scrollingTextClassName,
+          className,
+        )}
         {...props}
       />
     );

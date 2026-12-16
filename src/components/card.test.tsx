@@ -144,6 +144,24 @@ describe("CardTitle — heading semantics are opt-in", () => {
     // The type tokens come from CardTitle, not from a copy at the call site.
     expect(heading).toHaveClass("font-headline-md", "text-headline-md");
   });
+
+  it("takes 18px with size sm, as a heading too, and keeps 24px by default", () => {
+    render(
+      <CardTitle asChild size="sm">
+        <h2>Aufnahmen</h2>
+      </CardTitle>,
+    );
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading).toHaveAttribute("data-size", "sm");
+    expect(heading).toHaveClass("font-sans", "text-lg", "leading-snug", "font-semibold");
+    expect(heading).not.toHaveClass("font-headline-md", "text-headline-md");
+    // It wraps like any card title outside a band.
+    expect(heading.className).not.toContain("truncate");
+    render(<CardTitle>Standard</CardTitle>);
+    expect(screen.getByText("Standard")).toHaveAttribute("data-size", "default");
+    expect(screen.getByText("Standard")).toHaveClass("font-headline-md", "text-headline-md");
+    expect(screen.getByText("Standard")).not.toHaveClass("text-lg");
+  });
 });
 
 /**
