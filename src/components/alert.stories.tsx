@@ -319,6 +319,77 @@ export const InlineSeparator: Story = {
 };
 
 /**
+ * `layout="strip"`: the `row` as a band across the top of a card, edge to edge, a rule below in a tint
+ * of the tone — a notice about everything the card shows (JustRAG's export on an example transcript).
+ * 57px high with two lines of text.
+ */
+function StripCard({ className, testId }: { className: string; testId: string }) {
+  return (
+    <Card className={className} data-testid={testId}>
+      <Alert tone="info" layout="strip">
+        <AlertDescription>
+          <strong>Beispielinhalt.</strong> Du hast noch keine Audiodatei, darum zeigt die Vorschau ein Beispieltranskript.
+          Vorlagen und Formatierungen, die du jetzt anlegst, gelten für alle künftigen Transkripte.
+        </AlertDescription>
+        <AlertAction>
+          <Button variant="link">Audio hinzufügen</Button>
+        </AlertAction>
+      </Alert>
+      <CardHeader>
+        <CardTitle>Vorschau</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="m-0 text-on-surface-variant">Inhalt der Karte.</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+export const StripInCard: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <StripCard className="w-[56rem] max-w-none" testId="wide" />
+      <StripCard className="w-80" testId="narrow" />
+    </div>
+  ),
+  // ORACLE: the browser's layout (the Atlas proposal's notice, 16.12.2026) — flush with the card's edges,
+  // square corners, the rule below in the tone and none at the sides, the card's 24px inset. A wide card
+  // keeps the action beside two lines of text (57px); a narrow one puts it under the text.
+  play: async ({ canvasElement }) => {
+    const parts = (id: string) => {
+      const card = canvasElement.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+      const strip = card.querySelector<HTMLElement>('[data-layout="strip"]')!;
+      return {
+        card,
+        strip,
+        text: strip.querySelector("strong")!.parentElement!.getBoundingClientRect(),
+        action: strip.querySelector("button")!.getBoundingClientRect(),
+      };
+    };
+    const wide = parts("wide");
+    const style = getComputedStyle(wide.strip);
+    await expect(Math.round(wide.strip.getBoundingClientRect().left)).toBe(
+      Math.round(wide.card.getBoundingClientRect().left + parseFloat(getComputedStyle(wide.card).borderLeftWidth)),
+    );
+    // The top corners are the card's (inherited), so the fill stays inside them; the bottom is square.
+    await expect(style.borderTopLeftRadius).toBe(getComputedStyle(wide.card).borderTopLeftRadius);
+    await expect(style.borderBottomLeftRadius).toBe("0px");
+    await expect(style.borderLeftWidth).toBe("0px");
+    await expect(style.borderBottomWidth).toBe("1px");
+    await expect(style.borderBottomColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(style.paddingLeft).toBe("24px");
+    // Wide: the action beside the text, which wraps to two 20px lines — 8 + 40 + 8 + the 1px rule.
+    await expect(wide.action.left).toBeGreaterThanOrEqual(wide.text.right);
+    await expect(Math.round(wide.text.height)).toBe(40);
+    await expect(Math.round(wide.strip.getBoundingClientRect().height)).toBe(57);
+    // Narrow: the action under the text, at its stock size.
+    const narrow = parts("narrow");
+    await expect(narrow.action.top).toBeGreaterThanOrEqual(narrow.text.bottom);
+    await expect(Math.round(narrow.action.height)).toBe(Math.round(wide.action.height));
+  },
+};
+
+/**
  * `layout="row"`: a `box` on one line, the message at the start and the
  * action at its end — a notice over a list. On a narrow screen the action
  * wraps under the text.

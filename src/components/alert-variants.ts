@@ -23,8 +23,21 @@ export type AlertTone = "neutral" | "info" | "success" | "warning" | "error";
  * like a toast (`Toaster`) but stays until it is closed. The container fill
  * and the overlay shadow with no visible frame, like every toast, and the
  * box's flow: title over text, actions on their own row, as wide as the slot.
+ *
+ * `row`: a `box` on one line — the message at the start, an action at its end.
+ *
+ * `strip` (0.134.0): the `row` as a band across the top of a card (or a
+ * panel), edge to edge — no radius, no side frame, a rule below in a tint of
+ * the tone — with the card's side inset (24px) and a slim 8px top and bottom:
+ * 57px for two lines of text (the text sets the height); one line is 37px, 45px
+ * with an action (a default button, 28px with the action's negative margin). For a notice about everything the card
+ * shows („Beispielinhalt. … · Audio hinzufügen"). Put it first in the card: its
+ * top corners take the card's radius (`rounded-t-[inherit]`, as `CardBand`), so
+ * the fill stays inside them without `overflow-hidden` on the card. The message
+ * is one `AlertDescription` (a lead-in as `<strong>` inside it): a separate
+ * `AlertTitle` would be a column of its own beside the text.
  */
-export type AlertLayout = "box" | "banner" | "pill" | "toast" | "row";
+export type AlertLayout = "box" | "banner" | "pill" | "toast" | "row" | "strip";
 
 /**
  * Alert surface (cva); `alertToneSurfaces` is shared with `Toast`, so an
@@ -47,7 +60,9 @@ export const alertToneSurfaces: Record<AlertTone, string> = {
 };
 
 export const alertVariants = cva(
-  "flex gap-3 border border-transparent px-4 font-body-base text-sm",
+  // One side inset for every layout (16px); a strip widens it to the card's 24px through the
+  // variable, so even the bare helper emits a single padding class, also with `layout: null`.
+  "flex gap-3 border border-transparent px-[var(--alert-inset,1rem)] font-body-base text-sm",
   {
     variants: {
       tone: alertToneSurfaces,
@@ -61,6 +76,7 @@ export const alertVariants = cva(
         pill: "w-fit max-w-full items-center gap-2 rounded-[var(--ui-radius-box)] py-2 text-left shadow-overlay",
         toast: "w-full items-start rounded-[var(--ui-radius-box)] py-3 text-left shadow-overlay",
         row: "w-full items-center rounded-[var(--ui-radius-box)] py-2.5 text-left",
+        strip: "w-full shrink-0 items-center rounded-t-[inherit] rounded-b-none border-x-0 border-t-0 py-2 text-left [--alert-inset:1.5rem]",
       },
     },
     compoundVariants: [
@@ -76,6 +92,12 @@ export const alertVariants = cva(
       { layout: "pill", tone: "success", class: "border-success/40" },
       { layout: "pill", tone: "warning", class: "border-warning/40" },
       { layout: "pill", tone: "error", class: "border-error/40" },
+      // Strip: the rule below in a tint of the tone, as the pill's frame.
+      { layout: "strip", tone: "neutral", class: "border-b-outline-variant" },
+      { layout: "strip", tone: "info", class: "border-b-info/40" },
+      { layout: "strip", tone: "success", class: "border-b-success/40" },
+      { layout: "strip", tone: "warning", class: "border-b-warning/40" },
+      { layout: "strip", tone: "error", class: "border-b-error/40" },
     ],
     defaultVariants: {
       tone: "neutral",

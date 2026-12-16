@@ -38,7 +38,8 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
    * slot at the bottom end, laid out like `box`. `row`: a `box` on one line —
    * the message at the start, an `AlertAction` at the end — for a notice over
    * a list („3 Themen haben Fehler · Nur diese zeigen"); it wraps on a narrow
-   * screen, the action under the text.
+   * screen, the action under the text. `strip`: the `row` as a band across the
+   * top of a card, edge to edge, a rule below (57px for two lines of text).
    */
   layout?: AlertLayout;
   /**
@@ -106,7 +107,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     const hasIcon = iconNode != null && iconNode !== false;
     // Title over text, actions on their own row; banner and pill run inline.
     const blockFlow = layout === "box" || layout === "toast";
-    const rowFlow = layout === "row";
+    const rowFlow = layout === "row" || layout === "strip";
 
     return (
       <div
@@ -136,6 +137,12 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
             rowFlow
               ? "flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1"
               : blockFlow ? "flex flex-1 flex-col gap-1" : "block",
+            // A strip keeps its action beside the text while the text has at least 16rem: the text
+            // grows from that width and wraps, the action keeps its stock size; with less room the
+            // action wraps under the text — the card's own width decides, not the screen's. The
+            // action never grows past the strip, so its own buttons wrap instead of being cut.
+            layout === "strip" &&
+              "[&>:not([data-slot=alert-action])]:flex-[1_1_16rem] [&>[data-slot=alert-action]]:max-w-full [&>[data-slot=alert-action]]:flex-none",
           )}
         >
           {/* In a banner the icon is part of the centred line: wrapped on a
@@ -258,6 +265,7 @@ const AlertAction = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
+    data-slot="alert-action"
     // Inline flow (banner, pill): the actions follow the text on its line.
     className={cn(
       "mt-2 flex flex-wrap items-center gap-2",
