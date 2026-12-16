@@ -81,7 +81,7 @@ export interface GridLayoutProps extends Omit<React.HTMLAttributes<HTMLElement>,
 }
 
 /**
- * Template „Grid": a page that is **one grid of cards, or one list of rows**
+ * A page that is **one grid of cards, or one list of rows**
  * — the overview of a user's items („Mein Wissen", „Geteiltes Wissen",
  * „Werkzeuge"). `PageHeader` on top, a toolbar row (filters at the start, the
  * view switch and the primary action at the end), then the cells: flat, or in

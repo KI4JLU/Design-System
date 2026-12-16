@@ -1,4 +1,6 @@
-import { Meta } from "@storybook/addon-docs/blocks";
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { TokenReference } from "./token-reference";
+import tokensCss from "../tokens.css?raw";
 
 <Meta title="Tokens" />
 
@@ -6,101 +8,49 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 Two layers, defined in `tokens.css`:
 
-1. **Primitives** (`--p-blue-600`, `--p-gray-100`, …) — raw values without
-   meaning, **never use them directly**.
-2. **Semantic tokens** (`--color-primary`, `--color-surface`, …) — describe
-   intent, reference primitives and generate the Tailwind utilities
-   (`bg-primary`, `text-on-surface`, `shadow-card`, …). **Use only these.**
+- **Primitives** (`--p-blue-600`, `--p-gray-100`, …) are raw values without
+  meaning. **Never use them directly**; they are not listed here.
+- **Semantic tokens** (`--color-primary`, `--color-surface`, …) say what a
+  value is for and give you the Tailwind utilities (`bg-primary`,
+  `text-on-surface`, `shadow-card`, …). **Use only these.**
 
-Dark mode overrides only the semantic layer (`[data-theme="dark"]`) —
-components need no `dark:` variants.
+The dark theme changes only the second layer, so a component needs no `dark:`
+variants.
 
-## Colors → token cheat sheet
+If no token fits, **don't invent a hex value**: propose a new token through the
+process in
+[DESIGN_SYSTEM.md](https://github.com/KI4JLU/Design-System/blob/main/docs/DESIGN_SYSTEM.md)
+§6.
 
-| Need | Token utility |
-|--------|---------------|
-| Page / app background | `bg-surface` (text: `text-on-surface`) |
-| Card / raised surface | `bg-surface-container-lowest` + `border-outline-variant` (use `<Card>`) |
-| Muted text | `text-on-surface-variant` |
-| Placeholder in fields | `placeholder:text-placeholder` (built into the fields) |
-| Primary action | `bg-primary text-on-primary` (use `<Button>`) |
-| Secondary action | `bg-secondary-container text-on-secondary-container` |
-| Borders / dividers | `border-outline-variant` (stronger: `border-outline`) |
-| Focus ring | `ring-focus-ring` (already built into the components) |
-| Success / online | `bg-success` / `text-success`; badge: `bg-success-container text-on-success-container` |
-| Info / pending | `text-info` / `bg-info-container text-on-info-container` |
-| Warning | `text-warning` / `bg-warning-container text-on-warning-container` |
-| "Ended" notice (caution) | `text-caution` / `bg-caution-container text-on-caution-container` |
-| Error / destructive | `text-error`; button: `<Button variant="destructive">` |
-| Brand wordmark (use `<Logo>`) | `text-brand-wordmark` + `bg-brand text-on-brand` (badge is theme-invariant) |
-| Scrim under modals | `bg-scrim/50` (built into `<Dialog>`) |
-| Elevation | see the ladder below |
+## A colour and the text on it go together
 
-If a token is missing: **don't invent a hex value**; propose a new token
-through the process in `docs/DESIGN_SYSTEM.md` §6.
+`bg-primary` always goes with `text-on-primary`, never with `text-white`: in the
+dark theme primary turns into a light blue, and white text on it would be
+unreadable. The same holds for every `on-…` token below; its sample shows the
+pair and their contrast.
 
-## Primary flips in dark mode
+`text-primary` and `border-primary` work on every surface in both themes, except
+on `inverse-surface`, which has the opposite tone: use `text-inverse-primary`
+there.
 
-`--color-primary` is a **dark** blue in the light theme and a **light** one in
-the dark theme — with `--color-on-primary` as its counterpart in each (M3).
-That means:
+## A lighter shade of a token
 
-- `bg-primary` **always** goes with `text-on-primary` — never with
-  `text-white`. One token cannot serve as both surface and text.
-- `text-primary` / `border-primary` work in **both** themes on every surface
-  (10.8:1 on `surface` in the dark, 6.6:1 at worst on
-  `surface-container-highest`).
-- If you need the reverse — a *dark* surface with a light primary accent (for
-  example on `inverse-surface`) — use `text-inverse-primary`.
-
-`--color-brand` is not affected: the brand color is identity and stays the
-same in both themes.
-
-## Elevation — four levels
-
-| Level | Utility | For |
-|-------|---------|-------|
-| 1 | `shadow-card` | resting card |
-| 2 | `hover:shadow-card-hover` | raised card |
-| 3 | `shadow-overlay` | popover, dropdown, select |
-| 4 | `shadow-modal` | dialog, drawer |
-
-In dark mode the opacity rises automatically (0.05 → 0.4 on level 1) —
-otherwise a shadow would vanish on a dark background. The values live in the
-`--elevation-*` ramp in `tokens.css`; **in components use only the four
-utilities**.
-
-## Transparent color fills (tints)
-
-For "primary at 8 % opacity", **don't mirror a hex value** — it goes stale
-silently as soon as the blue changes. Derive it from the token instead:
-
-```css
-/* CSS */
-background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-```
+Take it from the token, don't write down the mixed colour. A copied value goes
+stale as soon as the blue changes:
 
 ```tsx
-/* Tailwind — the same, shorter */
 <div className="bg-primary/10" />
 ```
 
-Both follow the token and switch with the theme. There is deliberately **no**
-`--color-primary-rgb` token: it would have to be kept in sync with the
-primitive by hand, and would be exactly the source of errors it is meant to
-solve.
+```css
+background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+```
 
-## Other scales
+## All tokens
 
-- **Typography**: `text-display-lg`, `text-headline-md`, `text-label-sm`,
-  `text-stat-lg`, `text-body-base` (+ the matching `font-*` families).
-- **Spacing**: `gutter`, `stack-sm/md/lg`, `margin-page`.
-- **Page widths**: `container-max` (1440px), `container-content` (1000px),
-  `container-reading` (42rem/672px) — the three widths that `Container size`
-  names `page` / `content` / `reading`. They are referenced as
-  `max-w-(--max-width-container-*)`; why not as `max-w-container-*` is
-  explained in `container.mdx`.
-- **Radius**: `rounded`, `rounded-lg`, `rounded-xl`, `rounded-full`.
-- **Interaction states**: `primary-hover`, `primary-active`, `focus-ring`,
-  `disabled`, `on-disabled`. In dark mode `hover`/`active` get lighter than
-  `primary` instead of darker.
+Read from `tokens.css` as this page loads, with the standard accent colour and
+contrast.
+
+<Unstyled>
+  <TokenReference css={tokensCss} />
+</Unstyled>

@@ -19,11 +19,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { contrastRatio, realKeyboard } from "../test/fixtures/real-pointer";
 
 /**
- * shadcn/ui `context-menu`
- * (https://ui.shadcn.com/r/styles/new-york-v4/context-menu.json), imported
- * with the shadcn CLI. Radix ContextMenu: opens on right-click (and the
- * context-menu key) on desktop and on a long-press (~700 ms) on touch — the
- * mobile entry point to a message's actions.
+ * A menu of actions for the thing under the pointer: it opens on right-click
+ * (and the context-menu key) on desktop and on a long-press (~700 ms) on
+ * touch — the mobile entry point to a message's actions. shadcn/ui
+ * `context-menu` (https://ui.shadcn.com/r/styles/new-york-v4/context-menu.json),
+ * imported with the shadcn CLI; Radix ContextMenu.
  */
 const meta = {
   title: "Components/Actions/ContextMenu",

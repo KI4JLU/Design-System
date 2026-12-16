@@ -28,22 +28,13 @@ governance.
 
 ## Colors → tokens cheat sheet
 
-| Need | Token utility |
-|------|---------------|
-| Page / app background | `bg-surface` (text `text-on-surface`) |
-| Card / raised panel | `bg-surface-container-lowest` + `border-outline-variant` (use `<Card>`) |
-| Muted/secondary text | `text-on-surface-variant` |
-| Primary action | `bg-primary text-on-primary` (use `<Button>`) |
-| Secondary action | `bg-secondary-container text-on-secondary-container` |
-| Borders / dividers | `border-outline-variant` (stronger: `border-outline`) |
-| Focus ring | `ring-focus-ring` (shared components already do this) |
-| Success / online | `bg-success` / `text-success`; soft badge: `bg-success-container text-on-success-container` |
-| Info / pending | `text-info` / `bg-info-container text-on-info-container` |
-| Warning | `text-warning` / `bg-warning-container text-on-warning-container` |
-| Caution (ended, revoked, expired) | `text-caution` / `bg-caution-container text-on-caution-container` |
-| Error / destructive | `text-error`; button: a destructive variant — every delete/remove action uses one ([Delete and remove actions](#delete-and-remove-actions)) |
-| Brand wordmark (use `<Logo>`) | `text-brand-wordmark` (prefix) + `bg-brand text-on-brand` (badge); badge is theme-invariant |
-| Elevation | `shadow-card`, `hover:shadow-card-hover`, `shadow-overlay` |
+Which token is for what: [TOKENS.md](./TOKENS.md), generated from
+[`src/tokens.css`](../src/tokens.css). Storybook's „Tokens" page shows the same
+list with light and dark samples.
+
+Prefer the component where there is one: `<Card>`, `<Button>`, `<Logo>` and the
+fields set their tokens themselves. A delete or remove action always uses a
+destructive variant ([Delete and remove actions](#delete-and-remove-actions)).
 
 If you need a color with no matching token, **don't invent a hex** — propose a new
 token via the process in DESIGN_SYSTEM.md §6.

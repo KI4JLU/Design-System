@@ -9,6 +9,10 @@ import {
 import { type Button } from "./button"
 import { buttonVariants } from "./button-variants"
 
+/**
+ * The page switch under a long list or table: previous, next and the page
+ * numbers between them. shadcn/ui `pagination`.
+ */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav

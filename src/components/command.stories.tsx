@@ -14,8 +14,8 @@ import {
 } from "./command";
 
 /**
- * shadcn/ui `command` (cmdk): a list filtered by what is typed above it,
- * moved through with the arrow keys and chosen with Enter. It is the list
+ * A list filtered by what is typed above it, moved through with the arrow
+ * keys and chosen with Enter (shadcn/ui `command`, cmdk). It is the list
  * inside the chat field's command menu (`PromptInputCommand`,
  * `PromptInputCommandInput` … in `prompt-input.tsx` are this component under
  * the composer's names); a search in the app bar is `Combobox`, which adds

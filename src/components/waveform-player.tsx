@@ -24,26 +24,6 @@ import {
 } from "../lib/waveform";
 import { Button } from "./button";
 
-/**
- * A waveform that is its own seek bar: play/pause, the waveform (pointer and keyboard), the time,
- * bars in a stretch's colour where `stretches` are given (e.g. one colour per speaker), and a
- * highlighted region.
- *
- * Follows the contract of AI Elements' `audio-player` (a `<audio>` element behind a play button and a
- * time range, controlled from outside through a handle) but could not import it: that one is a
- * media-chrome control bar with no waveform, no coloured stretches and no region, and the DS does
- * not ship media-chrome. No registry has a waveform player (`npx shadcn@latest add
- * @ai-elements/waveform` does not exist).
- *
- * Local files play from an object URL; remote audio from its URL. Audio `decodesLocally` refuses
- * (too large, or WebM of unknown or long duration) is not decoded: pass `waveform` computed
- * elsewhere, else the placeholder bars are drawn and the audio plays either way. Audio that needs
- * a request header is passed as a `Blob` (or an object URL), because a plain URL is fetched with
- * the page's cookies only.
- *
- * All labels are props (`labels`), German by default.
- */
-
 /** The texts of the player; every one is replaceable for another language. */
 export interface WaveformPlayerLabels {
   play: string;
@@ -197,6 +177,25 @@ function cssColor(element: Element, name: string): string {
 /** `HTMLMediaElement.HAVE_METADATA`: the length is known and a position can be set. */
 const HAVE_METADATA = 1;
 
+/**
+ * A waveform that is its own seek bar: play/pause, the waveform (pointer and keyboard), the time,
+ * bars in a stretch's colour where `stretches` are given (e.g. one colour per speaker), and a
+ * highlighted region.
+ *
+ * Follows the contract of AI Elements' `audio-player` (a `<audio>` element behind a play button and a
+ * time range, controlled from outside through a handle) but could not import it: that one is a
+ * media-chrome control bar with no waveform, no coloured stretches and no region, and the DS does
+ * not ship media-chrome. No registry has a waveform player (`npx shadcn@latest add
+ * @ai-elements/waveform` does not exist).
+ *
+ * Local files play from an object URL; remote audio from its URL. Audio `decodesLocally` refuses
+ * (too large, or WebM of unknown or long duration) is not decoded: pass `waveform` computed
+ * elsewhere, else the placeholder bars are drawn and the audio plays either way. Audio that needs
+ * a request header is passed as a `Blob` (or an object URL), because a plain URL is fetched with
+ * the page's cookies only.
+ *
+ * All labels are props (`labels`), German by default.
+ */
 const WaveformPlayer = React.forwardRef<WaveformPlayerHandle, WaveformPlayerProps>(
   (
     {

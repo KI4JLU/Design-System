@@ -4,10 +4,10 @@ import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "./button-gro
 import { Button } from "./button";
 
 /**
+ * Joins buttons into one bar: inner corners squared, inner borders shared.
  * shadcn/ui `button-group`
  * (https://ui.shadcn.com/r/styles/new-york-v4/button-group.json), imported
  * with the shadcn CLI as a registry dependency of AI Elements' `message`.
- * Joins its children into one bar: inner corners squared, inner borders shared.
  */
 const meta = {
   title: "Components/Actions/ButtonGroup",

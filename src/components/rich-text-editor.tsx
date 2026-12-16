@@ -20,36 +20,6 @@ import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
-/**
- * Rich-text editor that reads and writes **markdown**: the official Tiptap
- * React packages (`@tiptap/react`, `starter-kit`, `extension-table`,
- * `extensions`, `markdown` — all MIT) with a toolbar built from this
- * library's `Button` and `Tooltip`, on its tokens.
- *
- * LOOKS LIKE `PdfViewer` on purpose — the same 48px toolbar row and the
- * document as a white page on the `surface-container-low` canvas — so a text
- * source and a PDF open into the same kind of window.
- *
- * Toolbar: headings 1–3 · bold, italic, strikethrough · quote · bullet and
- * numbered list, outdent, indent · inline code, code block · table, then at
- * the end: word/character count · undo, redo · `toolbarEnd` (like
- * `PdfViewer`'s, e.g. a download link) · fullscreen (the browser's Fullscreen
- * API, so it works inside a transformed dialog) · copy as markdown.
- *
- * Markdown support: CommonMark plus GFM tables, task lists (`- [x]`) and
- * images, plus `<sup>`/`<sub>`. Underline's nonstandard `++…++` syntax is off,
- * so `C++` stays text. `format="text"` loads and reports plain text instead:
- * a paragraphs-only schema (no marks, input rules, shortcuts or markdown), one
- * paragraph per line, so the text round-trips byte for byte.
- *
- * `readOnly` shows the document with count, `toolbarEnd`, fullscreen and copy
- * only. `bare` drops the editor's own border and radius when its container
- * already draws the frame (a dialog).
- *
- * Uncontrolled after mount: `value` is the initial markdown; every edit
- * reports the whole document as markdown through `onChange`. Remount (a new
- * `key`) to load a different document.
- */
 export interface RichTextEditorLabels {
   toolbar: string;
   heading1: string;
@@ -526,6 +496,35 @@ function RichTextEditorInner({
 }
 
 /**
+ * A document editor with a toolbar that reads and writes **markdown**. Built
+ * on the official Tiptap React packages (`@tiptap/react`, `starter-kit`, `extension-table`,
+ * `extensions`, `markdown` — all MIT) with a toolbar built from this
+ * library's `Button` and `Tooltip`, on its tokens.
+ *
+ * LOOKS LIKE `PdfViewer` on purpose — the same 48px toolbar row and the
+ * document as a white page on the `surface-container-low` canvas — so a text
+ * source and a PDF open into the same kind of window.
+ *
+ * Toolbar: headings 1–3 · bold, italic, strikethrough · quote · bullet and
+ * numbered list, outdent, indent · inline code, code block · table, then at
+ * the end: word/character count · undo, redo · `toolbarEnd` (like
+ * `PdfViewer`'s, e.g. a download link) · fullscreen (the browser's Fullscreen
+ * API, so it works inside a transformed dialog) · copy as markdown.
+ *
+ * Markdown support: CommonMark plus GFM tables, task lists (`- [x]`) and
+ * images, plus `<sup>`/`<sub>`. Underline's nonstandard `++…++` syntax is off,
+ * so `C++` stays text. `format="text"` loads and reports plain text instead:
+ * a paragraphs-only schema (no marks, input rules, shortcuts or markdown), one
+ * paragraph per line, so the text round-trips byte for byte.
+ *
+ * `readOnly` shows the document with count, `toolbarEnd`, fullscreen and copy
+ * only. `bare` drops the editor's own border and radius when its container
+ * already draws the frame (a dialog).
+ *
+ * Uncontrolled after mount: `value` is the initial markdown; every edit
+ * reports the whole document as markdown through `onChange`. Remount (a new
+ * `key`) to load a different document.
+ *
  * `format` picks the editor's schema, which Tiptap cannot swap on a live
  * editor: a different format is a different editor, so it remounts.
  */

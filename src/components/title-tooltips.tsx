@@ -4,38 +4,6 @@ import { createPortal } from "react-dom";
 import { cn } from "../lib/utils";
 import { TooltipContent } from "./tooltip";
 
-/**
- * Catch-all for native `title` tooltips: mount once near the app root and
- * every element carrying a `title` attribute shows the design system's
- * tooltip instead of the browser's — including titles added later, in
- * third-party markup or inside portals.
- *
- * How: one capture-phase listener on `document` finds the nearest `[title]`
- * under the pointer (or a keyboard-focused element with a title). While that
- * element is active its `title` is emptied (the text parked in `data-title`),
- * which suppresses the native tooltip, and written back when the pointer or
- * focus leaves. Emptying rather than removing keeps React's updates visible:
- * a new value is picked up, a removed title stays removed. One shared
- * `TooltipContent` is anchored to an invisible fixed-position proxy laid over
- * the element, portalled into the fullscreen element while one is active.
- * The content is hoverable: the pointer may move onto it (WCAG 1.4.13).
- *
- * Accessibility: while parked, the title keeps its role in the accessible
- * name computation — it becomes a temporary `aria-label` when it was the
- * element's name, else a description (`aria-describedby` to a hidden copy)
- * unless it only repeats the name. The catch-all cannot make an element
- * focusable: a title on a `span` stays unreachable by keyboard and touch —
- * give such hints a focusable trigger and an explicit `Tooltip`.
- *
- * Tone: primary like `Tooltip`; inverse inside `[data-tooltip-tone="inverse"]`
- * (set by `Message`, matching `MessageAction`).
- *
- * Scope: plain text only (`white-space: pre-line` keeps line breaks), at most
- * three lines — a longer title ends in an ellipsis. Touch
- * is ignored, as the native tooltip is. Opt out per subtree with
- * `data-native-title`. Elements inside an explicit `TooltipTrigger` are
- * skipped, so they never show two tooltips.
- */
 export interface TitleTooltipsProps {
   /** Hover delay before the tooltip opens, in ms. Default 0, like `Tooltip`. */
   delayDuration?: number;
@@ -214,6 +182,38 @@ function repeatsName(el: HTMLElement, text: string): boolean {
   return norm(text) === currentName(el);
 }
 
+/**
+ * Catch-all for native `title` tooltips: mount once near the app root and
+ * every element carrying a `title` attribute shows the design system's
+ * tooltip instead of the browser's — including titles added later, in
+ * third-party markup or inside portals.
+ *
+ * How: one capture-phase listener on `document` finds the nearest `[title]`
+ * under the pointer (or a keyboard-focused element with a title). While that
+ * element is active its `title` is emptied (the text parked in `data-title`),
+ * which suppresses the native tooltip, and written back when the pointer or
+ * focus leaves. Emptying rather than removing keeps React's updates visible:
+ * a new value is picked up, a removed title stays removed. One shared
+ * `TooltipContent` is anchored to an invisible fixed-position proxy laid over
+ * the element, portalled into the fullscreen element while one is active.
+ * The content is hoverable: the pointer may move onto it (WCAG 1.4.13).
+ *
+ * Accessibility: while parked, the title keeps its role in the accessible
+ * name computation — it becomes a temporary `aria-label` when it was the
+ * element's name, else a description (`aria-describedby` to a hidden copy)
+ * unless it only repeats the name. The catch-all cannot make an element
+ * focusable: a title on a `span` stays unreachable by keyboard and touch —
+ * give such hints a focusable trigger and an explicit `Tooltip`.
+ *
+ * Tone: primary like `Tooltip`; inverse inside `[data-tooltip-tone="inverse"]`
+ * (set by `Message`, matching `MessageAction`).
+ *
+ * Scope: plain text only (`white-space: pre-line` keeps line breaks), at most
+ * three lines — a longer title ends in an ellipsis. Touch
+ * is ignored, as the native tooltip is. Opt out per subtree with
+ * `data-native-title`. Elements inside an explicit `TooltipTrigger` are
+ * skipped, so they never show two tooltips.
+ */
 export function TitleTooltips({ delayDuration = 0 }: TitleTooltipsProps) {
   const descId = React.useId();
   const descRef = React.useRef<HTMLSpanElement>(null);

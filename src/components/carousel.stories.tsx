@@ -11,7 +11,8 @@ import {
 import { useCarouselSlides } from "./carousel-context";
 
 /**
- * The shadcn/ui `carousel` (https://ui.shadcn.com/r/styles/new-york-v4/carousel.json),
+ * Slides side by side, one or a few in view, moved by swiping or with the
+ * previous and next buttons. The shadcn/ui `carousel` (https://ui.shadcn.com/r/styles/new-york-v4/carousel.json),
  * imported with the shadcn CLI on Embla Carousel. `CarouselDots` and
  * `useCarouselSlides` are the DS's own: one dot per slide (the visible ones
  * long) and the slides in view for a „1–3 von 5" counter.

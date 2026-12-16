@@ -43,7 +43,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.vendor-tests.json",
     "lint": "eslint .",
     "storybook": "LAUNCH_EDITOR=code storybook dev -p 6006",
-    "build-storybook": "storybook build",
+    "build-storybook": "node scripts/build-storybook.mjs",
     "build:licenses": "mkdir -p dist/vendor/base-ui && cp src/vendor/base-ui/LICENSE dist/vendor/base-ui/LICENSE && cp src/vendor/registry-LICENSES.txt dist/vendor/"
   },
   "peerDependencies": {
@@ -113,6 +113,8 @@
     "@emnapi/runtime": "^1.11.2",
     "@emnapi/wasi-threads": "^1.2.2",
     "@eslint/js": "^10.0.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/manrope": "^5.3.2",
     "@mui/internal-test-utils": "2.1.1-canary.6",
     "@playwright/test": "^1.61.1",
     "@storybook/addon-a11y": "^10.6.0",

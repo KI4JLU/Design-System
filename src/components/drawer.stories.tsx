@@ -15,10 +15,10 @@ import {
 import { PreviewContent } from "./inline-citation.stories";
 
 /**
- * A panel from a screen edge, on Base UI's `Drawer`
- * (https://base-ui.com/react/components/drawer): a bottom sheet with scrim
- * and grab handle that follows the finger; swipe down, the scrim, Esc or a
- * `DrawerClose` closes it. `role="dialog"`, named by `DrawerTitle`. For a
+ * A panel from a screen edge: a bottom sheet with scrim and grab handle that
+ * follows the finger; swipe down, the scrim, Esc or a `DrawerClose` closes
+ * it. On Base UI's `Drawer` (https://base-ui.com/react/components/drawer).
+ * `role="dialog"`, named by `DrawerTitle`. For a
  * sheet sized by its content with half- and full-screen stops, see
  * `BottomSheet`.
  */
