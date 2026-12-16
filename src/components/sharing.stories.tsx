@@ -11,13 +11,21 @@ import {
   type SharingRole,
 } from "./sharing";
 
+/**
+ * The people of a thing that is shared (a topic, a glossary, a folder): the
+ * members with their role, names without an account yet, invite links, and
+ * adding people by name.
+ */
 const meta = {
   title: "Components/Data Display/Sharing",
+  component: SharingMembers,
   parameters: { layout: "padded" },
 } satisfies Meta;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+// `component` names the set's main part for the docs; every story renders its own
+// part with its own state, so none takes args.
+type Story = StoryObj;
 
 const roles: SharingRole[] = [
   { value: "view", label: "Lesen", icon: Eye },

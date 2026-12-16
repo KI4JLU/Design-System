@@ -80,6 +80,29 @@ App root + `index.html`:
 import { ThemeProvider, Button, Card } from "@ki4jlu/design-system";
 ```
 
+### ESLint enforcement (recommended)
+
+The package ships its lint rules. In the app's `eslint.config.js`:
+
+```js
+import designSystem from "@ki4jlu/design-system/eslint-plugin";
+
+export default [
+  // … the app's own configs; one of them sets the TypeScript parser (typescript-eslint)
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { "design-system": designSystem },
+    rules: {
+      "design-system/no-hardcoded-colors": "error",
+      "design-system/no-page-header-actions": "error",
+      "design-system/no-masked-placeholder": "error",
+      "design-system/no-raw-ui-elements": "warn",
+      "design-system/layout-only-classname": "warn",
+    },
+  },
+];
+```
+
 ### PDF components: the pdf.js worker
 
 `PdfViewer`, `PdfThumbnail`, `FilePreview` and `renderPdfFirstPage` use pdf.js.

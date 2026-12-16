@@ -3,8 +3,8 @@ import * as ProgressPrimitive from "@radix-ui/react-progress"
 import { cn } from "../lib/utils"
 
 /**
- * shadcn/ui `progress` (https://ui.shadcn.com/r/styles/new-york-v4/progress.json), imported with
- * `shadcn add`: a bar for a known share of work done, e.g. a file's upload. Radix gives it
+ * A bar for a known share of work done, e.g. a file's upload. shadcn/ui `progress`
+ * (https://ui.shadcn.com/r/styles/new-york-v4/progress.json), imported with `shadcn add`. Radix gives it
  * `role="progressbar"` with `aria-valuenow`; name it with `aria-label`, since a bar says nothing
  * of what it measures.
  *

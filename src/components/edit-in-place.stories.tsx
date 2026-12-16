@@ -6,8 +6,8 @@ import { Textarea } from "./textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 
 /**
- * Edit in place: `Input`, `Textarea` and `SelectTrigger` with
- * `variant="editable"`. The field keeps the look of the text it replaces —
+ * A text edited where it stands, not in a form: `Input`, `Textarea` and
+ * `SelectTrigger` with `variant="editable"`. The field keeps the look of the text it replaces —
  * font, size, line height, alignment and colour are inherited, so the call
  * site sets them on the element around the field, as it would around that
  * text (className on the field stays layout-only) — and a
@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
  */
 const meta = {
   title: "Components/Forms/EditInPlace",
+  component: Input,
   parameters: { layout: "padded", a11y: { test: "error" } },
 } satisfies Meta;
 

@@ -37,6 +37,11 @@ interface FormItemProps extends React.ComponentProps<"div"> {
   error?: string;
 }
 
+/**
+ * One field of a form: its label, the control, a description and the error
+ * message, tied together for assistive technology (`htmlFor`, `aria-invalid`,
+ * `aria-describedby`). Pass the current error text as `error`.
+ */
 function FormItem({ className, error, ...props }: FormItemProps) {
   const id = React.useId();
   const [described, setDescribed] = React.useState(false);

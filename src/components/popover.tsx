@@ -4,14 +4,16 @@ import { cn } from "../lib/utils";
 import { popoverContentVariants } from "./popover-variants";
 
 /**
- * Accessible popover panel built on Radix — for anchored non-modal surfaces
- * that are NOT action menus (filter panels, pickers, small forms). Escape
+ * A small panel anchored to its trigger, for what is not a list of actions: a
+ * filter panel, a picker, a short form. Built on Radix, non-modal: Escape
  * closes, focus moves into the panel and returns to the trigger, outside
  * clicks dismiss. For a list of actions use DropdownMenu instead; for a
  * filterable listbox under a text field use `Combobox` (built on this
  * Popover plus cmdk).
  */
-const Popover = PopoverPrimitive.Root;
+function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  return <PopoverPrimitive.Root {...props} />;
+}
 const PopoverTrigger = PopoverPrimitive.Trigger;
 const PopoverAnchor = PopoverPrimitive.Anchor;
 const PopoverClose = PopoverPrimitive.Close;

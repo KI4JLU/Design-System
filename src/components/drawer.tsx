@@ -20,7 +20,7 @@ export interface DrawerProps extends Omit<DrawerPrimitive.Root.Props, "swipeDire
 
 /**
  * A panel that slides in from a screen edge and is dismissed by swiping it
- * back, on Base UI's `Drawer` (https://base-ui.com/react/components/drawer):
+ * back. On Base UI's `Drawer` (https://base-ui.com/react/components/drawer):
  * the gesture follows the finger, and `snapPoints` give a bottom sheet its
  * stops (fractions of the viewport height, or `px` / `rem` lengths).
  */

@@ -6,6 +6,8 @@ import { keyboardFocusRings } from "../test/fixtures/focus-ring";
 import { Task, TaskContent, TaskItem, TaskItemFile, TaskTrigger } from "./task";
 
 /**
+ * A piece of work an agent is doing: its title over the steps done so far,
+ * which fold away.
  * AI Elements `Task` (https://elements.ai-sdk.dev/api/registry/task.json),
  * imported with the AI Elements CLI. Open by default.
  */

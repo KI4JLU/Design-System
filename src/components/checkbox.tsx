@@ -3,13 +3,6 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { Check, Minus } from "lucide-react";
 import { cn } from "../lib/utils";
 
-/**
- * Accessible checkbox built on Radix (role="checkbox", keyboard toggle,
- * form association, `checked="indeterminate"` support). Token styling
- * analogous to Switch: checked fills with primary, unchecked shows the
- * outline. Pair it with <Label htmlFor> or FormControl for the
- * accessible name.
- */
 export interface CheckboxProps
   extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
   /**
@@ -30,6 +23,14 @@ export interface CheckboxProps
 
 export type CheckboxTone = "default" | "destructive";
 
+/**
+ * A checkbox, with a third state for a group that is only partly checked.
+ * Built on Radix (role="checkbox", keyboard toggle, form association,
+ * `checked="indeterminate"`). Token styling
+ * analogous to Switch: checked fills with primary, unchecked shows the
+ * outline. Pair it with <Label htmlFor> or FormControl for the
+ * accessible name.
+ */
 const Checkbox = React.forwardRef<
   React.ComponentRef<typeof CheckboxPrimitive.Root>,
   CheckboxProps

@@ -19,32 +19,6 @@ export interface PageHeaderHome {
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 }
 
-/**
- * Page title row: heading + optional description on the left, optional
- * actions (buttons, menus) on the right. Stacks vertically on mobile and
- * switches to the two-side row from md up. The heading uses the headline
- * type tokens (mobile size below md). Optional `children` render as a
- * full-width row below title/actions — meant for tabs or filter toolbars.
- *
- * The title is always a **real heading element**; `headingLevel` says which
- * level it occupies (default `1`). See `docs/COMPONENT_GUIDELINES.md` →
- * „Page headings: who owns them" for the rule this follows and why the level
- * is the call site's decision rather than this component's.
- *
- * The `m-0` on the heading and the description is not cosmetic and must not be
- * removed: both elements have a non-zero **user-agent** margin (measured in
- * Chromium: `h1` 0.67em, `p` 1em), and a consuming app that reverts element
- * margins in `@layer base` — which any app keeping its own prose styling next
- * to Tailwind Preflight does — otherwise leaks that margin into this
- * component. One consumer measured 16.08 px on the heading and patched it from
- * the outside with `[&>header_h1]:m-0`. The utility sits in Tailwind's
- * `utilities` layer, so it changes nothing where Preflight is intact and it
- * wins against that revert as long as the revert is **layered**. Being layered
- * is the condition, not the `base` name: an unlayered declaration outranks
- * every layered one of equal importance, so a reset outside any `@layer`
- * defeats `m-0`. Long form in `docs/COMPONENT_GUIDELINES.md` → „Margins: a DS
- * component never leans on the consumer's reset".
- */
 export interface PageHeaderProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
   /** Page title. Rendered as a real heading — `headingLevel` picks which. */
@@ -79,6 +53,33 @@ export interface PageHeaderProps
   headingLevel?: HeadingLevel;
 }
 
+/**
+ * The top of a page: its title and an optional description. The page's
+ * filters and actions go into a `PageToolbar` under it; the `actions` prop
+ * (right of the title from md up, under it on mobile) is deprecated and stays
+ * for existing call sites. The heading uses the headline
+ * type tokens (mobile size below md). Optional `children` render as a
+ * full-width row below title/actions — meant for tabs or filter toolbars.
+ *
+ * The title is always a **real heading element**; `headingLevel` says which
+ * level it occupies (default `1`). See `docs/COMPONENT_GUIDELINES.md` →
+ * „Page headings: who owns them" for the rule this follows and why the level
+ * is the call site's decision rather than this component's.
+ *
+ * The `m-0` on the heading and the description is not cosmetic and must not be
+ * removed: both elements have a non-zero **user-agent** margin (measured in
+ * Chromium: `h1` 0.67em, `p` 1em), and a consuming app that reverts element
+ * margins in `@layer base` — which any app keeping its own prose styling next
+ * to Tailwind Preflight does — otherwise leaks that margin into this
+ * component. One consumer measured 16.08 px on the heading and patched it from
+ * the outside with `[&>header_h1]:m-0`. The utility sits in Tailwind's
+ * `utilities` layer, so it changes nothing where Preflight is intact and it
+ * wins against that revert as long as the revert is **layered**. Being layered
+ * is the condition, not the `base` name: an unlayered declaration outranks
+ * every layered one of equal importance, so a reset outside any `@layer`
+ * defeats `m-0`. Long form in `docs/COMPONENT_GUIDELINES.md` → „Margins: a DS
+ * component never leans on the consumer's reset".
+ */
 const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
   (
     { className, title, description, home, actions, headingLevel = 1, children, ...props },

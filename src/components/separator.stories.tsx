@@ -4,6 +4,7 @@ import { Button } from "./button";
 import { LabeledSeparator, Separator } from "./separator";
 
 /**
+ * A thin rule between two blocks, or between two controls in a row.
  * shadcn/ui `separator`
  * (https://ui.shadcn.com/r/styles/new-york-v4/separator.json), imported with
  * the shadcn CLI as a registry dependency of `button-group`. Radix Separator:

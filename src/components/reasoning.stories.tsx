@@ -6,6 +6,8 @@ import { keyboardFocusRings } from "../test/fixtures/focus-ring";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "./reasoning";
 
 /**
+ * What a model thought before it answered, folded under a line that says how
+ * long it took.
  * AI Elements `Reasoning` (https://elements.ai-sdk.dev/api/registry/reasoning.json),
  * imported with the AI Elements CLI. The label is the DS `Shimmer` while
  * streaming; `ReasoningContent` renders its string as given (no streamdown).

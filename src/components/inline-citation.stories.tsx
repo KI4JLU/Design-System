@@ -11,6 +11,8 @@ import {
 } from "./inline-citation";
 
 /**
+ * A numbered source chip inside an answer's text; a card with the source
+ * opens from it.
  * AI Elements `InlineCitation`
  * (https://elements.ai-sdk.dev/api/registry/inline-citation.json), imported
  * with the shadcn CLI, on the DS `Popover` with hover intent (~300 ms; the

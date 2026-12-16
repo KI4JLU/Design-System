@@ -1,6 +1,11 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+export interface SkeletonProps extends React.ComponentProps<"div"> {
+  shimmer?: boolean;
+  delay?: number;
+}
+
 /**
  * A placeholder in the measures of content that is still loading (shadcn/ui
  * `skeleton`). Size and radius come from `className`; it is decoration, so the
@@ -11,11 +16,6 @@ import { cn } from "../lib/utils";
  * `delay` (ms): it shows only once the load has run that long, so a quick
  * load paints no skeleton in between. Without motion it stands still.
  */
-export interface SkeletonProps extends React.ComponentProps<"div"> {
-  shimmer?: boolean;
-  delay?: number;
-}
-
 function Skeleton({ className, shimmer, delay, style, ...props }: SkeletonProps) {
   return (
     <div

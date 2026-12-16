@@ -1,0 +1,14 @@
+import { Meta, Markdown } from "@storybook/addon-docs/blocks";
+import readme from "../../README.md?raw";
+import { readmeSection } from "./readme-sections";
+
+<Meta title="Installation" />
+
+# Installation
+
+How a project takes in `@ki4jlu/design-system` and sets it up. The text below
+is the README's, rendered from the file — it is written once.
+
+<Markdown>{readmeSection(readme, "Installing in a project")}</Markdown>
+
+<Markdown>{readmeSection(readme, "Setup (Tailwind 4 app)")}</Markdown>

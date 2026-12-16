@@ -42,7 +42,7 @@ export interface ComboboxProps
 }
 
 /**
- * Combobox — a text field with a filterable, grouped listbox anchored under
+ * A text field with a filterable, grouped listbox anchored under
  * it: the WAI-ARIA APG combobox pattern ("list autocomplete"). Assembled from
  * the two libraries the design system already ships, nothing hand-rolled:
  *
