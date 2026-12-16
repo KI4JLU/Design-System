@@ -225,6 +225,7 @@ export { Highlight, type HighlightProps } from "./components/highlight";
 export { highlightVariants } from "./components/highlight-variants";
 export { Input, type InputProps } from "./components/input";
 export { Kbd, KbdGroup } from "./components/kbd";
+export { InlineHint, type InlineHintProps } from "./components/inline-hint";
 export { Label } from "./components/label";
 export { NotchedInput, type NotchedInputProps } from "./components/notched-input";
 export { ListToolbar, type ListToolbarProps } from "./components/list-toolbar";
