@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { ChevronRight, Circle } from "lucide-react";
+import { Check, ChevronRight, Circle } from "lucide-react";
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { menuItemVariants } from "./menu-item-variants";
@@ -79,11 +79,21 @@ DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 /**
  * One option of a `DropdownMenuRadioGroup`. shadcn's structure (an `ItemIndicator` inside the
  * row), on the DS row look; the chosen row reads primary and medium and ends in a dot.
+ *
+ * `indicator="check"` (0.134.0) ends it in a 16px check instead, the mark of `Select`,
+ * `FilterMenu` and `ActionMenu` — for a picker of the current device or source (a recording's
+ * microphone). Opt-in: the dot stays the default.
  */
+export interface DropdownMenuRadioItemProps
+  extends React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem> {
+  /** The chosen row's mark at the end: `dot` (default) or `check`. */
+  indicator?: "dot" | "check";
+}
+
 const DropdownMenuRadioItem = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.RadioItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+  DropdownMenuRadioItemProps
+>(({ className, children, indicator = "dot", ...props }, ref) => (
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
@@ -95,8 +105,12 @@ const DropdownMenuRadioItem = React.forwardRef<
     {...props}
   >
     {children}
-    <DropdownMenuPrimitive.ItemIndicator className="ml-auto flex">
-      <Circle aria-hidden="true" className="!size-2 fill-current" />
+    <DropdownMenuPrimitive.ItemIndicator className="ml-auto flex" data-indicator={indicator}>
+      {indicator === "check" ? (
+        <Check aria-hidden="true" className="!size-4" />
+      ) : (
+        <Circle aria-hidden="true" className="!size-2 fill-current" />
+      )}
     </DropdownMenuPrimitive.ItemIndicator>
   </DropdownMenuPrimitive.RadioItem>
 ));

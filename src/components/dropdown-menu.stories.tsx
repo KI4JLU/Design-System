@@ -215,6 +215,41 @@ function LanguagePicker() {
   );
 }
 
+function MicrophonePicker() {
+  const [value, setValue] = React.useState("built-in");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">Mikrofon</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-72" aria-label="Mikrofon">
+        <DropdownMenuRadioGroup value={value} onValueChange={setValue}>
+          <DropdownMenuRadioItem value="built-in" indicator="check">MacBook Air Microphone (Built-in)</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="headset" indicator="check">Headset</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * `indicator="check"`: the chosen row ends in a check instead of a dot — a picker of the current
+ * device (a recording's microphone), as `Select`, `FilterMenu` and `ActionMenu` mark theirs.
+ */
+export const RadioCheck: Story = {
+  render: () => <MicrophonePicker />,
+  // ORACLE: the browser — the chosen row's mark is a 16px check, in the row's primary colour.
+  play: async ({ canvas, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Mikrofon" }));
+    const chosen = await body.findByRole("menuitemradio", { name: /Built-in/ });
+    const check = chosen.querySelector<SVGElement>("svg.lucide-check")!;
+    await expect(check).not.toBeNull();
+    await expect(Math.round(check.getBoundingClientRect().width)).toBe(16);
+    await expect(getComputedStyle(check).color).toBe(getComputedStyle(chosen).color);
+  },
+};
+
 /**
  * One-of-many choice (a language picker): `DropdownMenuRadioGroup` + `DropdownMenuRadioItem`.
  * Radix sets `role="menuitemradio"` and `aria-checked`; the chosen row is primary and ends in

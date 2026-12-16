@@ -184,6 +184,7 @@ export {
   DropdownMenuItem,
   type DropdownMenuItemProps,
   DropdownMenuRadioItem,
+  type DropdownMenuRadioItemProps,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
