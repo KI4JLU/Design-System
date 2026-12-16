@@ -4,7 +4,7 @@ import { ComponentCatalog } from "./component-catalog";
 import type { CatalogSection } from "./catalog";
 
 /*
- * The page `Components/Overview` draws `ComponentCatalog` over Storybook's own
+ * The page `Components overview` draws `ComponentCatalog` over Storybook's own
  * index and manifest, which a story test has no server for. This story feeds
  * it a fixture instead, so the grouping, the filter and the links are checked
  * in Chromium.

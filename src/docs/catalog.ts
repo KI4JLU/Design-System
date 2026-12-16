@@ -1,6 +1,6 @@
 /*
  * The data behind the generated documentation pages (`Introduction`,
- * `Components/Overview`). Nothing here is written by hand and nothing is
+ * `Components overview`). Nothing here is written by hand and nothing is
  * committed: Storybook itself produces both files, in `storybook dev` and in
  * the static build.
  *
@@ -119,7 +119,7 @@ function summary(component: ManifestComponent | undefined): string {
 
 /**
  * The building blocks, grouped as in the sidebar and in its order. Only titles
- * that have stories count: a docs-only page (this overview itself) is no
+ * that have stories count: a docs-only page is no
  * component.
  */
 export function buildCatalog(

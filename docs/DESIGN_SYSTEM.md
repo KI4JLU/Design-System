@@ -49,39 +49,25 @@ Component  ─uses→  Semantic (--color-primary)  ─references→  Primitive (
 ```
 
 ### What exists today
-- **Brand/surface/text/outline** — Material-3 style semantic set (`primary`,
-  `surface`, `surface-container-*`, `on-surface`, `outline`, …).
-- **Status/feedback** — `success`, `warning`, `caution`, `info` (+ `on-*` and
-  `*-container` variants). `caution` (**0.92.0**) is orange: something that
-  ended or no longer applies (a revoked link), apart from the warning's yellow.
-- **Interaction states** — `primary-hover`, `primary-active`, `focus-ring`,
-  `disabled`, `on-disabled`. In dark these lighten *beyond* `primary`, which
-  itself flips to a light accent — `bg-primary` therefore always pairs with
-  `text-on-primary`, never with a hardcoded white.
-- **Elevation** — four steps: `shadow-card`, `shadow-card-hover`,
-  `shadow-overlay`, `shadow-modal`. Values live in the `--elevation-*` ramp
-  (plain `:root`, not `@theme`) so the dark block can raise their opacity:
-  Tailwind inlines `@theme` shadow values rather than referencing them, so a
-  `--shadow-*` override would be silently ignored. Adding a step means adding
-  it to the `shadow` classGroup in `src/lib/utils.ts` too.
-- **Scrim** — `--color-scrim` (black in both themes), used as `bg-scrim/50`
-  under modal surfaces. Translucent `bg-black/<n>` is lint-blocked.
-- **Chart series** — `chart-1..4` + `chart-track` for SVG charts
-  (`fill-chart-1`, `stroke-chart-2`, `bg-chart-3` for legend dots); lighten in
-  dark mode so series stay readable on dark surfaces.
-- **Typography / spacing / radius** — display/headline/label/stat/body scales,
-  `spacing-gutter`/`stack-*`/`margin-page`, `radius-*`.
-- **Layout widths** — `--max-width-container-*` (the three `Container` page
-  widths) and `--width-sidebar` / `--width-sidebar-collapsed` (the navigation
-  column in its two states). Written at the call site as
-  `max-w-(--token)` / `w-(--token)`, **not** as `max-w-container-max` /
-  `w-sidebar`: tailwind-merge does not recognise a custom theme key as a
-  conflict, so the theme-key form would let a call site's own width lose to CSS
-  source order. Full measurement in `container-variants.ts`.
-- **Control radii** — `radius-action` (Buttons **and** NavItems, one dial:
-  default `lg`) and `radius-field` (Input/Textarea, default `lg`).
-  Change the token, every control follows — never hardcode a radius on a
-  control at a call site.
+[TOKENS.md](./TOKENS.md) lists every token and what it is for. It is generated:
+the sentence stands above the token in `src/tokens.css`, whose header describes
+the comment conventions. After a change run `node scripts/tokens-doc.mjs`; a
+test fails when a token has no sentence or the file is out of date.
+
+What the list does not say:
+
+- **Elevation** values live in the `--elevation-*` ramp (plain `:root`, not
+  `@theme`) so the dark block can raise their opacity: Tailwind inlines `@theme`
+  shadow values rather than referencing them, so a `--shadow-*` override would
+  be silently ignored. Adding a step means adding it to the `shadow` classGroup
+  in `src/lib/utils.ts` too.
+- **Scrim:** translucent `bg-black/<n>` is lint-blocked; use `bg-scrim/50`.
+- **Widths** are written `max-w-(--token)` / `w-(--token)`, **not**
+  `max-w-container-max` / `w-sidebar`: tailwind-merge does not recognise a custom
+  theme key as a conflict, so the theme-key form would let a call site's own
+  width lose to CSS source order. Full measurement in `container-variants.ts`.
+- **Control radii:** change `radius-action` or `radius-field` and every control
+  follows. Never hardcode a radius on a control at a call site.
 
 Every semantic color token (light **and** dark) references a primitive via
 `var(--p-*)` — no literal hex in the `@theme` block or the dark block.
@@ -632,6 +618,12 @@ consumer. Not done yet because it needs an account action nobody has taken:
 Until then the git path carries us; keep the README's git section first.
 
 ### Changelog
+- **0.133.1** — **`inverse-primary` is readable in the dark theme** (no API change).
+  - It kept its light blue there although `inverse-surface` turns light: 1.3:1. It is now the light
+    theme's primary in the dark theme, for every accent. On a surface that stays dark in the dark
+    theme use `text-primary`, not `text-inverse-primary`.
+  - `tokens.css` says above each token what it is for; [TOKENS.md](./TOKENS.md) and Storybook's
+    „Tokens" page are generated from it.
 - **0.133.0** — **`ChainOfThoughtStep`: lifecycle statuses and per-step disclosure** (additive). For
   JustRAG's work log (Atlas#361).
   - `status` also takes `waiting` (amber icon), `failed` (red icon), `declined` and `stopped` (muted

@@ -10,10 +10,11 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "../c
 import { Spinner } from "../components/spinner";
 import { Stack } from "../components/stack";
 import { countItems, loadCatalog, loadCount, type CatalogItem, type CatalogSection } from "./catalog";
+import { Sentence } from "./markdown-sentence";
 
 /*
  * The documentation's own pages are built from the design system: the
- * overview of all building blocks (`Components/Overview`) and the figures on
+ * overview of all building blocks (`Components overview`) and the figures on
  * `Introduction`. Their data is Storybook's own (see ./catalog.ts), so neither
  * page lists anything by hand.
  */
@@ -23,23 +24,6 @@ function navigate(event: MouseEvent<HTMLAnchorElement>) {
   if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   addons.getChannel().emit(NAVIGATE_URL, new URL(event.currentTarget.href).search);
-}
-
-/** A JSDoc sentence with its `code` spans set as code. */
-function Sentence({ text }: { text: string }) {
-  return (
-    <>
-      {text.split("`").map((part, index) =>
-        index % 2 === 1 ? (
-          <code key={index} className="font-mono">
-            {part}
-          </code>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
 }
 
 function CatalogCard({ item }: { item: CatalogItem }) {

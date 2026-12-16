@@ -18,6 +18,8 @@ on:
       - "!.github/**"
       # Storybook's `Installation` page renders sections of it.
       - "README.md"
+      # Generated; a test compares it with src/tokens.css.
+      - "docs/TOKENS.md"
       - ".github/workflows/ci.yml"
 
 jobs:
