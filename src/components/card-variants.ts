@@ -22,11 +22,19 @@ export const cardSurfaceClassName =
  * the foot (the actions). `tone`: `plain` (the card's surface), `muted` (a quiet band: a group's
  * row, the foot), `raised` (a band that holds a control: a player). `size`: `default` (24px side,
  * 16px top and bottom inset) or `sm` (12px top and bottom).
+ *
+ * A `muted` strip is the hover tone itself (`surface-container-low`), so inside it `--color-hover`
+ * is `hover-raised` (tokens.css: one step above the surface a control stands on): an `outline` or
+ * `ghost` control on it stays visible while hovered instead of merging with the strip (0.134.0).
  */
 export const cardStripVariants = cva("shrink-0 px-6 border-outline-variant", {
   variants: {
     divider: { bottom: "border-b", top: "border-t" },
-    tone: { plain: "", muted: "bg-surface-container-low", raised: "bg-surface-container" },
+    tone: {
+      plain: "",
+      muted: "bg-surface-container-low [--color-hover:var(--color-hover-raised)]",
+      raised: "bg-surface-container",
+    },
     size: { default: "py-4", sm: "py-3" },
   },
   defaultVariants: { divider: "bottom", tone: "plain", size: "default" },

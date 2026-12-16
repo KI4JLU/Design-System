@@ -240,6 +240,13 @@ describe("CardStrip", () => {
     expect(strip).not.toHaveClass("border-b");
   });
 
+  it("raises the hover tone inside a muted strip, so a hovered control does not merge with it", () => {
+    render(<CardStrip data-testid="strip" tone="muted" />);
+    expect(screen.getByTestId("strip")).toHaveClass("[--color-hover:var(--color-hover-raised)]");
+    render(<CardStrip data-testid="plain" />);
+    expect(screen.getByTestId("plain").className).not.toContain("--color-hover");
+  });
+
   it("takes the raised tone for a band that holds a control", () => {
     render(<CardStrip data-testid="strip" tone="raised" />);
     expect(screen.getByTestId("strip")).toHaveClass("bg-surface-container");

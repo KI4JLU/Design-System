@@ -661,5 +661,21 @@ export const Strips: Story = {
     // Flush with the card: as wide as its inner box (the card's 1px border on each side).
     const inner = card.getBoundingClientRect().width - 2;
     for (const strip of strips) await expect(Math.round(strip.getBoundingClientRect().width)).toBe(Math.round(inner));
+    // The muted strip is the hover tone itself: inside it the hover is one step above (hover-raised),
+    // so a hovered control on it stays visible.
+    // The fill a hovered outline/ghost control paints (`bg-hover`, `var(--color-hover)`), resolved inside
+    // the strip, against the one-step tone (`hover-raised`) and the strip's own background.
+    const muted = strips[2]!;
+    const fill = (host: HTMLElement, value: string) => {
+      const probe = document.createElement("div");
+      probe.style.background = value;
+      host.append(probe);
+      const colour = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return colour;
+    };
+    const hovered = fill(muted, "var(--color-hover)");
+    await expect(hovered).toBe(fill(document.body, "var(--color-hover-raised)"));
+    await expect(hovered).not.toBe(getComputedStyle(muted).backgroundColor);
   },
 };
