@@ -13,8 +13,9 @@ import { badgeFilledTones } from "./badge-variants";
  * accent's light tint.
  *
  * `size`: `sm` 28px, `md` 36px (the tile radius), `lg` 40px (rounded like a
- * card's corner, the media of an Item), `xl` 48px, `2xl` 88px (a state's
- * emblem in the middle of a card: a running recording).
+ * card's corner, the media of an Item), `xl` 48px, `2xl` 56px (an empty
+ * state's emblem: „Noch keine Zusammenfassung"), `3xl` 88px (a state's emblem
+ * in the middle of a card: a running recording).
  *
  * `shape`: `square` (default, the size's radius) or `circle`. `halo`: an 8px
  * ring around the tile — a soft emblem for a state, as a recording's
@@ -54,7 +55,8 @@ export const iconTileVariants = cva(
         md: "size-9 [&_svg]:size-[18px]",
         lg: "size-10 [&_svg]:size-5",
         xl: "size-12 [&_svg]:size-6",
-        "2xl": "size-22 [&_svg]:size-9",
+        "2xl": "size-14 [&_svg]:size-6",
+        "3xl": "size-22 [&_svg]:size-9",
       },
       // The radius is the shape's: one class per size and shape (compoundVariants below), so the
       // helper used on its own (without `cn`) never emits two radii that fight in the stylesheet.
@@ -72,7 +74,7 @@ export const iconTileVariants = cva(
     compoundVariants: [
       { shape: "square", size: ["sm", "md"], class: "rounded-[var(--ui-radius-tile)]" },
       { shape: "square", size: ["lg", "xl"], class: "rounded-xl" },
-      { shape: "square", size: "2xl", class: "rounded-2xl" },
+      { shape: "square", size: ["2xl", "3xl"], class: "rounded-2xl" },
     ],
     defaultVariants: {
       tone: "primary",

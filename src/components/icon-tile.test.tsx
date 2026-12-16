@@ -24,12 +24,17 @@ describe("IconTile", () => {
   });
 
   it("is a round 88px emblem with a halo for a state", () => {
-    const { container } = render(<IconTile size="2xl" shape="circle" halo><Star /></IconTile>);
+    const { container } = render(<IconTile size="3xl" shape="circle" halo><Star /></IconTile>);
     const tile = container.firstChild as HTMLElement;
     expect(tile).toHaveAttribute("data-shape", "circle");
     expect(tile).toHaveClass("size-22", "rounded-full", "ring-8");
     // `circle` replaces the size's radius instead of fighting it.
     expect(tile).not.toHaveClass("rounded-2xl");
+  });
+
+  it("is a 56px circle with a 24px glyph as 2xl, an empty state's emblem", () => {
+    const { container } = render(<IconTile size="2xl" shape="circle" tone="tint"><Star /></IconTile>);
+    expect(container.firstChild).toHaveClass("size-14", "[&_svg]:size-6", "rounded-full", "bg-primary/10", "text-primary");
   });
 
   it("rings a solid tile in its fill and a light one in its glyph, one ring colour each", async () => {
@@ -50,6 +55,16 @@ describe("IconTile", () => {
     expect(classes("accent").join(" ")).toContain("[&&]:[--icon-tile-halo:color-mix(in_oklab,var(--card-accent");
     expect(classes("neutral").join(" ")).not.toContain("[&&]:");
     expect(iconTileVariants({ tone: "primary" })).not.toMatch(/(^|\s)ring-/);
+  });
+
+  it("gives the bare helper one radius per size and shape", async () => {
+    const { iconTileVariants } = await import("./icon-tile-variants");
+    for (const size of ["sm", "md", "lg", "xl", "2xl", "3xl"] as const) {
+      const circle = iconTileVariants({ size, shape: "circle" }).split(" ").filter((c) => c.startsWith("rounded-"));
+      expect(circle).toEqual(["rounded-full"]);
+      const square = iconTileVariants({ size }).split(" ").filter((c) => c.startsWith("rounded-"));
+      expect(square).toHaveLength(1);
+    }
   });
 
   it("stays square without a halo by default", () => {

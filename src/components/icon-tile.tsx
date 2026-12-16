@@ -16,7 +16,8 @@ import { iconTileVariants } from "./icon-tile-variants";
  * imported for a toned icon field, so this follows their shape — one element,
  * `data-slot`, `asChild`, variants in `icon-tile-variants.ts`, state as data
  * attributes (`data-tone`, `data-size`, `data-shape`). `shape="circle"`,
- * `size="2xl"` and `halo` make it a state's emblem (a running recording).
+ * `size="3xl"` and `halo` make it a state's emblem (a running recording), `size="2xl"` an
+ * empty state's.
  *
  * Decorative by default (`aria-hidden`): the text next to it names what the
  * icon shows. A tile that stands alone gets `aria-hidden={false}` and an

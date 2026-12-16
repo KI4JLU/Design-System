@@ -10,7 +10,7 @@ const meta = {
   component: IconTile,
   argTypes: {
     tone: { control: "select", options: TONES },
-    size: { control: "select", options: ["sm", "md", "lg", "xl", "2xl"] },
+    size: { control: "select", options: ["sm", "md", "lg", "xl", "2xl", "3xl"] },
     shape: { control: "inline-radio", options: ["square", "circle"] },
     halo: { control: "boolean" },
   },
@@ -48,7 +48,23 @@ export const Sizes: Story = {
 };
 
 /**
- * A state's emblem in the middle of a card — a running recording: `size="2xl"`
+ * `size="2xl"` (56px, a 24px glyph) as a circle in the `tint` tone: an empty state's emblem
+ * („Noch keine Zusammenfassung", the Atlas proposal).
+ */
+export const EmptyEmblem: Story = {
+  render: () => (
+    <IconTile size="2xl" shape="circle" tone="tint"><Mic /></IconTile>
+  ),
+  play: async ({ canvasElement }) => {
+    const tile = canvasElement.querySelector<HTMLElement>('[data-slot="icon-tile"]')!;
+    await expect(Math.round(tile.getBoundingClientRect().width)).toBe(56);
+    await expect(Math.round(tile.querySelector("svg")!.getBoundingClientRect().width)).toBe(24);
+    await expect(getComputedStyle(tile).borderTopLeftRadius).toBe("9999px");
+  },
+};
+
+/**
+ * A state's emblem in the middle of a card — a running recording: `size="3xl"`
  * (88px), `shape="circle"` and `halo` (an 8px ring: the fill at 15 % on a
  * solid tile, the glyph at 10 % on a light one), on a card's white surface.
  * The ring takes no room, so the tile has 8px of space around it.
@@ -72,10 +88,10 @@ function ringContrast(colour: string, surface: string): number {
 export const Emblem: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-8 bg-surface-container-lowest p-4">
-      <IconTile size="2xl" shape="circle" halo><Mic /></IconTile>
-      <IconTile size="2xl" shape="circle" halo tone="solid"><Mic /></IconTile>
-      <IconTile size="2xl" shape="circle" halo tone="neutral"><Mic /></IconTile>
-      <IconTile size="2xl" shape="circle" halo tone="error"><Mic /></IconTile>
+      <IconTile size="3xl" shape="circle" halo><Mic /></IconTile>
+      <IconTile size="3xl" shape="circle" halo tone="solid"><Mic /></IconTile>
+      <IconTile size="3xl" shape="circle" halo tone="neutral"><Mic /></IconTile>
+      <IconTile size="3xl" shape="circle" halo tone="error"><Mic /></IconTile>
     </div>
   ),
   // ORACLE: the browser's layout — an 88px circle with a 36px glyph, the halo

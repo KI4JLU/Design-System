@@ -332,7 +332,7 @@ function StripCard({ className, testId }: { className: string; testId: string })
           Vorlagen und Formatierungen, die du jetzt anlegst, gelten für alle künftigen Transkripte.
         </AlertDescription>
         <AlertAction>
-          <Button variant="link">Audio hinzufügen</Button>
+          <Button variant="ghost-primary" size="control">Audio hinzufügen</Button>
         </AlertAction>
       </Alert>
       <CardHeader>

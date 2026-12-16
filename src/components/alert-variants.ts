@@ -29,8 +29,10 @@ export type AlertTone = "neutral" | "info" | "success" | "warning" | "error";
  * `strip` (0.134.0): the `row` as a band across the top of a card (or a
  * panel), edge to edge — no radius, no side frame, a rule below in a tint of
  * the tone — with the card's side inset (24px) and a slim 8px top and bottom:
- * 57px for two lines of text (the text sets the height); one line is 37px, 45px
- * with an action (a default button, 28px with the action's negative margin). For a notice about everything the card
+ * 57px for two lines of text (the text sets the height). One line is 37px, and
+ * an action makes it taller: a `Button variant="ghost-primary" size="control"`
+ * (14px, a fill on hover, the 44px target; 36px with the action's negative
+ * margin) a one-line strip 53px, two lines stay 57px. For a notice about everything the card
  * shows („Beispielinhalt. … · Audio hinzufügen"). Put it first in the card: its
  * top corners take the card's radius (`rounded-t-[inherit]`, as `CardBand`), so
  * the fill stays inside them without `overflow-hidden` on the card. The message
