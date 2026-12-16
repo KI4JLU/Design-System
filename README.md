@@ -106,6 +106,16 @@ thumbnails stay blank) and the console names the missing call. With linked
 workspaces or duplicate installs, keep a single copy via Vite's
 `resolve.dedupe: ["pdfjs-dist"]`.
 
+### Agent interfaces: A2UI
+
+`A2uiView` shows an interface an agent describes with [A2UI](https://a2ui.org).
+It has an entry of its own because its runtime is large; load it where a surface
+is shown:
+
+```tsx
+const A2uiView = lazy(() => import("@ki4jlu/design-system/a2ui").then((m) => ({ default: m.A2uiView })));
+```
+
 ## Development
 
 ```bash
