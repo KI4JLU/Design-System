@@ -1,6 +1,6 @@
 {
   "name": "@ki4jlu/design-system",
-  "version": "0.133.1",
+  "version": "0.134.0",
   "description": "JLU design system: design tokens, light/dark theming, and shared React UI components for JLU projects — consumed as a dependency for a unified look and feel.",
   "type": "module",
   "license": "MIT",
@@ -23,6 +23,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./a2ui": {
+      "types": "./dist/a2ui/index.d.ts",
+      "import": "./dist/a2ui/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./eslint-plugin": "./eslint-plugin/index.js",
     "./package.json": "./package.json"
@@ -44,10 +48,12 @@
   },
   "peerDependencies": {
     "pdfjs-dist": "^6.3.289",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "dependencies": {
+    "@a2ui/react": "0.17.1",
+    "@a2ui/web_core": "0.18.0",
     "@base-ui/react": "~1.9.0",
     "@base-ui/utils": "^0.5.0",
     "@dnd-kit/core": "^6.3.1",

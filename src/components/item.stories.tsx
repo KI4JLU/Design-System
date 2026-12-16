@@ -21,7 +21,7 @@ const meta = {
   title: "Components/Data Display/Item",
   component: Item,
   argTypes: {
-    variant: { control: "select", options: ["default", "outline", "muted", "highlight", "selected"] },
+    variant: { control: "select", options: ["default", "outline", "muted", "highlight", "selected", "tinted"] },
     size: { control: "select", options: ["default", "sm"] },
   },
   args: { variant: "outline", size: "default" },
@@ -81,6 +81,20 @@ export const Group: Story = {
         </div>
       ))}
     </ItemGroup>
+  ),
+};
+
+/** `variant="tinted"`: one card that stands out from the text around it, such as a file an answer made. */
+export const Tinted: Story = {
+  render: () => (
+    <Item variant="tinted" size="sm" className="max-w-md">
+      <ItemMedia><IconTile tone="tint"><Eye /></IconTile></ItemMedia>
+      <ItemContent>
+        <ItemTitle><ItemTrigger>Wärmepumpen im Altbau.md</ItemTrigger></ItemTitle>
+        <ItemDescription>Dokument · MD · 14,8 KB</ItemDescription>
+      </ItemContent>
+      <ItemActions><Button variant="ghost" size="icon-sm" aria-label="Herunterladen"><Eye /></Button></ItemActions>
+    </Item>
   ),
 };
 

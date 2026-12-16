@@ -32,12 +32,12 @@ export default defineConfig({
   })],
   build: {
     lib: {
-      entry: "./src/index.ts",
-      formats: ["es"],
-      fileName: "index"
+      // `a2ui` is its own entry, so only the views that show a surface load its runtime.
+      entry: { index: "./src/index.ts", "a2ui/index": "./src/a2ui/index.ts" },
+      formats: ["es"]
     },
     rollupOptions: {
-      external: [/^react($|\/)/, /^react-dom($|\/)/, /^@radix-ui\//, /^radix-ui($|\/)/, "class-variance-authority", "clsx", "tailwind-merge", /^lucide-react($|\/)/, /^@shadcn\/react($|\/)/, /^@tiptap\//, /^react-markdown($|\/)/, /^remark-gfm($|\/)/, /^pdfjs-dist($|\/)/, /^@base-ui\//]
+      external: [/^@a2ui\//, /^react($|\/)/, /^react-dom($|\/)/, /^@radix-ui\//, /^radix-ui($|\/)/, "class-variance-authority", "clsx", "tailwind-merge", /^lucide-react($|\/)/, /^@shadcn\/react($|\/)/, /^@tiptap\//, /^react-markdown($|\/)/, /^remark-gfm($|\/)/, /^pdfjs-dist($|\/)/, /^@base-ui\//]
     }
   },
   test: {
