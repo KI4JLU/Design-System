@@ -48,6 +48,7 @@ export const questionMessages = [
               ] } },
               message: "Beantworte zuerst jede Frage.",
             },
+            { condition: { "@call": "length", args: { value: path("/answers/0/other"), max: 20 } }, message: "Höchstens 20 Zeichen." },
             { condition: { "@call": "required", args: { value: path("/answers/1/selected") } }, message: "Beantworte zuerst jede Frage." },
           ],
         },

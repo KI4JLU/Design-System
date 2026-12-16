@@ -42,6 +42,7 @@ it("an own answer alone is enough, blanks are not, and a failing check says why"
   fireEvent.change(field, { target: { value: "x".repeat(21) } });
   await waitFor(() => expect(field).toHaveAccessibleDescription("Höchstens 20 Zeichen."));
   expect(field).toBeInvalid();
+  expect(button("Antworten")).toBeDisabled();
 });
 
 it("takes a single choice back on a second click", async () => {
@@ -81,4 +82,43 @@ it("shows the fallback for messages it cannot show", async () => {
     expect(await screen.findByText("Nicht darstellbar")).toBeInTheDocument();
     unmount();
   }
+});
+
+const surfaceOf = (components: unknown[], value: unknown = {}) => [
+  questionMessages[0],
+  { version: "1.0", updateDataModel: { surfaceId: "question", path: "/", value } },
+  { version: "1.0", updateComponents: { surfaceId: "question", components } },
+];
+const action = { event: { name: "go", context: {} } };
+
+it.each([
+  ["a missing child", surfaceOf([{ id: "root", component: "Column", children: ["gone"] }])],
+  ["a component inside itself", surfaceOf([{ id: "root", component: "Column", children: ["root"] }])],
+  ["a button inside a button", surfaceOf([
+    { id: "root", component: "Button", child: "inner", action },
+    { id: "inner", component: "Button", child: "label", action },
+    { id: "label", component: "Text", text: "Abbrechen" },
+  ])],
+  ["a text bound to an object", surfaceOf([{ id: "root", component: "Text", text: { "@path": "/a" } }], { a: { b: 1 } })],
+  ["a choice bound to a number", surfaceOf([{
+    id: "root", component: "ChoicePicker", variant: "multipleSelection", options: [{ label: "A", value: "a" }], value: { "@path": "/a" },
+  }], { a: 1 })],
+])("shows the fallback for %s", async (_name, messages) => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<A2uiView messages={messages} onAction={vi.fn()} fallback="Nicht darstellbar" />);
+  expect(await screen.findByText("Nicht darstellbar")).toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+});
+
+it("hands over a copy: later edits do not change a sent action", async () => {
+  const onAction = vi.fn();
+  render(<A2uiView messages={questionMessages} onAction={onAction} />);
+  fireEvent.click(await screen.findByRole("radio", { name: /Kurzfassung/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Web" }));
+  await waitFor(() => expect(button("Antworten")).toBeEnabled());
+  fireEvent.click(button("Antworten"));
+  await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Web" }));
+  expect(onAction.mock.calls[0][0].action.context.answers[1].selected).toEqual(["Web"]);
 });

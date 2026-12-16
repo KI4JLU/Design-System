@@ -626,7 +626,7 @@ Until then the git path carries us; keep the README's git section first.
     user's action back as A2UI's own message. `disabled` locks the controls and keeps the entries,
     `fallback` stands in for messages it cannot show.
   - Maps the spec's basic catalog: `Text` (plain text, no Markdown), `Column`, `Row`, `Button`,
-    `TextField`, `ChoicePicker`, `Tabs`, and all its functions. A surface with another component is refused.
+    `TextField`, `ChoicePicker`, `Tabs`, and all its functions. A surface with another component is refused, as is a button whose label is no `Text`.
   - The React peer range starts at 19.2 (`useEffectEvent`).
   - New dependencies `@a2ui/react` and `@a2ui/web_core`, pinned: both need zod 3, which `npm audit`
     flags (GHSA-mrhx-c7xc-m3w5, oversized collections). Bound a surface's size before it gets here.

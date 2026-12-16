@@ -36,6 +36,17 @@ const stableJson = (value: unknown) => JSON.stringify(value, (_key, v: unknown) 
 type Surface = SurfaceModel<ReactComponentImplementation>;
 type Messages = Parameters<MessageProcessor<ReactComponentImplementation>["processMessages"]>[0];
 
+/** A binding can resolve to a value its component cannot show, which only comes out while rendering. */
+class SurfaceBoundary extends React.Component<{ fallback: React.ReactNode; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 /**
  * Shows an interface an agent describes with A2UI (https://a2ui.org), built
  * from design-system components. The agent sends data, never code; what it can
@@ -47,7 +58,10 @@ export function A2uiView({ messages, onAction, disabled = false, fallback = null
   const [surfaces, setSurfaces] = React.useState<Surface[] | null>();
   const content = stableJson(messages);
   const act = React.useEffectEvent((message: unknown) => {
-    if (!disabled && message && typeof message === "object" && "action" in message) onAction(message as A2uiActionMessage);
+    if (!disabled && message && typeof message === "object" && "action" in message) {
+      // A copy: the envelope points into the live data model, which the user can go on editing.
+      onAction(structuredClone(message) as A2uiActionMessage);
+    }
   });
   React.useEffect(() => {
     const processor = new MessageProcessor<ReactComponentImplementation>([designSystemCatalog], undefined, {
@@ -63,6 +77,13 @@ export function A2uiView({ messages, onAction, disabled = false, fallback = null
       if (all.some((surface) => !surface.componentsModel.has("root"))) throw new Error("a surface has no root component");
       const unknown = all.flatMap((surface) => [...surface.componentsModel.entries].map(([, c]) => c.type)).find((type) => !designSystemCatalog.components.has(type));
       if (unknown) throw new Error(`unknown component ${unknown}`);
+      for (const { componentsModel } of all) {
+        componentsModel.validateTopology({ allowOrphanComponents: true });
+        // A control inside a button would act twice on one click.
+        for (const [id, { type, properties }] of componentsModel.entries) {
+          if (type === "Button" && componentsModel.get(String(properties.child))?.type !== "Text") throw new Error(`the label of button ${id} is no Text`);
+        }
+      }
       if (all.length) shown = all;
     } catch (error) {
       console.warn("A2uiView: the messages cannot be shown", error);
@@ -73,8 +94,10 @@ export function A2uiView({ messages, onAction, disabled = false, fallback = null
   }, [content]);
   if (surfaces === null) return fallback;
   return (
-    <fieldset data-slot="a2ui-view" disabled={disabled} className="m-0 min-w-0 border-0 p-0 text-sm">
-      {surfaces?.map((surface) => <A2uiSurface key={surface.id} surface={surface} />)}
-    </fieldset>
+    <SurfaceBoundary key={content} fallback={fallback}>
+      <fieldset data-slot="a2ui-view" disabled={disabled} className="m-0 min-w-0 border-0 p-0 text-sm">
+        {surfaces?.map((surface) => <A2uiSurface key={surface.id} surface={surface} />)}
+      </fieldset>
+    </SurfaceBoundary>
   );
 }
