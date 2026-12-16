@@ -153,6 +153,7 @@ const preview: Preview = {
       storySort: {
         order: [
           "Introduction",
+          "Components overview",
           "Installation",
           "Theming",
           "Tokens",
@@ -164,7 +165,6 @@ const preview: Preview = {
           "Primitives",
           "Components",
           [
-            "Overview",
             "Actions",
             "Forms",
             "Feedback",
@@ -184,7 +184,7 @@ const preview: Preview = {
     },
     // The docs pages are set in the design system's own faces (tokens.css:
     // `--font-body-base`, `--font-mono`), not in Storybook's. Otherwise a page
-    // that mixes prose and components (`Components/Overview`) shows two fonts.
+    // that mixes prose and components (`Components overview`) shows two fonts.
     docs: {
       theme: create({
         base: 'light',

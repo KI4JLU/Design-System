@@ -1,8 +1,8 @@
 # Roadmap — one source, everything generated
 
-Status: **plan, nothing built yet** (2026-12-13). This page says where the design system is going
-and in which order. Each phase lists what counts as done. Do not describe a phase as existing until
-it does.
+Status: **in progress**; phase 2 is built, parts of 1 and 4 too (2026-12-16). This page says where
+the design system is going and in which order. Each phase lists what counts as done. Do not
+describe a phase as existing until it does.
 
 ## Ground rule
 
@@ -40,7 +40,7 @@ site or a shadcn registry.
 
 | Fact | Single source | Copies to remove |
 |---|---|---|
-| Tokens: names, values, purpose | `src/tokens.css`, with a purpose comment per token | `src/docs/Tokens.mdx`, the cheat sheet in `COMPONENT_GUIDELINES.md` |
+| Tokens: names, values, purpose | `src/tokens.css`, with a purpose comment per token | none left |
 | Component: description, props, variants | JSDoc and types in the component file | the inventory table in `DESIGN_SYSTEM.md` §4, parts of the MDX pages |
 | Template slots | the template's props typed `ReactNode` | prose in the template MDX pages |
 | Examples and usage | stories | code snippets in MDX |
@@ -102,13 +102,15 @@ Done when: the check runs in CI and fails on a deliberately stale file.
 
 ### 2. Tokens
 
-- A purpose comment on every semantic token in `src/tokens.css`.
-- A generated tokens page: per token a swatch in light and dark, the utility class and the resolved
-  value, read from the stylesheet at render time. Rendered samples for typography, spacing, radius
-  and elevation.
-- The existing guidance (two layers, primary flips in dark mode, tints) stays as the page's
-  introduction.
-- The cheat sheet in `COMPONENT_GUIDELINES.md` is generated.
+**Built** (2026-12-16).
+
+- Every semantic token in `src/tokens.css` has a sentence on what it is for, or takes it from the
+  token it belongs to (`on-primary` from `primary`).
+- The `Tokens` page reads the stylesheet as it loads: light and dark samples, the utility, the
+  contrast of text on its colour, and samples for type, spacing, widths, radius and elevation.
+- [TOKENS.md](./TOKENS.md) is generated from the same source and replaces the cheat sheet in
+  `COMPONENT_GUIDELINES.md` and the token list in `DESIGN_SYSTEM.md` §2. It is the first committed
+  generated file with a check: `src/docs/tokens.test.ts`.
 
 Done when: adding a token to `tokens.css` makes it appear on the page with no other edit.
 
@@ -139,13 +141,13 @@ under `Templates/` carries product content.
 - One page skeleton: description, usage, examples, when to use, props, accessibility.
 - A JSDoc sentence that says what the component is for, **on the component itself** or on the
   stories file's `meta`. Storybook does not read the comment on a `…Props` interface or at the top
-  of a file, where many of ours sat. All 134 cards on `Components/Overview` have a sentence
+  of a file, where many of ours sat. All 134 cards on `Components overview` have a sentence
   (2026-12-15), and `npm run build-storybook` (CI) fails when one has none
   (`scripts/check-catalog.mjs`). Still open: 24 of them take it from their MDX guide's opening.
   It moves into JSDoc when the guides are reduced (next point), not before, so it is never
   written twice.
 - The 19 MDX pages are reduced to their guidance; everything derivable comes from the manifest.
-- A generated components overview page — **built** (`Components/Overview`), with `Introduction`
+- A generated components overview page — **built** (`Components overview`), with `Introduction`
   and `Installation` (the README's sections, rendered from the file).
 
 Done when: every component has a page with the same skeleton and no page repeats a fact that is in

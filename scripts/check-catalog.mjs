@@ -1,5 +1,5 @@
 // Fails when a building block has no sentence that says what it is for: its card
-// on `Components/Overview` would be empty. The sentence may come from JSDoc or
+// on `Components overview` would be empty. The sentence may come from JSDoc or
 // from the attached guide's opening; asking for JSDoc as well would have it
 // written twice. Runs at the end of `npm run build-storybook`, on the two files
 // the page itself reads.
