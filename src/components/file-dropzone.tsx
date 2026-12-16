@@ -52,6 +52,20 @@ interface FileDropzoneBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement
    * leaves the action out and stays a button itself.
    */
   action?: React.ReactNode;
+  /**
+   * Where the action stands (0.134.0). `title` (default): right under the title, the hint below it.
+   * `end`: after every line of text — title, `description`, hint, set close together (6px) as one
+   * block, then the button — for a zone that explains itself first (an empty page's only drop area).
+   * Meant to be set once per zone: a change keeps the action (and its focus) but rebuilds the text
+   * lines, so a focusable element in the hint would lose its focus.
+   */
+  actionPlacement?: "title" | "end";
+  /**
+   * A sentence under the title (0.134.0), before the hint: what else the user can do („oder klicke, …").
+   * Plain text: the zone may be a button (`onBrowse`), so a link in it would open the picker instead.
+   * The `stacked` layout only. Text size: the hint's step up (`text-sm`); the hint stays the smallest line.
+   */
+  description?: string;
 }
 
 /** The zone handles the drag itself and hands over what was dropped. */
@@ -111,13 +125,37 @@ const SIZES = {
 const OWN_CLICK = "button, a, input, select, textarea, label, [role=button], [data-slot=file-dropzone-action]";
 
 const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
-  ({ onFiles, dataType, onData, overTitle, title, hint, icon, onBrowse, variant = "surface", layout = "stacked", size = "default", action: actionProp, over: overProp, onDrop, className, ...props }, ref) => {
+  ({ onFiles, dataType, onData, overTitle, title, hint, description, icon, onBrowse, variant = "surface", layout = "stacked", size = "default", action: actionProp, actionPlacement = "title", over: overProp, onDrop, className, ...props }, ref) => {
     const sizes = SIZES[size];
     const action = layout === "stacked" ? actionProp : undefined;
+    // Shown only with something to show (an empty string is none).
+    const hasDescription = layout === "stacked" && !!description;
+    // Keyed: a change of `actionPlacement` moves the action instead of remounting it, so its focus
+    // (the zone's keyboard path) and its own state survive.
+    const actionNode = action && (
+      <span key="action" data-slot="file-dropzone-action" className="inline-flex">
+        {action}
+      </span>
+    );
     const [overState, setOver] = React.useState(false);
     const controlled = overProp !== undefined;
     const over = controlled ? overProp : overState;
     const depth = React.useRef(0);
+    const actionLast = actionPlacement === "end" && layout === "stacked";
+    const titleLine = (
+      <p className={cn("m-0 font-medium text-on-surface", layout === "inline" ? "text-sm" : sizes.title)}>
+        {over && overTitle != null ? overTitle : title}
+      </p>
+    );
+    const descriptionLine = hasDescription && (
+      <p data-slot="file-dropzone-description" className={cn("m-0 text-sm", size === "compact" && "w-full")}>
+        {description}
+      </p>
+    );
+    const hintLine = hint != null && layout === "stacked" && (
+      // Below a description the hint is the smallest line, also in `lg` (its 14px would equal it).
+      <p className={cn("m-0", hasDescription && size === "lg" ? "text-xs" : sizes.hint)}>{hint}</p>
+    );
     const types = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []);
     const isData = (e: React.DragEvent) => !!dataType && !!onData && types(e).includes(dataType);
     // Without `dataType` every drag highlights, as before; with it only OS
@@ -208,15 +246,23 @@ const FileDropzone = React.forwardRef<HTMLDivElement, FileDropzoneProps>(
         <span aria-hidden="true" className={cn("flex text-primary", layout === "inline" ? "[&>svg]:size-5" : sizes.icon)}>
           {icon ?? <UploadCloud />}
         </span>
-        <p className={cn("m-0 font-medium text-on-surface", layout === "inline" ? "text-sm" : sizes.title)}>
-          {over && overTitle != null ? overTitle : title}
-        </p>
-        {action && (
-          <span data-slot="file-dropzone-action" className="inline-flex">
-            {action}
-          </span>
+        {actionLast ? (
+          // The text as one block, its lines close together (6px), then the action: the zone reads
+          // title → what else to do → the files → button. In the compact row it takes the whole
+          // width, so the button wraps below it there too.
+          <div key="text" data-slot="file-dropzone-text" className={cn("flex flex-col items-center gap-1.5", size === "compact" && "w-full")}>
+            {titleLine}
+            {descriptionLine}
+            {hintLine}
+          </div>
+        ) : (
+          titleLine
         )}
-        {hint != null && layout === "stacked" && <p className={cn("m-0", sizes.hint)}>{hint}</p>}
+        {/* One flat list of children, so the keyed action moves between its two places. */}
+        {!actionLast && actionNode}
+        {!actionLast && descriptionLine}
+        {!actionLast && hintLine}
+        {actionLast && actionNode}
       </div>
     );
   },
