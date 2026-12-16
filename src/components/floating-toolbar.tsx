@@ -51,8 +51,8 @@ function actionsOf(toolbar: HTMLElement): HTMLElement[] {
 }
 
 /**
- * A small toolbar floating over something on the page (a clicked sentence, a selected word),
- * built on the Radix Popover: anchoring with a virtual element, collision handling, Escape and an
+ * A small toolbar floating over something on the page (a clicked sentence, a selected word).
+ * Built on the Radix Popover: anchoring with a virtual element, collision handling, Escape and an
  * outside click closing it, all from the component. A `role="toolbar"` with the APG keyboard model:
  * ← → (and Home, End) move between its actions, Tab leaves it.
  *

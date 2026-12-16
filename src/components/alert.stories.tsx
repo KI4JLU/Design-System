@@ -313,7 +313,8 @@ export const InlineSeparator: Story = {
       const range = document.createRange();
       range.selectNodeContents(banner.querySelector("[data-flow=inline] > div")!.lastElementChild!.firstChild!);
       const line = range.getClientRects()[0];
-      await expect(icon.top + icon.height / 2).toBeCloseTo(line.top + line.height / 2, 0);
+      // Half a pixel is the browser rounding the font's glyph box, not an offset.
+      await expect(Math.abs(icon.top + icon.height / 2 - (line.top + line.height / 2))).toBeLessThanOrEqual(0.5);
     }
   },
 };

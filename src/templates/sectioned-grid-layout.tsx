@@ -146,7 +146,7 @@ export interface SectionedGridLayoutProps
 }
 
 /**
- * Template „Sectioned Grid": a page whose content is a **stack of
+ * A page whose content is a **stack of
  * collapsible sections, each holding a card grid** — the overview/browse page
  * category (grouped collections a user enters from here). Optional
  * `PageHeader` on top, then one section per group: header row (title,

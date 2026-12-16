@@ -4,6 +4,12 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { menuItemVariants } from "./menu-item-variants";
 
+export interface MenuItemProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof menuItemVariants> {
+  asChild?: boolean;
+}
+
 /**
  * Row inside a dropdown/popover menu or listbox. Renders a <button> (pass
  * type="button"); use `asChild` for links. ARIA roles stay at the call site
@@ -11,12 +17,6 @@ import { menuItemVariants } from "./menu-item-variants";
  * surrounding pattern. Styling is complete — className is layout-only
  * (e.g. `ml-auto` on a trailing Check icon via justify-between content).
  */
-export interface MenuItemProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof menuItemVariants> {
-  asChild?: boolean;
-}
-
 const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
   ({ className, variant, selected, highlighted, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";

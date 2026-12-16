@@ -1,6 +1,17 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+export interface ShimmerProps extends React.HTMLAttributes<HTMLElement> {
+  /** The text that shimmers. A string, because the band width scales with its length. */
+  children: string;
+  /** Element to render. Default: `p`. */
+  as?: React.ElementType;
+  /** Seconds per sweep. Default: 2. */
+  duration?: number;
+  /** Band half-width in px per character. Default: 2. */
+  spread?: number;
+}
+
 /**
  * Shimmering status text for the moments an AI is working ("Denke nach …",
  * "Suche tiefer …"). Port of the shadcn AI Elements `Shimmer`
@@ -13,17 +24,6 @@ import { cn } from "../lib/utils";
  * band. With prefers-reduced-motion the band is parked off the text and the
  * label reads as plain muted text.
  */
-export interface ShimmerProps extends React.HTMLAttributes<HTMLElement> {
-  /** The text that shimmers. A string, because the band width scales with its length. */
-  children: string;
-  /** Element to render. Default: `p`. */
-  as?: React.ElementType;
-  /** Seconds per sweep. Default: 2. */
-  duration?: number;
-  /** Band half-width in px per character. Default: 2. */
-  spread?: number;
-}
-
 const Shimmer = React.memo(function Shimmer({
   children,
   as: Component = "p",

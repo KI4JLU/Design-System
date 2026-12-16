@@ -24,7 +24,8 @@ import {
 import { createTreeGridItems } from "./tree-grid-items";
 
 /**
- * The file list of JustRAG's „Dateien" view (KI4JLU/Atlas#219): folders →
+ * A table whose rows nest and open: a folder to its files, a file to the rows
+ * under it. Shown as the file list of JustRAG's „Dateien" view (KI4JLU/Atlas#219): folders →
  * files → one row per linked Thema with the actions
  * „Erneut" / „Entfernen". Folders expand with the chevron; a file's Thema rows
  * fan out from its Themen chip (a chip expansion trigger). Thema rows show

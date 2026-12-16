@@ -262,7 +262,7 @@ const TokenInputField = React.forwardRef<HTMLInputElement, TokenInputFieldProps>
 TokenInputField.displayName = "TokenInputField";
 
 /**
- * TokenInput — several values in one field: the values as removable chips,
+ * Several values in one field: the values as removable chips,
  * followed by a text input, wrapping onto new lines as it fills, with a list
  * of suggestions joined under it. For value lists in forms and dialogs
  * (people to add, recipients, keywords); a single query (a search field, a

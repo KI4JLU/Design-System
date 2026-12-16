@@ -27,6 +27,8 @@ import {
 } from "./message";
 
 /**
+ * One turn of a conversation: the user's message or the assistant's answer,
+ * with its actions under it.
  * AI Elements `Message` (https://elements.ai-sdk.dev/api/registry/message.json),
  * imported with the shadcn CLI. `MessageResponse` renders its children as given
  * (streamdown is not shipped; the app brings its own markdown rendering).

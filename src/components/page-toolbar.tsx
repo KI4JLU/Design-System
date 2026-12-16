@@ -1,11 +1,20 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+export interface PageToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Start side: what narrows the page, usually one `FilterChips` strip. Narrow: the top row. */
+  filters?: React.ReactNode;
+  /** Between the two: a name search (`InputGroup`). Wide: after the chips; narrow: its own full-width line. */
+  search?: React.ReactNode;
+  /** End side, in reading order: toggles first, the primary action last. Narrow: one line under the filters. */
+  actions?: React.ReactNode;
+}
+
 /**
  * The row under a page's `PageHeader`: what narrows the page at the start
  * (`filters` — a `FilterChips` strip), the page's toggles and actions at the
  * end (`actions` — „Alle / Ungelesen", „Karten / Liste", „Alle als gelesen
- * markieren", a settings icon, the primary action „Neues Thema")
+ * markieren", a settings icon, the primary action „Neues Thema").
  *
  * **The rule it carries:** a page header holds the title and its description,
  * nothing else. Every page's controls sit in this row, so all pages put them
@@ -38,15 +47,6 @@ import { cn } from "../lib/utils";
  *
  * Renders nothing without `filters`, `search` and `actions`.
  */
-export interface PageToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Start side: what narrows the page, usually one `FilterChips` strip. Narrow: the top row. */
-  filters?: React.ReactNode;
-  /** Between the two: a name search (`InputGroup`). Wide: after the chips; narrow: its own full-width line. */
-  search?: React.ReactNode;
-  /** End side, in reading order: toggles first, the primary action last. Narrow: one line under the filters. */
-  actions?: React.ReactNode;
-}
-
 const PageToolbar = React.forwardRef<HTMLDivElement, PageToolbarProps>(
   ({ className, filters, search, actions, ...props }, ref) => {
     if (!filters && !search && !actions) return null;

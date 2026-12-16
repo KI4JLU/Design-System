@@ -6,6 +6,7 @@ import { keyboardFocusRings } from "../test/fixtures/focus-ring";
 import { realHover } from "../test/fixtures/real-pointer";
 
 /**
+ * The sources an answer was built from, folded under a line with their count.
  * AI Elements `Sources` (https://elements.ai-sdk.dev/api/registry/sources.json),
  * imported with the shadcn CLI. Closed by default; the trigger opens the list.
  */

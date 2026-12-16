@@ -313,6 +313,10 @@ export type PromptInputAttachmentProps = HTMLAttributes<HTMLDivElement> & {
   statusMessage?: string;
 };
 
+/**
+ * A file attached to the message being written: a chip in the composer with
+ * a preview on hover, a remove button, and the state of its upload.
+ */
 export function PromptInputAttachment({
   data,
   className,

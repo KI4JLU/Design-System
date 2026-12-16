@@ -3,6 +3,13 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { fieldVariants } from "./field-variants";
 
+export interface OutputFieldProps
+  extends React.ComponentProps<"output">,
+    VariantProps<typeof fieldVariants> {
+  /** A result is on its way: sets `aria-busy`. */
+  pending?: boolean;
+}
+
 /**
  * A read-only field for a computed result (a translation, a generated summary): an `<output>`
  * framed like the `Textarea` it answers. It is a polite live region, so a screenreader reads the
@@ -13,13 +20,6 @@ import { fieldVariants } from "./field-variants";
  * Use `Textarea readOnly` instead for text the user should be able to select and tab into as a
  * field; an output is not a form control.
  */
-export interface OutputFieldProps
-  extends React.ComponentProps<"output">,
-    VariantProps<typeof fieldVariants> {
-  /** A result is on its way: sets `aria-busy`. */
-  pending?: boolean;
-}
-
 const OutputField = React.forwardRef<HTMLOutputElement, OutputFieldProps>(
   ({ className, variant, pending, ...props }, ref) => (
     <output

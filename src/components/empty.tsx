@@ -5,6 +5,9 @@ import { cn } from "../lib/utils"
 import { emptyMediaVariants } from "./empty-variants"
 
 /**
+ * What a list, a page or a panel shows when it has nothing to show: an icon,
+ * a title, a line that says why, and the action that fills it.
+ *
  * DS addition `size="sm"`: the empty state inside a panel, a card or a
  * popover rather than a page — less room around it (24px at every width), a
  * closer gap and a title at body size.

@@ -7,7 +7,7 @@ export interface PlayingIndicatorProps extends Omit<React.SVGProps<SVGSVGElement
 }
 
 /**
- * „Sounding now": a speaker whose two sound arcs come in turn — none, the small one, both — in
+ * Marks what is sounding now: a speaker icon whose two sound arcs come in turn — none, the small one, both — in
  * steps, 0.9 s a round, as ki-chat marks the sample being played. Put it before the label of what
  * plays (a sample chip, a transcript block) while it plays; it takes the text colour. Lucide's
  * `Volume2` drawing, so it sits with the other icons (16px by default, `size-*` to change).

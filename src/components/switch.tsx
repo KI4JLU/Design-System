@@ -3,8 +3,8 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { cn } from "../lib/utils";
 
 /**
- * Accessible on/off switch built on Radix (role="switch", keyboard toggle,
- * form association). Colors reference semantic tokens only. Pair it with
+ * An on/off switch for one setting. Built on Radix (role="switch", keyboard
+ * toggle, form association). Colors reference semantic tokens only. Pair it with
  * <Label htmlFor> or FormControl for the accessible name.
  */
 const Switch = React.forwardRef<

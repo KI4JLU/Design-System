@@ -4,34 +4,6 @@ import { cn } from "../lib/utils";
 import { cardAccentStyle } from "./card-variants";
 import { selectableCardClassName } from "./selectable-card-variants";
 
-/**
- * A card the user picks. The whole card is one button; selected, it takes a
- * primary border, a 1px primary ring and a primary tint (see
- * `selectableCardClassName`). The `Card` parts work inside it — a hairline
- * card's `CardBand` and `CardHairline` take its `accentColor` as in a `Card` —
- * but keep their content phrasing (text, spans, icons): it sits inside a
- * `<button>`, so no links, buttons or fields in it.
- *
- * Two semantics, picked by where the card sits:
- *
- * - Inside a `SelectableCardGroup` the cards form ONE choice: each card is a
- *   radio (`value`), the group is one tab stop and the arrow keys move the
- *   choice (Radix RadioGroup). Name the group with `aria-label` or
- *   `aria-labelledby`.
- * - On its own the card is a toggle (`selected` + `onSelectedChange`,
- *   announced via `aria-pressed`).
- *
- * `action` is a slot for the card's own controls — an `ActionMenu`, a
- * split button — placed in the top-right corner as a SIBLING of the pick
- * target, never inside it: clicking it does not pick the card, and it is its
- * own tab stop after the card. Leave the card's content room for it.
- * `footerAction` is the same for a control centred at the card's foot (e.g.
- * a primary „Use" shown on hover); it lies over the card too, so leave room
- * at the foot or show it in place of what is there.
- *
- * `selectedLook`: "fill" (default) — the tinted pick; "outline" — a dotted
- * border only, for a pick that previews rather than chooses.
- */
 export type SelectableCardGroupProps = React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>;
 
 const SelectableCardGroupContext = React.createContext(false);
@@ -81,6 +53,34 @@ export interface SelectableCardProps extends SelectableCardBaseProps {
   onSelectedChange?: (selected: boolean) => void;
 }
 
+/**
+ * A card the user picks. The whole card is one button; selected, it takes a
+ * primary border, a 1px primary ring and a primary tint (see
+ * `selectableCardClassName`). The `Card` parts work inside it — a hairline
+ * card's `CardBand` and `CardHairline` take its `accentColor` as in a `Card` —
+ * but keep their content phrasing (text, spans, icons): it sits inside a
+ * `<button>`, so no links, buttons or fields in it.
+ *
+ * Two semantics, picked by where the card sits:
+ *
+ * - Inside a `SelectableCardGroup` the cards form ONE choice: each card is a
+ *   radio (`value`), the group is one tab stop and the arrow keys move the
+ *   choice (Radix RadioGroup). Name the group with `aria-label` or
+ *   `aria-labelledby`.
+ * - On its own the card is a toggle (`selected` + `onSelectedChange`,
+ *   announced via `aria-pressed`).
+ *
+ * `action` is a slot for the card's own controls — an `ActionMenu`, a
+ * split button — placed in the top-right corner as a SIBLING of the pick
+ * target, never inside it: clicking it does not pick the card, and it is its
+ * own tab stop after the card. Leave the card's content room for it.
+ * `footerAction` is the same for a control centred at the card's foot (e.g.
+ * a primary „Use" shown on hover); it lies over the card too, so leave room
+ * at the foot or show it in place of what is there.
+ *
+ * `selectedLook`: "fill" (default) — the tinted pick; "outline" — a dotted
+ * border only, for a pick that previews rather than chooses.
+ */
 const SelectableCard = React.forwardRef<HTMLButtonElement, SelectableCardProps>(
   (
     {

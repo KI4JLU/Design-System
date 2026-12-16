@@ -1,29 +1,6 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
-/**
- * Single-select segment row (e.g. the Tag/Woche/Monat chart-range switch, or an
- * icon-only card/list view toggle). Controlled: `value` + `onValueChange`. The
- * active segment is announced via `aria-pressed`; pass an `aria-label`
- * describing the choice on the container.
- *
- * Give an option an `icon` to make that segment icon-only: the icon is shown,
- * `label` goes `sr-only` and stays the accessible name. Add `showLabel` to
- * keep the label visible next to the icon. `label` is required either way, so
- * an unnamed segment is not expressible.
- * `variant="nav"` drops the track and styles the segments like `NavItem`
- * rows: the chosen one a primary tint with primary text, the others turning
- * primary on hover. For a mode choice that reads as navigation between
- * panels (e.g. a settings block's „Eingabefeld / Datei-Upload / Rolle").
- * `variant="tile"` makes each segment an equal-width framed tile with its
- * icon above its label — for a choice of a few kinds that wants the room
- * (e.g. how a chat starts: „Eingabefeld / Anweisung / Datei"). The chosen
- * tile takes a primary border and tint. Give every option an `icon`; the
- * label always shows.
- *
- * Renders raw <button> elements — this repo defines the primitives, so the
- * raw-elements rule does not apply here.
- */
 export interface SegmentedControlOption {
   value: string;
   /**
@@ -62,6 +39,29 @@ export interface SegmentedControlProps
   variant?: "default" | "solid" | "nav" | "tile";
 }
 
+/**
+ * Single-select segment row (e.g. the Tag/Woche/Monat chart-range switch, or an
+ * icon-only card/list view toggle). Controlled: `value` + `onValueChange`. The
+ * active segment is announced via `aria-pressed`; pass an `aria-label`
+ * describing the choice on the container.
+ *
+ * Give an option an `icon` to make that segment icon-only: the icon is shown,
+ * `label` goes `sr-only` and stays the accessible name. Add `showLabel` to
+ * keep the label visible next to the icon. `label` is required either way, so
+ * an unnamed segment is not expressible.
+ * `variant="nav"` drops the track and styles the segments like `NavItem`
+ * rows: the chosen one a primary tint with primary text, the others turning
+ * primary on hover. For a mode choice that reads as navigation between
+ * panels (e.g. a settings block's „Eingabefeld / Datei-Upload / Rolle").
+ * `variant="tile"` makes each segment an equal-width framed tile with its
+ * icon above its label — for a choice of a few kinds that wants the room
+ * (e.g. how a chat starts: „Eingabefeld / Anweisung / Datei"). The chosen
+ * tile takes a primary border and tint. Give every option an `icon`; the
+ * label always shows.
+ *
+ * Renders raw <button> elements — this repo defines the primitives, so the
+ * raw-elements rule does not apply here.
+ */
 const SegmentedControl = React.forwardRef<
   HTMLDivElement,
   SegmentedControlProps

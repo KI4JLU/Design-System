@@ -1,16 +1,6 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
-/**
- * Initials avatar. Formalizes the hand-rolled
- * `rounded-full bg-primary-container flex items-center justify-center`
- * circles (sidebar user, top app bar, conversation lists). The initials are
- * decorative on their own — give the avatar an accessible name via
- * `aria-label` when it is not accompanied by the user's name as text — the
- * avatar then renders as `role="img"` (a plain span may not carry a label).
- * Include the status in the label when using `online` (e.g. "Jane Doe,
- * online"); without a label, `online` renders an sr-only "online" instead.
- */
 const avatarSizes = {
   /** 28px — the side-panel icon tile's size (SidebarUserMenu). */
   xs: "h-7 w-7 text-[11px]",
@@ -36,6 +26,16 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   onlineLabel?: string;
 }
 
+/**
+ * A person as a circle with their initials. Formalizes the hand-rolled
+ * `rounded-full bg-primary-container flex items-center justify-center`
+ * circles (sidebar user, top app bar, conversation lists). The initials are
+ * decorative on their own — give the avatar an accessible name via
+ * `aria-label` when it is not accompanied by the user's name as text — the
+ * avatar then renders as `role="img"` (a plain span may not carry a label).
+ * Include the status in the label when using `online` (e.g. "Jane Doe,
+ * online"); without a label, `online` renders an sr-only "online" instead.
+ */
 const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
   (
     { className, initials, size = "default", online = false, onlineLabel = "online", ...props },

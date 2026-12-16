@@ -15,10 +15,10 @@ import { Spinner } from "./spinner";
 import { TokenInput, TokenInputChip, type TokenInputChipTone } from "./token-input";
 
 /*
- * The people of a thing that is shared (a topic, a glossary, a folder): the members with a
- * role, names that have no account yet, invite links, and adding people by name. Everything
- * here is presentation: the app brings the data, the texts and the requests, so a topic and a
- * glossary use the same pieces. Titles are `h3`s (the window's own title is the `h2`).
+ * What the set is for: the JSDoc on `meta` in sharing.stories.tsx (the docs page and the
+ * overview read it there). Everything here is presentation: the app brings the data, the
+ * texts and the requests, so a topic and a glossary use the same pieces. Titles are `h3`s
+ * (the window's own title is the `h2`).
  */
 
 /** One role a person can be given. The owner is no role here: ownership moves only by a hand-over. */
