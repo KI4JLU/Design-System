@@ -16,6 +16,11 @@ const config: StorybookConfig = {
     },
     "@storybook/addon-vitest"
   ],
-  framework: "@storybook/react-vite"
+  framework: "@storybook/react-vite",
+  // Storybook writes `manifests/components.json` (per component: its JSDoc
+  // description, props and story code) next to `index.json`, in dev and in the
+  // build. The generated pages read it (src/docs/catalog.ts) — it is the
+  // design system's machine-readable inventory, and no script of ours.
+  features: { componentsManifest: true },
 };
 export default config;

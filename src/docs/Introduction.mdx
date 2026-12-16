@@ -1,81 +1,55 @@
 import { Meta } from "@storybook/addon-docs/blocks";
+import pkg from "../../package.json";
+import { CatalogCount } from "./component-catalog";
 
 <Meta title="Introduction" />
 
 # JLU Design System
 
-Shared design tokens, theming and React UI components for JLU projects —
-**one** look and feel, consumed as a dependency instead of copied into each
-project.
+**Version {pkg.version}** · <code>{pkg.name}</code>
 
-- **Tokens**: two layers (primitives `--p-*` → semantic tokens such as
-  `--color-primary`, `--color-surface-container-*`), light + dark.
-- **Components**: based on shadcn/ui (Radix + Tailwind 4), styled only through
-  semantic tokens — theming works automatically.
-- **Enforcement**: an ESLint plugin (`no-hardcoded-colors`,
-  `no-raw-ui-elements`) ships with the package.
+One look and feel for JLU products: design tokens, light and dark theming and
+React components, taken in as a dependency instead of copied into each
+project. A change made here reaches every product that uses it.
 
-## Installation
+## Principles
 
-The package lives in the GitHub Packages registry (private). Add an `.npmrc`
-to the project once:
+- **Shared components first.** A product builds its screens from the
+  components here, not from raw `<button>`, `<input>` or hand-made cards.
+- **Tokens, not colours.** Every colour goes through a semantic token, so
+  light, dark, contrast and accent work without a line of theme logic in a
+  component.
+- **Looks live in the design system.** `className` on a component is for
+  layout only. If a component does not look right, it gets a variant here —
+  Storybook and every product then stay the same.
+- **Premade before hand-built.** Where shadcn/ui or another shadcn registry
+  has a component, it is imported and set on JLU tokens, not redesigned.
+- **Enforced, not only written down.** The rules ship as an ESLint plugin
+  with the package.
 
-```ini
-@ki4jlu:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+## What is inside
 
-Provide a token with the `read:packages` scope (locally, for example, with
-`gh auth refresh -s read:packages` and `export NODE_AUTH_TOKEN=$(gh auth token)`),
-then:
+| Section | What it holds |
+|---|---|
+| [Tokens](?path=/docs/tokens--docs) | Colour, type, spacing, radius and elevation, in two layers: primitives feed semantic tokens. |
+| [Theming](?path=/docs/theming--docs) | Colour scheme, contrast and accent colour: three attributes on `<html>`. |
+| [Icons](?path=/docs/foundations-icons--icons) | Which icon stands for which action, and how big it is drawn. |
+| [Components](?path=/docs/components-overview--docs) | <CatalogCount section="Components" /> components, grouped by purpose. |
+| Primitives | <CatalogCount section="Primitives" /> layout building blocks: `Stack`, `Grid`, `Container` and the page frame pieces. |
+| Templates | <CatalogCount section="Templates" /> page layouts with slots for a product's content. |
 
-```bash
-npm install @ki4jlu/design-system
-```
+The numbers are counted from this Storybook's index.
 
-## Setup (Tailwind 4 app)
+## Start here
 
-In the project's main CSS file:
+1. [Installation](?path=/docs/installation--docs) — take the package in and set up Tailwind, the theme provider and the lint rules.
+2. [Components](?path=/docs/components-overview--docs) — find the building block for the job.
+3. [Tokens](?path=/docs/tokens--docs) — pick the right colour, shadow or spacing.
 
-```css
-@import "tailwindcss";
-@import "@ki4jlu/design-system/tokens.css";
-@source "../node_modules/@ki4jlu/design-system";
-```
-
-The `@source` entry makes Tailwind compile the library's classes too (the path
-is relative to the CSS file). The app loads the fonts **Inter, Manrope**
-itself (as before, for example from `index.html`).
-
-Mount the ThemeProvider at the app root and copy the no-flash script into
-`index.html` (see the "Theming" page):
-
-```tsx
-import { ThemeProvider, Button } from "@ki4jlu/design-system";
-
-<ThemeProvider>
-  <Button>Los geht’s</Button>
-</ThemeProvider>
-```
-
-## ESLint enforcement (recommended)
-
-```js
-// eslint.config.js
-import designSystem from "@ki4jlu/design-system/eslint-plugin";
-
-{
-  files: ["src/**/*.{ts,tsx}"],
-  plugins: { "design-system": designSystem },
-  rules: {
-    "design-system/no-hardcoded-colors": "error",
-    "design-system/no-raw-ui-elements": "warn",
-  },
-}
-```
-
-## Governance
+## Who decides
 
 Changes to tokens, component APIs and variants are reviewed by the design
-system owner (CODEOWNERS). Process and rules: see `docs/DESIGN_SYSTEM.md` in
-the repository.
+system owner. Process and rules:
+[DESIGN_SYSTEM.md](https://github.com/KI4JLU/Design-System/blob/main/docs/DESIGN_SYSTEM.md)
+and
+[COMPONENT_GUIDELINES.md](https://github.com/KI4JLU/Design-System/blob/main/docs/COMPONENT_GUIDELINES.md).

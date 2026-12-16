@@ -8,6 +8,15 @@ import {
   type AccentColor,
   type ContrastChoice,
 } from '../src/components/appearance-context';
+import { create } from 'storybook/theming';
+// tokens.css names Inter and Manrope and leaves loading them to the app (README);
+// Storybook is the app here. The weights are the ones the DS sets.
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/manrope/latin-600.css';
+import '@fontsource/manrope/latin-700.css';
 import './preview.css';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { setPdfWorkerSrc } from '../src/lib/pdf-render';
@@ -71,6 +80,13 @@ const withTheme: Decorator = (Story, context) => (
 );
 
 const preview: Preview = {
+  // The DS's faces are there before the first story renders: a `play` function
+  // that measures text would otherwise race the swap from the fallback font. A
+  // face that fails to load leaves the fallback; it does not stop the stories.
+  beforeAll: async () => {
+    const faces = [...document.fonts].filter((face) => /Inter|Manrope/.test(face.family));
+    await Promise.allSettled(faces.map((face) => face.load()));
+  },
   globalTypes: {
     theme: {
       description: 'Farbschema',
@@ -137,6 +153,7 @@ const preview: Preview = {
       storySort: {
         order: [
           "Introduction",
+          "Installation",
           "Theming",
           "Tokens",
           "Foundations",
@@ -147,6 +164,7 @@ const preview: Preview = {
           "Primitives",
           "Components",
           [
+            "Overview",
             "Actions",
             "Forms",
             "Feedback",
@@ -163,6 +181,16 @@ const preview: Preview = {
           "Internals",
         ],
       },
+    },
+    // The docs pages are set in the design system's own faces (tokens.css:
+    // `--font-body-base`, `--font-mono`), not in Storybook's. Otherwise a page
+    // that mixes prose and components (`Components/Overview`) shows two fonts.
+    docs: {
+      theme: create({
+        base: 'light',
+        fontBase: '"Inter", sans-serif',
+        fontCode: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+      }),
     },
     controls: {
       matchers: {

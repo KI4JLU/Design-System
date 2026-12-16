@@ -89,10 +89,16 @@ scan: a do/don't story is code, so it stops compiling or fails its test when the
 
 ### 1. Manifest and drift gate
 
-- A generator that reads the sources and writes the manifest.
-- A CI check that fails when any generated file is out of date.
+- **The manifest is Storybook's own** (found 2026-12-14): `features.componentsManifest` in
+  `.storybook/main.ts` makes Storybook 10.6 write `manifests/components.json` — per component its
+  JSDoc description, props, stories with their code and the attached MDX page — next to
+  `index.json`, in dev and in the build. No generator of ours. `src/docs/catalog.ts` reads both.
+- Still to build: the manifest for what Storybook does not know (tokens, rule records, lifecycle
+  tags), and a CI check that fails when a generated file that is committed is out of date. Pages
+  that read Storybook's data at render time need no such check: there is no file to go stale.
+- Still to do: ship the manifest inside the npm package for agents.
 
-Done when: the check runs in CI and fails on a deliberately stale file. Nothing visible changes.
+Done when: the check runs in CI and fails on a deliberately stale file.
 
 ### 2. Tokens
 
@@ -131,9 +137,16 @@ under `Templates/` carries product content.
 ### 4. Component pages
 
 - One page skeleton: description, usage, examples, when to use, props, accessibility.
-- JSDoc for the component files that have none (13 of 136 at 0.129.0).
+- A JSDoc sentence that says what the component is for, **on the component itself** or on the
+  stories file's `meta`. Storybook does not read the comment on a `…Props` interface or at the top
+  of a file, where many of ours sat. All 134 cards on `Components/Overview` have a sentence
+  (2026-12-15), and `npm run build-storybook` (CI) fails when one has none
+  (`scripts/check-catalog.mjs`). Still open: 24 of them take it from their MDX guide's opening.
+  It moves into JSDoc when the guides are reduced (next point), not before, so it is never
+  written twice.
 - The 19 MDX pages are reduced to their guidance; everything derivable comes from the manifest.
-- A generated components overview page.
+- A generated components overview page — **built** (`Components/Overview`), with `Introduction`
+  and `Installation` (the README's sections, rendered from the file).
 
 Done when: every component has a page with the same skeleton and no page repeats a fact that is in
 the source.
