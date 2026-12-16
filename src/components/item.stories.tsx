@@ -22,7 +22,7 @@ const meta = {
   component: Item,
   argTypes: {
     variant: { control: "select", options: ["default", "outline", "muted", "highlight", "selected"] },
-    size: { control: "select", options: ["default", "sm"] },
+    size: { control: "select", options: ["default", "sm", "compact"] },
   },
   args: { variant: "outline", size: "default" },
 } satisfies Meta<typeof Item>;
@@ -117,6 +117,45 @@ export const Selected: Story = {
     await userEvent.click(second);
     await expect(second).toHaveAttribute("data-variant", "selected");
     await expect(first).toHaveAttribute("data-variant", "outline");
+  },
+};
+
+/**
+ * `size="compact"`: `sm`'s spacing with a 14px title and a 12px description — a list of choices in a
+ * narrow column (JustRAG's export documents, 300px wide).
+ */
+function CompactChoices() {
+  const [chosen, setChosen] = React.useState("summary");
+  return (
+    <div className="flex w-[300px] flex-col gap-2">
+      {[
+        { id: "summary", title: "Zusammenfassung", text: "Kernaussagen & Ergebnisse" },
+        { id: "full", title: "Volltext-Transkript", text: "Wort für Wort, mit Sprechern" },
+      ].map((choice) => (
+        <Item key={choice.id} asChild size="compact" variant={choice.id === chosen ? "selected" : "outline"}>
+          <button type="button" aria-pressed={choice.id === chosen} onClick={() => setChosen(choice.id)}>
+            <ItemMedia><IconTile size="md" tone={choice.id === chosen ? "solid" : "neutral"}><Star /></IconTile></ItemMedia>
+            <ItemContent>
+              <ItemTitle>{choice.title}</ItemTitle>
+              <ItemDescription>{choice.text}</ItemDescription>
+            </ItemContent>
+          </button>
+        </Item>
+      ))}
+    </div>
+  );
+}
+
+export const Compact: Story = {
+  render: () => <CompactChoices />,
+  // ORACLE: the browser — the type sizes the owner asked for (16.12.2026): 14px title, 12px description.
+  play: async ({ canvasElement }) => {
+    for (const title of canvasElement.querySelectorAll<HTMLElement>('[data-slot="item-title"]')) {
+      await expect(getComputedStyle(title).fontSize).toBe("14px");
+    }
+    for (const text of canvasElement.querySelectorAll<HTMLElement>('[data-slot="item-description"]')) {
+      await expect(getComputedStyle(text).fontSize).toBe("12px");
+    }
   },
 };
 

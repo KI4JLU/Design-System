@@ -62,6 +62,33 @@ describe("Item", () => {
     expect(bare.querySelectorAll("[data-slot='skeleton']")).toHaveLength(1);
   });
 
+  it("sets a compact row's title at 14px and its description at 12px, with sm's spacing", () => {
+    render(
+      <Item size="compact" data-testid="row">
+        <ItemContent>
+          <ItemTitle>Zusammenfassung</ItemTitle>
+          <ItemDescription>Kernaussagen & Ergebnisse</ItemDescription>
+        </ItemContent>
+      </Item>,
+    );
+    expect(screen.getByTestId("row")).toHaveAttribute("data-size", "compact");
+    expect(screen.getByTestId("row")).toHaveClass("px-4", "py-3", "gap-2.5");
+    expect(screen.getByTestId("row")).toHaveClass("[--item-title-size:var(--text-sm)]", "[--item-description-size:var(--text-xs)]");
+    expect(screen.getByText("Zusammenfassung")).toHaveClass("text-[length:var(--item-title-size,var(--text-base))]");
+    expect(screen.getByText("Kernaussagen & Ergebnisse")).toHaveClass("text-[length:var(--item-description-size,var(--text-sm))]");
+  });
+
+  it("gives a row nested in a compact one its own type sizes", () => {
+    render(
+      <Item size="compact">
+        <Item data-testid="inner">
+          <ItemTitle>Innen</ItemTitle>
+        </Item>
+      </Item>,
+    );
+    expect(screen.getByTestId("inner")).toHaveClass("[--item-title-size:var(--text-base)]");
+  });
+
   it("lets a content's own gap win over a small row's closer lines", () => {
     render(<Item size="sm"><ItemContent className="gap-3">Inhalt</ItemContent></Item>);
     const content = screen.getByText("Inhalt");

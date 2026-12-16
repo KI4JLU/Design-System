@@ -92,7 +92,8 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "flex w-fit items-center gap-2 text-base leading-snug font-semibold",
+        // The row's size sets the type size (16px, a `compact` row's 14px); outside a row 16px.
+        "flex w-fit items-center gap-2 text-[length:var(--item-title-size,var(--text-base))] leading-snug font-semibold",
         className
       )}
       {...props}
@@ -108,7 +109,8 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
       // lines out, so a two-line description broke near the middle of a wide
       // row. Pretty fills each line and only avoids a lone last word.
       className={cn(
-        "m-0 line-clamp-2 text-sm leading-normal font-normal text-pretty text-on-surface-variant",
+        // The row's size sets the type size (14px, a `compact` row's 12px); outside a row 14px.
+        "m-0 line-clamp-2 text-[length:var(--item-description-size,var(--text-sm))] leading-normal font-normal text-pretty text-on-surface-variant",
         // A link stays above an `ItemTrigger` stretched over the row.
         "[&_a]:relative [&_a]:z-10",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
@@ -148,7 +150,7 @@ function ItemSkeleton({ className, size = "default", lines = 2, media = true, ..
       {...props}
     >
       {media && <Skeleton className="size-9 shrink-0 rounded-(--ui-radius-tile)" />}
-      <div className={cn("flex min-w-0 flex-1 flex-col", size === "sm" ? "gap-1.5" : "gap-2")}>
+      <div className={cn("flex min-w-0 flex-1 flex-col", size === "default" ? "gap-2" : "gap-1.5")}>
         {SKELETON_LINES.slice(0, lines).map((bar) => <Skeleton key={bar} className={bar} />)}
       </div>
     </div>
