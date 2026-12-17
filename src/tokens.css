@@ -615,6 +615,13 @@
   /** An accent in a code box. @use text-code-accent */
   --color-code-accent: var(--p-emerald-300);
 
+  /** @group Dark tooltip
+   * Dark in both themes, so it has no override in the dark block. */
+  /** The background of a tooltip with `tone="dark"`. @use bg-tooltip-dark */
+  --color-tooltip-dark: var(--p-night-750);
+  /** Text in a tooltip with `tone="dark"`. @use text-on-tooltip-dark */
+  --color-on-tooltip-dark: var(--p-gray-125);
+
   /** @group Interaction states
    * In the dark theme hover and active get lighter, not darker. */
   /* --------------------------------------------------------------------------
@@ -643,7 +650,7 @@
   --color-chart-1: var(--p-blue-700);
   --color-chart-2: var(--p-blue-300);
   --color-chart-3: var(--p-gray-300);
-  --color-chart-4: var(--p-gray-175);
+  --color-chart-4: var(--p-teal-600);
   /** The empty part of a bar or a ring. @use fill-chart-track, bg-chart-track */
   --color-chart-track: var(--p-gray-75);
 
@@ -771,7 +778,8 @@
     --color-chart-1: var(--p-blue-200);
     --color-chart-2: var(--p-blue-700);
     --color-chart-3: var(--p-gray-450);
-    --color-chart-4: var(--p-gray-820);
+    /* teal-600 as in light: a gray here read as the track (1.4:1). */
+    --color-chart-4: var(--p-teal-600);
     --color-chart-track: var(--p-gray-880);
 
     /* Elevation: auf dunklem Grund braucht ein schwarzer Schatten deutlich

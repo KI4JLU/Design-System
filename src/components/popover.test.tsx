@@ -83,5 +83,16 @@ describe("Popover", () => {
     expect(header?.className).toMatch(/has-data-\[slot=popover-action\]:flex-row/);
     expect(screen.getByRole("button", { name: "Alle gelesen" }).closest('[data-slot="popover-action"]')).not.toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "Benachrichtigungen" })).toHaveAttribute("data-slot", "popover-title");
+    expect(screen.getByRole("heading", { level: 2, name: "Benachrichtigungen" })).toHaveClass("text-sm", "font-semibold");
+  });
+
+  it('size="md" sits between the default and lg', async () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger>Kontext</PopoverTrigger>
+        <PopoverContent size="md" aria-label="Kontext">Inhalt</PopoverContent>
+      </Popover>,
+    );
+    expect(await screen.findByRole("dialog", { name: "Kontext" })).toHaveClass("w-80");
   });
 });

@@ -53,6 +53,7 @@ export {
 } from "./components/bottom-tab-bar-variants";
 export { Button, type ButtonProps } from "./components/button";
 export { IconAction, type IconActionProps } from "./components/icon-action";
+export { InfoHint, type InfoHintProps } from "./components/info-hint";
 /** A removal that asks in its own place: the icon turns into ✕ / ✓. */
 export { InlineConfirm, type InlineConfirmProps } from "./components/inline-confirm";
 export {

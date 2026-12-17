@@ -136,6 +136,15 @@ Dark in both themes, like an editor window.
 | `text-on-code-surface` | Text and icons on `code-surface`. |
 | `text-code-accent` | An accent in a code box. |
 
+### Dark tooltip
+
+Dark in both themes, so it has no override in the dark block.
+
+| Use | For |
+|---|---|
+| `bg-tooltip-dark` | The background of a tooltip with `tone="dark"`. |
+| `text-on-tooltip-dark` | Text in a tooltip with `tone="dark"`. |
+
 ### Interaction states
 
 In the dark theme hover and active get lighter, not darker.
