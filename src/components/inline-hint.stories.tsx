@@ -2,6 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { InlineHint } from "./inline-hint";
 
+/**
+ * A quiet line of extra information under a control or an area: an info icon
+ * and muted text, no box. A message that needs attention is an `Alert`; an
+ * explanation that opens on demand is an `InfoHint`.
+ */
 const meta = {
   title: "Components/Feedback/InlineHint",
   component: InlineHint,

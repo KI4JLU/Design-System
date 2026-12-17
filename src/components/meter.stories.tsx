@@ -3,6 +3,10 @@ import { Mic } from "lucide-react";
 import { expect } from "storybook/test";
 import { Meter, MeterHeader, MeterLabel, MeterTrack, MeterValue } from "./meter";
 
+/**
+ * A level on a known scale, such as a quota or a microphone's input level.
+ * For a share of work done use `Progress`.
+ */
 const meta = {
   title: "Components/Feedback/Meter",
   component: Meter,

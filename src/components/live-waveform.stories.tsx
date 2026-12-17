@@ -4,6 +4,10 @@ import { expect } from "storybook/test";
 import { Button } from "./button";
 import { LiveWaveform } from "./live-waveform";
 
+/**
+ * A microphone's live level as moving bars, and a calm wave while audio is
+ * processed. For a finished recording use `WaveformPlayer`.
+ */
 const meta = {
   title: "Components/Files/LiveWaveform",
   component: LiveWaveform,
