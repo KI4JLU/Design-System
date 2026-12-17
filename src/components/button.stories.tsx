@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { ChevronDown, ListFilter, Mic, Square, Trash2 } from "lucide-react";
+import { ChevronDown, Download, ListFilter, Mic, Square, Trash2 } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import { Button } from "./button";
 import { resolvedColor } from "../test/fixtures/combobox-panel";
@@ -152,6 +152,29 @@ export const DeleteActions: Story = {
     const confirm = getComputedStyle(canvas.getByRole("button", { name: "Endgültig löschen" }));
     await expect(confirm.backgroundColor).toBe(error);
     await expect(confirm.color).toBe(onError);
+  },
+};
+
+/**
+ * A file the page links to: `asChild` on an `<a>` with `href` and `download`,
+ * which stays a link to assistive technology. `download` names the saved file.
+ * It works for the page's own origin and for `blob:` and `data:` addresses; a
+ * server on another origin decides by its `Content-Disposition` header. A file
+ * that is only built on click is an action: a plain `Button` with `onClick`.
+ */
+export const DownloadLink: Story = {
+  render: () => (
+    <Button asChild variant="outline">
+      <a href="data:text/csv;charset=utf-8,Name%3BRolle%0AAnna%3BLeser" download="mitglieder.csv">
+        <Download aria-hidden className="size-4" />
+        CSV herunterladen
+      </a>
+    </Button>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "CSV herunterladen" });
+    await expect(link).toHaveAttribute("download", "mitglieder.csv");
+    await expect(canvas.queryByRole("button")).toBeNull();
   },
 };
 

@@ -52,6 +52,13 @@ with a label, combine it with `items-end`.
 
 <Canvas of={ButtonStories.FieldRow} />
 
+## Download link
+
+A file with an address is a link, not a button: `asChild` on an `<a>` with
+`href` and `download`. There is no separate download component.
+
+<Canvas of={ButtonStories.DownloadLink} />
+
 ## Delete is always red
 
 **Every action that deletes or removes something uses a destructive
