@@ -74,7 +74,7 @@ const SEGMENT_TONES: MeterTone[] = ['chart-1', 'chart-2', 'chart-3', 'chart-4'];
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const numberFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 
 export interface MeterProps extends React.ComponentProps<'div'> {
   /** Amount used. Defaults to the sum of `segments`. */
@@ -120,7 +120,7 @@ const MeterLabel = ({ className, id: idProp, ...props }: React.ComponentProps<'s
 };
 
 export interface MeterValueProps extends React.ComponentProps<'span'> {
-  /** Unit shown after the limit, as in "38.2 of 100 GB". Ignored when children are passed. */
+  /** Unit shown after the limit, as in "38,2 von 100 GB". Ignored when children are passed. */
   unit?: string;
 }
 
@@ -133,7 +133,7 @@ const MeterValue = ({ unit, className, children, ...props }: MeterValueProps) =>
       className={cn('text-on-surface-variant tabular-nums', thresholdReached && TEXT_CLASS[tone], className)}
       {...props}
     >
-      {children ?? [numberFormat.format(value), 'of', numberFormat.format(max), unit].filter(Boolean).join(' ')}
+      {children ?? [numberFormat.format(value), 'von', numberFormat.format(max), unit].filter(Boolean).join(' ')}
     </span>
   );
 };
@@ -253,7 +253,7 @@ const Meter = ({
 
   const valueText =
     getValueText?.(value, max) ??
-    [`${numberFormat.format(value)} of ${numberFormat.format(max)}`, reached?.label].filter(Boolean).join(', ');
+    [`${numberFormat.format(value)} von ${numberFormat.format(max)}`, reached?.label].filter(Boolean).join(', ');
 
   const ctx: MeterContextValue = {
     value,
@@ -286,7 +286,7 @@ const Meter = ({
 };
 
 export interface MeterLegendProps extends Omit<React.ComponentProps<'ul'>, 'children'> {
-  /** Format each segment's amount. Defaults to an `en-US` number with one decimal. */
+  /** Format each segment's amount. Defaults to a German (`de-DE`) number with one decimal. */
   format?: (value: number) => React.ReactNode;
 }
 

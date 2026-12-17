@@ -16,6 +16,19 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass("bg-error");
   });
 
+  it("gives size control one fixed height and 14px text, bordered or not", () => {
+    render(
+      <>
+        <Button size="control">Start</Button>
+        <Button size="control" variant="outline">Mikrofon</Button>
+      </>,
+    );
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toHaveClass("h-11", "text-sm");
+      expect(button).not.toHaveClass("text-label-sm", "py-3");
+    }
+  });
+
   it("renders the child element when asChild is set", () => {
     render(
       <Button asChild>

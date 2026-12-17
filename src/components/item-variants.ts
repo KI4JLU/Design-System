@@ -31,10 +31,14 @@ export const itemVariants = cva(
         tinted: "bg-primary/10 has-[[data-slot=item-trigger]]:hover:bg-primary/15",
       },
       size: {
-        default: "gap-4 p-4 [--item-content-gap:calc(var(--spacing)*1)]",
+        default: "gap-4 p-4 [--item-content-gap:calc(var(--spacing)*1)] [--item-title-size:var(--text-base)] [--item-description-size:var(--text-sm)]",
         // Small rows set their lines closer (DS): title and description 2px
         // apart, through a variable `ItemContent` reads, so its own `gap-*` still wins.
-        sm: "gap-2.5 px-4 py-3 [--item-content-gap:calc(var(--spacing)*0.5)]",
+        sm: "gap-2.5 px-4 py-3 [--item-content-gap:calc(var(--spacing)*0.5)] [--item-title-size:var(--text-base)] [--item-description-size:var(--text-sm)]",
+        // 0.136.0: `sm`'s spacing with smaller type — a 14px title, a 12px description — for a
+        // list of choices in a narrow column (JustRAG's export documents). Every size sets the two
+        // type sizes `ItemTitle` / `ItemDescription` read, so a row nested in another takes its own.
+        compact: "gap-2.5 px-4 py-3 [--item-content-gap:calc(var(--spacing)*0.5)] [--item-title-size:var(--text-sm)] [--item-description-size:var(--text-xs)]",
       },
     },
     defaultVariants: {

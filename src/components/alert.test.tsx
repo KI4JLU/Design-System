@@ -272,3 +272,46 @@ describe("Alert layout row", () => {
     expect(screen.getByRole("button", { name: "Nur diese zeigen" })).toBeInTheDocument();
   });
 });
+
+describe("Alert layout strip", () => {
+  it("is the row as a band across a card: no radius, no side frame, a rule below in the tone, the card's inset", () => {
+    const { container } = render(
+      <Alert tone="info" layout="strip">
+        <AlertDescription>Beispielinhalt.</AlertDescription>
+        <AlertAction><Button variant="link">Audio hinzufügen</Button></AlertAction>
+      </Alert>,
+    );
+    const root = container.firstElementChild!;
+    expect(root).toHaveAttribute("data-layout", "strip");
+    expect(root).toHaveAttribute("data-flow", "row");
+    expect(root).toHaveClass("rounded-t-[inherit]", "rounded-b-none", "border-x-0", "border-t-0", "border-b-info/40", "py-2", "[--alert-inset:1.5rem]");
+  });
+
+  it("sizes the text from 16rem and keeps the action whole, also without an action or with several", () => {
+    const { container, rerender } = render(
+      <Alert tone="info" layout="strip">
+        <AlertDescription>Nur ein Hinweis.</AlertDescription>
+      </Alert>,
+    );
+    const flow = () => container.firstElementChild!.lastElementChild as HTMLElement;
+    // The rules target the action's slot, not the last child: a strip without an action wraps its text.
+    expect(flow().className).toContain("[&>:not([data-slot=alert-action])]:flex-[1_1_16rem]");
+    expect(flow().className).not.toContain("last:");
+    rerender(
+      <Alert tone="info" layout="strip">
+        <AlertDescription>Text</AlertDescription>
+        <AlertAction><Button>Eins</Button><Button>Zwei</Button></AlertAction>
+      </Alert>,
+    );
+    expect(screen.getByRole("button", { name: "Eins" }).parentElement).toHaveAttribute("data-slot", "alert-action");
+    expect(flow().className).toContain("[&>[data-slot=alert-action]]:max-w-full");
+  });
+
+  it("emits one side inset per layout from the bare helper", async () => {
+    const { alertVariants } = await import("./alert-variants");
+    for (const layout of ["box", "banner", "pill", "toast", "row", "strip", null] as const) {
+      const insets = alertVariants({ layout }).split(" ").filter((c) => /^px-/.test(c));
+      expect(insets).toEqual(["px-[var(--alert-inset,1rem)]"]);
+    }
+  });
+});

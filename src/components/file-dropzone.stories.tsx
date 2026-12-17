@@ -150,6 +150,37 @@ export const LargeWithAction: Story = {
 };
 
 /**
+ * **`description` and `actionPlacement="end"`**: an empty page's only drop area explains itself
+ * first — the title, what else the user can do, the accepted files — and ends in the button.
+ */
+export const ActionAtEnd: Story = {
+  args: {
+    size: "lg",
+    title: "Audiodatei hierher ziehen",
+    description: "oder klicke, um eine Datei auszuwählen. Du kannst auch oben direkt aufnehmen.",
+    hint: "MP3, WAV, M4A, MP4, OGG und WEBM, maximal 500 MB pro Datei",
+    actionPlacement: "end",
+    onBrowse: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <div className="max-w-2xl">
+        <Story />
+      </div>
+    ),
+  ],
+  render: (args) => <FileDropzone {...args} action={<Button onClick={() => args.onBrowse?.()}>Vom Computer auswählen</Button>} />,
+  // ORACLE: the browser's layout — the lines in reading order top to bottom, the button last.
+  play: async ({ canvas }) => {
+    const top = (text: string | RegExp) => canvas.getByText(text).getBoundingClientRect().top;
+    const button = canvas.getByRole("button", { name: "Vom Computer auswählen" }).getBoundingClientRect().top;
+    await expect(top("Audiodatei hierher ziehen")).toBeLessThan(top(/oder klicke/));
+    await expect(top(/oder klicke/)).toBeLessThan(top(/MP3, WAV/));
+    await expect(top(/MP3, WAV/)).toBeLessThan(button);
+  },
+};
+
+/**
  * **`size="compact"`**: the zone beside what it filled (a queue of files) — one wrapping row,
  * no icon, the action smaller. It keeps taking drops.
  */

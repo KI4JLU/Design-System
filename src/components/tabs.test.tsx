@@ -447,6 +447,18 @@ describe("Tabs — segmented variant", () => {
     expect(tab.className).not.toContain("border-b-2");
   });
 
+  // ORACLE: the default SegmentedControl's look (segmented-control.tsx) — a
+  // tablist and a value switch on one page must not read as two controls.
+  it("looks like the default SegmentedControl", () => {
+    renderSegmented();
+    expect(screen.getByRole("tablist")).toHaveClass("bg-surface-container-low", "p-0.5", "gap-0.5");
+    const tab = screen.getByRole("tab", { name: "Einzeln" });
+    expect(tab).toHaveClass("min-h-8", "text-sm", "data-[state=active]:shadow-sm", "data-[state=active]:ring-outline-variant");
+    expect(tab).not.toHaveClass("text-label-sm");
+    // The hairline must not replace the focus ring on the active tab.
+    expect(tab).toHaveClass("data-[state=active]:focus-visible:ring-focus-ring");
+  });
+
   it("leaves the default strip on the underline", () => {
     render(
       <Tabs defaultValue="a">

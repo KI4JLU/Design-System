@@ -310,7 +310,8 @@ export const ManyTabs: Story = {
 /**
  * `variant="segmented"`: the triggers share one tinted track and split its
  * width; the active one is a raised surface pill. For a few modes of one task
- * inside a dialog. The same APG tablist as the default strip.
+ * (in a dialog, or the views of a page). The same APG tablist as the default
+ * strip, in the default `SegmentedControl`'s look.
  */
 export const Segmented: Story = {
   render: () => (

@@ -34,4 +34,7 @@ for (const font of ["inter", "manrope"]) {
   copyFileSync(join("node_modules/@fontsource", font, "LICENSE"), join(target, "LICENSE"));
 }
 
+// The stories ship the registry components' code too, so their MIT notices go with it.
+copyFileSync("src/vendor/registry-LICENSES.txt", join(dir, "vendor/registry-LICENSES.txt"));
+
 node("scripts/check-catalog.mjs", [dir]);

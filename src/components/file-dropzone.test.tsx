@@ -235,6 +235,91 @@ describe("FileDropzone size", () => {
   });
 });
 
+describe("FileDropzone description and actionPlacement", () => {
+  // Document order of the lines and the action (wherever the zone nests them).
+  const order = () => {
+    const zone = screen.getByTestId("zone");
+    const parts = [
+      zone.querySelector("p"),
+      zone.querySelector('[data-slot="file-dropzone-action"]'),
+      zone.querySelector('[data-slot="file-dropzone-description"]'),
+      screen.getByText("MP3"),
+    ].filter((el): el is Element => el !== null);
+    const names = new Map<Element, string>([
+      [parts[0], "title"],
+      [parts[1], "action"],
+      [parts[2], "description"],
+      [parts[3], "hint"],
+    ]);
+    return parts
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+      .map((el) => names.get(el));
+  };
+
+  it("keeps the action under the title by default, the description before the hint", () => {
+    render(
+      <FileDropzone title="Ziehen" description="oder klicken" hint="MP3" action={<button type="button">Wählen</button>} onFiles={() => undefined} data-testid="zone" />,
+    );
+    expect(order()).toEqual(["title", "action", "description", "hint"]);
+    expect(screen.getByText("oder klicken")).toHaveClass("text-sm");
+  });
+
+  it("puts the action after the text, set close as one block, with actionPlacement end", () => {
+    render(
+      <FileDropzone
+        size="lg"
+        title="Ziehen"
+        description="oder klicken"
+        hint="MP3"
+        actionPlacement="end"
+        action={<button type="button">Wählen</button>}
+        onFiles={() => undefined}
+        data-testid="zone"
+      />,
+    );
+    expect(order()).toEqual(["title", "description", "hint", "action"]);
+    // The lines 6px apart in their own block; the zone's roomier gap stays between icon, text and button.
+    const text = screen.getByText("Ziehen").parentElement!;
+    expect(text).toHaveAttribute("data-slot", "file-dropzone-text");
+    expect(text).toHaveClass("gap-1.5");
+    expect(screen.getByText("MP3").parentElement).toBe(text);
+    // Still the keyboard path: the zone is not a button of its own.
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  it("gives the text block its own row in a compact zone, so the action stays below", () => {
+    render(<FileDropzone size="compact" title="Ziehen" hint="MP3" actionPlacement="end" action={<button type="button">Wählen</button>} onFiles={() => undefined} />);
+    expect(screen.getByText("Ziehen").parentElement).toHaveClass("w-full");
+  });
+
+  it("leaves the description out of the inline layout", () => {
+    render(<FileDropzone layout="inline" title="Ziehen" description="oder klicken" onFiles={() => undefined} />);
+    expect(screen.queryByText("oder klicken")).toBeNull();
+  });
+
+  it("keeps the hint the smallest line under a description, also in lg", () => {
+    const { rerender } = render(<FileDropzone size="lg" title="Z" description="oder klicken" hint="MP3" onFiles={() => undefined} />);
+    expect(screen.getByText("MP3")).toHaveClass("text-xs");
+    rerender(<FileDropzone size="lg" title="Z" hint="MP3" onFiles={() => undefined} />);
+    expect(screen.getByText("MP3")).toHaveClass("text-sm");
+    // An empty description counts as none.
+    rerender(<FileDropzone size="lg" title="Z" description="" hint="MP3" onFiles={() => undefined} />);
+    expect(screen.getByText("MP3")).toHaveClass("text-sm");
+    expect(document.querySelector('[data-slot="file-dropzone-description"]')).toBeNull();
+  });
+
+  it("keeps the focused action when its placement changes", () => {
+    const action = <button type="button">Wählen</button>;
+    const { rerender } = render(<FileDropzone title="Z" hint="MP3" action={action} onFiles={() => undefined} />);
+    const button = screen.getByRole("button", { name: "Wählen" });
+    button.focus();
+    rerender(<FileDropzone title="Z" hint="MP3" action={action} actionPlacement="end" onFiles={() => undefined} />);
+    expect(screen.getByRole("button", { name: "Wählen" })).toBe(button);
+    expect(button).toHaveFocus();
+  });
+
+});
+
 describe("useWindowFileDrag", () => {
   const fire = (type: string, types = ["Files"]) => {
     const e = new Event(type, { bubbles: true, cancelable: true });

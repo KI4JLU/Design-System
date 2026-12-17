@@ -181,7 +181,7 @@ stay with it when it is redistributed:
 
 - Base UI (`TreeGrid`) — [src/vendor/base-ui/LICENSE](src/vendor/base-ui/LICENSE),
   in the installed package `dist/vendor/base-ui/LICENSE`.
-- Registry components (Dice UI Circular Progress, Hirael Meter) —
+- Registry components (Dice UI Circular Progress, Hirael Meter, ElevenLabs UI Live Waveform) —
   [src/vendor/registry-LICENSES.txt](src/vendor/registry-LICENSES.txt), in the
   installed package `dist/vendor/registry-LICENSES.txt`.
 

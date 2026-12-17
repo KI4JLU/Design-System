@@ -23,6 +23,7 @@ import { cardNeutralAccent } from "./card-variants";
 import { Badge } from "./badge";
 import { ActionMenu } from "./action-menu";
 import { Eyebrow } from "./eyebrow";
+import { PageHeader } from "./page-header";
 
 const meta = {
   title: "Components/Data Display/Card",
@@ -49,6 +50,39 @@ export const Basic: Story = {
       </CardFooter>
     </Card>
   ),
+};
+
+/**
+ * `CardTitle size="sm"`: a card that names one section of a page, under the
+ * page's own 24px title — 18px, so the section reads below the page (on a
+ * phone the page title is 20px, the default card title would be larger).
+ * The title still wraps; the default stays 24px.
+ */
+export const SectionTitle: Story = {
+  render: () => (
+    <div className="flex max-w-md flex-col gap-4">
+      <PageHeader title="Transkription" />
+      <Card>
+        <CardHeader>
+          <CardTitle asChild size="sm">
+            <h2>Aufnahmen und Audiodateien</h2>
+          </CardTitle>
+          <CardDescription>Audiodateien hierher ziehen oder auswählen.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="m-0 text-on-surface-variant">Noch keine Dateien.</p>
+        </CardContent>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByRole("heading", { level: 2 });
+    await expect(getComputedStyle(title).fontSize).toBe("18px");
+    await expect(getComputedStyle(title).fontWeight).toBe("600");
+    const page = canvas.getByRole("heading", { level: 1 });
+    await expect(parseFloat(getComputedStyle(page).fontSize)).toBeGreaterThan(18);
+  },
 };
 
 /**
@@ -627,5 +661,21 @@ export const Strips: Story = {
     // Flush with the card: as wide as its inner box (the card's 1px border on each side).
     const inner = card.getBoundingClientRect().width - 2;
     for (const strip of strips) await expect(Math.round(strip.getBoundingClientRect().width)).toBe(Math.round(inner));
+    // The muted strip is the hover tone itself: inside it the hover is one step above (hover-raised),
+    // so a hovered control on it stays visible.
+    // The fill a hovered outline/ghost control paints (`bg-hover`, `var(--color-hover)`), resolved inside
+    // the strip, against the one-step tone (`hover-raised`) and the strip's own background.
+    const muted = strips[2]!;
+    const fill = (host: HTMLElement, value: string) => {
+      const probe = document.createElement("div");
+      probe.style.background = value;
+      host.append(probe);
+      const colour = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return colour;
+    };
+    const hovered = fill(muted, "var(--color-hover)");
+    await expect(hovered).toBe(fill(document.body, "var(--color-hover-raised)"));
+    await expect(hovered).not.toBe(getComputedStyle(muted).backgroundColor);
   },
 };

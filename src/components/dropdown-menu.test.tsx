@@ -136,4 +136,32 @@ describe("DropdownMenuRadioGroup", () => {
     await userEvent.keyboard("{ArrowDown}{Enter}");
     expect(onValueChange).toHaveBeenCalledWith("en");
   });
+
+  it("ends the chosen row in a dot by default and in a check with indicator check", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">Mikrofon</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value="a">
+            <DropdownMenuRadioItem value="a" indicator="check">Eingebaut</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="b" indicator="check">Headset</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuRadioGroup value="de">
+            <DropdownMenuRadioItem value="de">Deutsch</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await user.click(screen.getByRole("button", { name: "Mikrofon" }));
+    const chosen = await screen.findByRole("menuitemradio", { name: "Eingebaut" });
+    const check = chosen.querySelector('[data-indicator="check"]');
+    expect(check?.querySelector("svg")).toHaveClass("lucide-check", "!size-4");
+    // Only the chosen row carries the mark.
+    expect(screen.getByRole("menuitemradio", { name: "Headset" }).querySelector("svg")).toBeNull();
+    const dot = screen.getByRole("menuitemradio", { name: "Deutsch" }).querySelector('[data-indicator="dot"] svg');
+    expect(dot).toHaveClass("lucide-circle", "!size-2");
+  });
 });
