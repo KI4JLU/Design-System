@@ -1,5 +1,6 @@
 import type { Preview, Decorator } from '@storybook/react-vite';
-import { useEffect } from 'react';
+import { useEffect, type ComponentProps, type ReactElement } from 'react';
+import { DocsContainer } from '@storybook/addon-docs/blocks';
 import { ThemeProvider, useTheme, type Theme } from '../src/theme/ThemeContext';
 import { AppearanceProvider } from '../src/components/appearance-provider';
 import {
@@ -9,6 +10,9 @@ import {
   type ContrastChoice,
 } from '../src/components/appearance-context';
 import { create } from 'storybook/theming';
+import { ToolbarGlobals, useToolbarGlobals } from './toolbar-globals';
+import { SlotOverlay } from '../src/docs/slot-overlay';
+import { markStory, StorySlots, templateSlots } from '../src/docs/template-slots';
 // tokens.css names Inter and Manrope and leaves loading them to the app (README);
 // Storybook is the app here. The weights are the ones the DS sets.
 import '@fontsource/inter/latin-400.css';
@@ -52,14 +56,35 @@ function AppearanceSync({
   return null;
 }
 
+/** Every docs page follows the toolbar, also one whose stories are all in iframes: its tables are in the page itself. */
+function ToolbarDocsContainer({ children, ...props }: ComponentProps<typeof DocsContainer>) {
+  const globals = useToolbarGlobals();
+  return (
+    <DocsContainer {...props}>
+      {globals && (
+        <ThemeProvider>
+          <ThemeSync theme={globals.theme as Theme} />
+          <AppearanceProvider>
+            <AppearanceSync contrast={globals.contrast as ContrastChoice} accent={globals.accent as AccentColor} />
+          </AppearanceProvider>
+        </ThemeProvider>
+      )}
+      {children}
+    </DocsContainer>
+  );
+}
+
 const withTheme: Decorator = (Story, context) => (
   <ThemeProvider>
-    <ThemeSync theme={context.globals.theme as Theme} />
     <AppearanceProvider>
-      <AppearanceSync
-        contrast={context.globals.contrast as ContrastChoice}
-        accent={context.globals.accent as AccentColor}
-      />
+      <ToolbarGlobals context={context}>
+        {({ theme, contrast, accent }) => (
+          <>
+            <ThemeSync theme={theme as Theme} />
+            <AppearanceSync contrast={contrast as ContrastChoice} accent={accent as AccentColor} />
+          </>
+        )}
+      </ToolbarGlobals>
       {/* Full-page templates (parameters.layout: "fullscreen") render edge-to-edge;
           component stories keep the padded canvas. A component story fills the
           screen on its own page only: on a Docs page every example is inline,
@@ -78,6 +103,29 @@ const withTheme: Decorator = (Story, context) => (
     </AppearanceProvider>
   </ThemeProvider>
 );
+
+/** „Slots" in the toolbar: outlines what a template's story passes into each slot. A story of anything else is left alone. */
+const withSlots: Decorator = (Story, context) => {
+  const { component } = context;
+  if (!context.title.startsWith('Templates/') || !component || templateSlots(component).length === 0) return <Story />;
+  // One tree for both settings: the story keeps its state when the toolbar changes.
+  return (
+    <ToolbarGlobals context={context}>
+      {({ slots }) => (
+        <>
+          <StorySlots value={{ template: component, shown: slots === 'show' }}>
+            <Story
+              originalStoryFn={(args, storyContext) =>
+                markStory(context.originalStoryFn(args, storyContext), component, args) as ReactElement
+              }
+            />
+          </StorySlots>
+          {slots === 'show' && <SlotOverlay />}
+        </>
+      )}
+    </ToolbarGlobals>
+  );
+};
 
 const preview: Preview = {
   // The DS's faces are there before the first story renders: a `play` function
@@ -115,6 +163,18 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    slots: {
+      description: 'Slots der Templates',
+      toolbar: {
+        title: 'Slots',
+        icon: 'component',
+        items: [
+          { value: 'hide', title: 'Slots: aus' },
+          { value: 'show', title: 'Slots: zeigen' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     accent: {
       description: 'Akzentfarbe',
       toolbar: {
@@ -140,8 +200,9 @@ const preview: Preview = {
     theme: 'light',
     contrast: 'normal',
     accent: 'standard',
+    slots: 'hide',
   },
-  decorators: [withTheme],
+  decorators: [withSlots, withTheme],
   parameters: {
     // Sidebar order. Without it Storybook keeps the index in import order,
     // which put `Layout/BottomTabBar` first and the landing page `Introduction`
@@ -159,6 +220,9 @@ const preview: Preview = {
           "Tokens",
           "Foundations",
           "Templates",
+          // The shell in a desktop window, next to the shell itself.
+          ["AppShellLayout", "Native shell", "*"],
+          "Examples",
           // The building blocks templates are made of (Stack, Grid, Container,
           // the shell's frame pieces) — not „Layout", which read as the
           // templates' `…Layout` components.
@@ -186,6 +250,7 @@ const preview: Preview = {
     // `--font-body-base`, `--font-mono`), not in Storybook's. Otherwise a page
     // that mixes prose and components (`Components overview`) shows two fonts.
     docs: {
+      container: ToolbarDocsContainer,
       theme: create({
         base: 'light',
         fontBase: '"Inter", sans-serif',

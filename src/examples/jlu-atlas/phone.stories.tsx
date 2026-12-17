@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LayoutGrid, Menu } from "lucide-react";
-import { AppShellLayout } from "./app-shell-layout";
-import { Logo } from "../components/logo";
-import { AppShellFixture } from "../test/fixtures/app-shell";
-import { MeinWissen } from "../test/fixtures/mein-wissen";
-import { TOPIC_NAME, TopicConversation } from "../test/fixtures/topic-chat";
+import { AppShellLayout } from "../../templates/app-shell-layout";
+import { Logo } from "../../components/logo";
+import { AppShellFixture } from "../../test/fixtures/app-shell";
+import { MeinWissen } from "../../test/fixtures/mein-wissen";
+import { TOPIC_NAME, TopicConversation } from "../../test/fixtures/topic-chat";
 
 /* ---------------------------------------------------------------------------
  * The mobile shell: `AppShellLayout` below `md` (768px). The same component
@@ -25,13 +25,13 @@ const PHONE = {
 };
 
 const meta = {
-  title: "Templates/Mobile Shell",
+  title: "Examples/JLU Atlas/On a phone",
   component: AppShellLayout,
   tags: ["!autodocs"],
   parameters: { layout: "fullscreen", controls: { disable: true }, ...PHONE },
   globals: { viewport: { value: "phone" } },
   args: {
-    logo: <Logo product="RAG" />,
+    logo: <Logo product="Atlas" />,
     nav: null,
     leftOpen: true,
     onLeftOpenChange: () => {},

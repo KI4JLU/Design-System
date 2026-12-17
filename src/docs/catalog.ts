@@ -20,6 +20,7 @@ export interface IndexEntry {
   title: string;
   name: string;
   type: "docs" | "story";
+  tags?: string[];
 }
 
 /** One component of Storybook's `manifests/components.json`, as far as the pages read it. */
@@ -119,8 +120,8 @@ function summary(component: ManifestComponent | undefined): string {
 
 /**
  * The building blocks, grouped as in the sidebar and in its order. Only titles
- * that have stories count: a docs-only page is no
- * component.
+ * that have stories count: a docs-only page is no component. Nor is an entry
+ * tagged `view`, which shows a building block that has its own entry.
  */
 export function buildCatalog(
   entries: Record<string, IndexEntry>,
@@ -137,7 +138,7 @@ export function buildCatalog(
     const parts = title.split("/");
     const groups = sections.get(parts[0]);
     const firstStory = list.find((entry) => entry.type === "story");
-    if (!groups || parts.length < 2 || !firstStory) continue;
+    if (!groups || parts.length < 2 || !firstStory || firstStory.tags?.includes("view")) continue;
     const id = firstStory.id.split("--")[0];
     const component = components[id];
     const docs = list.find((entry) => entry.type === "docs");

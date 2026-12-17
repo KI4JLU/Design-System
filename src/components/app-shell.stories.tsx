@@ -151,7 +151,7 @@ function Frame() {
  * template around it — `SidePanel` left | main column with a free-form
  * `topBar` | `SidePanel` right. It is here to show what `AppShell` itself
  * owns; every page context, and every mechanism regression of the full app
- * chrome, is a story of `Templates/AppShellLayout`, which composes this frame
+ * chrome, is a story of `Examples/JLU Atlas/App shell`, which composes this frame
  * (an app uses that template and never builds the frame by hand).
  *
  * Both columns collapse to the 60px rail independently; the left column's
@@ -165,7 +165,7 @@ function Frame() {
  * `ColumnsCollapsed` are the two halves of this story's `play`;
  * `WithoutRightColumn` is `app-shell.test.tsx` → „renders no right column and
  * no rail when `right` is omitted"; `Mobile` was a visual control without
- * assertions — `Templates/AppShellLayout` → `Mobile` is that control now.
+ * assertions — `Examples/JLU Atlas/On a phone` is that control now.
  */
 export const Reference: Story = {
   render: () => <Frame />,

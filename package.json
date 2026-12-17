@@ -142,6 +142,7 @@
     "pdfjs-dist": "^6.3.289",
     "playwright": "^1.61.1",
     "react": "^19.2.6",
+    "react-docgen": "^8.0.5",
     "react-dom": "^19.2.6",
     "storybook": "^10.6.0",
     "tailwindcss": "^4.3.0",

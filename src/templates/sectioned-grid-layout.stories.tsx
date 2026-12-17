@@ -1,21 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { composeStories } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { BookOpen, Plus, Search, Star, Users } from "lucide-react";
 import {
   SectionedGridLayout,
+  type SectionedGridLayoutProps,
   type SectionedGridSection,
 } from "./sectioned-grid-layout";
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "../components/card";
-import * as menuItemStories from "../components/menu-item.stories";
-
-// Portable story: the free-form section body (`body`) is an existing
-// component story — the MenuItem list stands in here for a whole panel in the
-// section body (catalog/discover) that isn't a card grid.
-const { SelectMenu: PanelBody } = composeStories(menuItemStories, {});
+import { Slot, TemplateAnatomy } from "../docs/template-anatomy";
+import { showsEverySlot } from "../test/fixtures/anatomy";
 
 // The grid cells are built locally here and deliberately app-neutral: no
 // existing Card story has the shape of a grid cell (Card.Basic brings a
@@ -23,10 +19,10 @@ const { SelectMenu: PanelBody } = composeStories(menuItemStories, {});
 // grid). The density of a real cell is kept: title, meta line, a status
 // badge, an action.
 const CELLS = [
-  { name: "Sammlung A", meta: "Zuletzt aktiv vor 2 Std.", tone: "primary", state: "Geteilt" },
-  { name: "Sammlung B", meta: "Zuletzt aktiv vor 3 Tagen", tone: "neutral", state: "Privat" },
-  { name: "Sammlung C", meta: "Zuletzt aktiv vor 1 Woche", tone: "neutral", state: "Privat" },
-  { name: "Sammlung D", meta: "Zuletzt aktiv vor 2 Wochen", tone: "primary", state: "Geteilt" },
+  { name: "Annual report", meta: "Edited two hours ago", tone: "primary", state: "Shared" },
+  { name: "Budget", meta: "Edited three days ago", tone: "neutral", state: "Private" },
+  { name: "Website", meta: "Edited last week", tone: "neutral", state: "Private" },
+  { name: "Summer school", meta: "Edited two weeks ago", tone: "primary", state: "Shared" },
 ] as const;
 
 function DemoCells({ count = CELLS.length }: { count?: number }) {
@@ -43,7 +39,7 @@ function DemoCells({ count = CELLS.length }: { count?: number }) {
           </CardHeader>
           <CardFooter className="mt-auto">
             <Button variant="outline" size="sm">
-              Öffnen
+              Open
             </Button>
           </CardFooter>
         </Card>
@@ -52,7 +48,7 @@ function DemoCells({ count = CELLS.length }: { count?: number }) {
   );
 }
 
-/** The "Neu anlegen" cell: the first cell of the same grid, not a row of its own. */
+/** The "create" cell: the first cell of the same grid, not a row of its own. */
 function CreateCell({ label }: { label: string }) {
   return (
     <Button
@@ -75,8 +71,8 @@ const meta = {
   // with its own state, because the open/closed state lives with the consumer
   // and can only exist as local state in Storybook.
   args: {
-    label: "Sammlungen",
-    title: "Sammlungen",
+    label: "Projects",
+    title: "Projects",
     sections: [],
     cols: 3,
   },
@@ -91,109 +87,117 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const closed = { onOpenChange: () => {}, isOpen: false };
+
+// Elements, not strings, where a section takes content: the „Slots" toggle marks
+// elements inside a structure.
+const SECTIONS: SectionedGridSection[] = [
+  {
+    ...closed,
+    id: "favorites",
+    isOpen: true,
+    title: <>Favourites</>,
+    icon: <Star className="text-primary" width="1em" height="1em" aria-hidden />,
+    count: 2,
+    items: <DemoCells count={2} />,
+  },
+  {
+    ...closed,
+    id: "discover",
+    title: <>Discover</>,
+    icon: <Search className="text-on-surface-variant" width="1em" height="1em" aria-hidden />,
+    body: <p className="m-0 text-body-base text-on-surface-variant">A whole panel of its own can go here, not only a grid.</p>,
+  },
+  {
+    ...closed,
+    id: "shared",
+    title: <>Shared with me</>,
+    icon: <Users className="text-on-surface-variant" width="1em" height="1em" aria-hidden />,
+    count: 0,
+    emptyState: <>Nothing shared yet.</>,
+  },
+  {
+    ...closed,
+    id: "mine",
+    isOpen: true,
+    title: <>My projects</>,
+    icon: <BookOpen className="text-on-surface-variant" width="1em" height="1em" aria-hidden />,
+    count: 4,
+    headerAction: (
+      <Button variant="outline" size="sm">
+        <Plus width="1em" height="1em" aria-hidden />
+        <span>New</span>
+      </Button>
+    ),
+    createCell: <CreateCell label="New project" />,
+    items: <DemoCells />,
+  },
+];
+
 /**
- * Four sections, as an overview page has them — and all three body forms:
- * card grid with a create cell, free-form panel, empty state. The state lives
- * (as in an app) outside the template; here it is local story state instead
- * of a context.
+ * Keeps which sections are open, as an app does: the state lives outside the
+ * template. The sections' own `isOpen` is where it starts.
  */
-const Interactive = ({
-  title,
-  headingLevel,
-}: {
-  title?: ReactNode;
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-}) => {
-  const [open, setOpen] = useState<Record<string, boolean>>({
-    favorites: true,
-    discover: false,
-    shared: false,
-    mine: true,
-  });
-  const toggle = (id: string) => (isOpen: boolean) =>
-    setOpen((prev) => ({ ...prev, [id]: isOpen }));
-
-  const sections: SectionedGridSection[] = [
-    {
-      id: "favorites",
-      title: "Favoriten",
-      icon: <Star className="text-primary" width="1em" height="1em" aria-hidden />,
-      count: 2,
-      isOpen: open.favorites,
-      onOpenChange: toggle("favorites"),
-      items: <DemoCells count={2} />,
-    },
-    {
-      id: "discover",
-      title: "Entdecken",
-      icon: <Search className="text-on-surface-variant" width="1em" height="1em" aria-hidden />,
-      isOpen: open.discover,
-      onOpenChange: toggle("discover"),
-      body: <PanelBody />,
-    },
-    {
-      id: "shared",
-      title: "Mit mir geteilt",
-      icon: <Users className="text-on-surface-variant" width="1em" height="1em" aria-hidden />,
-      count: 0,
-      isOpen: open.shared,
-      onOpenChange: toggle("shared"),
-      emptyState: "Noch nichts geteilt.",
-    },
-    {
-      id: "mine",
-      title: "Meine Sammlungen",
-      icon: <BookOpen className="text-on-surface-variant" width="1em" height="1em" aria-hidden />,
-      count: 4,
-      isOpen: open.mine,
-      onOpenChange: toggle("mine"),
-      headerAction: (
-        <Button variant="outline" size="sm">
-          <Plus width="1em" height="1em" aria-hidden />
-          <span>Neu</span>
-        </Button>
-      ),
-      createCell: <CreateCell label="Neue Sammlung" />,
-      items: <DemoCells />,
-    },
-  ];
-
+function Interactive({ sections, ...props }: SectionedGridLayoutProps) {
+  const [open, setOpen] = useState(() => new Map(sections.map(({ id, isOpen }) => [id, isOpen])));
   return (
     <SectionedGridLayout
-      label="Sammlungen"
-      title={title}
-      headingLevel={headingLevel}
-      description="Erklärzeile unter dem Titel — was auf dieser Seite gruppiert ist."
-      actions={
-        <span className="text-body-base text-on-surface-variant">6 Sammlungen</span>
-      }
-      sections={sections}
+      {...props}
+      sections={sections.map((section) => ({
+        ...section,
+        isOpen: open.get(section.id) ?? false,
+        onOpenChange: (isOpen) => setOpen((previous) => new Map(previous).set(section.id, isOpen)),
+      }))}
     />
   );
+}
+
+const page = {
+  title: "Projects",
+  description: "Everything you work on, sorted by how you use it.",
+  actions: <span className="text-body-base text-on-surface-variant">6 projects</span>,
+  sections: SECTIONS,
+};
+
+const section = { onOpenChange: () => {}, isOpen: true, title: <Slot name="sections.title" /> };
+
+/** Every slot with its name on it, and the three things a section's body can be. */
+export const Anatomy: Story = {
+  render: () => (
+    <TemplateAnatomy
+      template={SectionedGridLayout}
+      views={[
+        {
+          props: {
+            label: "Anatomy",
+            sections: [
+              {
+                ...section,
+                id: "grid",
+                icon: <Slot name="sections.icon" />,
+                count: 3,
+                headerAction: <Slot name="sections.headerAction" />,
+                createCell: <Slot name="sections.createCell" block />,
+                items: [1, 2].map((n) => <Slot key={n} name="sections.items" block />),
+              },
+              { ...section, id: "empty", emptyState: <Slot name="sections.emptyState" /> },
+              { ...section, id: "free", body: <Slot name="sections.body" block /> },
+            ],
+          },
+        },
+      ]}
+    />
+  ),
+  play: showsEverySlot(SectionedGridLayout),
 };
 
 /**
- * Standard: a title row, then sections. Two are open, two closed — the state
+ * A title row, then sections. Two are open, two closed — the state
  * comes from outside, and the template never changes it itself.
  */
-export const Standard: Story = {
-  render: () => <Interactive title="Sammlungen" />,
-};
-
-const AllClosed = () => {
-  const [open, setOpen] = useState<Record<string, boolean>>({});
-  const sections: SectionedGridSection[] = ["Favoriten", "Entdecken", "Mit mir geteilt"].map(
-    (name, index) => ({
-      id: `s${index}`,
-      title: name,
-      count: index * 2,
-      isOpen: open[`s${index}`] ?? false,
-      onOpenChange: (isOpen: boolean) =>
-        setOpen((prev) => ({ ...prev, [`s${index}`]: isOpen })),
-      items: <DemoCells count={2} />,
-    }),
-  );
-  return <SectionedGridLayout label="Sammlungen" title="Sammlungen" sections={sections} />;
+export const Example: Story = {
+  args: page,
+  render: (args) => <Interactive {...args} />,
 };
 
 /**
@@ -202,7 +206,8 @@ const AllClosed = () => {
  * triggers a reload, if the body brings one).
  */
 export const AllCollapsed: Story = {
-  render: () => <AllClosed />,
+  args: { ...page, sections: SECTIONS.map((entry) => ({ ...entry, isOpen: false })) },
+  render: (args) => <Interactive {...args} />,
 };
 
 /**
@@ -216,12 +221,13 @@ export const AllCollapsed: Story = {
  * difference between a clean outline and a second `<h1>`.
  */
 export const NestedHeadingLevels: Story = {
-  render: () => (
+  args: { ...page, headingLevel: 2 },
+  render: (args) => (
     <div className="flex flex-col gap-stack-md">
       <div className="px-margin-page pt-8">
         <h1 className="m-0 font-headline-md text-display-lg text-on-surface">Administration</h1>
       </div>
-      <Interactive title="Sammlungen" headingLevel={2} />
+      <Interactive {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {

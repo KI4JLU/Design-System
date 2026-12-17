@@ -14,6 +14,8 @@ import { type HeadingLevel } from "../lib/heading-level";
  */
 export interface TableLayoutProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+  /** The table. A wide one scrolls inside the card. */
+  children?: React.ReactNode;
   /** Page title. Rendered as a real heading by `PageHeader`. */
   title: React.ReactNode;
   /**

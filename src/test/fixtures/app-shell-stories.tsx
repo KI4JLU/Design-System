@@ -4,13 +4,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShellSidePanel } from "../../components/app-shell";
 import { Button } from "../../components/button";
 import { ChatStage } from "../../components/chat-stage";
-import { Logo } from "../../components/logo";
 import * as chatStageStories from "../../components/chat-stage.stories";
 
 /* ---------------------------------------------------------------------------
- * Helpers shared by the shell's story pages — `Templates/AppShellLayout`,
- * `Templates/Mobile Shell`, `Templates/Settings` and `Native shell/Frame` all
- * render the same `AppShellLayout` (through `AppShellFixture`) and measure it
+ * Helpers shared by the shell's story pages — `Examples/JLU Atlas/App shell`,
+ * `… /On a phone`, `… /In the desktop app`, `… /Settings` and
+ * `Templates/Native shell` all render the same `AppShellLayout` and measure it
  * the same way. Not part of the package: `src/test` is excluded from the type
  * build.
  * ------------------------------------------------------------------------- */
@@ -65,24 +64,59 @@ export const alphaOf = (color: string): number => {
   return color.startsWith("rgb(") || !match ? 1 : Number(match[1]);
 };
 
-export const SIDE_TABS = [
-  { id: "po", title: "Prüfungsordnung, § 12", closeLabel: "Prüfungsordnung, § 12 schließen" },
-  { id: "hb", title: "Modulhandbuch", closeLabel: "Modulhandbuch schließen" },
-];
+/** The panel's texts: the Atlas screens' German by default, the neutral stories pass their own. */
+export interface SidePanelText {
+  label: string;
+  show: string;
+  hide: string;
+  tabList: string;
+  resize: string;
+  add: string;
+  tabs: { id: string; title: string; closeLabel: string; content: string }[];
+}
+
+const ATLAS_SIDE_PANEL: SidePanelText = {
+  label: "Seitenbereich",
+  show: "Seitenbereich einblenden",
+  hide: "Seitenbereich ausblenden",
+  tabList: "Geöffnete Inhalte",
+  resize: "Breite des Seitenbereichs ändern",
+  add: "Inhalt öffnen",
+  tabs: [
+    {
+      id: "po",
+      title: "Prüfungsordnung, § 12",
+      closeLabel: "Prüfungsordnung, § 12 schließen",
+      content: "Die Masterarbeit ist binnen sechs Monaten nach der Ausgabe des Themas abzugeben.",
+    },
+    {
+      id: "hb",
+      title: "Modulhandbuch",
+      closeLabel: "Modulhandbuch schließen",
+      content: "Modul 12: Abschlussmodul, 30 Leistungspunkte.",
+    },
+  ],
+};
 
 /** What a page declares beside itself: tabs it opened, state it keeps. */
-export const SidePanelDemo = ({ initiallyOpen = true }: { initiallyOpen?: boolean }) => {
+export const SidePanelDemo = ({
+  initiallyOpen = true,
+  text = ATLAS_SIDE_PANEL,
+}: {
+  initiallyOpen?: boolean;
+  text?: SidePanelText;
+}) => {
   const [isOpen, setOpen] = useState(initiallyOpen);
-  const [tabs, setTabs] = useState(SIDE_TABS);
-  const [activeTabId, setActive] = useState<string | null>("po");
+  const [tabs, setTabs] = useState(text.tabs);
+  const [activeTabId, setActive] = useState<string | null>(text.tabs[0].id);
   const [width, setWidth] = useState(400);
   return (
     <AppShellSidePanel
-      label="Seitenbereich"
+      label={text.label}
       isOpen={isOpen}
       onOpenChange={setOpen}
-      expandLabel="Seitenbereich einblenden"
-      collapseLabel="Seitenbereich ausblenden"
+      expandLabel={text.show}
+      collapseLabel={text.hide}
       tabs={tabs}
       activeTabId={activeTabId}
       onTabChange={setActive}
@@ -92,43 +126,48 @@ export const SidePanelDemo = ({ initiallyOpen = true }: { initiallyOpen?: boolea
         if (id === activeTabId) setActive(rest[0]?.id ?? null);
         if (rest.length === 0) setOpen(false);
       }}
-      tabListLabel="Geöffnete Inhalte"
+      tabListLabel={text.tabList}
       width={width}
-      resize={{ minWidth: 320, maxWidth: 720, onWidthChange: setWidth, label: "Breite des Seitenbereichs ändern" }}
+      resize={{ minWidth: 320, maxWidth: 720, onWidthChange: setWidth, label: text.resize }}
       launchers={[
-        { id: "po", label: "Prüfungsordnung, § 12" },
-        { id: "hb", label: "Modulhandbuch" },
+        ...text.tabs.map(({ id, title }) => ({ id, label: title })),
         { id: "browser", label: "Browser", disabled: true },
       ]}
       onLaunch={(id) => {
-        const tab = SIDE_TABS.find((candidate) => candidate.id === id);
+        const tab = text.tabs.find((candidate) => candidate.id === id);
         if (!tab) return;
         if (!tabs.some((open) => open.id === id)) setTabs([...tabs, tab]);
         setActive(id);
       }}
-      addLabel="Inhalt öffnen"
+      addLabel={text.add}
     >
       <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
-        {activeTabId === "po"
-          ? "Die Masterarbeit ist binnen sechs Monaten nach der Ausgabe des Themas abzugeben."
-          : "Modul 12: Abschlussmodul, 30 Leistungspunkte."}
+        {text.tabs.find((tab) => tab.id === activeTabId)?.content}
       </div>
     </AppShellSidePanel>
   );
 };
 
+const ATLAS_NAMES = {
+  panel: ATLAS_SIDE_PANEL.label,
+  hidePanel: ATLAS_SIDE_PANEL.hide,
+  card: "Quellen",
+  showCard: "Quellen ausklappen",
+  hideCard: "Quellen einklappen",
+};
+
 /** The panel and the floating card side by side: neither covers the other. */
-export const expectPanelBesideCard = async (canvas: ReturnType<typeof within>, canvasElement: HTMLElement) => {
-  const column = await canvas.findByRole("complementary", { name: "Seitenbereich" });
+export const expectPanelBesideCard = async (canvas: ReturnType<typeof within>, canvasElement: HTMLElement, names = ATLAS_NAMES) => {
+  const column = await canvas.findByRole("complementary", { name: names.panel });
   const box = column.getBoundingClientRect();
   const content = canvasElement.querySelector("[data-slot='app-shell-content']") as HTMLElement;
   const frame = content.parentElement!.parentElement!.getBoundingClientRect();
   const main = canvas.getByRole("main").getBoundingClientRect();
   // Where the panel leaves the card no room beside the page, the card has
   // closed (rule 4); asked for again, it lies over the page.
-  const reopen = within(bar(canvasElement)).queryByRole("button", { name: "Quellen ausklappen" });
+  const reopen = within(bar(canvasElement)).queryByRole("button", { name: names.showCard });
   if (reopen) await userEvent.click(reopen);
-  const card = (await canvas.findByRole("complementary", { name: "Quellen" })).getBoundingClientRect();
+  const card = (await canvas.findByRole("complementary", { name: names.card })).getBoundingClientRect();
   // A column of the frame: full height, at the end edge, the main area before it.
   await expect(box.width).toBe(400);
   await expect(box.top).toBeCloseTo(frame.top, 0);
@@ -138,41 +177,40 @@ export const expectPanelBesideCard = async (canvas: ReturnType<typeof within>, c
   // The card floats over the main area and stops before the panel; so does its toggle.
   await expect(card.width).toBeGreaterThan(0);
   await expect(card.right).toBeLessThan(box.left);
-  const cardToggle = within(bar(canvasElement)).getByRole("button", { name: "Quellen einklappen" });
+  const cardToggle = within(bar(canvasElement)).getByRole("button", { name: names.hideCard });
   await expect(cardToggle.getBoundingClientRect().right).toBeLessThan(box.left);
   // The strip is level with the bar; the panel's toggle is its last control,
   // in the frame's top end corner.
   const strip = column.querySelector("[data-slot='app-shell-side-panel-strip']") as HTMLElement;
   await expect(strip.getBoundingClientRect().height).toBe(56);
   await expect(strip.getBoundingClientRect().top).toBeCloseTo(bar(canvasElement).getBoundingClientRect().top, 0);
-  const toggle = within(column).getByRole("button", { name: "Seitenbereich ausblenden" });
+  const toggle = within(column).getByRole("button", { name: names.hidePanel });
   await expect(frame.right - toggle.getBoundingClientRect().right).toBeCloseTo(8, 0);
   return { column, strip, frame };
 };
 
 /**
- * History buttons as an app would hang them into `titlebarControls`. The
- * native stories also pass the small logo (`nativeLogo`), as the reference
- * consumer does: the header row's minimum width is sized for it.
+ * History buttons as an app would hang them into `titlebarControls`. A native
+ * story also passes the small logo, as the reference consumer does: the header
+ * row's minimum width is sized for it.
  */
-export const historyControls = (
-  <>
-    <Button variant="ghost" size="icon" aria-label="Zurück">
-      <ChevronLeft size={20} aria-hidden="true" />
-    </Button>
-    <Button variant="ghost" size="icon" aria-label="Vor">
-      <ChevronRight size={20} aria-hidden="true" />
-    </Button>
-  </>
-);
-
-/** The small logo every native story passes, with `historyControls`. */
-export const nativeLogo = <Logo product="RAG" size="sm" />;
+export function HistoryControls({ back, forward }: { back: string; forward: string }) {
+  return (
+    <>
+      <Button variant="ghost" size="icon" aria-label={back}>
+        <ChevronLeft size={20} aria-hidden="true" />
+      </Button>
+      <Button variant="ghost" size="icon" aria-label={forward}>
+        <ChevronRight size={20} aria-hidden="true" />
+      </Button>
+    </>
+  );
+}
 
 /**
  * Stands in for the Electron host of „Native shell": sets the two `<html>`
- * attributes the preload would set, paints a backdrop where the OS material
- * would be, and draws three dots where macOS puts the window controls.
+ * attributes the preload would set, paints a neutral gray where the OS material
+ * would be (the column over it stays transparent), and draws three dots where macOS puts the window controls.
  */
 export function NativeShellHost({
   children,
@@ -192,7 +230,7 @@ export function NativeShellHost({
     };
   }, [titlebar]);
   return (
-    <div className="relative bg-linear-to-br from-primary-container via-tertiary-container to-secondary-container">
+    <div className="relative bg-surface-container-high">
       {titlebar === "inset" && (
         <div
           aria-hidden="true"

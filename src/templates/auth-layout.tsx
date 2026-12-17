@@ -40,6 +40,10 @@ import { authLayoutVariants } from "./auth-layout-variants";
 export interface AuthLayoutProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">,
     VariantProps<typeof authLayoutVariants> {
+  /** The sign-in content: one single sign-on button, or the fields of a local account. */
+  children?: React.ReactNode;
+  /** Width of the column: `default` (448px) for a form, `prose` (672px) for long text. */
+  width?: VariantProps<typeof authLayoutVariants>["width"];
   /** Brand block centered above the card. */
   logo?: React.ReactNode;
   /**
@@ -68,6 +72,8 @@ export interface AuthLayoutProps
    * line one would start the row. Each is a real link (`href`), so it opens
    * in a new tab on a modified click and offers „Copy link"; `onClick` hands a
    * plain click to the app's router. Rendered as a `nav` named `linksLabel`.
+   *
+   * @slot
    */
   links?: AuthLayoutLink[];
   /** Accessible name of the links' `nav`. Default „Rechtliches". */

@@ -1,0 +1,87 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as AppShellStories from "./app-shell.stories";
+
+<Meta of={AppShellStories} />
+
+# JLU Atlas in the app shell
+
+How one product fills „Templates/AppShellLayout": its overview and its topic
+view are the same component with different content in the slots. JLU Atlas is
+the name JustRAG takes with its next major release; the texts are the
+product's own, in German.
+
+<Canvas of={AppShellStories.Overview} />
+
+The overview's other two pages are the same shell with another page and
+another current row (fixture prop `section`): „Geteiltes Wissen" — topics
+shared with you and public topics you subscribed to — and „Entdecken", the
+catalog of public topics with „Abonnieren".
+
+<Canvas of={AppShellStories.SharedTopics} />
+
+<Canvas of={AppShellStories.DiscoverTopics} />
+
+## Two contexts, one shell
+
+The stories follow the app's two call sites (`web/src/components/` in the
+JLURAG repository). Both are the same component with a different fill; the shared story fixture that renders them is
+`src/test/fixtures/app-shell.tsx`.
+
+| Slot | Overview context — `AppChrome.tsx` | Topic context — `AppChrome.tsx`, a topic open |
+|---|---|---|
+| `logo` | `Logo product="Atlas"` | `Logo product="Atlas"` (JLURAG wraps it in a ghost button back to the overview; the fixture does not, see its header) |
+| `nav` / `navLabel` | NavItem rows in a `SidebarPanel` („Hauptnavigation"): Suchen, Mein Wissen, Geteiltes Wissen, Entdecken | the chat history („Verlauf"): a `SidebarPanel` with „Neuer Chat" and „Suchen" in its head and the chats as `SidebarCard`s grouped by day; a `SidebarRail` when collapsed |
+| `sidebarFooter` | `SidebarUserMenu` — Profil · Einstellungen · Abmelden | the same user menu |
+| `pageLabel` | — (the content template renders the page's `<h1>`) | the breadcrumb „Mein Wissen / ‹topic›" |
+| `bar` / `search` | no bar (`bar={false}`); „Suchen" in the column opens a palette | a bar without search; „Suchen" in the history column opens the topic's palette |
+| `headerActions` | — | one ghost gear icon button |
+| `rightPanel` | — | the sources card: „Quellen hinzufügen" as its `header` beside the close button (`closeLabel`), the ways to add a source, the sources; a `collapsedPreview` rail |
+| `leftWidth` / `leftResize` | — (256 default) | resizable; the right column floats as a card (0.81.0) |
+| `mobileTabs` | 2 — navigation, content | 3 — history, chat, sources |
+| `children` | `GridLayout` — „Mein Wissen" (also tables, forms) | `ChatStage` — a chat, a new chat's start page, a new topic |
+
+<Canvas of={AppShellStories.TopicView} />
+
+The topic view's page has three states, each a story: a chat (`TopicView`,
+above), a new chat in a topic with sources — the start page, centred with
+the composer and the suggestions (`TopicNewChat`) — and a new topic
+without sources, whose sources card is a dropzone (`TopicWithoutSources`).
+
+<Canvas of={AppShellStories.TopicNewChat} />
+
+<Canvas of={AppShellStories.TopicWithoutSources} />
+
+- **Colour scheme, contrast, accent and Style are not in the bar.** They live
+  behind the user menu: „Einstellungen" opens a `SettingsDialog` whose
+  „Darstellung" section is `AppearanceSettings`, the only place they are
+  switched. „Examples/JLU Atlas/Settings" walks that route.
+- **Page content is a content template**, hung in as `children` — the shell
+  brings the chrome and the one `<main>`, the template brings the page's
+  heading. A table page (`TableLayout`) goes in like the grid.
+
+- **An item's settings open in a settings window.** The gear of a topic opens
+  „Thema-Einstellungen", a `SettingsDialog` whose sections hold the rights
+  per role (a `Table`), the members and the version history. Every settings
+  window of the app is on its own page: „Examples/JLU Atlas/Settings".
+
+## The frame's behaviour on these screens
+
+Without a chrome bar:
+
+<Canvas of={AppShellStories.WithoutChromeBar} />
+
+Both columns collapse to a rail, and every control keeps its height:
+
+<Canvas of={AppShellStories.WithCollapsibleColumns} />
+
+<Canvas of={AppShellStories.CollapsedRailKeepsVerticalPositions} />
+
+Columns the user can resize:
+
+<Canvas of={AppShellStories.WithResizableColumns} />
+
+A system notice and a status message:
+
+<Canvas of={AppShellStories.WithSystemNotice} />
+
+<Canvas of={AppShellStories.WithSystemStatus} />

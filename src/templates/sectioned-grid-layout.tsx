@@ -105,7 +105,11 @@ export interface SectionedGridLayoutProps
    * unnamed `<section>` is no landmark at all (HTML-AAM maps it to `generic`).
    */
   label: string;
-  /** The sections, in the order they should appear. */
+  /**
+   * The sections, in the order they should appear.
+   *
+   * @slot
+   */
   sections: SectionedGridSection[];
   /**
    * Optional page title. When given, a `PageHeader` (h1 + description +

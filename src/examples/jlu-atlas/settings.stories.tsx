@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { LayoutGrid, Menu } from "lucide-react";
-import { AppShellLayout } from "./app-shell-layout";
-import { Logo } from "../components/logo";
-import { AppShellFixture } from "../test/fixtures/app-shell";
-import { ADMIN_SETTINGS_TITLE, AdminSettingsDialog } from "../test/fixtures/admin-settings";
-import { OWN_IFRAME_IN_DOCS, page } from "../test/fixtures/app-shell-stories";
-import { MeinWissen } from "../test/fixtures/mein-wissen";
-import { TOPIC_NAME, TopicConversation } from "../test/fixtures/topic-chat";
-import { TOPIC_SETTINGS_TITLE } from "../test/fixtures/topic-settings";
+import { AppShellLayout } from "../../templates/app-shell-layout";
+import { Logo } from "../../components/logo";
+import { AppShellFixture } from "../../test/fixtures/app-shell";
+import { ADMIN_SETTINGS_TITLE, AdminSettingsDialog } from "../../test/fixtures/admin-settings";
+import { OWN_IFRAME_IN_DOCS, page } from "../../test/fixtures/app-shell-stories";
+import { MeinWissen } from "../../test/fixtures/mein-wissen";
+import { TOPIC_NAME, TopicConversation } from "../../test/fixtures/topic-chat";
+import { TOPIC_SETTINGS_TITLE } from "../../test/fixtures/topic-settings";
 
 /* ---------------------------------------------------------------------------
  * The app's settings windows, one story each: the user's settings (from the
@@ -28,12 +28,12 @@ import { TOPIC_SETTINGS_TITLE } from "../test/fixtures/topic-settings";
  * `SettingsRow`.
  */
 const meta = {
-  title: "Templates/Settings",
+  title: "Examples/JLU Atlas/Settings",
   component: AppShellLayout,
   parameters: { layout: "fullscreen", controls: { disable: true }, ...OWN_IFRAME_IN_DOCS },
   // Required props only; the stories render the fixture, which owns the slots.
   args: {
-    logo: <Logo product="RAG" />,
+    logo: <Logo product="Atlas" />,
     nav: null,
     leftOpen: true,
     onLeftOpenChange: () => {},

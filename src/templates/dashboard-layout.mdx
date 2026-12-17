@@ -1,5 +1,7 @@
-import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
 import * as DashboardLayoutStories from "./dashboard-layout.stories";
+import { DashboardLayout } from "./dashboard-layout";
+import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 <Meta of={DashboardLayoutStories} />
 
@@ -11,21 +13,24 @@ responsive grid, and free content below. Usually sits as `children` in
 `AppShellLayout`. Fetching and aggregating data stays in the app — the
 template owns only the skeleton.
 
-<Canvas of={DashboardLayoutStories.Standard} />
+<Canvas of={DashboardLayoutStories.Example} />
 
-## Slots & props
+## Slots
 
-| Slot / prop | Type | Required | Content |
-|---|---|---|---|
-| `toolbar` | `ReactNode` | — | Search/filter row above the title, e.g. `ListToolbar` with `FilterMenu`s. |
-| `title` | `ReactNode` | ✅ | Page title — a real heading, level set by `headingLevel`. |
-| `headingLevel` | `1`–`6` | — | Level of the title in the document outline. Default `1` (so `<h1>`) — unchanged for every existing call site. `2` or lower for a page whose `<h1>` is already carried by the frame (admin shell, CMS). The typography does **not** depend on the level. |
-| `description` | `ReactNode` | — | Muted explanatory line below the title. |
-| `actions` | `ReactNode` | — | Header actions on the right, in the same row as the title — e.g. a time-range switch, export, or a muted count of entries (`text-on-surface-variant`). |
-| `stats` | `ReactNode` | — | KPI tiles — laid out in a 4-column grid (`Grid cols={4}`). |
-| `children` | `ReactNode` | ✅ | Free content; use `<Grid>` for card grids. |
+Each slot with its name on it. In any story of this template, „Slots" in the
+toolbar draws the same names over the real content.
 
-<Controls />
+<Canvas of={DashboardLayoutStories.Anatomy} sourceState="none" />
+
+<Unstyled>
+  <SlotsTable of={DashboardLayout} />
+</Unstyled>
+
+## Other props
+
+<Unstyled>
+  <OptionsTable of={DashboardLayout} />
+</Unstyled>
 
 ## Responsive behavior
 

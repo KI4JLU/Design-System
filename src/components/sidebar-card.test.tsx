@@ -480,7 +480,7 @@ describe("SidebarPanel without title, head or nav", () => {
   // passes decides whether a head exists, not anything the component computes.
   // No class is asserted: the head-less panel's 16px top inset is a layout
   // fact, and its oracle is Chromium's layout boxes in
-  // `Templates/AppShellLayout → CollapsedRailKeepsVerticalPositions` (KI-852).
+  // `Examples/JLU Atlas/App shell → CollapsedRailKeepsVerticalPositions` (KI-852).
   const headOf = (container: HTMLElement) =>
     container.querySelector('[data-slot="sidebar-panel-head"]');
 

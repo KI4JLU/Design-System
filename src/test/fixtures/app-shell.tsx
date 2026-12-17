@@ -45,7 +45,7 @@ import { TopicSettingsDialog } from "./topic-settings";
 import { UserMenuWithSettings } from "./user-menu";
 
 /* ---------------------------------------------------------------------------
- * Story fixture — the ONE app shell every `Templates/AppShellLayout` story
+ * Story fixture — the ONE app shell every `Examples/JLU Atlas/App shell` story
  * renders (KI-847). Not part of the package: `src/test` is excluded from the
  * type build, and nothing in `src/index.ts` imports it.
  *
@@ -55,7 +55,7 @@ import { UserMenuWithSettings } from "./user-menu";
  * strings beyond what makes the shape recognisable:
  *
  *  - `overview` — `AppChrome.tsx` (`development`, Nov 2026):
- *    `Logo product="RAG"`, NavItem rows in a `SidebarPanel` (`SidebarNav.tsx`)
+ *    `Logo product="Atlas"`, NavItem rows in a `SidebarPanel` (`SidebarNav.tsx`)
  *    — „Suchen" (it opens the search palette there), „Mein Wissen",
  *    „Geteiltes Wissen", „Entdecken"; „Werkzeuge" is hidden in the app
  *    (`SHOW_TOOLS_NAV = false`) and left out here — the user menu as
@@ -216,7 +216,7 @@ function OverviewShell({ section = "mine", ...props }: ContextProps & { section?
   const [tab, setTab] = useState("page");
   return (
     <AppShellLayout
-      logo={<Logo product="RAG" />}
+      logo={<Logo product="Atlas" />}
       nav={<OverviewNav section={section} />}
       navLabel="Hauptnavigation"
       sidebarFooter={userMenu}
@@ -533,7 +533,7 @@ function TopicShell({
 
   return (
     <AppShellLayout
-      logo={<Logo product="RAG" />}
+      logo={<Logo product="Atlas" />}
       nav={<HistoryNav empty={emptyTopic} />}
       navLabel="Verlauf"
       pageLabel={<TopicBreadcrumb topic={topic} />}
