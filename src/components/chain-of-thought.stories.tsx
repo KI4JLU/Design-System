@@ -15,6 +15,8 @@ import {
 import { contrastRatio } from "../test/fixtures/real-pointer";
 
 /**
+ * The steps a model took on the way to its answer — a search, its results, a
+ * conclusion — folded under one line.
  * AI Elements `ChainOfThought` (https://elements.ai-sdk.dev/api/registry/chain-of-thought.json),
  * imported with the AI Elements CLI. Search results are the DS `Badge`
  * (tone `secondary`). Closed by default.

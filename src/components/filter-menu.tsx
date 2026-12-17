@@ -7,12 +7,6 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 
-/**
- * Labeled dropdown button for a single filter/sort dimension above a list —
- * shows the active option in its own label once it differs from the default
- * (e.g. "Filter (Aktiv)"). Pair with `ListToolbar`. Value/onChange stay plain `string` (like
- * `SegmentedControl`) — narrow at the call site with `as YourUnionType`.
- */
 export interface FilterMenuOption {
   value: string;
   label: string;
@@ -34,6 +28,12 @@ export interface FilterMenuProps {
   showValue?: boolean;
 }
 
+/**
+ * Labeled dropdown button for a single filter/sort dimension above a list —
+ * shows the active option in its own label once it differs from the default
+ * (e.g. "Filter (Aktiv)"). Pair with `ListToolbar`. Value/onChange stay plain `string` (like
+ * `SegmentedControl`) — narrow at the call site with `as YourUnionType`.
+ */
 function FilterMenu({ icon: Icon, label, options, value, defaultValue, onChange, showValue = false }: FilterMenuProps) {
   const isActive = value !== defaultValue;
   const current = options.find((option) => option.value === value)?.label;

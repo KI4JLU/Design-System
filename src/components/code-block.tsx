@@ -3,16 +3,6 @@ import { Check, Copy, Minus, Plus } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 
-/**
- * Code/terminal viewer: a header row — the language on the left, the actions
- * on the right (an app's own `actions`, copy, and with `collapsible` a
- * fold toggle) — a hairline, then the code. Deliberately fixed-dark: the
- * `code-surface` tokens do NOT switch in dark mode (see tokens.css), so the
- * block looks identical in both themes — like an editor window.
- * The copy button writes `code` to the clipboard and confirms by swapping its
- * icon and name (Copy → Check) for ~2 s. No syntax highlighting: the code is
- * shown as written.
- */
 export interface CodeBlockProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The raw code to display and copy. */
   code: string;
@@ -38,6 +28,16 @@ export interface CodeBlockProps extends React.HTMLAttributes<HTMLDivElement> {
 const actionClass =
   "size-7 rounded-md border border-on-code-surface/15 bg-on-code-surface/5 p-0 text-on-code-surface/80 hover:bg-on-code-surface/10 hover:text-on-code-surface [&_svg]:size-3.5";
 
+/**
+ * Code/terminal viewer: a header row — the language on the left, the actions
+ * on the right (an app's own `actions`, copy, and with `collapsible` a
+ * fold toggle) — a hairline, then the code. Deliberately fixed-dark: the
+ * `code-surface` tokens do NOT switch in dark mode (see tokens.css), so the
+ * block looks identical in both themes — like an editor window.
+ * The copy button writes `code` to the clipboard and confirms by swapping its
+ * icon and name (Copy → Check) for ~2 s. No syntax highlighting: the code is
+ * shown as written.
+ */
 const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
   (
     {

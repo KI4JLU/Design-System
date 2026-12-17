@@ -25,7 +25,7 @@ export const cardSurfaceClassName =
  *
  * A `muted` strip is the hover tone itself (`surface-container-low`), so inside it `--color-hover`
  * is `hover-raised` (tokens.css: one step above the surface a control stands on): an `outline` or
- * `ghost` control on it stays visible while hovered instead of merging with the strip (0.134.0).
+ * `ghost` control on it stays visible while hovered instead of merging with the strip (0.136.0).
  */
 export const cardStripVariants = cva("shrink-0 px-6 border-outline-variant", {
   variants: {

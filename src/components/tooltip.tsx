@@ -46,6 +46,8 @@ export interface TooltipContentProps
    * fullscreen subtree, so a tooltip portalled to the body is invisible.
    */
   container?: HTMLElement | null;
+  /** `primary` (default), or `dark`: a neutral surface that is dark in both themes, for a longer explanation (`InfoHint`). */
+  tone?: "primary" | "dark";
 }
 
 type CollisionPadding = TooltipContentProps["collisionPadding"];
@@ -61,7 +63,7 @@ function withTop(padding: CollisionPadding, top: number): CollisionPadding {
 const TooltipContent = React.forwardRef<
   React.ComponentRef<typeof TooltipPrimitive.Content>,
   TooltipContentProps
->(({ className, sideOffset = 6, container, collisionPadding, ...props }, ref) => {
+>(({ className, sideOffset = 6, container, collisionPadding, tone = "primary", ...props }, ref) => {
   /*
     Under a hidden title bar (`<html data-titlebar>`, Storybook „Native
     shell") the window's top row holds the window controls and drags the
@@ -78,11 +80,13 @@ const TooltipContent = React.forwardRef<
     <TooltipPrimitive.Content
       ref={ref}
       data-slot="tooltip-content"
+      data-tone={tone}
       sideOffset={sideOffset}
       collisionPadding={padding}
       className={cn(
         // A word longer than the line (an address) wraps instead of running out of the hint.
-        "z-50 max-w-72 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-balance wrap-break-word text-on-primary shadow-overlay",
+        "z-50 max-w-72 rounded-lg px-3 py-1.5 text-xs wrap-break-word shadow-overlay",
+        tone === "dark" ? "bg-tooltip-dark text-on-tooltip-dark" : "bg-primary font-medium text-balance text-on-primary",
         className,
       )}
       {...props}

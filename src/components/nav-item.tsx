@@ -6,20 +6,6 @@ import { navItemVariants } from "./nav-item-variants";
 import { useSidebarCollapsed } from "./sidebar-context";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
-/**
- * Sidebar/menu navigation row: icon + label (+ optional trailing element,
- * e.g. a chevron with `ml-auto`). `active` marks the current page and sets
- * `aria-current="page"`. Use `asChild` to render a router <Link>; without it
- * a <button> is rendered (pass type="button" in forms). Styling is complete —
- * consumers add no skin classes (className is for layout exceptions only).
- *
- * **Collapsing.** Inside a collapsed `SidePanel` (the rail) a row that was
- * given a `label` renders icon-only: the text is hidden, `aria-label` keeps the accessible
- * name, and a `Tooltip` gives sighted pointer/keyboard users the same text
- * back. Rows without a `label` are left exactly as they are — the row cannot
- * invent a name it was not told, and silently dropping a label would be the
- * a11y regression this prop exists to prevent.
- */
 export interface NavItemProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     // `collapsed` is deliberately not a consumer prop: it comes from the
@@ -38,6 +24,20 @@ export interface NavItemProps
   label?: string;
 }
 
+/**
+ * Sidebar/menu navigation row: icon + label (+ optional trailing element,
+ * e.g. a chevron with `ml-auto`). `active` marks the current page and sets
+ * `aria-current="page"`. Use `asChild` to render a router <Link>; without it
+ * a <button> is rendered (pass type="button" in forms). Styling is complete —
+ * consumers add no skin classes (className is for layout exceptions only).
+ *
+ * **Collapsing.** Inside a collapsed `SidePanel` (the rail) a row that was
+ * given a `label` renders icon-only: the text is hidden, `aria-label` keeps the accessible
+ * name, and a `Tooltip` gives sighted pointer/keyboard users the same text
+ * back. Rows without a `label` are left exactly as they are — the row cannot
+ * invent a name it was not told, and silently dropping a label would be the
+ * a11y regression this prop exists to prevent.
+ */
 const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
   ({ className, level, active, label, asChild = false, ...props }, ref) => {
     const sidebarCollapsed = useSidebarCollapsed();

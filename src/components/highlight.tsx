@@ -14,6 +14,15 @@ const DEFAULT_LABELS: Record<HighlightKind, string> = {
   delete: "gelöscht:",
 };
 
+export interface HighlightProps
+  extends React.HTMLAttributes<HTMLElement>,
+    VariantProps<typeof highlightVariants> {
+  /** Visually hidden prefix. Default: „eingefügt:" / „gelöscht:" / none for `mark`. */
+  label?: string;
+  /** Render the single child element instead of `mark`/`ins`/`del`. */
+  asChild?: boolean;
+}
+
 /**
  * Inline text mark that stays in the line flow: a search hit, a marked
  * passage, or an insertion/deletion in a „show changes" diff. Renders
@@ -31,15 +40,6 @@ const DEFAULT_LABELS: Record<HighlightKind, string> = {
  * placed inside it). For HTML strings and editor decorations use
  * `highlightVariants` — see there for the token choice.
  */
-export interface HighlightProps
-  extends React.HTMLAttributes<HTMLElement>,
-    VariantProps<typeof highlightVariants> {
-  /** Visually hidden prefix. Default: „eingefügt:" / „gelöscht:" / none for `mark`. */
-  label?: string;
-  /** Render the single child element instead of `mark`/`ins`/`del`. */
-  asChild?: boolean;
-}
-
 const Highlight = React.forwardRef<HTMLElement, HighlightProps>(
   (
     { className, kind, active, label, asChild = false, children, ...props },

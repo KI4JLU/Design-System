@@ -4,6 +4,12 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../lib/utils";
 import { iconTileVariants } from "./icon-tile-variants";
 
+export interface IconTileProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof iconTileVariants> {
+  asChild?: boolean;
+}
+
 /**
  * A square field around one icon, tinted in a tone: a role's icon, the media
  * of an `Item` (`<ItemMedia><IconTile tone="warning"><Star /></IconTile></ItemMedia>`),
@@ -23,12 +29,6 @@ import { iconTileVariants } from "./icon-tile-variants";
  * icon shows. A tile that stands alone gets `aria-hidden={false}` and an
  * `aria-label`; it then renders as `role="img"`, so the label is its name.
  */
-export interface IconTileProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof iconTileVariants> {
-  asChild?: boolean;
-}
-
 const IconTile = React.forwardRef<HTMLSpanElement, IconTileProps>(
   (
     { className, tone = "primary", size = "md", shape = "square", halo = false, asChild = false, "aria-hidden": ariaHidden, ...props },

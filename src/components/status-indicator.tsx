@@ -2,6 +2,22 @@ import * as React from "react";
 import { cn } from "../lib/utils";
 import { Spinner } from "./spinner";
 
+export interface StatusIndicatorProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
+  /** Dot colour. Default `success`. */
+  tone?: "success" | "warning" | "error" | "neutral";
+  /** Replace the dot by a spinner: the entry is being worked on. */
+  busy?: boolean;
+  /** Screen-reader label of the spinner while `busy`. Default: "Wird geladen …" */
+  busyLabel?: string;
+}
+
+const toneClass = {
+  success: "bg-success",
+  warning: "bg-warning",
+  error: "bg-error",
+  neutral: "bg-on-surface-variant",
+} as const;
+
 /**
  * The state of a row or an entry as a coloured dot — green done, amber
  * waiting, red failed — or, while it is being worked on (`busy`), a spinner in
@@ -19,22 +35,6 @@ import { Spinner } from "./spinner";
  * busy at once, name the state once for the whole list rather than relying on
  * each row's spinner to announce it.
  */
-export interface StatusIndicatorProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
-  /** Dot colour. Default `success`. */
-  tone?: "success" | "warning" | "error" | "neutral";
-  /** Replace the dot by a spinner: the entry is being worked on. */
-  busy?: boolean;
-  /** Screen-reader label of the spinner while `busy`. Default: "Wird geladen …" */
-  busyLabel?: string;
-}
-
-const toneClass = {
-  success: "bg-success",
-  warning: "bg-warning",
-  error: "bg-error",
-  neutral: "bg-on-surface-variant",
-} as const;
-
 const StatusIndicator = React.forwardRef<HTMLSpanElement, StatusIndicatorProps>(
   ({ tone = "success", busy = false, busyLabel, className, ...props }, ref) => (
     <span

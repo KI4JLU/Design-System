@@ -4,28 +4,6 @@ import { cn } from "../lib/utils";
 import { BreadcrumbBack, type BreadcrumbBackLabels } from "./breadcrumb";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
 
-/**
- * The frame of a document preview: one dialog, one header band, the viewer
- * below it. Every preview of a file — a PDF (`PdfViewer`), a text
- * (`RichTextEditor`), an image (`ImageViewer`), a table, a list of a synced
- * source's entries — uses it, so their headers cannot drift apart.
- *
- *  - `PreviewHeader` — the type icon on the `primary-fixed` tile, the title
- *    (or an input in its place), a one-line subtitle and header actions on
- *    the close button's line. The right edge keeps the dialog's close button
- *    clear (`--dialog-close-*`).
- *  - `PreviewBackLink` — the way back to the list a preview was opened from
- *    ("‹ Aktuelles (HRZ)"). It leads the subheader: the viewer's toolbar
- *    (`toolbarStart` of `PdfViewer`, `ImageViewer`, `RichTextEditor`), or a
- *    `toolbar` row of the band, so it never pushes the title down.
- *  - `PreviewHeaderBand` — the header plus the rows that belong to it
- *    (sheet tabs, a sync strip), on the chrome surface (`bg-surface`). A
- *    dialog with its own frame renders it directly.
- *  - `PreviewDialog` — the dialog box (`document`: 900px × 85vh; `wide`:
- *    nearly the viewport, or all of it with `fullscreen`), the band, the body
- *    on the page colour and an optional footer for the dialog's actions.
- *    Actions never go in the header.
- */
 export interface PreviewLabels extends BreadcrumbBackLabels {
   /** The dialog's close button. */
   close: string;
@@ -150,6 +128,28 @@ export interface PreviewDialogProps extends PreviewHeaderBandProps {
   footer?: React.ReactNode;
 }
 
+/**
+ * The frame of a document preview: one dialog, one header band, the viewer
+ * below it. Every preview of a file — a PDF (`PdfViewer`), a text
+ * (`RichTextEditor`), an image (`ImageViewer`), a table, a list of a synced
+ * source's entries — uses it, so their headers cannot drift apart.
+ *
+ *  - `PreviewHeader` — the type icon on the `primary-fixed` tile, the title
+ *    (or an input in its place), a one-line subtitle and header actions on
+ *    the close button's line. The right edge keeps the dialog's close button
+ *    clear (`--dialog-close-*`).
+ *  - `PreviewBackLink` — the way back to the list a preview was opened from
+ *    ("‹ Aktuelles (HRZ)"). It leads the subheader: the viewer's toolbar
+ *    (`toolbarStart` of `PdfViewer`, `ImageViewer`, `RichTextEditor`), or a
+ *    `toolbar` row of the band, so it never pushes the title down.
+ *  - `PreviewHeaderBand` — the header plus the rows that belong to it
+ *    (sheet tabs, a sync strip), on the chrome surface (`bg-surface`). A
+ *    dialog with its own frame renders it directly.
+ *  - `PreviewDialog` — the dialog box (`document`: 900px × 85vh; `wide`:
+ *    nearly the viewport, or all of it with `fullscreen`), the band, the body
+ *    on the page colour and an optional footer for the dialog's actions.
+ *    Actions never go in the header.
+ */
 function PreviewDialog({
   onClose, open = true, size = "document", fullscreen = false, onEscapeKeyDown, children, footer, labels, ...header
 }: PreviewDialogProps) {

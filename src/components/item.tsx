@@ -38,6 +38,10 @@ function ItemSeparator({
   )
 }
 
+/**
+ * One entry of a list or a menu as a row: media at the start (an icon, an
+ * avatar), a title and a description, actions at the end. shadcn/ui `item`.
+ */
 function Item({
   className,
   variant = "default",

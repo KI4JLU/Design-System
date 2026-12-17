@@ -3,21 +3,6 @@ import { cn } from "../lib/utils";
 import { Checkbox } from "./checkbox";
 import { Skeleton } from "./skeleton";
 
-/**
- * A file as a portrait tile in a grid (the „Raster" of a file browser): a
- * 5:6 preview, then the name and one meta line. The preview is the picture
- * (an image, a rendered PDF page), the first lines of a text, or — when
- * there is neither — a large type badge. On the preview: the type badge
- * bottom-left and `marks` (e.g. the dots of linked topics) bottom-right.
- *
- * Hand-built on the registry contract (docs/COMPONENT_GUIDELINES.md); its
- * relative is the fixed-size `FilePreview`, which a grid cannot use because
- * the tile's width follows the grid column. One root element, `data-slot`,
- * state as data attributes (`data-selected`). Opening is a real button over
- * the whole tile (the name is its label); the selection checkbox sits on top
- * of it and shows on hover, focus, while anything is selected, and always on
- * devices without hover.
- */
 export interface FileTileProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** The file name; the tile's accessible name. */
   title: string;
@@ -45,6 +30,21 @@ export interface FileTileProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   selectionMode?: boolean;
 }
 
+/**
+ * A file as a portrait tile in a grid (the „Raster" of a file browser): a
+ * 5:6 preview, then the name and one meta line. The preview is the picture
+ * (an image, a rendered PDF page), the first lines of a text, or — when
+ * there is neither — a large type badge. On the preview: the type badge
+ * bottom-left and `marks` (e.g. the dots of linked topics) bottom-right.
+ *
+ * Hand-built on the registry contract (docs/COMPONENT_GUIDELINES.md); its
+ * relative is the fixed-size `FilePreview`, which a grid cannot use because
+ * the tile's width follows the grid column. One root element, `data-slot`,
+ * state as data attributes (`data-selected`). Opening is a real button over
+ * the whole tile (the name is its label); the selection checkbox sits on top
+ * of it and shows on hover, focus, while anything is selected, and always on
+ * devices without hover.
+ */
 const FileTile = React.forwardRef<HTMLDivElement, FileTileProps>(
   (
     {

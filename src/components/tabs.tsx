@@ -3,7 +3,8 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cn } from "../lib/utils";
 
 /**
- * Tab strip + panels, built on Radix — the APG "Tabs" pattern for free:
+ * A strip of tabs and the panel of the chosen one. Built on Radix — the APG
+ * "Tabs" pattern for free:
  * `role="tablist"` on the list, `role="tab"` + `aria-selected` + `aria-controls`
  * on every trigger, `role="tabpanel"` + `aria-labelledby` on the panel, a roving
  * tabindex (only the selected tab is in the tab order) and arrow-key/Home/End

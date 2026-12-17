@@ -4,9 +4,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { Badge } from "./badge";
 
 /**
- * The shadcn/ui `accordion` (https://ui.shadcn.com/r/styles/new-york-v4/accordion.json),
- * imported with the shadcn CLI: Radix Accordion — items fold under their
- * trigger, `type="single"` keeps one open, `type="multiple"` several. The
+ * Items that fold under their trigger: `type="single"` keeps one open,
+ * `type="multiple"` several. The shadcn/ui `accordion`
+ * (https://ui.shadcn.com/r/styles/new-york-v4/accordion.json), imported with
+ * the shadcn CLI; Radix Accordion. The
  * trigger takes any children before its chevron, so a second line (a summary
  * of what is folded) or a trailing count are composed there, not props.
  */

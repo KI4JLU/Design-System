@@ -6,6 +6,7 @@ import { cn } from "../lib/utils";
 import { badgeFilledTones } from "./badge-variants";
 import { Combobox, ComboboxContent, type ComboboxProps } from "./combobox";
 import { useComboboxField } from "./combobox-context";
+import { ComboboxFieldId } from "./combobox-field-id";
 import { fieldFrameClassName } from "./field-variants";
 import { PopoverAnchor } from "./popover";
 
@@ -43,7 +44,7 @@ export interface TokenInputProps
   extends TokenInputRootProps,
     Omit<
       React.ComponentPropsWithoutRef<"input">,
-      "value" | "defaultValue" | "onChange" | "type" | "id" | "children"
+      "value" | "defaultValue" | "onChange" | "type" | "children"
     > {
   /** The chips — `TokenInputChip` elements, in display order. */
   children?: React.ReactNode;
@@ -94,6 +95,7 @@ const TokenInputField = React.forwardRef<HTMLInputElement, TokenInputFieldProps>
       onPaste,
       onFocus,
       onBlur,
+      id,
       "aria-labelledby": ariaLabelledBy,
       ...props
     },
@@ -236,22 +238,24 @@ const TokenInputField = React.forwardRef<HTMLInputElement, TokenInputFieldProps>
               </ul>
             ) : null}
             <CommandPrimitive.Input asChild value={text} onValueChange={handleValueChange}>
-              <input
-                ref={inputRef}
-                disabled={disabled}
-                {...props}
-                {...ariaOverrides}
-                {...focusHandlers}
-                onKeyDown={handleKeyDown}
-                onPaste={handlePaste}
-                className={cn(
-                  "my-[3px] inline-block h-7 border-0 bg-transparent p-0 align-top text-on-surface outline-none placeholder:text-placeholder disabled:cursor-not-allowed",
-                  // After chips the input is narrower, so it fits on the last
-                  // chip's line; the frame's mousedown makes the rest of the
-                  // line focus it too.
-                  hasChips ? "w-40 max-w-full" : "w-full",
-                )}
-              />
+              <ComboboxFieldId fieldId={id}>
+                <input
+                  ref={inputRef}
+                  disabled={disabled}
+                  {...props}
+                  {...ariaOverrides}
+                  {...focusHandlers}
+                  onKeyDown={handleKeyDown}
+                  onPaste={handlePaste}
+                  className={cn(
+                    "my-[3px] inline-block h-7 border-0 bg-transparent p-0 align-top text-on-surface outline-none placeholder:text-placeholder disabled:cursor-not-allowed",
+                    // After chips the input is narrower, so it fits on the last
+                    // chip's line; the frame's mousedown makes the rest of the
+                    // line focus it too.
+                    hasChips ? "w-40 max-w-full" : "w-full",
+                  )}
+                />
+              </ComboboxFieldId>
             </CommandPrimitive.Input>
           </div>
         </PopoverAnchor>
@@ -262,7 +266,7 @@ const TokenInputField = React.forwardRef<HTMLInputElement, TokenInputFieldProps>
 TokenInputField.displayName = "TokenInputField";
 
 /**
- * TokenInput — several values in one field: the values as removable chips,
+ * Several values in one field: the values as removable chips,
  * followed by a text input, wrapping onto new lines as it fills, with a list
  * of suggestions joined under it. For value lists in forms and dialogs
  * (people to add, recipients, keywords); a single query (a search field, a
@@ -341,8 +345,8 @@ TokenInputField.displayName = "TokenInputField";
  *
  * Semantics: the chips are a list (`<ul role="list">`, named by
  * `chipsLabel`) before the input; the input is the combobox — name it with
- * `aria-label` / `aria-labelledby` (there is no `id` prop: cmdk keeps focus
- * in the field by looking it up under its own id). `aria-invalid` turns the
+ * `aria-label`, `aria-labelledby`, or a label bound to its `id` (inside
+ * `FormControl` that is done for you). `aria-invalid` turns the
  * frame's border red, like `Input`. `disabled` disables the input and every
  * chip's remove button.
  *

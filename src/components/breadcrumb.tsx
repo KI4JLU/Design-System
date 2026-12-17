@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import { cn } from "../lib/utils";
 
 /**
- * Breadcrumb — the path to the current page or view. The shadcn `Breadcrumb`
+ * The path to the current page or view. The shadcn `Breadcrumb`
  * (https://ui.shadcn.com/docs/components/breadcrumb), generated with the CLI
  * and normalised onto this library's tokens, imports and German labels.
  *

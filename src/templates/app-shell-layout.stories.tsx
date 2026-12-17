@@ -1119,8 +1119,12 @@ export const WithSystemStatus: Story = {
     await expect(header.bottom).toBeCloseTo(main.top, 0);
     await expect(Math.abs(main.left + main.width / 2 - centre)).toBeGreaterThan(20);
     await expect(box.left + box.width / 2).toBeCloseTo(centre, -1);
-    // As wide as its text, not the column.
-    await expect(box.width).toBeLessThan(main.width / 2);
+    // As wide as its text, not the column: giving it its text's own width changes nothing.
+    await expect(box.width).toBeLessThan(main.width);
+    pill.style.width = "max-content";
+    const textWidth = pill.getBoundingClientRect().width;
+    pill.style.width = "";
+    await expect(box.width).toBeCloseTo(textWidth, 0);
     await expect(within(pill).getByRole("button", { name: "Schließen" })).toBeVisible();
   },
 };

@@ -2,17 +2,6 @@ import * as React from "react";
 import { LoaderCircle } from "lucide-react";
 import { cn } from "../lib/utils";
 
-/**
- * Loading spinner. Replaces the ad-hoc `LoaderCircle` + `animate-spin`
- * copies. Announces itself to screen readers via role="status" and a
- * visually hidden label (override with `label` when "Wird geladen …"
- * doesn't fit the context). Inherits its color from the surrounding text
- * (currentColor), so it works inside buttons and tinted surfaces alike.
- *
- * `variant="dots"`: three dots pulsing in turn — a reply being prepared in a
- * chat (the "typing" cue), where a spinning ring reads as a stuck control.
- * Without motion (prefers-reduced-motion) the dots stay still and dimmed.
- */
 const spinnerSizes = {
   sm: "h-4 w-4",
   default: "h-5 w-5",
@@ -33,6 +22,17 @@ export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
   label?: string;
 }
 
+/**
+ * Shows that something is loading. Replaces the ad-hoc `LoaderCircle` + `animate-spin`
+ * copies. Announces itself to screen readers via role="status" and a
+ * visually hidden label (override with `label` when "Wird geladen …"
+ * doesn't fit the context). Inherits its color from the surrounding text
+ * (currentColor), so it works inside buttons and tinted surfaces alike.
+ *
+ * `variant="dots"`: three dots pulsing in turn — a reply being prepared in a
+ * chat (the "typing" cue), where a spinning ring reads as a stuck control.
+ * Without motion (prefers-reduced-motion) the dots stay still and dimmed.
+ */
 const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
   ({ className, size = "default", variant = "circle", label = "Wird geladen …", ...props }, ref) => {
     const [dot, gap] = dotSizes[size].split(" ");

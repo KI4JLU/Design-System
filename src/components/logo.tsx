@@ -3,6 +3,15 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { logoVariants } from "./logo-variants";
 
+export interface LogoProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof logoVariants> {
+  /** Product/platform name shown in the badge (e.g. "RAG", "API"). */
+  product: string;
+  /** Wordmark before the badge. */
+  prefix?: string;
+}
+
 /**
  * Platform wordmark: prefix ("JLU") + product name in a brand badge —
  * „JLU [RAG]", „JLU [API]". Formalizes the brand
@@ -13,15 +22,6 @@ import { logoVariants } from "./logo-variants";
  * Renders real text — screen readers read „JLU RAG" naturally,
  * no aria needed.
  */
-export interface LogoProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof logoVariants> {
-  /** Product/platform name shown in the badge (e.g. "RAG", "API"). */
-  product: string;
-  /** Wordmark before the badge. */
-  prefix?: string;
-}
-
 const Logo = React.forwardRef<HTMLSpanElement, LogoProps>(
   ({ className, size, product, prefix = "JLU", ...props }, ref) => (
     <span ref={ref} className={cn(logoVariants({ size, className }))} {...props}>

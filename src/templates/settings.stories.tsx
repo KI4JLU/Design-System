@@ -22,6 +22,11 @@ import { TOPIC_SETTINGS_TITLE } from "../test/fixtures/topic-settings";
  * own iframe, so the open windows do not cover each other.
  * ------------------------------------------------------------------------- */
 
+/**
+ * An app's settings windows: the user's settings, a topic's settings and the
+ * admin console — each a `SettingsDialog` built from `PanelSection` and
+ * `SettingsRow`.
+ */
 const meta = {
   title: "Templates/Settings",
   component: AppShellLayout,

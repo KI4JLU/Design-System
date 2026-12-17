@@ -5,8 +5,20 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { menuItemVariants } from "./menu-item-variants";
 
+const contentClass =
+  "z-50 min-w-40 overflow-hidden rounded-[var(--ui-radius-box)] border border-outline-variant bg-surface-container-lowest p-1.5 text-on-surface shadow-overlay";
+
+const itemClass = [
+  "cursor-default rounded-[var(--ui-radius-row)] no-underline select-none [&_svg]:size-[18px]",
+  // The highlight fill is the focus indicator, so no ring on top of it.
+  "data-[highlighted]:bg-surface-container-low data-[highlighted]:outline-none focus-visible:ring-0",
+  "data-[disabled]:pointer-events-none data-[disabled]:opacity-60",
+];
+
 /**
- * Accessible action menu built on Radix. Replaces the hand-rolled menu
+ * A menu of actions that opens from a button: the user menu, a row's „more"
+ * menu, a sort menu. For a panel that is not a list of actions use `Popover`.
+ * Built on Radix. Replaces the hand-rolled menu
  * containers (fixed-inset click-away, outside-click useEffect): Radix
  * provides Escape-to-close, arrow-key navigation, typeahead, focus return,
  * and the menu/menuitem ARIA wiring. Items speak the MenuItem vocabulary
@@ -24,17 +36,9 @@ import { menuItemVariants } from "./menu-item-variants";
  * and carries a dot at the end of the row, and a choice keeps the menu's own
  * keyboard model (arrows, typeahead, Escape).
  */
-
-const contentClass =
-  "z-50 min-w-40 overflow-hidden rounded-[var(--ui-radius-box)] border border-outline-variant bg-surface-container-lowest p-1.5 text-on-surface shadow-overlay";
-
-const itemClass = [
-  "cursor-default rounded-[var(--ui-radius-row)] no-underline select-none [&_svg]:size-[18px]",
-  // The highlight fill is the focus indicator, so no ring on top of it.
-  "data-[highlighted]:bg-surface-container-low data-[highlighted]:outline-none focus-visible:ring-0",
-  "data-[disabled]:pointer-events-none data-[disabled]:opacity-60",
-];
-const DropdownMenu = DropdownMenuPrimitive.Root;
+function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return <DropdownMenuPrimitive.Root {...props} />;
+}
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 const DropdownMenuGroup = DropdownMenuPrimitive.Group;
@@ -80,7 +84,7 @@ DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
  * One option of a `DropdownMenuRadioGroup`. shadcn's structure (an `ItemIndicator` inside the
  * row), on the DS row look; the chosen row reads primary and medium and ends in a dot.
  *
- * `indicator="check"` (0.134.0) ends it in a 16px check instead, the mark of `Select`,
+ * `indicator="check"` (0.136.0) ends it in a 16px check instead, the mark of `Select`,
  * `FilterMenu` and `ActionMenu` — for a picker of the current device or source (a recording's
  * microphone). Opt-in: the dot stays the default.
  */

@@ -152,6 +152,7 @@
     ],
     "Info": [
       "alert",
+      "info-hint",
       "inline-hint",
       "sonner"
     ],

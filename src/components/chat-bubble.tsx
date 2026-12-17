@@ -3,6 +3,10 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { chatBubbleVariants } from "./chat-bubble-variants";
 
+export interface ChatBubbleProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof chatBubbleVariants> {}
+
 /**
  * Conversation bubble with the messenger-style asymmetric corner.
  * `from="user"` aligns right in primary, `from="assistant"` sits left on a
@@ -12,10 +16,6 @@ import { chatBubbleVariants } from "./chat-bubble-variants";
  * readers — keep a visible sender/time line or add an sr-only prefix at the
  * call site.
  */
-export interface ChatBubbleProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof chatBubbleVariants> {}
-
 const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
   ({ className, from, ...props }, ref) => (
     <div ref={ref} className={cn(chatBubbleVariants({ from, className }))} {...props} />

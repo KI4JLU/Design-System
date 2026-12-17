@@ -4,7 +4,7 @@ import { cn } from "../lib/utils";
 
 /**
  * A quiet line of extra information under a control or an area: an info icon and muted text, no
- * box, no fill (0.134.0). For what the reader may want to know but need not act on — „files you
+ * box, no fill (0.136.0). For what the reader may want to know but need not act on — „files you
  * upload elsewhere show up here too". A message that needs attention, or a status, is an `Alert`.
  *
  * Static text: no live region, the icon is decorative (`aria-hidden`). `icon` replaces the info

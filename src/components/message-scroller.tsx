@@ -4,8 +4,14 @@ import { MessageScroller as MessageScrollerPrimitive } from "@shadcn/react/messa
 import { cn } from "../lib/utils";
 import { Button, type ButtonProps } from "./button";
 
+function MessageScrollerProvider(
+  props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,
+) {
+  return <MessageScrollerPrimitive.Provider {...props} />;
+}
+
 /**
- * Chat transcript scroller. The shadcn `MessageScroller`
+ * The scrolling list of a chat's messages, which follows a streaming answer. The shadcn `MessageScroller`
  * (https://ui.shadcn.com/docs/components/base/message-scroller) styled with
  * this library's tokens; behavior comes unchanged from the headless
  * `@shadcn/react/message-scroller` primitive:
@@ -33,13 +39,6 @@ import { Button, type ButtonProps } from "./button";
  * fades the same way while content lies above (`start`), so a scrolled
  * transcript does not end in a hard cut under the chrome bar either.
  */
-
-function MessageScrollerProvider(
-  props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,
-) {
-  return <MessageScrollerPrimitive.Provider {...props} />;
-}
-
 function MessageScroller({
   className,
   ...props

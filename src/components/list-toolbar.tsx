@@ -1,12 +1,6 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
-/**
- * Responsive row above a list/card grid: a primary control (typically a
- * search `Input`) that grows to fill the width, and filter/sort controls
- * (typically one or more `FilterMenu`s) that wrap to their own row on
- * mobile. Pass as `DashboardLayout`'s `toolbar` prop, or use standalone.
- */
 export interface ListToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Primary control — grows to fill available width, sits left on desktop. */
   search?: React.ReactNode;
@@ -14,6 +8,12 @@ export interface ListToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
   filters?: React.ReactNode;
 }
 
+/**
+ * Responsive row above a list/card grid: a primary control (typically a
+ * search `Input`) that grows to fill the width, and filter/sort controls
+ * (typically one or more `FilterMenu`s) that wrap to their own row on
+ * mobile. Pass as `DashboardLayout`'s `toolbar` prop, or use standalone.
+ */
 const ListToolbar = React.forwardRef<HTMLDivElement, ListToolbarProps>(
   ({ className, search, filters, ...props }, ref) => (
     <div

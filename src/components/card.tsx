@@ -197,7 +197,7 @@ CardHeader.displayName = "CardHeader";
  * reverts element margins in `@layer base` would otherwise push the title
  * apart from its description.
  *
- * `size="sm"` (0.134.0) is the band's size (18px, `text-lg`, a snug line)
+ * `size="sm"` (0.136.0) is the band's size (18px, `text-lg`, a snug line)
  * for a card in a `CardHeader` that names one section of a page under the
  * page's own title (24px, 20px on a phone) — so the section reads below the
  * page, also on a phone. The title still wraps. Opt-in: `default` keeps 24px.

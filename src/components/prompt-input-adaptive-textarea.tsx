@@ -5,6 +5,22 @@ import {
   type PromptInputTextareaProps,
 } from "./prompt-input";
 
+export interface PromptInputAdaptiveTextareaProps extends PromptInputTextareaProps {
+  value: string;
+  /** Space to keep clear on the left in one-line mode (px). */
+  inlineLeft?: number;
+  /** Space to keep clear on the right in one-line mode (px). */
+  inlineRight?: number;
+  /** Height of the control bar below the text in multi-line mode (px). Default 48. */
+  laneHeight?: number;
+  /** Max height of the text box before it scrolls (px). Default 240. */
+  maxHeight?: number;
+}
+
+/** Narrowest gap between the controls, in em of the field's font size, that
+ *  still shows a useful run of the placeholder in one-line mode. */
+const MIN_EMPTY_SLOT_EM = 6;
+
 /**
  * The composer's textarea in two layouts, switched by its own content:
  *
@@ -33,22 +49,6 @@ import {
  * InputGroup, `laneHeight` tall). `data-multiline` on the textarea exposes the
  * mode for styling the frame.
  */
-export interface PromptInputAdaptiveTextareaProps extends PromptInputTextareaProps {
-  value: string;
-  /** Space to keep clear on the left in one-line mode (px). */
-  inlineLeft?: number;
-  /** Space to keep clear on the right in one-line mode (px). */
-  inlineRight?: number;
-  /** Height of the control bar below the text in multi-line mode (px). Default 48. */
-  laneHeight?: number;
-  /** Max height of the text box before it scrolls (px). Default 240. */
-  maxHeight?: number;
-}
-
-/** Narrowest gap between the controls, in em of the field's font size, that
- *  still shows a useful run of the placeholder in one-line mode. */
-const MIN_EMPTY_SLOT_EM = 6;
-
 const PromptInputAdaptiveTextarea = React.forwardRef<
   HTMLTextAreaElement,
   PromptInputAdaptiveTextareaProps

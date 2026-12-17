@@ -26,7 +26,7 @@ export type AlertTone = "neutral" | "info" | "success" | "warning" | "error";
  *
  * `row`: a `box` on one line — the message at the start, an action at its end.
  *
- * `strip` (0.134.0): the `row` as a band across the top of a card (or a
+ * `strip` (0.136.0): the `row` as a band across the top of a card (or a
  * panel), edge to edge — no radius, no side frame, a rule below in a tint of
  * the tone — with the card's side inset (24px) and a slim 8px top and bottom:
  * 57px for two lines of text (the text sets the height). One line is 37px, and

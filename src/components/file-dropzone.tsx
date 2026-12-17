@@ -53,7 +53,7 @@ interface FileDropzoneBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement
    */
   action?: React.ReactNode;
   /**
-   * Where the action stands (0.134.0). `title` (default): right under the title, the hint below it.
+   * Where the action stands (0.136.0). `title` (default): right under the title, the hint below it.
    * `end`: after every line of text — title, `description`, hint, set close together (6px) as one
    * block, then the button — for a zone that explains itself first (an empty page's only drop area).
    * Meant to be set once per zone: a change keeps the action (and its focus) but rebuilds the text
@@ -61,7 +61,7 @@ interface FileDropzoneBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement
    */
   actionPlacement?: "title" | "end";
   /**
-   * A sentence under the title (0.134.0), before the hint: what else the user can do („oder klicke, …").
+   * A sentence under the title (0.136.0), before the hint: what else the user can do („oder klicke, …").
    * Plain text: the zone may be a button (`onBrowse`), so a link in it would open the picker instead.
    * The `stacked` layout only. Text size: the hint's step up (`text-sm`); the hint stays the smallest line.
    */

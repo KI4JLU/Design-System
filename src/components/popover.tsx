@@ -4,14 +4,16 @@ import { cn } from "../lib/utils";
 import { popoverContentVariants } from "./popover-variants";
 
 /**
- * Accessible popover panel built on Radix — for anchored non-modal surfaces
- * that are NOT action menus (filter panels, pickers, small forms). Escape
+ * A small panel anchored to its trigger, for what is not a list of actions: a
+ * filter panel, a picker, a short form. Built on Radix, non-modal: Escape
  * closes, focus moves into the panel and returns to the trigger, outside
  * clicks dismiss. For a list of actions use DropdownMenu instead; for a
  * filterable listbox under a text field use `Combobox` (built on this
  * Popover plus cmdk).
  */
-const Popover = PopoverPrimitive.Root;
+function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  return <PopoverPrimitive.Root {...props} />;
+}
 const PopoverTrigger = PopoverPrimitive.Trigger;
 const PopoverAnchor = PopoverPrimitive.Anchor;
 const PopoverClose = PopoverPrimitive.Close;
@@ -25,8 +27,8 @@ export interface PopoverContentProps
    * grows past the space Radix reports; the body scrolls.
    */
   padding?: "default" | "none";
-  /** `default` 18rem, `lg` 24rem (an inbox list). Never wider than the viewport. */
-  size?: "default" | "lg";
+  /** `default` 18rem, `md` 20rem (a compact summary), `lg` 24rem (an inbox list). Never wider than the viewport. */
+  size?: "default" | "md" | "lg";
 }
 
 const PopoverContent = React.forwardRef<
@@ -53,7 +55,8 @@ PopoverContent.displayName = PopoverPrimitive.Content.displayName;
  * (https://ui.shadcn.com/r/styles/new-york-v4/popover.json), re-pointed to JLU
  * tokens. Two DS additions on the header: in a `padding="none"` panel it pads
  * itself, and with a `PopoverAction` it lays out as a row (title, then the
- * actions at the end), as `CardHeader` does with `CardAction`.
+ * actions at the end), as `CardHeader` does with `CardAction`. The title sets
+ * its own size and weight, so an app's global `h2` rule cannot enlarge it.
  */
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -74,7 +77,7 @@ function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <h2
       data-slot="popover-title"
-      className={cn("m-0 font-medium", className)}
+      className={cn("m-0 text-sm font-semibold", className)}
       {...props}
     />
   );

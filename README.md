@@ -80,6 +80,29 @@ App root + `index.html`:
 import { ThemeProvider, Button, Card } from "@ki4jlu/design-system";
 ```
 
+### ESLint enforcement (recommended)
+
+The package ships its lint rules. In the app's `eslint.config.js`:
+
+```js
+import designSystem from "@ki4jlu/design-system/eslint-plugin";
+
+export default [
+  // … the app's own configs; one of them sets the TypeScript parser (typescript-eslint)
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { "design-system": designSystem },
+    rules: {
+      "design-system/no-hardcoded-colors": "error",
+      "design-system/no-page-header-actions": "error",
+      "design-system/no-masked-placeholder": "error",
+      "design-system/no-raw-ui-elements": "warn",
+      "design-system/layout-only-classname": "warn",
+    },
+  },
+];
+```
+
 ### PDF components: the pdf.js worker
 
 `PdfViewer`, `PdfThumbnail`, `FilePreview` and `renderPdfFirstPage` use pdf.js.
@@ -105,6 +128,16 @@ Without this setup PDFs do not render (`PdfViewer` shows its load error,
 thumbnails stay blank) and the console names the missing call. With linked
 workspaces or duplicate installs, keep a single copy via Vite's
 `resolve.dedupe: ["pdfjs-dist"]`.
+
+### Agent interfaces: A2UI
+
+`A2uiView` shows an interface an agent describes with [A2UI](https://a2ui.org).
+It has an entry of its own because its runtime is large; load it where a surface
+is shown:
+
+```tsx
+const A2uiView = lazy(() => import("@ki4jlu/design-system/a2ui").then((m) => ({ default: m.A2uiView })));
+```
 
 ## Development
 

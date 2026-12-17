@@ -8,6 +8,17 @@
  * Fonts (Inter, Manrope) lädt die App selbst — siehe README. Monospace nur für
  * den Inhalt von Code-Boxen (`font-mono`, System-Schriften, kein Webfont) —
  * nie für Buttons.
+ *
+ * Documentation is generated from this file: Storybook „Tokens" and
+ * docs/TOKENS.md (`node scripts/tokens-doc.mjs`). Only comments that open with
+ * two stars are read; a plain comment stays here. In a `:root` or `@theme` block:
+ *   @group Name   — starts a group; the text after it is the group's intro.
+ *   @internal     — in a group: the library's own wiring, not documented.
+ *   before a token — one sentence: what it is for. `@use a, b` names the
+ *                    utilities when the standard one (`bg-<name>`) is wrong.
+ * `--color-on-x` beside `--color-x`, `--font-x` beside `--text-x` and the
+ * further steps of a numbered series need no sentence: theirs follows from the
+ * other token. A test fails when any other token has none.
  * ========================================================================== */
 
 
@@ -163,6 +174,8 @@
  * shadow-card-hover, shadow-overlay, shadow-modal.
  * ========================================================================== */
 :root {
+  /** @group Elevation ramp
+   * @internal */
   /* 1 — ruhende Karte */
   --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   /* 2 — angehobene Karte (Hover) */
@@ -179,57 +192,86 @@
  * Nur diese Tokens werden in der Anwendung/Komponenten benutzt.
  * ========================================================================== */
 @theme {
-  /* Primary */
+  /** @group Primary
+   * The user's accent colour replaces this family. It turns over in the dark theme: a light
+   * accent with dark text. */
+  /** The main action, a link, anything selected. @use bg-primary, text-primary, border-primary */
   --color-primary: var(--p-blue-700);
   --color-on-primary: var(--p-white);
+  /** A filled surface in the primary colour that is not a button: an avatar, an icon tile. */
   --color-primary-container: var(--p-blue-700);
   --color-on-primary-container: var(--p-white);
+  /** A pale primary tint that stays pale in the dark theme: a citation chip, the active tab. */
   --color-primary-fixed: var(--p-blue-100);
   --color-on-primary-fixed: var(--p-blue-950);
+  /** One step deeper than `primary-fixed`. */
   --color-primary-fixed-dim: var(--p-blue-200);
+  /** Quieter text on `primary-fixed`. */
   --color-on-primary-fixed-variant: var(--p-blue-900);
 
-  /* Secondary */
+  /** @group Secondary */
+  /** A quiet accent beside the primary one. @use bg-secondary, text-secondary */
   --color-secondary: var(--p-slate-500);
   --color-on-secondary: var(--p-white);
+  /** The secondary action and a calm, filled chip. */
   --color-secondary-container: var(--p-slate-100);
   --color-on-secondary-container: var(--p-slate-600);
+  /** A pale secondary tint, the same in both themes. */
   --color-secondary-fixed: var(--p-slate-50);
   --color-on-secondary-fixed: var(--p-slate-950);
+  /** One step deeper than `secondary-fixed`. */
   --color-secondary-fixed-dim: var(--p-slate-200);
+  /** Quieter text on `secondary-fixed`. */
   --color-on-secondary-fixed-variant: var(--p-slate-700);
 
-  /* Tertiary */
+  /** @group Tertiary */
+  /** A third, contrasting accent. @use bg-tertiary, text-tertiary */
   --color-tertiary: var(--p-rose-600);
   --color-on-tertiary: var(--p-white);
+  /** A filled surface in the third accent. */
   --color-tertiary-container: var(--p-rose-500);
   --color-on-tertiary-container: var(--p-rose-50);
+  /** A pale tertiary tint, the same in both themes. */
   --color-tertiary-fixed: var(--p-rose-100);
   --color-on-tertiary-fixed: var(--p-rose-950);
+  /** One step deeper than `tertiary-fixed`. */
   --color-tertiary-fixed-dim: var(--p-rose-200);
+  /** Quieter text on `tertiary-fixed`. */
   --color-on-tertiary-fixed-variant: var(--p-rose-800);
 
-  /* Error */
+  /** @group Error */
+  /** An error, and an action that deletes. @use bg-error, text-error, border-error */
   --color-error: var(--p-red-600);
   --color-on-error: var(--p-white);
+  /** The soft fill of an error message or badge. */
   --color-error-container: var(--p-red-100);
   --color-on-error-container: var(--p-red-900);
 
-  /* Background / Surface / Text */
+  /** @group Surface and text
+   * The higher the `container` step, the more it stands out from the page. */
+  /** Material's name for the page background; same colour as `surface`. Use `surface`. */
   --color-background: var(--p-gray-25);
   --color-on-background: var(--p-gray-900);
 
+  /** The page background. */
   --color-surface: var(--p-gray-25);
+  /** A surface that steps back behind the page. */
   --color-surface-dim: var(--p-gray-250);
+  /** A surface that comes forward; in the light theme it is the page's own colour. */
   --color-surface-bright: var(--p-gray-25);
   --color-on-surface: var(--p-gray-900);
+  /** Secondary text: descriptions, captions, quiet icons. */
   --color-on-surface-variant: var(--p-gray-700);
   /* Placeholder of every field. Its own token, so it stays apart from typed
    * text in both themes and at every contrast level. */
+  /** The placeholder in a field. The fields set it themselves. @use placeholder:text-placeholder */
   --color-placeholder: var(--p-gray-700);
+  /** A neutral fill that stands apart from the page. */
   --color-surface-variant: var(--p-gray-200);
 
+  /** Cards, menus, dialogs and fields: what lies on the page. */
   --color-surface-container-lowest: var(--p-white);
+  /** One step above a card: a header row, a tab strip. */
   --color-surface-container-low: var(--p-gray-75);
 
   /* App frame: `canvas` is the main content area, `sidebar` the side panels.
@@ -237,11 +279,14 @@
    * steps to `--p-gray-25` and the side panels stay white. AppShell paints
    * them; a page inside `<main>` stays transparent. (A settings window's nav
    * column always sits on `surface`, a second colour beside its content.) */
+  /** The main content area. The app shell paints it; a page in it stays transparent. */
   --color-canvas: var(--p-white);
+  /** The side panels. The app shell paints them. */
   --color-sidebar: var(--p-white);
   /* What AppShell's root paints behind its columns: the canvas on the web,
    * transparent in a native shell (see "Native shell" below), where the
    * window's OS material shows through the side panels. */
+  /** What the app shell paints behind its columns: the canvas, or nothing in a native window. */
   --color-window: var(--color-canvas);
 
   /* Hover fills — the one standard for a control's hover background: ONE
@@ -253,50 +298,77 @@
    * Use these, not a `surface-container-*` step picked by eye — that is how
    * one control ended up three steps heavier than the one beside it.
    * (Selection and keyboard highlight are not hover and keep their own.) */
+  /** Hover on a plain surface: a ghost button, a nav row, a list row, a chip. @use hover:bg-hover */
   --color-hover: var(--color-surface-container-low);
+  /** Hover on something that already has the hover tone: a control in a hovered row.
+   * @use hover:bg-hover-raised */
   --color-hover-raised: var(--color-surface-container);
+  /** A neutral fill on a card: a grouped area, a muted block. */
   --color-surface-container: var(--p-gray-150);
+  /** A stronger neutral fill: a neutral badge, a skeleton bar. */
   --color-surface-container-high: var(--p-gray-175);
+  /** The strongest neutral fill: the track of a switch. */
   --color-surface-container-highest: var(--p-gray-200);
 
+  /** A surface in the opposite tone of the theme: a tooltip, a selection bar. */
   --color-inverse-surface: var(--p-gray-800);
+  /** Text and icons on `inverse-surface`. @use text-inverse-on-surface */
   --color-inverse-on-surface: var(--p-gray-100);
+  /** The primary accent on `inverse-surface`, in both themes. @use text-inverse-primary */
   --color-inverse-primary: var(--p-blue-200);
 
+  /** A border that has to be seen: a checkbox, an outlined control. @use border-outline */
   --color-outline: var(--p-gray-500);
+  /** The standard border and divider. @use border-outline-variant */
   --color-outline-variant: var(--p-gray-100);
+  /** Material's tint for raised surfaces. The elevation here is a shadow, not a tint. */
   --color-surface-tint: var(--p-blue-700);
 
   /* Scrim — abdunkelnde Schicht unter modalen Flächen (Dialog, Drawer).
    * Nutzung IMMER mit Deckkraft-Modifier: `bg-scrim/50`. Bleibt in beiden
    * Themes schwarz: der Scrim trennt Ebenen, er ist keine Themefarbe. */
+  /** The dark layer under a dialog. Always with an opacity. @use bg-scrim/50 */
   --color-scrim: var(--p-black);
 
-  /* Border radius */
+  /** @group Radius */
+  /** Small details inside a component. @use rounded-DEFAULT */
   --radius-DEFAULT: 0.25rem;
+  /** A block inside a card. */
   --radius-lg: 0.5rem;
+  /** A card. */
   --radius-xl: 0.75rem;
   /* 2xl (0.42.0): the corner a pill-shaped frame keeps once it is taller than
    * a single row — half the height of one 48px control row, so the frame's
    * corners follow the circular controls inside it instead of snapping to
    * the 12px card radius. Overrides Tailwind's default 1rem. */
+  /** A pill-shaped frame that grows past one row: the chat composer. */
   --radius-2xl: 1.5rem;
+  /** Pills and circles. */
   --radius-full: 9999px;
 
   /* Interaktions-Radien — EIN Regler pro Kontrollart. `rounded-action` steuert
    * Buttons UND Navigations-Items gemeinsam, `rounded-field` die
    * Formularfelder. Beide zeigen auf den einen Control-Radius (10px), damit
    * Buttons, Felder, Zeilen und Dialog-Schließen dieselbe Ecke haben. */
+  /** Buttons and navigation rows, one value for both. */
   --radius-action: var(--ui-radius-control);
+  /** Form fields. */
   --radius-field: var(--ui-radius-control);
 
-  /* Spacing tokens */
+  /** @group Spacing */
+  /** Between columns and cards, and the page margin on a phone. @use gap-gutter, px-gutter */
   --spacing-gutter: 24px;
+  /** Between things that belong together: a label and its field. @use gap-stack-sm */
   --spacing-stack-sm: 8px;
+  /** Between the parts of one block. @use gap-stack-md */
   --spacing-stack-md: 16px;
+  /** Between the blocks of a page. @use gap-stack-lg */
   --spacing-stack-lg: 32px;
+  /** The page margin from `md` up. @use px-margin-page, py-margin-page */
   --spacing-margin-page: 40px;
 
+  /** @group Widths
+   * Write them as `max-w-(--…)` and `w-(--…)`: only then can a call site's own width win. */
   /* Seitenbreiten-Skala — die drei Breiten, die `Container size` benennt
    * (`page` / `content` / `reading`). EINE Stelle zum Nachjustieren; ein
    * `max-w-[…]` am Aufrufort ist immer ein Fehler, weil er hier nicht sichtbar
@@ -313,8 +385,11 @@
    * Variante `page` heißt: dieses Token ist veröffentlicht, und eine
    * Umbenennung wäre für jeden Aufruf von `max-w-container-max` ein stiller
    * Ausfall (die Klasse kompiliert zu nichts). */
+  /** A page that uses the whole canvas: a dashboard, a table. `Container size="page"`. */
   --max-width-container-max: 1440px;
+  /** An ordinary page of cards or sections. `Container size="content"`. */
   --max-width-container-content: 1000px;
+  /** One column of text or form fields; grows with the font size. `Container size="reading"`. */
   --max-width-container-reading: 42rem;
 
   /* Sidebar widths: the navigation column expanded and collapsed. No utility
@@ -343,10 +418,12 @@
    * are published contract, and a consumer may write
    * `w-(--width-sidebar-collapsed)`. Removing it is an owner decision, not
    * taken here. `--width-sidebar` is still the `AppShell` default width. */
+  /** The navigation column, expanded. */
   --width-sidebar: 16rem;
+  /** The navigation column, collapsed to icons. */
   --width-sidebar-collapsed: 5rem;
 
-  /* Font families */
+  /** @group Typefaces */
   --font-display-lg: "Manrope", sans-serif;
   --font-headline-md: "Manrope", sans-serif;
   --font-headline-md-mobile: "Manrope", sans-serif;
@@ -359,37 +436,49 @@
      title, `Kbd`); undefined, Tailwind fell back to its system stack and a
      card title rendered in `ui-sans-serif` instead of Inter, in every app
      that did not set `--font-sans` itself (JustRAG did, in its index.css). */
+  /** The body typeface under Tailwind's own name. */
   --font-sans: var(--font-body-base);
   /* Code-box CONTENT only (`font-mono` on CodeBlock's <pre>) — never on
      buttons, including the code box's own copy button. The system's own
      monospace faces; no webfont to ship for one use. */
+  /** The content of a code box. Never on a button. */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* Font sizes (size / line-height / weight) */
+  /** @group Text styles
+   * A text style sets size, line height and weight. Its typeface is the `font-*` utility of
+   * the same name. */
+  /** The largest title: a wordmark, a start page. */
   --text-display-lg: 32px;
   --text-display-lg--line-height: 1.2;
   --text-display-lg--font-weight: 700;
 
+  /** The title of a page or a dialog. */
   --text-headline-md: 24px;
   --text-headline-md--line-height: 1.3;
   --text-headline-md--font-weight: 600;
 
+  /** The same title below `md`. */
   --text-headline-md-mobile: 20px;
   --text-headline-md-mobile--line-height: 1.3;
   --text-headline-md-mobile--font-weight: 600;
 
+  /** Labels, buttons, tabs and chips. */
   --text-label-sm: 12px;
   --text-label-sm--line-height: 1;
   --text-label-sm--font-weight: 500;
 
+  /** One large figure: a KPI. */
   --text-stat-lg: 36px;
   --text-stat-lg--line-height: 1;
   --text-stat-lg--font-weight: 600;
 
+  /** Running text. */
   --text-body-base: 16px;
   --text-body-base--line-height: 1.5;
   --text-body-base--font-weight: 400;
 
+  /** @group Animations
+   * @internal */
   /* Shimmer sweep for `Shimmer` (AI status text). The duration comes from the
    * element's `--shimmer-duration`, which the component sets from its prop. */
   --animate-shimmer: shimmer var(--shimmer-duration, 2s) linear infinite;
@@ -441,19 +530,26 @@
     to { background-position: 15% 0; }
   }
 
+  /** @group Status
+   * A strong colour for text, icons and dots, and a soft `container` for a message or a
+   * badge. */
   /* --------------------------------------------------------------------------
    * SEMANTISCHE STATUS-/FEEDBACK-TOKENS
    * Ersetzen die verstreuten `green-*` / `teal-*` / `amber-*` Utilities.
    * In Komponenten: bg-success, text-on-success-container, bg-warning, ...
    * ------------------------------------------------------------------------ */
+  /** Something worked, or is online. @use bg-success, text-success */
   --color-success: var(--p-green-600);
   --color-on-success: var(--p-white);
+  /** The soft fill of a success message or badge. */
   --color-success-container: var(--p-green-100);
   --color-on-success-container: var(--p-green-900);
 
   /* amber-700 statt -500: 4.5:1-Kontrast als Textfarbe auf Surface (WCAG AA) */
+  /** Something needs attention. @use bg-warning, text-warning */
   --color-warning: var(--p-amber-700);
   --color-on-warning: var(--p-white);
+  /** The soft fill of a warning message or badge. */
   --color-warning-container: var(--p-amber-100);
   --color-on-warning-container: var(--p-amber-900);
 
@@ -463,24 +559,33 @@
      too faint. Deliberately NOT redefined for dark, like the code surface: the
      page under it is white either way. Used with mix-blend-multiply so the
      text under it stays as dark as before. */
+  /** A text marker over a page that stays white in both themes: a PDF. */
   --color-highlight: var(--p-amber-200);
 
   /* Caution: something that ended or no longer applies (a revoked link, an
      expired item) — a status, not a risk. Orange, so it reads apart from the
      warning's amber/yellow. orange-700 has 5.2:1 on surface (WCAG AA). */
+  /** Something ended or no longer applies: a revoked link. A status, not a risk.
+   * @use bg-caution, text-caution */
   --color-caution: var(--p-orange-700);
   --color-on-caution: var(--p-white);
+  /** The soft fill of a badge for something that ended. */
   --color-caution-container: var(--p-orange-100);
   --color-on-caution-container: var(--p-orange-900);
 
   /* Info is blue (the usual convention) — it was teal, which read as a second
      green next to success. The light container is far from the saturated
      primary, so an info box does not look like a button. */
+  /** A neutral notice, or something pending. @use bg-info, text-info */
   --color-info: var(--p-blue-700);
   --color-on-info: var(--p-white);
+  /** The soft fill of a notice or a pending badge. */
   --color-info-container: var(--p-blue-100);
   --color-on-info-container: var(--p-blue-800);
 
+  /** @group Brand
+   * The platform wordmark; use `Logo`. It follows `primary`, so also the user's accent and
+   * the dark theme. */
   /* --------------------------------------------------------------------------
    * BRAND — Plattform-Wortmarke (Logo: „JLU [RAG]").
    * Werte aus der Brand-Vorlage: Badge #0056b3, Prefix-Navy #003366.
@@ -490,51 +595,80 @@
    * Nutzers und dem Dark-Mode (dort ein heller Akzent mit dunkler Schrift).
    * Bei der Standard-Akzentfarbe im Light-Mode ist das genau das Brand-Blau.
    * ------------------------------------------------------------------------ */
+  /** The badge of the wordmark. */
   --color-brand: var(--color-primary);
   --color-on-brand: var(--color-on-primary);
+  /** The prefix of the wordmark. @use text-brand-wordmark */
   --color-brand-wordmark: var(--color-primary);
 
+  /** @group Code box
+   * Dark in both themes, like an editor window. */
   /* --------------------------------------------------------------------------
    * CODE-SURFACE — Editor-Optik für Code-/Terminal-Viewer (CodeBlock).
    * Diese Tokens schalten BEWUSST NICHT im Dark-Mode um (kein Override im
    * [data-theme="dark"]-Block): ein Code-Viewer bleibt in hell UND dunkel
    * identisch dunkel, wie ein Editor-Fenster.
    * ------------------------------------------------------------------------ */
+  /** The background of a code box. */
   --color-code-surface: var(--p-night-925);
   --color-on-code-surface: var(--p-ink-100);
+  /** An accent in a code box. @use text-code-accent */
   --color-code-accent: var(--p-emerald-300);
 
+  /** @group Dark tooltip
+   * Dark in both themes, so it has no override in the dark block. */
+  /** The background of a tooltip with `tone="dark"`. @use bg-tooltip-dark */
+  --color-tooltip-dark: var(--p-night-750);
+  /** Text in a tooltip with `tone="dark"`. @use text-on-tooltip-dark */
+  --color-on-tooltip-dark: var(--p-gray-125);
+
+  /** @group Interaction states
+   * In the dark theme hover and active get lighter, not darker. */
   /* --------------------------------------------------------------------------
    * INTERAKTIONS-ZUSTÄNDE (hover/active/focus/disabled)
    * Die häufigste Quelle für Theme-Bugs, wenn sie fehlen (siehe Plan).
    * ------------------------------------------------------------------------ */
+  /** A primary surface under the pointer. @use hover:bg-primary-hover */
   --color-primary-hover: var(--p-blue-900);
+  /** A primary surface while it is pressed. @use active:bg-primary-active */
   --color-primary-active: var(--p-blue-950);
+  /** The keyboard focus ring. The components draw it themselves. @use ring-focus-ring */
   --color-focus-ring: var(--p-blue-700);
+  /** A control that cannot be used. */
   --color-disabled: var(--color-surface-container-high);
   --color-on-disabled: var(--color-outline);
 
+  /** @group Charts
+   * For SVG charts (`fill-*`, `stroke-*`) and the dots of their legend (`bg-*`). */
   /* --------------------------------------------------------------------------
    * CHART-SERIEN — für SVG-Diagramme (fill-chart-1, stroke-chart-2, bg-chart-3
    * für Legenden-Punkte, fill-chart-track für Donut-/Balken-Hintergründe).
    * Serienfarben sind Absicht („1. Serie"), keine Markenfarben — im Dark-Mode
    * hellen sie auf, damit sie auf dunklen Flächen lesbar bleiben.
    * ------------------------------------------------------------------------ */
+  /** A data series, in this order. @use fill-chart-1, bg-chart-1 */
   --color-chart-1: var(--p-blue-700);
   --color-chart-2: var(--p-blue-300);
   --color-chart-3: var(--p-gray-300);
-  --color-chart-4: var(--p-gray-175);
+  --color-chart-4: var(--p-teal-600);
+  /** The empty part of a bar or a ring. @use fill-chart-track, bg-chart-track */
   --color-chart-track: var(--p-gray-75);
 
+  /** @group Elevation
+   * Four levels. The dark theme raises the opacity, or the shadow would not show. */
   /* --------------------------------------------------------------------------
    * ELEVATION / SCHATTEN (eigene Namen, um Tailwind-Defaults nicht zu clobbern)
    * Nutzung: shadow-card, hover:shadow-card-hover, shadow-overlay, shadow-modal
    * Die Werte stehen in der Elevation-Rampe oben (--elevation-*), damit der
    * Dark-Mode sie verstärken kann — siehe Kommentar dort.
    * ------------------------------------------------------------------------ */
+  /** A resting card. */
   --shadow-card: var(--elevation-1);
+  /** A card under the pointer. @use hover:shadow-card-hover */
   --shadow-card-hover: var(--elevation-2);
+  /** What floats over the page: a menu, a popover, a select. */
   --shadow-overlay: var(--elevation-3);
+  /** What blocks the page: a dialog, a drawer. */
   --shadow-modal: var(--elevation-4);
 }
 
@@ -579,6 +713,9 @@
     /* Inverse-Tokens sind jetzt die echte Umkehrung: hell auf dunkel. */
     --color-inverse-surface: var(--p-gray-125);
     --color-inverse-on-surface: var(--p-night-850);
+    /* The light theme's primary, since this surface is light here. Each dark
+     * accent block below sets its own. */
+    --color-inverse-primary: var(--p-blue-700);
 
     --color-outline: var(--p-gray-450);
     /* Dividers: eine Spur heller als die Fläche — gedämpft, nie als helle
@@ -626,9 +763,7 @@
        widersprüchlich, und als Textfarbe (`text-primary`, `border-primary`)
        auf dunkler Fläche unlesbar (1,4:1 bis 2,6:1 je nach Container).
        Jetzt: text-primary 10,8:1 auf surface, 6,6:1 auf der hellsten dunklen
-       Fläche (surface-container-highest); bg-primary + text-on-primary 9,8:1.
-       Wer eine dunkle Fläche mit hellem Primary-Text braucht, nutzt weiterhin
-       --color-inverse-primary. */
+       Fläche (surface-container-highest); bg-primary + text-on-primary 9,8:1. */
     --color-primary: var(--p-blue-200);
     --color-on-primary: var(--p-blue-900);
 
@@ -643,7 +778,8 @@
     --color-chart-1: var(--p-blue-200);
     --color-chart-2: var(--p-blue-700);
     --color-chart-3: var(--p-gray-450);
-    --color-chart-4: var(--p-gray-820);
+    /* teal-600 as in light: a gray here read as the track (1.4:1). */
+    --color-chart-4: var(--p-teal-600);
     --color-chart-track: var(--p-gray-880);
 
     /* Elevation: auf dunklem Grund braucht ein schwarzer Schatten deutlich
@@ -673,10 +809,17 @@ body {
  *   tile    — a small icon tile or type badge
  * ========================================================================== */
 :root {
+  /** @group Shape
+   * One value per kind of surface, shared by the components and an app's own CSS. */
+  /** A row in a list or a menu. */
   --ui-radius-row: 10px;
+  /** A card of one line. */
   --ui-radius-card: var(--ui-radius-row);
+  /** A surface of several lines: a menu, a notice, a card. */
   --ui-radius-box: 1rem;
+  /** A form control: a field, a select, tabs. */
   --ui-radius-control: var(--ui-radius-row);
+  /** A small icon tile or type badge. */
   --ui-radius-tile: 5px;
 }
 
@@ -694,6 +837,8 @@ body {
  * `categoryTone(color)`, so it dims exactly like a palette one.
  * ========================================================================== */
 :root {
+  /** @group Category dimming
+   * @internal */
   /* A free colour (a role's, a category's) too close to the card surface is
      inverted (`legibleColor`, src/lib/legible-color.ts): OKLCH lightness above
      the first limit or below the second. Light: white-ish flips to dark. */
@@ -712,6 +857,9 @@ body {
   --p-category-7: #30b9f6;
   --p-category-8: #b46ef7;
   --p-category-9: #31c4cb;
+  /** @group Categories
+   * Swatches and tints beside text, never a text colour. The dark theme dims them. */
+  /** A colour for a category. `categoryColor(key)` picks one that stays the same for its key. */
   --color-category-1: var(--p-category-1);
   --color-category-2: var(--p-category-2);
   --color-category-3: var(--p-category-3);
@@ -723,6 +871,7 @@ body {
   --color-category-9: var(--p-category-9);
   /* The brand blue among the speaker colours (`SPEAKER_COLORS` "brand"): the
      JLU blue whatever accent the user chose, so a stored key keeps its hue. */
+  /** The JLU blue among the speaker colours, whatever accent the user chose. */
   --color-speaker-brand: var(--p-blue-700);
 }
 
@@ -757,6 +906,8 @@ body {
  *   rule-glow-blur/-strength — the halo above the rule
  * ========================================================================== */
 :root {
+  /** @group Card glow
+   * @internal */
   --card-glow-strength: 8%;
   --card-glow-wash: 3%;
   --card-rule-glow-blur: 6px;
@@ -780,6 +931,8 @@ body {
  * The swatches are what pickers show (AccentSwatch).
  * ========================================================================== */
 :root {
+  /** @group Accent swatches
+   * @internal */
   --accent-swatch-standard: var(--p-blue-700);
   --accent-swatch-teal: #00696b;
   --accent-swatch-violet: #5b3fbf;
@@ -804,6 +957,7 @@ body {
 }
 [data-theme="dark"][data-accent="teal"] {
   --color-primary: var(--p-night-cyan);
+  --color-inverse-primary: var(--accent-swatch-teal);
   --color-on-primary: var(--p-night-900);
   --color-primary-hover: color-mix(in oklab, var(--p-night-cyan) 80%, white);
   --color-primary-active: color-mix(in oklab, var(--p-night-cyan) 60%, white);
@@ -826,6 +980,7 @@ body {
 }
 [data-theme="dark"][data-accent="violet"] {
   --color-primary: var(--p-night-purple);
+  --color-inverse-primary: var(--accent-swatch-violet);
   --color-on-primary: var(--p-night-900);
   --color-primary-hover: color-mix(in oklab, var(--p-night-purple) 80%, white);
   --color-primary-active: color-mix(in oklab, var(--p-night-purple) 60%, white);
@@ -848,6 +1003,7 @@ body {
 }
 [data-theme="dark"][data-accent="green"] {
   --color-primary: var(--p-night-green);
+  --color-inverse-primary: var(--accent-swatch-green);
   --color-on-primary: var(--p-night-900);
   --color-primary-hover: color-mix(in oklab, var(--p-night-green) 80%, white);
   --color-primary-active: color-mix(in oklab, var(--p-night-green) 60%, white);
@@ -870,6 +1026,7 @@ body {
 }
 [data-theme="dark"][data-accent="rose"] {
   --color-primary: var(--p-night-pink);
+  --color-inverse-primary: var(--accent-swatch-rose);
   --color-on-primary: var(--p-night-900);
   --color-primary-hover: color-mix(in oklab, var(--p-night-pink) 80%, white);
   --color-primary-active: color-mix(in oklab, var(--p-night-pink) 60%, white);
@@ -892,6 +1049,7 @@ body {
 }
 [data-theme="dark"][data-accent="amber"] {
   --color-primary: var(--p-night-orange);
+  --color-inverse-primary: var(--accent-swatch-amber);
   --color-on-primary: var(--p-night-900);
   --color-primary-hover: color-mix(in oklab, var(--p-night-orange) 80%, white);
   --color-primary-active: color-mix(in oklab, var(--p-night-orange) 60%, white);
@@ -924,6 +1082,8 @@ body {
  * matches :focus-visible on every click, so `normal` draws none; `medium` and
  * `more` show a 3px `primary/10` halo (`more` adds its outline on top). */
 :root {
+  /** @group Field focus
+   * @internal */
   --field-focus-halo: 0px;
 }
 [data-contrast="medium"],
@@ -962,7 +1122,10 @@ body {
  * Host setup: Storybook „Native shell".
  * ========================================================================== */
 :root {
-  /* Width the window controls take in the top-left corner. */
+  /** @group Desktop window
+   * For an app in its own window; Storybook „Native shell" has the setup. */
+  /** The room the window controls take at the start of the top row. `data-titlebar="inset"` sets it for macOS;
+   * a host with other controls sets its own value on `<html>`. */
   --titlebar-inset-start: 0px;
 }
 
@@ -1050,6 +1213,8 @@ html[data-shell="native"] body {
  * Light: the lightest surface. Dark: that surface is darker than the bar, so
  * a little of the text colour instead. */
 :root {
+  /** @group Skeleton
+   * @internal */
   --skeleton-sheen-color: color-mix(in srgb, var(--color-surface-container-lowest) 55%, transparent);
   --skeleton-sheen: linear-gradient(90deg, transparent 42%, var(--skeleton-sheen-color) 50%, transparent 58%);
 }

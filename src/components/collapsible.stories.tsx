@@ -3,6 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible";
 
 /**
+ * One block that folds under its trigger, without a look of its own.
  * The shadcn/ui `collapsible` (https://ui.shadcn.com/r/styles/new-york-v4/collapsible.json),
  * imported with the shadcn CLI: Radix Collapsible, unstyled. The base of
  * `Reasoning`, `ChainOfThought` and `Task`.

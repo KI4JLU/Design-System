@@ -1,0 +1,18 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { LiveComponentCatalog } from "./component-catalog";
+
+<Meta title="Components overview" />
+
+# Components overview
+
+Every building block of the design system, grouped as in the sidebar. A card
+shows what the component is for and leads to its page; **Guide** marks the
+ones with a written page on when and how to use them.
+
+This page is generated: the list comes from Storybook's index, each sentence
+from the JSDoc in the component's source or its stories file, or from the
+opening of its guide.
+
+<Unstyled>
+  <LiveComponentCatalog />
+</Unstyled>
