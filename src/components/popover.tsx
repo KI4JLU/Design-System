@@ -27,8 +27,8 @@ export interface PopoverContentProps
    * grows past the space Radix reports; the body scrolls.
    */
   padding?: "default" | "none";
-  /** `default` 18rem, `lg` 24rem (an inbox list). Never wider than the viewport. */
-  size?: "default" | "lg";
+  /** `default` 18rem, `md` 20rem (a compact summary), `lg` 24rem (an inbox list). Never wider than the viewport. */
+  size?: "default" | "md" | "lg";
 }
 
 const PopoverContent = React.forwardRef<
@@ -55,7 +55,8 @@ PopoverContent.displayName = PopoverPrimitive.Content.displayName;
  * (https://ui.shadcn.com/r/styles/new-york-v4/popover.json), re-pointed to JLU
  * tokens. Two DS additions on the header: in a `padding="none"` panel it pads
  * itself, and with a `PopoverAction` it lays out as a row (title, then the
- * actions at the end), as `CardHeader` does with `CardAction`.
+ * actions at the end), as `CardHeader` does with `CardAction`. The title sets
+ * its own size and weight, so an app's global `h2` rule cannot enlarge it.
  */
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -76,7 +77,7 @@ function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <h2
       data-slot="popover-title"
-      className={cn("m-0 font-medium", className)}
+      className={cn("m-0 text-sm font-semibold", className)}
       {...props}
     />
   );
