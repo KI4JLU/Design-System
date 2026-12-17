@@ -18,32 +18,63 @@ import { headingTag, nextHeadingLevel, type HeadingLevel } from "../lib/heading-
  */
 export interface SectionedGridSectionBase {
   /**
-   * Stable, app-side id. Used as the React key and as the suffix of the
-   * disclosure's element ids (prefixed with a `useId()` value, so two
-   * instances on one page cannot collide).
+   * Stable id from the app, used as the React key and in the section's element
+   * ids, where a `useId()` prefix keeps two instances on one page apart.
    */
   id: string;
   /**
-   * Section heading. Rendered inside a heading **one level below the
-   * template's `headingLevel`** — not a hardcoded `<h2>`; see the
-   * `headingLevel` prop.
+   * Section heading, one level below the template's `headingLevel`: an `<h2>`
+   * by default. See the `headingLevel` prop.
    */
   title: React.ReactNode;
-  /** Optional leading icon in the header row (lucide, `aria-hidden`). */
+  /** Leading icon in the header row (lucide, `aria-hidden`). */
   icon?: React.ReactNode;
-  /** Optional item count, rendered as a neutral `Badge` next to the title. */
+  /**
+   * Item count, a neutral `Badge` next to the title and part of the trigger's
+   * accessible name („Favourites 3").
+   */
   count?: number;
   /**
-   * Optional control at the far end of the header row — deliberately
-   * **outside** the disclosure trigger, so pressing it does not toggle the
-   * section (the source implementation keeps the same separation).
+   * Control at the end of the header row, outside the trigger: pressing it
+   * does not toggle the section. Inside, it would be a button in a button.
    */
   headerAction?: React.ReactNode;
-  /** Expanded (`true`) or collapsed (`false`). */
+  /** Expanded (`true`) or collapsed (`false`): the app keeps this state. */
   isOpen: boolean;
   /** The trigger was pressed; carries the requested state, never the old one. */
   onOpenChange: (isOpen: boolean) => void;
 }
+
+/** A section's body as a card grid: the cells of one `Grid`. */
+export type SectionedGridSectionGrid = {
+  /** Grid cells, one node per card, laid out by `Grid`. */
+  items: React.ReactNode;
+  /** „Create" tile, the first cell of the same grid and not a row above it. */
+  createCell?: React.ReactNode;
+  emptyState?: never;
+  body?: never;
+};
+
+/** A section's body as a line that says there is nothing here yet. */
+export type SectionedGridSectionEmpty = {
+  /**
+   * Muted line instead of a grid: pass a string, the template owns its type and
+   * color tokens.
+   */
+  emptyState: React.ReactNode;
+  items?: never;
+  createCell?: never;
+  body?: never;
+};
+
+/** A section's body as a whole panel: a catalog, a table, a filtered list. */
+export type SectionedGridSectionPanel = {
+  /** Content rendered as it is, with no `Grid` around it. */
+  body: React.ReactNode;
+  items?: never;
+  createCell?: never;
+  emptyState?: never;
+};
 
 /**
  * The body half — exactly one of three shapes. The union makes the wrong
@@ -61,39 +92,9 @@ export interface SectionedGridSectionBase {
  * get wrong.
  */
 export type SectionedGridSectionBody =
-  | {
-      /** Grid cells — one node per card. Laid out by `Grid`. */
-      items: React.ReactNode;
-      /**
-       * Optional „create" tile, rendered as the **first** cell of the same
-       * grid (the position the source implementation uses).
-       */
-      createCell?: React.ReactNode;
-      emptyState?: never;
-      body?: never;
-    }
-  | {
-      /**
-       * Rendered **instead of** a grid, in the muted body style — the
-       * „nothing here yet" line. Pass a string; the template owns its type
-       * and color tokens.
-       */
-      emptyState: React.ReactNode;
-      items?: never;
-      createCell?: never;
-      body?: never;
-    }
-  | {
-      /**
-       * Free-form section body: rendered raw, with **no** `Grid` around it.
-       * For a section whose content is not a card grid but a whole panel
-       * (a catalog/discovery panel, a table, a filtered list).
-       */
-      body: React.ReactNode;
-      items?: never;
-      createCell?: never;
-      emptyState?: never;
-    };
+  | SectionedGridSectionGrid
+  | SectionedGridSectionEmpty
+  | SectionedGridSectionPanel;
 
 export type SectionedGridSection = SectionedGridSectionBase & SectionedGridSectionBody;
 

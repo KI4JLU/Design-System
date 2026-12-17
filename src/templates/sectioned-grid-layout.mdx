@@ -1,7 +1,8 @@
 import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
 import * as SectionedGridLayoutStories from "./sectioned-grid-layout.stories";
 import { SectionedGridLayout } from "./sectioned-grid-layout";
-import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
+import { FieldsTable, OptionsTable, SlotsTable } from "../docs/template-anatomy";
+import { SectionEmpty, SectionGrid, SectionHeader, SectionPanel } from "../docs/section-fields";
 
 <Meta of={SectionedGridLayoutStories} />
 
@@ -38,15 +39,9 @@ toolbar draws the same names over the real content.
 
 ### `SectionedGridSection` — header row
 
-| Field | Type | Required | Content |
-|---|---|---|---|
-| `id` | `string` | ✅ | Stable id from the app. React key **and** suffix of the disclosure's element ids; the template prepends a `useId()` prefix so two instances on one page don't collide. |
-| `title` | `ReactNode` | ✅ | Section heading. Rendered **one level below** `headingLevel` — so `<h2>` by default. |
-| `icon` | `ReactNode` | — | Leading icon in the header row (lucide, `aria-hidden`). |
-| `count` | `number` | — | Count as a neutral `Badge` next to the title — **inside** the trigger, so part of its accessible name ("Favourites 3"). |
-| `headerAction` | `ReactNode` | — | Control at the end of the header row, deliberately **outside** the trigger: clicking it doesn't toggle the section (nested buttons would also be invalid HTML). |
-| `isOpen` | `boolean` | ✅ | Open/closed — **consumer state**. |
-| `onOpenChange` | `(isOpen: boolean) => void` | ✅ | Trigger pressed; carries the **requested** state, never the old one. |
+<Unstyled>
+  <FieldsTable of={SectionHeader} label="Fields of the header row" />
+</Unstyled>
 
 ### `SectionedGridSection` — body: exactly one of three forms
 
@@ -61,11 +56,23 @@ reference implementation writes `list.length === 0 ? <empty/> : <grid/>` on
 every section). So the app picks the form, the template renders it, and there
 is no third state that can be wrong.
 
-| Form | Fields | Result |
-|---|---|---|
-| Card grid | `items: ReactNode`, optional `createCell: ReactNode` | `items` as cells of a `Grid cols={cols}`; `createCell` is the **first** cell of the same grid (not a separate row above it). |
-| Empty state | `emptyState: ReactNode` | Instead of a grid, a muted line (`text-body-base text-on-surface-variant`) — pass a string; typography and color belong to the template. |
-| Free form | `body: ReactNode` | Rendered raw, **without** `Grid` — for a section whose content isn't a card grid but a whole panel (catalog/discover, table, filtered list). |
+#### Card grid
+
+<Unstyled>
+  <FieldsTable of={SectionGrid} label="Fields of a card grid" />
+</Unstyled>
+
+#### Empty state
+
+<Unstyled>
+  <FieldsTable of={SectionEmpty} label="Fields of an empty state" />
+</Unstyled>
+
+#### Free form
+
+<Unstyled>
+  <FieldsTable of={SectionPanel} label="Fields of a free form" />
+</Unstyled>
 
 ## Collapsing: controlled, and **not** an accordion
 

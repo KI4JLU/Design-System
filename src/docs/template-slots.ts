@@ -35,7 +35,8 @@ const NODE_TYPE = /^(React\.)?ReactNode(\[\])?$/;
 export function templateProps(template: ElementType): TemplateProp[] {
   const docgen = (template as unknown as { __docgenInfo?: { props?: Record<string, DocgenProp> } }).__docgenInfo;
   return Object.entries(docgen?.props ?? {})
-    .filter(([, prop]) => !/@deprecated\b/.test(prop.description ?? ""))
+    // `never` locks a field out of one shape of a union: it takes nothing.
+    .filter(([, prop]) => prop.tsType?.name !== "never" && !/@deprecated\b/.test(prop.description ?? ""))
     .map(([name, prop]) => {
       const type = (prop.tsType?.raw ?? prop.tsType?.name ?? "").replace(/\s+/g, " ");
       const description = prop.description ?? "";

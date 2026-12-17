@@ -42,7 +42,7 @@ site or a shadcn registry.
 |---|---|---|
 | Tokens: names, values, purpose | `src/tokens.css`, with a purpose comment per token | none left |
 | Component: description, props, variants | JSDoc and types in the component file | the inventory table in `DESIGN_SYSTEM.md` §4, parts of the MDX pages |
-| Template slots | the template's props typed `ReactNode` or marked `@slot` | the two tables of section fields in `sectioned-grid-layout.mdx` |
+| Template slots | the template's props typed `ReactNode` or marked `@slot` | none left |
 | Examples and usage | stories | code snippets in MDX |
 | Since-version, deprecated, replacement | `@since` / `@deprecated` tags in source | changelog prose, the inventory table |
 | Changelog | pull requests (source still to decide, see below) | the changelog in `DESIGN_SYSTEM.md` §7 |
