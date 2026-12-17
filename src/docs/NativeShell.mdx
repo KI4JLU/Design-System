@@ -9,7 +9,7 @@ An Electron host can show the OS window material — macOS vibrancy, Windows 11
 Mica — through the side columns of `AppShell`. The material is the window's:
 the `BrowserWindow` creates it, the design system only stops painting over it.
 
-Two attributes on `<html>`, both set by the host's preload. Without them
+The host sets these attributes on `<html>`, from its preload. Without them
 nothing changes, so the same build runs on the web.
 
 | Attribute | Set it when | Effect |
@@ -22,9 +22,9 @@ nothing changes, so the same build runs on the web.
 They are separate because they are separate facts: Windows 11 has Mica with
 its standard title bar, so it sets the first and not the second.
 
-<Canvas of={NativeShellStories.Overview} />
+<Canvas of={NativeShellStories.Overview} sourceState="none" />
 
-The story stands in for the host: a gradient where the material would be,
+The story stands in for the host: a neutral gray where the material would be,
 three dots where macOS puts the window controls.
 
 ## Host setup
@@ -101,7 +101,7 @@ frame with an opaque window.
 ### Theme sync
 
 The material follows the OS scheme, the app follows the user's choice. A user
-who picks „Hell" on a dark system would get a light UI on dark material, so
+who picks „Light" on a dark system would get a light UI on dark material, so
 the host mirrors the choice to the window:
 
 ```tsx
@@ -129,10 +129,10 @@ tell the page what was chosen:
 Menu.setApplicationMenu(Menu.buildFromTemplate([
   { role: "appMenu" },
   {
-    label: "Ablage",
+    label: "File",
     submenu: [
       {
-        label: "Neuer Chat",
+        label: "New chat",
         accelerator: "CmdOrCtrl+N",
         click: () => BrowserWindow.getFocusedWindow()?.webContents.send("native-shell:new-chat"),
       },
@@ -152,11 +152,10 @@ app asking where it runs.
 
 ### App icon
 
-The app's icon is the **first letter of the system's name** — „R" for „RAG",
-„A" for „Atlas" — in white on the design system's default accent colour
-(`--color-primary` of the standard accent, light scheme: `#0056b3`). The
-drawing is the one JLU Campus uses: a 512 square with a 96 corner radius and a
-bold 300px letter.
+The app's icon is the **first letter of the system's name** — „A" for „App" —
+in white on the design system's default accent colour (`--color-primary` of
+the standard accent, light scheme: `#0056b3`). The drawing is the one JLU
+Campus uses: a 512 square with a 96 corner radius and a bold 300px letter.
 
 ```js
 // 512 square. `inset`: the transparent margin around the tile.
@@ -255,21 +254,21 @@ area keeps the window's full width. Its toggle is the last control of the
 title row. Closed, the card is hidden but stays mounted; there is no rail and
 no resize handle. A narrow window shows it as its own area, as on the web.
 
-<Canvas of={NativeShellStories.Topic} />
+<Canvas of={NativeShellStories.WithPanel} sourceState="none" />
 
 **A collapsed column leaves the title bar, the brand does not.** The chrome
 bar then spans the window's full width, opaque, and carries the column's
 `header` — in the place it has while expanded — followed by the column's
 toggle. The rail starts below the title row and takes the page's colour.
 
-<Canvas of={NativeShellStories.TopicCollapsed} />
+<Canvas of={NativeShellStories.Collapsed} sourceState="none" />
 
 **A notice sits at the bottom.** On the web `notice` is the frame's first
 row, full width. Under `data-titlebar` that row is the title bar, so the
 notice becomes the frame's last row instead: full width at the bottom of the
 window, in the flow, never scrolling away.
 
-<Canvas of={NativeShellStories.WithNotice} />
+<Canvas of={NativeShellStories.WithNotice} sourceState="none" />
 
 **Drag region.** The top row — column headers, chrome bar — carries
 `data-app-region="drag"`. Under `data-titlebar` it drags the window; links,

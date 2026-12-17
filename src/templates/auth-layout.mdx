@@ -1,5 +1,7 @@
-import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
 import * as AuthLayoutStories from "./auth-layout.stories";
+import { AuthLayout } from "./auth-layout";
+import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 <Meta of={AuthLayoutStories} />
 
@@ -14,28 +16,27 @@ in the app.
 single primary button that redirects to the identity provider — no local
 fields.
 
-<Canvas of={AuthLayoutStories.SSO} />
+<Canvas of={AuthLayoutStories.Example} />
 
 For local accounts (the fallback without SSO), `children` carries the fields
-from the form primitives instead — here with the title as the page's `<h1>`
-(`headingLevel={1}`), "Passwort vergessen?" below the fields and, below the
-card, the language switch and the legal links:
+from the form primitives instead; „Examples/JLU Atlas/Sign in" shows that page.
 
-<Canvas of={AuthLayoutStories.Login} />
+## Slots
 
-## Slots & props
+Each slot with its name on it. In any story of this template, „Slots" in the
+toolbar draws the same names over the real content.
 
-| Slot / prop | Type | Required | Content |
-|---|---|---|---|
-| `logo` | `ReactNode` | — | Brand block, centered above the card. |
-| `title` | `ReactNode` | ✅ | Card heading (e.g. "Anmelden"). Without `headingLevel` it is **not** a heading, but styled text in `CardTitle`. |
-| `headingLevel` | `1`–`6` | — | Set ⇒ `title` becomes a real heading of that level (via `CardTitle asChild`, typography unchanged). Left out ⇒ today's behavior, unchanged. |
-| `description` | `ReactNode` | — | Muted line below the title. |
-| `children` | `ReactNode` | ✅ | The sign-in content: SSO button (standard) or fields from `FormItem`/`Input`/`Button`. |
-| `footer` | `ReactNode` | — | Centered, muted zone below the card ("Passwort vergessen?"). |
-| `width` | `"default" \| "prose"` | — | Width of the centered column. `default` (the default) = 448px, `prose` = 672px. See "Width" below. |
+<Canvas of={AuthLayoutStories.Anatomy} sourceState="none" />
 
-<Controls />
+<Unstyled>
+  <SlotsTable of={AuthLayout} />
+</Unstyled>
+
+## Other props
+
+<Unstyled>
+  <OptionsTable of={AuthLayout} />
+</Unstyled>
 
 ## Width
 
@@ -81,8 +82,8 @@ can't be named today.
 
 ## Do's & don'ts
 
-- ✅ SSO as the standard: one full-width primary `Button` ("Mit JLU-Account
-  anmelden"); the OIDC/Keycloak redirect belongs in the app, not in the
+- ✅ SSO as the standard: one full-width primary `Button` ("Sign in with
+  your JLU account"); the OIDC/Keycloak redirect belongs in the app, not in the
   template.
 - ✅ Build fallback fields with the form primitives (`FormItem` wires label,
   error and `aria-*` automatically); error states via `FormItem error=` (see

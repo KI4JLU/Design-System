@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildCatalog, countItems, summarize, type IndexEntry, type ManifestComponent } from "./catalog";
 
-const entry = (id: string, title: string, type: IndexEntry["type"] = "story"): [string, IndexEntry] => [
+const entry = (id: string, title: string, type: IndexEntry["type"] = "story", tags?: string[]): [string, IndexEntry] => [
   id,
-  { id, title, name: id.split("--")[1], type },
+  { id, title, name: id.split("--")[1], type, tags },
 ];
 
 describe("summarize", () => {
@@ -36,6 +36,7 @@ describe("buildCatalog", () => {
     entry("introduction--docs", "Introduction", "docs"),
     entry("templates-pagelayout--docs", "Templates/PageLayout", "docs"),
     entry("templates-pagelayout--feed", "Templates/PageLayout"),
+    entry("templates-native-shell--overview", "Templates/Native shell", "story", ["view"]),
     entry("primitives-stack--default", "Primitives/Stack"),
     entry("components-overview--docs", "Components/Overview", "docs"),
     entry("components-forms-input--docs", "Components/Forms/Input", "docs"),

@@ -1,5 +1,7 @@
-import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
 import * as WidgetChatLayoutStories from "./widget-chat-layout.stories";
+import { WidgetChatLayout } from "./widget-chat-layout";
+import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 <Meta of={WidgetChatLayoutStories} />
 
@@ -9,17 +11,24 @@ The chat widget scaffold: a card-framed column with an optional header
 (avatar, name, status), a scrollable message area and a composer pinned at the
 bottom. Message state, auto-scroll and sending stay in the app/widget.
 
-<Canvas of={WidgetChatLayoutStories.Widget} />
+<Canvas of={WidgetChatLayoutStories.Example} />
 
-## Slots & props
+## Slots
 
-| Slot / prop | Type | Required | Content |
-|---|---|---|---|
-| `header` | `ReactNode` | — | Widget header: `Avatar` (with `online`), name, status. |
-| `children` | `ReactNode` | ✅ | The conversation — `<ChatBubble>`s, stacked vertically (`gap` = `stack-sm`). |
-| `composer` | `ReactNode` | — | Input row: `Textarea variant="inline"` + a send `Button` (`aria-label`!). |
+Each slot with its name on it. In any story of this template, „Slots" in the
+toolbar draws the same names over the real content.
 
-<Controls />
+<Canvas of={WidgetChatLayoutStories.Anatomy} sourceState="none" />
+
+<Unstyled>
+  <SlotsTable of={WidgetChatLayout} />
+</Unstyled>
+
+## Other props
+
+<Unstyled>
+  <OptionsTable of={WidgetChatLayout} />
+</Unstyled>
 
 ## Responsive behavior
 

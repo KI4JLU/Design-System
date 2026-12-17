@@ -1,7 +1,7 @@
 # Roadmap — one source, everything generated
 
-Status: **in progress**; phase 2 is built, parts of 1 and 4 too (2026-12-16). This page says where
-the design system is going and in which order. Each phase lists what counts as done. Do not
+Status: **in progress**; phases 2 and 3 are built, parts of 1 and 4 too
+(2026-12-16). This page says where the design system is going and in which order. Each phase lists what counts as done. Do not
 describe a phase as existing until it does.
 
 ## Ground rule
@@ -42,7 +42,7 @@ site or a shadcn registry.
 |---|---|---|
 | Tokens: names, values, purpose | `src/tokens.css`, with a purpose comment per token | none left |
 | Component: description, props, variants | JSDoc and types in the component file | the inventory table in `DESIGN_SYSTEM.md` §4, parts of the MDX pages |
-| Template slots | the template's props typed `ReactNode` | prose in the template MDX pages |
+| Template slots | the template's props typed `ReactNode` or marked `@slot` | the two tables of section fields in `sectioned-grid-layout.mdx` |
 | Examples and usage | stories | code snippets in MDX |
 | Since-version, deprecated, replacement | `@since` / `@deprecated` tags in source | changelog prose, the inventory table |
 | Changelog | pull requests (source still to decide, see below) | the changelog in `DESIGN_SYSTEM.md` §7 |
@@ -126,12 +126,18 @@ by default".
 
 - The existing JustRAG stories and their interaction tests move to `Examples/JLU Atlas/`. They are
   moved, not rewritten. "JLU Atlas" is the name JustRAG takes with its next major release.
-- A "show slots" toggle in the Storybook toolbar outlines and labels every element with a
-  `data-slot` attribute, on any story.
-- Rewrite the rule in `CLAUDE.md` and in `DESIGN_SYSTEM.md` §6.
+**Built** (2026-12-16).
 
-Prerequisite, not yet checked: whether the `data-slot` names match the slot prop names. If they
-differ, align them first, or the toggle and the anatomy label the same region differently.
+- **Slots are read from the template's props**, not from `data-slot`: that attribute names the parts
+  of a component (`page-toolbar-actions`), and most templates have few of them. A prop of type
+  `React.ReactNode` is a slot; a prop that holds content inside a structure says `@slot` in its
+  comment.
+- Every template has an `Anatomy` story (a named placeholder per slot), a slots table and a props
+  table generated from the comments, and a neutral `Example`. A slot missing from the anatomy fails
+  its test.
+- "Slots" in the toolbar outlines and names the same slots over the content of a template's story.
+- `Templates/Native shell` shows the neutral app in a desktop window.
+- JustRAG's screens are in `src/examples/jlu-atlas/`.
 
 Done when: all eight templates have an anatomy, a slots table and a neutral example, and no story
 under `Templates/` carries product content.

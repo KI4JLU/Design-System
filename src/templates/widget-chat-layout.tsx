@@ -11,6 +11,8 @@ import { cn } from "../lib/utils";
  * position/auto-scroll and message state stay with the consumer.
  */
 export interface WidgetChatLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** The conversation: `ChatBubble`s, one under the other. */
+  children?: React.ReactNode;
   /** Widget header (Avatar, name, online status). */
   header?: React.ReactNode;
   /** Input row pinned below the messages (Textarea + send Button). */

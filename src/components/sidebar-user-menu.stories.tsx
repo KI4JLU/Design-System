@@ -86,7 +86,7 @@ const page = (canvasElement: HTMLElement) => within(canvasElement.ownerDocument.
  *
  * The wiring is the shared story fixture `UserMenuWithSettings`
  * (`src/test/fixtures/user-menu.tsx`) — the same one every
- * `Templates/AppShellLayout` story mounts in the column footer (KI-847).
+ * `Examples/JLU Atlas/App shell` story mounts in the column footer (KI-847).
  */
 export const OpensSettings: Story = {
   args: { children: null },

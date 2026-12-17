@@ -12,6 +12,8 @@ export interface PageLayoutProps extends Omit<React.HTMLAttributes<HTMLElement>,
    * unnamed `<section>` is no landmark. Usually the page title's text.
    */
   label: string;
+  /** The page's content, one block under the other; `PageSection` for runs under a heading. */
+  children?: React.ReactNode;
   /** The page title (`PageHeader`). Omit it when the title lives elsewhere. */
   title?: React.ReactNode;
   /** Where the page title sits in the document outline, default `1`. */

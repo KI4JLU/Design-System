@@ -1016,7 +1016,7 @@ describe("AppShell — viewport switch", () => {
  * controls, then the sidebar toggle, then the brand, in one row — nothing may
  * sit under the controls, and without the attribute nothing changes. jsdom
  * applies no CSS; the geometry is measured in Chromium by
- * `Templates/AppShellLayout` › NativeShell.
+ * `Native shell`.
  */
 describe("AppShell — native shell", () => {
   const hideTitlebar = (mode: "inset" | "hidden" = "inset") => {

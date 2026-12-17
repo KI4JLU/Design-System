@@ -11,8 +11,8 @@ import { TOPICS, matchesFilter, type Topic } from "./topics";
 /* ---------------------------------------------------------------------------
  * Story fixture — JLURAG's „Mein Wissen" page as `GridLayout` content: the
  * filters, the „Karten / Liste" switch, „Neues Thema" and the topic cards.
- * Shared by `Templates/GridLayout` and the overview context of
- * `Templates/AppShellLayout`, so both show the same page. Not part of the
+ * Shared by `Examples/JLU Atlas/Topics` and the overview context of
+ * `Examples/JLU Atlas/App shell`, so both show the same page. Not part of the
  * package: `src/test` is excluded from the type build.
  * ------------------------------------------------------------------------- */
 

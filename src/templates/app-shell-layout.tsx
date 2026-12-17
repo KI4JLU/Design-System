@@ -74,6 +74,8 @@ export interface AppShellLayoutProps
       AppShellProps,
       "mobileTabs" | "activeMobileTab" | "onMobileTabChange" | "mobileTabBarLabel"
     > {
+  /** The page: a content template (`GridLayout`, `TableLayout`, …) or a chat. */
+  children?: React.ReactNode;
   /** Brand block — shown in the left column's header row and in the narrow-screen bar. */
   logo: React.ReactNode;
   /** Navigation content, typically a list of <NavItem>s. */
@@ -93,6 +95,12 @@ export interface AppShellLayoutProps
    * `AppShellPanel.narrowAction`.
    */
   sidebarNarrowAction?: React.ReactNode;
+  /** The areas a narrow screen switches between, each naming its pane: the navigation, the page, the right panel. */
+  mobileTabs: AppShellProps["mobileTabs"];
+  /** The area open on a narrow screen: the id of one of `mobileTabs`. */
+  activeMobileTab: AppShellProps["activeMobileTab"];
+  /** A drawer or the sheet was opened or closed on a narrow screen; carries the area to show. */
+  onMobileTabChange: AppShellProps["onMobileTabChange"];
   /** Accessible name of the navigation landmark, and of the column around it. */
   navLabel?: string;
   /**
@@ -207,6 +215,8 @@ export interface AppShellLayoutProps
    * An optional second column on the right (details, sources, help), passed
    * whole — `AppShell`'s own `AppShellPanel`, not re-spelled as six props. The
    * shell renders no right column when it is omitted: no rail, no landmark.
+   *
+   * @slot
    */
   rightPanel?: AppShellPanel;
   /**
@@ -219,18 +229,19 @@ export interface AppShellLayoutProps
    */
   showRight?: boolean;
   /**
-   * Forwarded to `AppShell` verbatim: a message for everyone (typically an
-   * `Alert`), under the chrome bar and above the page content, across the
-   * main column, on every screen and in both arrangements. Omitted, nothing
-   * renders. See `AppShellProps.notice`.
+   * A message for everyone (typically an `Alert` with `layout="banner"`):
+   * the frame's first row, full width over the columns; under the title bar
+   * of a native shell its last row. It is there on every screen and pushes
+   * the frame, it does not cover it. Omitted, nothing renders. Forwarded to
+   * `AppShell` verbatim, see `AppShellProps.notice`.
    */
-  notice?: AppShellProps["notice"];
+  notice?: React.ReactNode;
   /**
    * Window-level controls (history back/forward) for the title bar of a
    * native shell; nothing renders on the web. See
    * `AppShellProps.titlebarControls`.
    */
-  titlebarControls?: AppShellProps["titlebarControls"];
+  titlebarControls?: React.ReactNode;
   /**
    * `false`: this view has no chrome bar — not on a wide screen, not on a
    * narrow one. The page starts at the top of the main column, and
@@ -246,7 +257,7 @@ export interface AppShellLayoutProps
    * to the viewport above everything: at the top centre or — `statusPosition`
    * — in the top- or bottom-right corner. See `AppShellProps.status`.
    */
-  status?: AppShellProps["status"];
+  status?: React.ReactNode;
   /** Where `status` floats. Default `top`. See `AppShellProps.statusPosition`. */
   statusPosition?: AppShellProps["statusPosition"];
 }

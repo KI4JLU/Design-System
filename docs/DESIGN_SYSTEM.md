@@ -569,15 +569,23 @@ Minimum bar for every shared component:
    values only via tokens. Single responsibility: slots in, skeleton out — no
    business logic.
 2. Responsive behavior (breakpoints, collapse) belongs inside the template.
-3. Add a story under `Templates/` — reuse existing component stories via
-   portable stories (`composeStories`) instead of re-mocking content — plus an
-   MDX page (slots/props, responsive behavior, do's/don'ts).
-   **Template stories are generic templates that show JustRAG's features**
-   (owner decision, 2026-11-23): the default story shows what JustRAG uses —
-   e.g. the „Favoriten" row of hairline accent cards (`CardBand` +
-   `CardHairline`) — but story names, docs and test assertions describe the
-   template, never "as JustRAG renders it", and generic affordances JustRAG
-   lacks stay in.
+3. Add two stories under `Templates/` (owner decision, 2026-12-13):
+   - **`Anatomy`**: `TemplateAnatomy`, a named placeholder in every slot, with
+     `showsEverySlot` as its check. The slots are read from the template's props:
+     a prop of type `React.ReactNode`, or one whose comment carries `@slot`
+     (content inside a structure, such as `sections`). Declare `children` with a
+     comment too.
+   - **`Example`**: one neutral app in English, branded „JLU App", with the
+     content in the story's `args` so the toolbar's „Slots" toggle can mark it.
+
+   Plus an MDX page: `SlotsTable` and `OptionsTable` for the props (generated
+   from their comments, never typed), and by hand only when to use it,
+   responsive behavior and do's/don'ts.
+
+   **A product's real screens are no template stories.** They live in
+   `src/examples/<product>/` under `Examples/<product>/`, in the product's own
+   language. JustRAG's are under `Examples/JLU Atlas/`, the name it takes with
+   its next major release.
 4. **No template is used in an app before its PR is reviewed** (CODEOWNERS
    requests the owner). Check it by hand in **both themes and at both widths**
    (desktop and below `lg`, where the sidebars collapse) — until the snapshot
@@ -591,10 +599,11 @@ Minimum bar for every shared component:
 **Docs language** (developer decision, 2026-09-30; widened 2026-11-24)
 - **All developer-facing prose is English**: MDX pages, `docs/`, the README,
   and story or source JSDoc and comments.
-- **Product text stays German**: demo content in stories and examples
-  (titles, menu items, sample data), component default labels
+- **Product text stays German**: demo content in component stories and in
+  `Examples/` (titles, menu items, sample data), component default labels
   („Schließen"), and the tests that assert them. They show what the product
-  says, not how the system works.
+  says, not how the system works. Stories under `Templates/` are the exception:
+  their neutral example is English, since it belongs to no product.
 - Past Changelog entries stay as written: they are history, whatever their
   language.
 

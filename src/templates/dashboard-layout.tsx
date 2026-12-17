@@ -15,6 +15,8 @@ import { type HeadingLevel } from "../lib/heading-level";
  */
 export interface DashboardLayoutProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+  /** The page's free content; use `Grid` for cards. */
+  children?: React.ReactNode;
   /** Page title. Rendered as a real heading by `PageHeader`. */
   title: React.ReactNode;
   /**

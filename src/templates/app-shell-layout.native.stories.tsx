@@ -1,51 +1,101 @@
+import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
-import { LayoutGrid, Menu } from "lucide-react";
-import { AppShellLayout } from "./app-shell-layout";
+import { AppShellLayout, type AppShellLayoutProps } from "./app-shell-layout";
+import * as ShellStories from "./app-shell-layout.stories";
 import { Alert, AlertDescription } from "../components/alert";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "../components/breadcrumb";
 import { Logo } from "../components/logo";
-import { AppShellFixture, TOPIC_SECTION } from "../test/fixtures/app-shell";
+import { DESKTOP_QUERY } from "../lib/pane-layout";
+import { showsEverySlot } from "../test/fixtures/anatomy";
 import {
+  HistoryControls,
   NativeShellHost,
   OWN_IFRAME_IN_DOCS,
   SidePanelDemo,
   alphaOf,
   bar,
   expectPanelBesideCard,
-  historyControls,
-  nativeLogo,
 } from "../test/fixtures/app-shell-stories";
-import { MeinWissen } from "../test/fixtures/mein-wissen";
-import { TOPIC_NAME, TopicConversation } from "../test/fixtures/topic-chat";
 
 /* ---------------------------------------------------------------------------
- * The native shell: the same `AppShellLayout` JustRAG renders on the web, in
- * the desktop app's window. The host sets `data-shell="native"` and
+ * The native shell: the same `AppShellLayout` an app renders on the web, in
+ * its desktop window. The host sets `data-shell="native"` and
  * `data-titlebar` on `<html>`; the frame arranges itself from them — there is
  * no second layout, and the app never asks which platform it is on. These
- * stories stand in for the host (`NativeShellHost`); the page „Native shell"
+ * stories stand in for the host (`NativeShellHost`) and show the app of
+ * `Templates/AppShellLayout` › Example; the page „Native shell"
  * (`src/docs/NativeShell.mdx`) is their docs page and the host's setup guide.
  * ------------------------------------------------------------------------- */
 
+/** The path to the page: a link in the bar, which is also the window's title bar. */
+const breadcrumb = (
+  <Breadcrumb aria-label="Breadcrumb" className="min-w-0">
+    <BreadcrumbList className="flex-nowrap">
+      <BreadcrumbItem className="shrink-0">
+        <BreadcrumbLink href="#" onClick={(event) => event.preventDefault()}>Projects</BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbSeparator>/</BreadcrumbSeparator>
+      <BreadcrumbItem className="min-w-0">
+        <BreadcrumbPage className="truncate">Annual report</BreadcrumbPage>
+      </BreadcrumbItem>
+    </BreadcrumbList>
+  </Breadcrumb>
+);
+
+/** The app of the template's `Example`, with what a desktop window adds. */
+const APP = {
+  ...ShellStories.default.args,
+  ...ShellStories.Example.args,
+  logo: <Logo product="App" size="sm" />,
+  titlebarControls: <HistoryControls back="Back" forward="Forward" />,
+  pageLabel: breadcrumb,
+} as AppShellLayoutProps;
+
+/** The logo in the column's header row, past the mark that „Slots" puts before it. */
+const brandOf = (headerRow: HTMLElement) => headerRow.querySelector(":scope > :first-child > :not(template)")!;
+
+interface NativeAppProps extends Omit<AppShellLayoutProps, "leftOpen"> {
+  /** Without one the page has no bar and no details panel, like an overview. */
+  bar?: boolean;
+  leftOpen?: boolean;
+  titlebar?: "inset" | "hidden";
+  /** Rendered beside the page (`AppShellSidePanel`). */
+  beside?: ReactNode;
+}
+
+function NativeApp({ bar = true, leftOpen: initiallyOpen = true, titlebar, beside, ...app }: NativeAppProps) {
+  const [leftOpen, setLeftOpen] = useState(initiallyOpen);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [tab, setTab] = useState("page");
+  return (
+    <NativeShellHost titlebar={titlebar}>
+      <AppShellLayout
+        {...app}
+        bar={bar}
+        pageLabel={bar ? app.pageLabel : undefined}
+        headerActions={bar ? app.headerActions : undefined}
+        rightPanel={bar && app.rightPanel ? { ...app.rightPanel, isOpen: panelOpen, onOpenChange: setPanelOpen } : undefined}
+        mobileTabs={bar ? app.mobileTabs : app.mobileTabs.filter(({ pane }) => pane !== "right")}
+        leftOpen={leftOpen}
+        onLeftOpenChange={setLeftOpen}
+        activeMobileTab={tab}
+        onMobileTabChange={setTab}
+      >
+        {app.children}
+        {beside}
+      </AppShellLayout>
+    </NativeShellHost>
+  );
+}
+
 const meta = {
-  title: "Native shell",
+  title: "Templates/Native shell",
   component: AppShellLayout,
-  tags: ["!autodocs"],
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  // Required props only; every story renders the fixture, which owns the slots.
-  args: {
-    logo: <Logo product="RAG" />,
-    nav: null,
-    leftOpen: true,
-    onLeftOpenChange: () => {},
-    mobileTabs: [
-      { id: "nav", icon: <Menu aria-hidden="true" />, label: "Navigation", pane: "left" },
-      { id: "page", icon: <LayoutGrid aria-hidden="true" />, label: "Inhalt", pane: "main" },
-    ],
-    activeMobileTab: "page",
-    onMobileTabChange: () => {},
-    mobileTabBarLabel: "Bereich wechseln",
-  },
+  // `view`: `AppShellLayout` again, so it is no building block of its own.
+  tags: ["!autodocs", "view"],
+  parameters: { layout: "fullscreen", controls: { disable: true }, ...OWN_IFRAME_IN_DOCS },
+  args: APP,
 } satisfies Meta<typeof AppShellLayout>;
 
 export default meta;
@@ -58,20 +108,9 @@ type Story = StoryObj<typeof meta>;
  * window controls and the top row drags the window. See „Native shell".
  */
 export const Overview: Story = {
-  parameters: OWN_IFRAME_IN_DOCS,
-  render: () => (
-    <NativeShellHost>
-      <AppShellFixture
-        context="overview" bar={false}
-        titlebarControls={historyControls}
-        logo={nativeLogo}
-      >
-        <MeinWissen />
-      </AppShellFixture>
-    </NativeShellHost>
-  ),
+  render: (args) => <NativeApp {...args} bar={false} />,
   play: async ({ canvas, canvasElement }) => {
-    const column = canvas.getByRole("complementary", { name: "Hauptnavigation" });
+    const column = canvas.getByRole("complementary", { name: "Main navigation" });
     const content = canvasElement.querySelector("[data-slot='app-shell-content']") as HTMLElement;
     const frame = content.parentElement!.parentElement!;
 
@@ -88,15 +127,15 @@ export const Overview: Story = {
     const controls = canvasElement
       .querySelector("[data-slot='window-controls']")!
       .getBoundingClientRect();
-    const toggle = within(headerRow).getByRole("button", { name: "Navigation einklappen" });
+    const toggle = within(headerRow).getByRole("button", { name: "Collapse navigation" });
     const toggleBox = toggle.getBoundingClientRect();
-    const brand = headerRow.firstElementChild!.firstElementChild!.getBoundingClientRect();
+    const brand = brandOf(headerRow).getBoundingClientRect();
     await expect(brand.left).toBeCloseTo(controls.left - 19 + 100, 0);
     await expect(toggleBox.left).toBeGreaterThanOrEqual(brand.right);
     await expect(column.getBoundingClientRect().right - toggleBox.right).toBeLessThanOrEqual(16);
     // The app's window controls stand in the column, between brand and toggle.
-    const back = within(headerRow).getByRole("button", { name: "Zurück" }).getBoundingClientRect();
-    const forward = within(headerRow).getByRole("button", { name: "Vor" }).getBoundingClientRect();
+    const back = within(headerRow).getByRole("button", { name: "Back" }).getBoundingClientRect();
+    const forward = within(headerRow).getByRole("button", { name: "Forward" }).getBoundingClientRect();
     await expect(back.left).toBeGreaterThanOrEqual(brand.right);
     await expect(forward.right).toBeLessThanOrEqual(toggleBox.left);
     // Right-aligned: directly before the toggle, not after the brand.
@@ -125,34 +164,39 @@ export const Overview: Story = {
   },
 };
 
+/** The same checks with „Slots" on: the marks move nothing. */
+export const OverviewWithSlots: Story = {
+  ...Overview,
+  tags: ["!dev"],
+  globals: { slots: "show" },
+};
+
+/** Every slot with its name on it, in the window: `titlebarControls` has its place only here. */
+export const Anatomy: Story = {
+  render: () => <NativeShellHost><ShellStories.ShellAnatomy /></NativeShellHost>,
+  play: async () => {
+    if (!window.matchMedia(DESKTOP_QUERY).matches) return;
+    await showsEverySlot(AppShellLayout, { sidebarNarrowAction: "only in the drawer of a narrow screen" })();
+  },
+};
+
 /**
  * Full screen (`data-titlebar="hidden"`): the window controls are gone, so
  * the brand stands at the column's left edge, on the line of the rows below
  * it, as on the web. The arrangement of the row stays.
  */
 export const FullScreen: Story = {
-  parameters: OWN_IFRAME_IN_DOCS,
-  render: () => (
-    <NativeShellHost titlebar="hidden">
-      <AppShellFixture
-        context="overview" bar={false}
-        titlebarControls={historyControls}
-        logo={nativeLogo}
-      >
-        <MeinWissen />
-      </AppShellFixture>
-    </NativeShellHost>
-  ),
+  render: (args) => <NativeApp {...args} bar={false} titlebar="hidden" />,
   play: async ({ canvas }) => {
-    const column = canvas.getByRole("complementary", { name: "Hauptnavigation" });
+    const column = canvas.getByRole("complementary", { name: "Main navigation" });
     const headerRow = column.querySelector("[data-titlebar-inset='start']") as HTMLElement;
-    const brand = headerRow.firstElementChild!.firstElementChild!.getBoundingClientRect();
+    const brand = brandOf(headerRow).getBoundingClientRect();
     // 8px row inset + the brand's own 10px: where it stands on the web.
     await expect(brand.left - column.getBoundingClientRect().left).toBeCloseTo(18, 0);
     // The row is otherwise the same: controls, then the toggle at the far edge.
-    const toggle = within(headerRow).getByRole("button", { name: "Navigation einklappen" }).getBoundingClientRect();
-    const back = within(headerRow).getByRole("button", { name: "Zurück" }).getBoundingClientRect();
-    const forward = within(headerRow).getByRole("button", { name: "Vor" }).getBoundingClientRect();
+    const toggle = within(headerRow).getByRole("button", { name: "Collapse navigation" }).getBoundingClientRect();
+    const back = within(headerRow).getByRole("button", { name: "Back" }).getBoundingClientRect();
+    const forward = within(headerRow).getByRole("button", { name: "Forward" }).getBoundingClientRect();
     await expect(back.left).toBeGreaterThanOrEqual(brand.right);
     await expect(toggle.left).toBeGreaterThanOrEqual(forward.right);
     // The arrows stay right-aligned, beside the toggle, with the brand moved left.
@@ -161,32 +205,25 @@ export const FullScreen: Story = {
 };
 
 /**
- * The overview collapsed in a native shell — JustRAG's overview has no chrome
- * bar, so the title bar is the shell's empty title-bar row: it holds the
+ * The overview collapsed in a native shell — a page without a chrome
+ * bar: the title bar is the shell's empty title-bar row: it holds the
  * column's toggle after the window controls and drags the window; the rail
  * starts below it and the page beside it.
  */
 export const OverviewCollapsed: Story = {
-  parameters: OWN_IFRAME_IN_DOCS,
-  render: () => (
-    <NativeShellHost>
-      <AppShellFixture context="overview" bar={false} leftOpen={false} titlebarControls={historyControls} logo={nativeLogo}>
-        <MeinWissen />
-      </AppShellFixture>
-    </NativeShellHost>
-  ),
+  render: (args) => <NativeApp {...args} bar={false} leftOpen={false} />,
   play: async ({ canvas, canvasElement }) => {
     const row = canvasElement.querySelector<HTMLElement>("[data-slot='app-shell-titlebar']");
     await expect(row).not.toBeNull();
     const rowBox = row!.getBoundingClientRect();
     const controls = canvasElement.querySelector("[data-slot='window-controls']")!.getBoundingClientRect();
-    const toggle = await within(row!).findByRole("button", { name: "Navigation ausklappen" });
+    const toggle = await within(row!).findByRole("button", { name: "Expand navigation" });
     const toggleBox = toggle.getBoundingClientRect();
     // The toggle stands after the window controls, on their centre line.
     await expect(toggleBox.left).toBeGreaterThanOrEqual(controls.right);
     await expect((toggleBox.top + toggleBox.bottom) / 2).toBeCloseTo((controls.top + controls.bottom) / 2, 0);
     // The rail's own content starts below the row.
-    const column = canvas.getByRole("complementary", { name: "Hauptnavigation" });
+    const column = canvas.getByRole("complementary", { name: "Main navigation" });
     const firstIcon = column.querySelector("a, button") as HTMLElement;
     await expect(firstIcon.getBoundingClientRect().top).toBeGreaterThanOrEqual(rowBox.bottom);
     // The row drags the window; its button does not.
@@ -199,32 +236,20 @@ export const OverviewCollapsed: Story = {
 /**
  * A collapsed column does not reach into the title bar: the bar spans the
  * window's full width and carries the column's toggle where it stands while
- * expanded; the rail starts below. In the topic view, where JustRAG has a bar:
+ * expanded; the rail starts below. On a page with a bar:
  * after the toggle the app's back / forward, then the breadcrumb.
  */
-export const TopicCollapsed: Story = {
-  parameters: OWN_IFRAME_IN_DOCS,
-  render: () => (
-    <NativeShellHost>
-      <AppShellFixture
-        context="topic" topic={TOPIC_NAME}
-        leftOpen={false}
-        titlebarControls={historyControls}
-        logo={nativeLogo}
-      >
-        <TopicConversation />
-      </AppShellFixture>
-    </NativeShellHost>
-  ),
+export const Collapsed: Story = {
+  render: (args) => <NativeApp {...args} leftOpen={false} />,
   play: async ({ canvas, canvasElement }) => {
     const header = bar(canvasElement);
-    const toggle = await within(header).findByRole("button", { name: "Verlauf ausklappen" });
+    const toggle = await within(header).findByRole("button", { name: "Expand navigation" });
     const expand = toggle.getBoundingClientRect();
     const controls = canvasElement
       .querySelector("[data-slot='window-controls']")!
       .getBoundingClientRect();
     const headerBox = header.getBoundingClientRect();
-    const column = canvas.getByRole("complementary", { name: "Verlauf" });
+    const column = canvas.getByRole("complementary", { name: "Main navigation" });
     const frameLeft = column.getBoundingClientRect().left;
 
     // The bar is the whole title row: from the window's edge, opaque, over the rail.
@@ -253,9 +278,9 @@ export const TopicCollapsed: Story = {
     await expect(hit?.closest("button")).toBe(toggle);
     await expect(getComputedStyle(toggle).getPropertyValue("-webkit-app-region")).toBe("no-drag");
     // Then the app's window controls, then the bar's own content.
-    const forward = within(header).getByRole("button", { name: "Vor" }).getBoundingClientRect();
-    await expect(within(header).getByRole("button", { name: "Zurück" }).getBoundingClientRect().left).toBeGreaterThanOrEqual(expand.right);
-    const breadcrumb = within(header).getByRole("link", { name: TOPIC_SECTION });
+    const forward = within(header).getByRole("button", { name: "Forward" }).getBoundingClientRect();
+    await expect(within(header).getByRole("button", { name: "Back" }).getBoundingClientRect().left).toBeGreaterThanOrEqual(expand.right);
+    const breadcrumb = within(header).getByRole("link", { name: "Projects" });
     await expect(breadcrumb.getBoundingClientRect().left).toBeGreaterThan(forward.right);
   },
 };
@@ -265,28 +290,17 @@ export const TopicCollapsed: Story = {
  * the right column floats as it does on the web: a card over the main area,
  * below the bar, opened by the last control of the title row.
  */
-export const Topic: Story = {
-  parameters: OWN_IFRAME_IN_DOCS,
-  render: () => (
-    <NativeShellHost>
-      <AppShellFixture
-        context="topic" topic={TOPIC_NAME}
-        titlebarControls={historyControls}
-        logo={nativeLogo}
-      >
-        <TopicConversation />
-      </AppShellFixture>
-    </NativeShellHost>
-  ),
+export const WithPanel: Story = {
+  render: (args) => <NativeApp {...args} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     // At 1280px the page beside the card would be under twice the card, so the
     // frame closes it (`AppShell`, rule 3); opened by hand it lies over the page.
-    const sourcesToggle = await canvas.findByRole("button", { name: /^Quellen (aus|ein)klappen$/ });
-    if (sourcesToggle.getAttribute("aria-expanded") !== "true") await userEvent.click(sourcesToggle);
+    const detailsToggle = await canvas.findByRole("button", { name: /^(Show|Hide) details$/ });
+    if (detailsToggle.getAttribute("aria-expanded") !== "true") await userEvent.click(detailsToggle);
     const header = bar(canvasElement);
     const headerBox = header.getBoundingClientRect();
     const main = canvas.getByRole("main").getBoundingClientRect();
-    const pane = await canvas.findByRole("complementary", { name: "Quellen" });
+    const pane = await canvas.findByRole("complementary", { name: "Details" });
     const box = pane.getBoundingClientRect();
     // Over the main area, which keeps its full width up to the window's edge.
     await expect(main.right).toBeCloseTo(headerBox.right, 0);
@@ -299,17 +313,17 @@ export const Topic: Story = {
     const hit = document.elementFromPoint(box.left + 24, box.top + 24);
     await expect(pane.contains(hit)).toBe(true);
     // Its toggle is the title row's last control, and closes it.
-    const toggle = within(header).getByRole("button", { name: "Quellen einklappen" });
+    const toggle = within(header).getByRole("button", { name: "Hide details" });
     await expect(toggle.getBoundingClientRect().right).toBeCloseTo(headerBox.right - 8, 0);
     // The same control as the left column's toggle: one box, one icon size.
-    const leftToggle = canvas.getByRole("button", { name: "Verlauf einklappen" });
+    const leftToggle = canvas.getByRole("button", { name: "Collapse navigation" });
     const iconOf = (button: HTMLElement) => button.querySelector("svg")!.getBoundingClientRect();
     await expect(iconOf(toggle).width).toBe(20);
     await expect(iconOf(toggle).width).toBe(iconOf(leftToggle).width);
     await expect(toggle.getBoundingClientRect().width).toBe(leftToggle.getBoundingClientRect().width);
     await userEvent.click(toggle);
     await waitFor(() => expect(pane).not.toBeVisible());
-    await userEvent.click(within(header).getByRole("button", { name: "Quellen ausklappen" }));
+    await userEvent.click(within(header).getByRole("button", { name: "Show details" }));
     await waitFor(() => expect(pane).toBeVisible());
   },
 };
@@ -319,29 +333,20 @@ export const Topic: Story = {
  * the frame's last row: full width at the bottom of the window.
  */
 export const WithNotice: Story = {
-  parameters: OWN_IFRAME_IN_DOCS,
-  render: () => (
-    <NativeShellHost>
-      <AppShellFixture
-        context="topic" topic={TOPIC_NAME}
-        titlebarControls={historyControls}
-        logo={nativeLogo}
-        notice={
-          <Alert tone="info" layout="banner" live="polite">
-            <AlertDescription>Dieses Angebot befindet sich im Testbetrieb.</AlertDescription>
-          </Alert>
-        }
-      >
-        <TopicConversation />
-      </AppShellFixture>
-    </NativeShellHost>
-  ),
+  args: {
+    notice: (
+        <Alert tone="info" layout="banner" live="polite">
+          <AlertDescription>Maintenance tonight from 10 pm.</AlertDescription>
+        </Alert>
+    ),
+  },
+  render: (args) => <NativeApp {...args} />,
   play: async ({ canvas, canvasElement }) => {
-    const region = await canvas.findByRole("region", { name: "Systemmeldung" });
+    const region = await canvas.findByRole("region", { name: "System notice" });
     const notice = region.getBoundingClientRect();
     const frame = region.parentElement!.getBoundingClientRect();
     const header = bar(canvasElement).getBoundingClientRect();
-    const column = canvas.getByRole("complementary", { name: "Verlauf" }).getBoundingClientRect();
+    const column = canvas.getByRole("complementary", { name: "Main navigation" }).getBoundingClientRect();
     // Title bar on top, one row: column header and chrome bar start at the frame's edge.
     await expect(column.top).toBeCloseTo(frame.top, 0);
     await expect(header.top).toBeCloseTo(frame.top, 0);
@@ -354,23 +359,34 @@ export const WithNotice: Story = {
   },
 };
 
-/** The same panel in a native shell: opaque, its strip part of the title bar. */
-export const TopicWithSidePanel: Story = {
-  parameters: OWN_IFRAME_IN_DOCS,
-  render: () => (
-    <NativeShellHost>
-      <AppShellFixture context="topic" topic={TOPIC_NAME} titlebarControls={historyControls} logo={<Logo product="RAG" size="sm" />}>
-        <TopicConversation />
-        <SidePanelDemo />
-      </AppShellFixture>
-    </NativeShellHost>
-  ),
+const SIDE_PANEL_TEXT = {
+  label: "Side panel",
+  show: "Show side panel",
+  hide: "Hide side panel",
+  tabList: "Open documents",
+  resize: "Width of the side panel",
+  add: "Open a document",
+  tabs: [
+    { id: "outline", title: "Outline", closeLabel: "Close Outline", content: "Summary, results, outlook." },
+    { id: "figures", title: "Figures", closeLabel: "Close Figures", content: "Twelve figures, three tables." },
+  ],
+};
+
+/** A panel beside the page (`AppShellSidePanel`) in a native shell: opaque, its strip part of the title bar. */
+export const WithSidePanel: Story = {
+  render: (args) => <NativeApp {...args} beside={<SidePanelDemo text={SIDE_PANEL_TEXT} />} />,
   play: async ({ canvas, canvasElement }) => {
-    const { column, strip } = await expectPanelBesideCard(canvas, canvasElement);
+    const { column, strip } = await expectPanelBesideCard(canvas, canvasElement, {
+      panel: SIDE_PANEL_TEXT.label,
+      hidePanel: SIDE_PANEL_TEXT.hide,
+      card: "Details",
+      showCard: "Show details",
+      hideCard: "Hide details",
+    });
     await expect(alphaOf(getComputedStyle(column).backgroundColor)).toBe(1);
     const region = (el: Element) => getComputedStyle(el).getPropertyValue("-webkit-app-region");
     await expect(region(strip)).toBe("drag");
-    await expect(region(within(column).getByRole("tab", { name: "Modulhandbuch" }))).toBe("no-drag");
-    await expect(region(within(column).getByRole("button", { name: "Seitenbereich ausblenden" }))).toBe("no-drag");
+    await expect(region(within(column).getByRole("tab", { name: "Figures" }))).toBe("no-drag");
+    await expect(region(within(column).getByRole("button", { name: SIDE_PANEL_TEXT.hide }))).toBe("no-drag");
   },
 };

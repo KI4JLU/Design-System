@@ -1,49 +1,59 @@
-import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
 import * as GridLayoutStories from "./grid-layout.stories";
 import { GridLayout } from "./grid-layout";
+import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 <Meta of={GridLayoutStories} />
 
 # GridLayout
 
 A page that is **one grid of cards, or one list of rows**: the overview of a
-user's items, e.g. JustRAG's „Mein Wissen", „Geteiltes Wissen" and
-„Entdecken". Its cells can be split into groups — the favourites row
-(„Favoriten" over „Weitere Themen") is one.
+user's items. Its cells can be split into groups, e.g. the favourites over
+the rest.
 
 ```tsx
 import { GridLayout } from "@ki4jlu/design-system";
 
 <GridLayout
-  label="Mein Wissen"
-  title="Mein Wissen"
-  description="Deine privaten Themen und Quellen."
+  label="Projects"
+  title="Projects"
+  description="Everything you work on."
   filters={<FilterChips … />}
-  toolbarActions={<><SegmentedControl … /><Button>Neues Thema</Button></>}
+  toolbarActions={<><SegmentedControl … /><Button>New project</Button></>}
   view={view}
-  listHeader={<TopicListHeader />}
-  items={topics.map((t) => (view === "list" ? <TopicRow topic={t} /> : <TopicCard topic={t} />))}
-  emptyState={<NoTopics />}
+  listHeader={<ProjectListHeader />}
+  items={projects.map((p) => (view === "list" ? <ProjectRow key={p.id} {...p} /> : <ProjectCard key={p.id} {...p} />))}
+  emptyState={<NoProjects />}
 />
 ```
 
-<Canvas of={GridLayoutStories.Cards} />
+<Canvas of={GridLayoutStories.Example} />
 
 ## When to use it — and when not
 
 | Page | Template |
 |---|---|
-| One grid of the user's items, perhaps split into „Favoriten" and the rest | **`GridLayout`** |
+| One grid of the user's items, perhaps split into favourites and the rest | **`GridLayout`** |
 | Sections the user opens and closes, each with its own grid | `SectionedGridLayout` |
 | Rows with many columns to sort and compare | `TableLayout` |
 | Figures and charts | `DashboardLayout` |
 
-## Parts
+## Slots
 
-From top to bottom: the page header (`title`, `description`), the toolbar row
-— `filters` at its start, `toolbarActions` at its end — and the cells.
+Each slot with its name on it. In any story of this template, „Slots" in the
+toolbar draws the same names over the real content.
 
-<ArgTypes of={GridLayout} />
+<Canvas of={GridLayoutStories.Anatomy} sourceState="none" />
+
+<Unstyled>
+  <SlotsTable of={GridLayout} />
+</Unstyled>
+
+## Other props
+
+<Unstyled>
+  <OptionsTable of={GridLayout} />
+</Unstyled>
 
 - **`label`** names the template's region landmark; usually the title's text.
 - **`filters`** wraps on a narrow screen; **`toolbarActions`** keeps to the
@@ -60,34 +70,22 @@ shell's left column collapses. `uniformRows` makes every row as tall as the
 tallest. `view="list"` is one column at every width, rows closer together,
 with `listHeader` labelling their columns.
 
-<Canvas of={GridLayoutStories.ListView} />
+<Canvas of={GridLayoutStories.AsList} />
 
 ## Groups
 
-`groups` splits the cells into runs under small headings — „Favoriten", then
-„Weitere Themen". **The headings show only while two or more groups have
+`groups` splits the cells into runs under small headings. **The headings show only while two or more groups have
 cells**: a heading over the only group would name the page a second time.
 Groups without cells are left out.
 
-<Canvas of={GridLayoutStories.WithFavorites} />
-
-<Canvas of={GridLayoutStories.OneGroupNoHeadings} />
+<Canvas of={GridLayoutStories.InGroups} />
 
 ## Empty
 
 With no cell at all, `emptyState` takes the grid's place. The header and the
 toolbar stay, so the primary action is where it always is.
 
-<Canvas of={GridLayoutStories.Empty} />
-
-## The topic card
-
-The stories fill the grid with a topic card — the hairline accent card, built from DS parts only —
-`Card`, `CardBand`, `CardHairline`, `Badge`, `ScrollingText`, `ActionMenu`.
-It is a story fixture (`src/test/fixtures/topic-card.tsx`), not a component
-of the package.
-
-<Canvas of={GridLayoutStories.TopicCards} />
+<Canvas of={GridLayoutStories.NoProjects} />
 
 ## Sorting by drag
 
@@ -104,12 +102,4 @@ groups in `Sortable` around the template.
   `SegmentedControl` need an `aria-label` from the call site.
 - The empty state is plain content: say what is missing and offer the action.
 
-## Open points
-
-- **The name** (`GridLayout`) and the API are proposals for the owner.
-- **Empty states differ across JustRAG's pages** — a dashed box with an icon
-  and a button on „Mein Wissen", one line of text on „Entdecken". The DS has
-  no empty-state component; shadcn/ui's `Empty` would be the one to import
-  (premade components first).
-- **The topic card** is a fixture here. Whether it becomes a DS component is
-  a separate decision.
+A product's page in this template: „Examples/JLU Atlas/Topics".

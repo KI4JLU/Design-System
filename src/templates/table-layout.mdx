@@ -1,5 +1,7 @@
-import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
 import * as TableLayoutStories from "./table-layout.stories";
+import { TableLayout } from "./table-layout";
+import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 <Meta of={TableLayoutStories} />
 
@@ -10,21 +12,24 @@ toolbar (search/filter), the table as `children` in a horizontally scrollable
 zone, and an optional footer (pagination). Sorting, filtering and pagination
 logic stays in the app.
 
-<Canvas of={TableLayoutStories.Admin} />
+<Canvas of={TableLayoutStories.Example} />
 
-## Slots & props
+## Slots
 
-| Slot / prop | Type | Required | Content |
-|---|---|---|---|
-| `title` | `ReactNode` | ✅ | Page title — a real heading, level set by `headingLevel`. |
-| `headingLevel` | `1`–`6` | — | Level of the title in the document outline. Default `1` (so `<h1>`) — unchanged for every existing call site. `2` or lower for a page whose `<h1>` is already carried by the frame (admin shell, CMS). The typography does **not** depend on the level. |
-| `description` | `ReactNode` | — | Muted line below the title. |
-| `actions` | `ReactNode` | — | Header actions on the right (e.g. "Neu anlegen"). |
-| `toolbar` | `ReactNode` | — | Search/filter row in the card, above the table. |
-| `children` | `ReactNode` | ✅ | The table (`Table`, or a `<table>` with token classes). |
-| `footer` | `ReactNode` | — | Row below the table: result count on the left, pagination on the right. |
+Each slot with its name on it. In any story of this template, „Slots" in the
+toolbar draws the same names over the real content.
 
-<Controls />
+<Canvas of={TableLayoutStories.Anatomy} sourceState="none" />
+
+<Unstyled>
+  <SlotsTable of={TableLayout} />
+</Unstyled>
+
+## Other props
+
+<Unstyled>
+  <OptionsTable of={TableLayout} />
+</Unstyled>
 
 ## Responsive behavior
 

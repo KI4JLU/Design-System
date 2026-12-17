@@ -68,7 +68,11 @@ export interface GridLayoutProps extends Omit<React.HTMLAttributes<HTMLElement>,
    * cell needs a `key`, as in any list.
    */
   items?: React.ReactNode[];
-  /** The cells in groups, in order. Groups without cells are left out. */
+  /**
+   * The cells in groups, in order. Groups without cells are left out.
+   *
+   * @slot
+   */
   groups?: GridLayoutGroup[];
   /** Shown instead of the grid when there is no cell at all. */
   emptyState?: React.ReactNode;

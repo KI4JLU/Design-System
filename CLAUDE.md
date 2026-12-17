@@ -8,7 +8,8 @@ ships. How to run it and triage the findings: `.claude/skills/codex-review/`.
 ## Consumer
 
 JustRAG is the only consumer of `@ki4jlu/design-system`; CampusAgents and JLUCampus are not, even
-where older texts name them. Template stories stay generic but show JustRAG's features by default.
+where older texts name them. Template stories are neutral and English („JLU App"); JustRAG's real
+screens are under `Examples/JLU Atlas/`.
 Details: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) (Consumer; Adding a template).
 
 ## Design patterns and rules

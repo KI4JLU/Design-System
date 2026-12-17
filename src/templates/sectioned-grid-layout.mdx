@@ -1,6 +1,7 @@
-import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
 import * as SectionedGridLayoutStories from "./sectioned-grid-layout.stories";
-import * as AppShellLayoutStories from "./app-shell-layout.stories";
+import { SectionedGridLayout } from "./sectioned-grid-layout";
+import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 <Meta of={SectionedGridLayoutStories} />
 
@@ -16,20 +17,24 @@ This template is **page content**. It goes into `AppShellLayout` as
 Why content templates and the shell are two kinds: `docs/DESIGN_SYSTEM.md`
 §4 → "Page templates".
 
-<Canvas of={SectionedGridLayoutStories.Standard} />
+<Canvas of={SectionedGridLayoutStories.Example} />
 
-## Slots & props
+## Slots
 
-| Slot / prop | Type | Required | Content |
-|---|---|---|---|
-| `label` | `string` | ✅ | Accessible name of the `region` landmark around the whole content. Required: per HTML-AAM a `<section>` **without** a name is `generic`, so not a landmark at all. |
-| `sections` | `SectionedGridSection[]` | ✅ | The sections in display order (see the tables below). |
-| `headingLevel` | `1`–`6` | — | **One** number for both heading roles: the page title sits at this level, every section heading one level below. Default `1` ⇒ `h1` + `h2`, exactly as before. Applies **without** `title` too — the prop says *where* the page title is, not only whether this template draws it. Clamped above level 6. |
-| `title` | `ReactNode` | — | Page title. Set ⇒ a `PageHeader` at `headingLevel` above the sections, as in `DashboardLayout`. Leave it out when the title only sits in `AppShellLayout`'s `pageLabel` row. **Or the other way round** (since 0.29.0): keep `title` here and leave `pageLabel` off the shell — that is the more accessible choice, because only this heading is in the outline; the label is a `<p>`. |
-| `description` | `ReactNode` | — | Muted line below the title (needs `title`). |
-| `actions` | `ReactNode` | — | Right-aligned actions next to the title (needs `title`). |
-| `cols` | `1 \| 2 \| 3 \| 4` | — | Default `3`. Column count of **all** section grids on desktop; the collapse comes from `Grid`. One control for the whole page — sections with different column counts read like different pages. |
-| `...rest` | `HTMLAttributes<HTMLElement>` | — | Lands on the root `<section>`. |
+Each slot with its name on it. In any story of this template, „Slots" in the
+toolbar draws the same names over the real content.
+
+<Canvas of={SectionedGridLayoutStories.Anatomy} sourceState="none" />
+
+<Unstyled>
+  <SlotsTable of={SectionedGridLayout} />
+</Unstyled>
+
+## Other props
+
+<Unstyled>
+  <OptionsTable of={SectionedGridLayout} />
+</Unstyled>
 
 ### `SectionedGridSection` — header row
 
@@ -38,7 +43,7 @@ Why content templates and the shell are two kinds: `docs/DESIGN_SYSTEM.md`
 | `id` | `string` | ✅ | Stable id from the app. React key **and** suffix of the disclosure's element ids; the template prepends a `useId()` prefix so two instances on one page don't collide. |
 | `title` | `ReactNode` | ✅ | Section heading. Rendered **one level below** `headingLevel` — so `<h2>` by default. |
 | `icon` | `ReactNode` | — | Leading icon in the header row (lucide, `aria-hidden`). |
-| `count` | `number` | — | Count as a neutral `Badge` next to the title — **inside** the trigger, so part of its accessible name ("Favoriten 3"). |
+| `count` | `number` | — | Count as a neutral `Badge` next to the title — **inside** the trigger, so part of its accessible name ("Favourites 3"). |
 | `headerAction` | `ReactNode` | — | Control at the end of the header row, deliberately **outside** the trigger: clicking it doesn't toggle the section (nested buttons would also be invalid HTML). |
 | `isOpen` | `boolean` | ✅ | Open/closed — **consumer state**. |
 | `onOpenChange` | `(isOpen: boolean) => void` | ✅ | Trigger pressed; carries the **requested** state, never the old one. |
@@ -61,8 +66,6 @@ is no third state that can be wrong.
 | Card grid | `items: ReactNode`, optional `createCell: ReactNode` | `items` as cells of a `Grid cols={cols}`; `createCell` is the **first** cell of the same grid (not a separate row above it). |
 | Empty state | `emptyState: ReactNode` | Instead of a grid, a muted line (`text-body-base text-on-surface-variant`) — pass a string; typography and color belong to the template. |
 | Free form | `body: ReactNode` | Rendered raw, **without** `Grid` — for a section whose content isn't a card grid but a whole panel (catalog/discover, table, filtered list). |
-
-<Controls />
 
 ## Collapsing: controlled, and **not** an accordion
 
@@ -130,16 +133,6 @@ breakpoint here.
 - The chevron is `aria-hidden` and rotates via `transition-transform` with
   `motion-reduce:transition-none`; `aria-expanded` announces the state, not
   the icon.
-
-### In the shell
-
-The intended use — as `children` of `AppShellLayout` — is shown on the shell's
-own page, not here: `Templates/AppShellLayout` → **Overview** hangs this
-template's `Standard` story into the shared overview shell (brand, nav, user
-menu, central search). This page deliberately has no shell story of its own:
-there is one shell fixture, so there is one shell to keep in sync.
-
-<Canvas of={AppShellLayoutStories.Overview} />
 
 ## Do's & don'ts
 

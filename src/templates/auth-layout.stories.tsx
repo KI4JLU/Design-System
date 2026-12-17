@@ -1,18 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { composeStories } from "@storybook/react-vite";
 import { KeyRound } from "lucide-react";
 import { expect, within } from "storybook/test";
 import { AuthLayout } from "./auth-layout";
 import { Logo } from "../components/logo";
 import { Button } from "../components/button";
-import { Input } from "../components/input";
 import { Stack } from "../components/stack";
-import { FormItem, FormLabel, FormControl } from "../components/form";
-import * as formStories from "../components/form.stories";
-
-// Portable stories: the error-state example from the form stories serves as
-// the content of the error variant — no newly mocked form content.
-const { WithError: FieldWithError } = composeStories(formStories, {});
+import { FormControl, FormItem, FormLabel } from "../components/form";
+import { Input } from "../components/input";
+import { Slot, TemplateAnatomy } from "../docs/template-anatomy";
+import { showsEverySlot } from "../test/fixtures/anatomy";
 
 const meta = {
   title: "Templates/AuthLayout",
@@ -26,123 +22,69 @@ type Story = StoryObj<typeof meta>;
 
 const brand = <Logo product="App" size="lg" />;
 
-const legalLinks = ["Impressum", "Nutzungsbedingungen", "Datenschutz", "Barrierefreiheit"].map((label) => ({
-  label,
-  href: `#${label.toLowerCase()}`,
+// Elements, not strings: the „Slots" toggle marks elements inside a structure.
+const legalLinks = ["Legal notice", "Terms of use", "Privacy", "Accessibility"].map((label) => ({
+  label: <>{label}</>,
+  href: `#${label.toLowerCase().replace(" ", "-")}`,
 }));
+
+/** Every slot with its name on it. */
+export const Anatomy: Story = {
+  args: { title: "Anatomy" },
+  render: () => (
+    <TemplateAnatomy
+      template={AuthLayout}
+      views={[{ props: { linksLabel: "Legal", links: [1, 2].map((n) => ({ label: <Slot name="links.label" />, href: `#${n}` })) } }]}
+    />
+  ),
+  play: showsEverySlot(AuthLayout),
+};
 
 /**
  * The standard case: single sign-on via OIDC/Keycloak — a single primary
  * button that redirects to the identity provider. No local fields; the
  * redirect (`window.location`/router) belongs in the app.
  */
-export const SSO: Story = {
+export const Example: Story = {
   args: {
-    title: "Anmelden",
-    description: "Mit Ihrem JLU-Account über Single Sign-on.",
-  },
-  render: (args) => (
-    <AuthLayout
-      {...args}
-      logo={brand}
-      footer={
-        <span>
-          Probleme bei der Anmeldung?{" "}
-          <a href="#hilfe" className="underline underline-offset-4 hover:text-on-surface">
-            Hilfe zum JLU-Login
-          </a>
-        </span>
-      }
-    >
+    logo: brand,
+    title: "Sign in",
+    description: "With your JLU account, through single sign-on.",
+    children: (
       <Button className="w-full">
         <KeyRound width="1em" height="1em" aria-hidden />
-        Mit JLU-Account anmelden
+        Sign in with your JLU account
       </Button>
-    </AuthLayout>
-  ),
+    ),
+    footer: (
+      <span>
+        Trouble signing in?{" "}
+        <a href="#help" className="underline underline-offset-4 hover:text-on-surface">
+          Get help
+        </a>
+      </span>
+    ),
+    links: legalLinks,
+    linksLabel: "Legal",
+  },
 };
 
-/**
- * Local accounts (the fallback without SSO): the wordmark over the card,
- * the title as the page's `<h1>` (`headingLevel={1}`), username and password
- * from the form primitives, „Passwort vergessen?", „Anmelden"; under the card
- * the language switch and the legal links. Sample copy from JustRAG.
- *
- * `play` oracles [ARIA]: „Willkommen zurück" is the page's only `<h1>`; the
- * two fields are labelled „Benutzername" and „Passwort" and fill in as
- * username and current password (`autocomplete`); the language switch's name
- * contains its visible text; the footer holds the four legal links.
- */
-export const Login: Story = {
+/** Error state: the field says what is wrong. */
+export const WithFieldError: Story = {
   args: {
-    title: "Willkommen zurück",
-    headingLevel: 1,
-    description: "Melde dich an, um auf deine Knowledge Base zuzugreifen",
-  },
-  render: (args) => (
-    <AuthLayout
-      {...args}
-      logo={<Logo product="RAG" size="lg" />}
-      links={legalLinks}
-      footer={
-        <>
-          <Button variant="outline" size="icon" type="button" aria-label="DE – Switch to English" title="Switch to English">
-            DE
-          </Button>
-        </>
-      }
-    >
+    title: "Sign in",
+    children: (
       <Stack gap="md">
-        <FormItem>
-          <FormLabel>Benutzername</FormLabel>
-          <FormControl>
-            <Input type="text" autoComplete="username" />
-          </FormControl>
-        </FormItem>
-        <FormItem>
-          <FormLabel>Passwort</FormLabel>
+        <FormItem error="This password is not correct.">
+          <FormLabel>Password</FormLabel>
           <FormControl>
             <Input type="password" autoComplete="current-password" />
           </FormControl>
         </FormItem>
-        <a href="#passwort" className="self-end text-sm underline underline-offset-4 hover:text-on-surface">
-          Passwort vergessen?
-        </a>
-        <Button type="submit" className="w-full">
-          Anmelden
-        </Button>
+        <Button className="w-full">Try again</Button>
       </Stack>
-    </AuthLayout>
-  ),
-  play: async ({ canvas }) => {
-    const headings = canvas.getAllByRole("heading", { level: 1 });
-    await expect(headings.map((h) => h.textContent)).toEqual(["Willkommen zurück"]);
-    await expect(canvas.getByLabelText("Benutzername")).toHaveAttribute("autocomplete", "username");
-    await expect(canvas.getByLabelText("Passwort")).toHaveAttribute("autocomplete", "current-password");
-    // Label in name (WCAG 2.5.3): the accessible name contains the visible „DE".
-    await expect(canvas.getByRole("button", { name: /^DE – Switch to English$/ })).toHaveTextContent("DE");
-    await expect(canvas.getByRole("link", { name: "Passwort vergessen?" })).toBeVisible();
-    const legal = within(canvas.getByRole("navigation", { name: "Rechtliches" }));
-    await expect(legal.getAllByRole("link").map((l) => l.textContent)).toEqual([
-      "Impressum",
-      "Nutzungsbedingungen",
-      "Datenschutz",
-      "Barrierefreiheit",
-    ]);
+    ),
   },
-};
-
-/** Error state — a field story from the form stories, placed in the template. */
-export const WithFieldError: Story = {
-  args: { title: "Anmelden" },
-  render: (args) => (
-    <AuthLayout {...args}>
-      <Stack gap="md">
-        <FieldWithError />
-        <Button className="w-full">Erneut versuchen</Button>
-      </Stack>
-    </AuthLayout>
-  ),
 };
 
 /**
@@ -154,32 +96,22 @@ export const WithFieldError: Story = {
 const legalProse = (
   <Stack gap="md">
     <p className="text-on-surface">
-      Diese Nutzungsbedingungen regeln die Verwendung der Plattform durch
-      Angehörige der Justus-Liebig-Universität Gießen. Mit der Anmeldung über
-      den JLU-Account erkennen Sie die nachstehenden Bedingungen an. Sie gelten
-      für alle Dienste, die über diese Oberfläche erreichbar sind, unabhängig
-      davon, ob der Zugriff über die Weboberfläche, eine Programmierschnittstelle
-      oder ein eingebettetes Widget erfolgt.
+      These terms govern how members of Justus Liebig University Giessen use this app. By signing in with a JLU
+      account you accept them. They apply to every service you can reach from here, whether you use the website, a
+      programming interface or an embedded widget.
     </p>
     <p className="text-on-surface">
-      Die Nutzung ist ausschließlich für Zwecke der Forschung, der Lehre und der
-      Verwaltung zulässig. Eine Weitergabe der Zugangsdaten an Dritte ist
-      untersagt; dies gilt auch für Angehörige derselben Einrichtung. Für
-      Inhalte, die Sie in die Plattform einstellen, bleiben Sie verantwortlich.
-      Personenbezogene Daten dürfen nur in dem Umfang verarbeitet werden, der
-      für den jeweiligen Zweck erforderlich ist.
+      You may use the app for research, teaching and administration only. Do not pass your account on to anyone else,
+      not even within your own department. You remain responsible for what you put into the app. Process personal data
+      only as far as the purpose at hand requires it.
     </p>
     <p className="text-on-surface">
-      Die Verfügbarkeit der Dienste wird nicht zugesichert. Wartungsfenster
-      werden, soweit planbar, vorab angekündigt. Ein Anspruch auf dauerhafte
-      Speicherung eingestellter Inhalte besteht nicht; für die Sicherung Ihrer
-      Arbeitsergebnisse sind Sie selbst verantwortlich.
+      The services are offered without a guarantee of availability. Maintenance is announced beforehand where it can be
+      planned. There is no claim to permanent storage of what you put in; keep your own copy of your results.
     </p>
     <p className="text-on-surface">
-      Bei Verstößen gegen diese Bedingungen kann der Zugang ohne Vorankündigung
-      gesperrt werden. Änderungen dieser Bedingungen werden auf dieser Seite
-      veröffentlicht; die weitere Nutzung nach einer Änderung gilt als
-      Zustimmung. Es gilt das Recht der Bundesrepublik Deutschland.
+      Access can be suspended without notice if these terms are violated. Changes are published on this page, and using
+      the app after a change counts as agreement. German law applies.
     </p>
   </Stack>
 );
@@ -195,7 +127,7 @@ const legalProse = (
 function readColumn(canvasElement: HTMLElement): Element {
   const root = canvasElement.querySelector("[data-testid='auth-root']");
   const column = root?.firstElementChild;
-  if (!column) throw new Error("AuthLayout-Spalte nicht gefunden");
+  if (!column) throw new Error("AuthLayout column not found");
   return column;
 }
 
@@ -207,22 +139,16 @@ function readColumn(canvasElement: HTMLElement): Element {
 export const LegalPage: Story = {
   args: {
     width: "prose",
-    title: "Nutzungsbedingungen",
-    description: "Stand: 1. September 2026",
+    title: "Terms of use",
+    description: "As of 1 September 2026",
+    children: legalProse,
+    footer: (
+      <a href="#legal-notice" className="underline underline-offset-4 hover:text-on-surface">
+        Legal notice
+      </a>
+    ),
   },
-  render: (args) => (
-    <AuthLayout
-      {...args}
-      data-testid="auth-root"
-      footer={
-        <a href="#impressum" className="underline underline-offset-4 hover:text-on-surface">
-          Impressum
-        </a>
-      }
-    >
-      {legalProse}
-    </AuthLayout>
-  ),
+  render: (args) => <AuthLayout {...args} data-testid="auth-root" />,
   play: async ({ canvasElement }) => {
     // Oracle: Tailwind's published scale, not this component.
     // `max-w-2xl` is 42rem, so 672px at a 16px root size — Chromium's CSS
@@ -239,14 +165,11 @@ export const LegalPage: Story = {
  */
 export const LegalPageAtDefaultWidth: Story = {
   args: {
-    title: "Nutzungsbedingungen",
-    description: "Zum Vergleich: dieselbe Seite ohne width=\"prose\"",
+    title: "Terms of use",
+    description: "For comparison: the same page without width=\"prose\"",
+    children: legalProse,
   },
-  render: (args) => (
-    <AuthLayout {...args} data-testid="auth-root">
-      {legalProse}
-    </AuthLayout>
-  ),
+  render: (args) => <AuthLayout {...args} data-testid="auth-root" />,
   play: async ({ canvasElement }) => {
     // `max-w-md` = 28rem = 448px, again from Tailwind's scale.
     await expect(getComputedStyle(readColumn(canvasElement)).maxWidth).toBe("448px");
@@ -265,17 +188,17 @@ export const LegalPageAtDefaultWidth: Story = {
  * `CardTitle asChild`, so the typography stays the same), and the caller only
  * passes text.
  *
- * This is `SSO` with one more arg, so it reuses that story's body. It stays
- * a separate story because `SSO` has to keep showing the default (no
+ * This is `Example` with one more arg, so it reuses that story's body. It stays
+ * a separate story because `Example` has to keep showing the default (no
  * heading), and this `play` function pins the `headingLevel` case.
  */
 export const TitleAsHeading: Story = {
-  ...SSO,
-  args: { ...SSO.args, headingLevel: 1 },
+  ...Example,
+  args: { ...Example.args, headingLevel: 1 },
   play: async ({ canvasElement }) => {
     const heading = canvasElement.querySelector("h1");
     await expect(heading).not.toBeNull();
-    await expect(heading!.textContent).toBe("Anmelden");
+    await expect(heading!.textContent).toBe("Sign in");
     // Oracle: the font size from tokens.css (`--text-headline-md: 24px`) —
     // it still comes from `CardTitle`, not from a copy at the call site.
     await expect(getComputedStyle(heading!).fontSize).toBe("24px");
@@ -297,18 +220,23 @@ export const TitleAsHeading: Story = {
  * scroll sideways.
  */
 export const LinksOnAPhone: Story = {
-  args: { title: "Willkommen", headingLevel: 1 },
+  args: {
+    title: "Welcome",
+    headingLevel: 1,
+    logo: brand,
+    links: legalLinks,
+    linksLabel: "Legal",
+    children: <Button className="w-full">Sign in</Button>,
+  },
   render: (args) => (
     <div data-slot="phone" className="w-[320px] overflow-hidden">
-      <AuthLayout {...args} logo={brand} links={legalLinks}>
-        <Button className="w-full">Anmelden</Button>
-      </AuthLayout>
+      <AuthLayout {...args} />
     </div>
   ),
   play: async ({ canvas, canvasElement }) => {
     const frame = canvasElement.querySelector<HTMLElement>("[data-slot='phone']")!;
     const box = frame.getBoundingClientRect();
-    const nav = canvas.getByRole("navigation", { name: "Rechtliches" });
+    const nav = canvas.getByRole("navigation", { name: "Legal" });
     const links = within(nav).getAllByRole("link");
     await expect(links).toHaveLength(4);
     for (const link of links) {
