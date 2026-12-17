@@ -9,6 +9,7 @@ import {
   useComboboxField,
   type PanelField,
 } from "./combobox-context";
+import { ComboboxFieldId } from "./combobox-field-id";
 import { Input, type InputProps } from "./input";
 import { Kbd, KbdGroup } from "./kbd";
 import { menuItemVariants } from "./menu-item-variants";
@@ -206,7 +207,7 @@ const Combobox = React.forwardRef<React.ComponentRef<typeof CommandPrimitive>, C
 Combobox.displayName = "Combobox";
 
 export interface ComboboxInputProps
-  extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "id"> {
+  extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "type"> {
   /** Controlled text of the field. */
   value?: string;
   /** Initial text when uncontrolled. */
@@ -281,8 +282,9 @@ const fieldGrowClassName =
  *   with cmdk 1.1.1), so a screen reader heard nothing until the first arrow
  *   key.
  *
- * **Name it** with `aria-label` or `aria-labelledby`. There is no `id` prop:
- * cmdk keeps focus in the field by looking it up under its own id.
+ * **Name it** with `aria-label`, `aria-labelledby`, or a label bound to its
+ * `id` — inside `FormControl` that label, the description and the error are
+ * wired for you.
  *
  * Keyboard while **closed**: ↓ opens the list; Enter, Home, End and ↑ keep
  * their native text-field meaning (a surrounding form submits on Enter).
@@ -304,6 +306,7 @@ const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>(
       onFocus,
       onBlur,
       className,
+      id,
       "aria-labelledby": ariaLabelledBy,
       ...props
     },
@@ -339,15 +342,17 @@ const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>(
         <PopoverAnchor asChild>
           <div ref={anchorRef} data-panel={panelState} className={fieldGrowClassName}>
             <CommandPrimitive.Input asChild value={text} onValueChange={handleValueChange}>
-              <Input
-                ref={ref}
-                {...props}
-                {...ariaOverrides}
-                {...focusHandlers}
-                data-panel={panelState}
-                className={cn(panelInputClassName, className)}
-                onKeyDown={handleKeyDown}
-              />
+              <ComboboxFieldId fieldId={id}>
+                <Input
+                  ref={ref}
+                  {...props}
+                  {...ariaOverrides}
+                  {...focusHandlers}
+                  data-panel={panelState}
+                  className={cn(panelInputClassName, className)}
+                  onKeyDown={handleKeyDown}
+                />
+              </ComboboxFieldId>
             </CommandPrimitive.Input>
           </div>
         </PopoverAnchor>

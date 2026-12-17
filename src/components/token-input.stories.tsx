@@ -4,6 +4,7 @@ import { expect, waitFor, within } from "storybook/test";
 import { TokenInput, TokenInputChip } from "./token-input";
 import { ComboboxItem, ComboboxList } from "./combobox";
 import { Avatar } from "./avatar";
+import { FormControl, FormDescription, FormItem, FormLabel, FormMessage } from "./form";
 import { Input } from "./input";
 import { Label } from "./label";
 import {
@@ -264,6 +265,51 @@ export const Chips: Story = {
       "Clara Weber",
     ]);
     await expect(document.activeElement).toBe(input);
+  },
+};
+
+function KeywordsField() {
+  const [keywords, setKeywords] = useState<string[]>([]);
+  return (
+    <FormItem
+      className="max-w-md"
+      error={keywords.length === 0 ? "Mindestens ein Schlagwort angeben." : undefined}
+    >
+      <FormLabel>Schlagwörter</FormLabel>
+      <FormControl>
+        <TokenInput
+          onCommit={(values) => setKeywords((current) => [...new Set([...current, ...values])])}
+          onRemoveLast={() => setKeywords((current) => current.slice(0, -1))}
+        >
+          {keywords.map((keyword) => (
+            <TokenInputChip
+              key={keyword}
+              label={keyword}
+              onRemove={() => setKeywords((current) => current.filter((k) => k !== keyword))}
+            />
+          ))}
+        </TokenInput>
+      </FormControl>
+      <FormDescription>Mit Enter oder Komma trennen.</FormDescription>
+      <FormMessage />
+    </FormItem>
+  );
+}
+
+/**
+ * In a form: `FormControl` binds the label, the description and the error to
+ * the field, as it does for `Input`. The error goes once a value is entered.
+ */
+export const InForm: Story = {
+  render: () => <KeywordsField />,
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("combobox", { name: "Schlagwörter" });
+    await expect(input).toHaveAccessibleDescription("Mindestens ein Schlagwort angeben.");
+    await userEvent.click(canvas.getByText("Schlagwörter"));
+    await expect(input).toHaveFocus();
+    await userEvent.type(input, "Klausur{Enter}");
+    await expect(input).toHaveAttribute("aria-invalid", "false");
+    await expect(input).toHaveAccessibleDescription("Mit Enter oder Komma trennen.");
   },
 };
 
