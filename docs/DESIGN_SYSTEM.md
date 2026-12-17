@@ -360,8 +360,9 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
   section empty" stay in the app, which is why the section body is a
   three-way union (`items` + optional `createCell` · `emptyState` · free-form
   `body`) instead of a derivation over `items`.
-- **Collapsible sections are ARIA disclosures, not an `Accordion`.** There is
-  no `Accordion` primitive and `SectionedGridLayout` does not smuggle one in:
+- **Collapsible sections are ARIA disclosures, not an `Accordion`.** The
+  headings of `Accordion` are always `<h3>`, and those of `SectionedGridLayout`
+  follow its `headingLevel`:
   `isOpen`/`onOpenChange` per section are controlled by the app (as with
   `SidePanel` and `AppShellLayout`'s columns, and deliberately without a
   `defaultOpen`),

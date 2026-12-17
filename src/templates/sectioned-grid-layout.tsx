@@ -174,8 +174,8 @@ export interface SectionedGridLayoutProps
  * needs no viewport awareness at all — unlike `AppShell`, whose arrangement
  * genuinely changes.
  *
- * **The disclosure, and why it is not an `Accordion`.** The design system has
- * no `Accordion` primitive and this template does not smuggle one in: each
+ * **The disclosure, and why it is not an `Accordion`.** The headings of
+ * `Accordion` are always `<h3>`, and these follow `headingLevel`: each
  * section is an ARIA **disclosure** (APG) built from a button and a panel.
  * The button carries `aria-expanded` and `aria-controls`; it sits *inside* the
  * section heading so it stays navigable (APG's accordion markup) — and that

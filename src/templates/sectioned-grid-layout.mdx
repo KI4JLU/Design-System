@@ -76,9 +76,9 @@ is no third state that can be wrong.
 
 ## Collapsing: controlled, and **not** an accordion
 
-The design system has no `Accordion` primitive, and this template doesn't
-smuggle one in. Every section is a **disclosure** (ARIA/APG) made of a button
-+ panel:
+The headings of `Accordion` are always `<h3>`, and the level of these sections
+follows `headingLevel`. So every section is a **disclosure** (ARIA/APG) of its
+own, made of a button and a panel:
 
 - `aria-expanded` on the button, `aria-controls` pointing at the panel
   element.
