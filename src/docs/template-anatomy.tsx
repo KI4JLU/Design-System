@@ -2,7 +2,7 @@ import { createElement, type ComponentProps, type ElementType, type ReactNode } 
 import { cn } from "../lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/table";
 import { Sentence } from "./markdown-sentence";
-import { SLOT_ATTRIBUTE, templateProps, templateSlots } from "./template-slots";
+import { SLOT_ATTRIBUTE, templateProps, templateSlots, type TemplateProp } from "./template-slots";
 
 /**
  * Stands where a slot's content goes, with the slot's name on it. `block` for a
@@ -103,36 +103,47 @@ export function SlotsTable({ of }: { of: ElementType }) {
   );
 }
 
-/** Everything else a template takes: labels, states, widths. */
-export function OptionsTable({ of }: { of: ElementType }) {
+/** Rows of props with their types. `name` is what the first column is called. */
+function PropsTable({ label, name: nameColumn, props }: { label: string; name: string; props: TemplateProp[] }) {
+  const defaults = props.some((prop) => prop.defaultValue);
   return (
     <Surface>
-      <Table variant="grid" aria-label="Other props">
+      <Table variant="grid" aria-label={label}>
         <TableHeader>
           <TableRow>
-            <TableHead>Prop</TableHead>
+            <TableHead>{nameColumn}</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>What it does</TableHead>
-            <TableHead>Default</TableHead>
+            {defaults && <TableHead>Default</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
-          {templateProps(of)
-            .filter((prop) => !prop.slot)
-            .map(({ name, required, type, purpose, defaultValue }) => (
-              <TableRow key={name}>
-                <Name name={name} required={required} />
-                <TableCell>
-                  <code className="font-mono text-xs">{type}</code>
-                </TableCell>
-                <TableCell>
-                  <Sentence text={purpose} />
-                </TableCell>
+          {props.map(({ name, required, type, purpose, defaultValue }) => (
+            <TableRow key={name}>
+              <Name name={name} required={required} />
+              <TableCell>
+                <code className="font-mono text-xs">{type}</code>
+              </TableCell>
+              <TableCell>
+                <Sentence text={purpose} />
+              </TableCell>
+              {defaults && (
                 <TableCell>{defaultValue && <code className="whitespace-nowrap font-mono text-xs">{defaultValue}</code>}</TableCell>
-              </TableRow>
-            ))}
+              )}
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
     </Surface>
   );
+}
+
+/** Everything else a template takes: labels, states, widths. */
+export function OptionsTable({ of }: { of: ElementType }) {
+  return <PropsTable label="Other props" name="Prop" props={templateProps(of).filter((prop) => !prop.slot)} />;
+}
+
+/** The fields of an object a template takes. `of` is its carrier, see `section-fields.tsx`. */
+export function FieldsTable({ of, label }: { of: ElementType; label: string }) {
+  return <PropsTable label={label} name="Field" props={templateProps(of)} />;
 }

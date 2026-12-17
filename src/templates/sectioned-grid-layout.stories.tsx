@@ -10,7 +10,8 @@ import {
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "../components/card";
-import { Slot, TemplateAnatomy } from "../docs/template-anatomy";
+import { SectionEmpty, SectionGrid, SectionHeader, SectionPanel } from "../docs/section-fields";
+import { FieldsTable, Slot, TemplateAnatomy } from "../docs/template-anatomy";
 import { showsEverySlot } from "../test/fixtures/anatomy";
 
 // The grid cells are built locally here and deliberately app-neutral: no
@@ -189,6 +190,29 @@ export const Anatomy: Story = {
     />
   ),
   play: showsEverySlot(SectionedGridLayout),
+};
+
+/** The guide's tables of section fields, read from the types. Hidden: a check, not an example. */
+export const SectionFields: Story = {
+  tags: ["!dev"],
+  render: () => (
+    <>
+      <FieldsTable of={SectionHeader} label="Header" />
+      <FieldsTable of={SectionGrid} label="Grid" />
+      <FieldsTable of={SectionEmpty} label="Empty" />
+      <FieldsTable of={SectionPanel} label="Panel" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const fields = (label: string) =>
+      [...canvas.getByRole("table", { name: label }).querySelectorAll("tbody tr")].map((row) => row.querySelector("code")?.textContent);
+    // One field per table, and none of another shape's: the list itself is the types' business.
+    await expect(fields("Header")).toContain("headerAction");
+    const shapes = { Grid: "items", Empty: "emptyState", Panel: "body" };
+    for (const label of Object.keys(shapes)) {
+      await expect(fields(label).filter((name) => Object.values(shapes).includes(name ?? ""))).toEqual([shapes[label as keyof typeof shapes]]);
+    }
+  },
 };
 
 /**

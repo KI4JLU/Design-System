@@ -19,21 +19,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
-import { builtinResolvers, parse } from 'react-docgen';
+import { builtinResolvers, makeFsImporter, parse } from 'react-docgen';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * The story tests run without Storybook's docgen step (its Vitest plugin takes
  * it out for speed). The templates' `Anatomy` stories read their slots from it,
- * so it is put back for the template files alone: the same parser, the same
+ * so it is put back for the template files and their field types alone: the same parser, the same
  * `__docgenInfo`.
  */
 const templateDocgen = {
   name: 'jlu:template-docgen',
   enforce: 'pre' as const,
   transform(source: string, id: string) {
-    if (!/\/src\/templates\/[\w-]+\.tsx$/.test(id.split('?')[0])) return;
-    const components = parse(source, { filename: id, resolver: new builtinResolvers.FindExportedDefinitionsResolver() });
+    if (!/\/src\/(templates\/[\w-]+|docs\/section-fields)\.tsx$/.test(id.split('?')[0])) return;
+    const components = parse(source, { filename: id, resolver: new builtinResolvers.FindExportedDefinitionsResolver(), importer: makeFsImporter() });
     const info = components.map((component) => `${component.displayName}.__docgenInfo = ${JSON.stringify(component)};`);
     return { code: `${source}\n${info.join('\n')}\n`, map: null };
   }

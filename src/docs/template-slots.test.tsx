@@ -12,6 +12,7 @@ const Template = Object.assign(() => null, {
       items: { tsType: { name: "Array", raw: "React.ReactNode[]" }, description: "The cells." },
       groups: { tsType: { name: "Array", raw: "Group[]" }, description: "Cells in groups.\n\n@slot" },
       search: { tsType: { name: "ReactNode", raw: "React.ReactNode" }, description: "Old.\n\n@deprecated Gone soon." },
+      locked: { tsType: { name: "never" }, description: "" },
       renderGroup: { tsType: { name: "signature", raw: "(grid: ReactElement) => React.ReactNode" }, description: "Wraps." },
       cols: { tsType: { name: "number" }, description: "Columns.", defaultValue: { value: "3" } },
     },
@@ -32,6 +33,10 @@ describe("templateProps", () => {
     expect(templateProps(Template).find((prop) => prop.name === "groups")!.purpose).toBe("Cells in groups.");
     expect(templateProps(Template).find((prop) => prop.name === "cols")).toMatchObject({ slot: undefined, defaultValue: "3" });
   });
+});
+
+it("leaves out a field that takes nothing", () => {
+  expect(templateProps(Template).map((prop) => prop.name)).not.toContain("locked");
 });
 
 describe("markSlots", () => {
