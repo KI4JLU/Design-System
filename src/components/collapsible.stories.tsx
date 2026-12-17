@@ -6,7 +6,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsib
  * One block that folds under its trigger, without a look of its own.
  * The shadcn/ui `collapsible` (https://ui.shadcn.com/r/styles/new-york-v4/collapsible.json),
  * imported with the shadcn CLI: Radix Collapsible, unstyled. The base of
- * `Reasoning`, `ChainOfThought` and `Task`.
+ * `Reasoning`, `ChainOfThought` and `Task`. For a section of a page that folds
+ * under its title, also a single one, use `Accordion`: it brings the title row.
  */
 const meta = {
   title: "Components/Data Display/Collapsible",
