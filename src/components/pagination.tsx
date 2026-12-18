@@ -11,7 +11,9 @@ import { buttonVariants } from "./button-variants"
 
 /**
  * The page switch under a long list or table: previous, next and the page
- * numbers between them. shadcn/ui `pagination`.
+ * numbers between them. shadcn/ui `pagination`. Its built-in names are German
+ * („Seitennavigation", „Zurück zur vorherigen Seite"); in another language pass
+ * `aria-label` to `Pagination` and to every icon-only `PaginationLink`.
  */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (

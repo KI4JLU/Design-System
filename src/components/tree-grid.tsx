@@ -24,7 +24,8 @@ import { cn } from "../lib/utils";
  *
  * Usage:
  * - Columns are one CSS grid template for the header and every row, set once
- *   on `TreeGridTable` (`columns="minmax(0,1fr) 8rem 6rem"`).
+ *   on `TreeGridTable` (`columns="minmax(0,1fr) 8rem 6rem"`). Keep one cell
+ *   per header cell in every row.
  * - Hierarchy goes into one cell through `TreeGridIndent` (indents by level)
  *   with a `TreeGridRowExpansionTrigger` in it. A row whose detail rows open
  *   from another control (a chip in another column) uses a `variant="chip"`

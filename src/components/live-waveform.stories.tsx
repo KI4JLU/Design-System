@@ -6,7 +6,9 @@ import { LiveWaveform } from "./live-waveform";
 
 /**
  * A microphone's live level as moving bars, and a calm wave while audio is
- * processed. For a finished recording use `WaveformPlayer`.
+ * processed. For a finished recording use `WaveformPlayer`. Pad a parent, not the component:
+ * padding on it lets the canvas spill. As a level meter in `scrolling` mode pass
+ * `fadeEdges={false}`, or the edge fade hides the newest bar.
  */
 const meta = {
   title: "Components/Files/LiveWaveform",

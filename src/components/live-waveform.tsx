@@ -31,6 +31,11 @@ export type LiveWaveformProps = Omit<HTMLAttributes<HTMLDivElement>, "onError"> 
   onStreamEnd?: () => void
 }
 
+// Known limits of the imported component, not fixed yet: a frozen processing frame ignores later
+// changes of `fadeWidth`/`fadeEdges`/`barHeight`/`barRadius`; a settled waveform (processing
+// frozen, capture ended) still asks for animation frames; starting a capture over a frozen
+// processing frame blanks it until a resize; with reduced motion, recording straight into
+// processing freezes on the last live levels.
 export const LiveWaveform = ({
   active = false,
   processing = false,
