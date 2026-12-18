@@ -12,6 +12,7 @@ import {
 import { create } from 'storybook/theming';
 import { ToolbarGlobals, useToolbarGlobals } from './toolbar-globals';
 import { SlotOverlay } from '../src/docs/slot-overlay';
+import { ComponentPage } from '../src/docs/component-page';
 import { markStory, StorySlots, templateSlots } from '../src/docs/template-slots';
 // tokens.css names Inter and Manrope and leaves loading them to the app (README);
 // Storybook is the app here. The weights are the ones the DS sets.
@@ -253,6 +254,9 @@ const preview: Preview = {
     // that mixes prose and components (`Components overview`) shows two fonts.
     docs: {
       container: ToolbarDocsContainer,
+      // Every component page has the same skeleton; a written guide adds its
+      // guidance to it (src/docs/component-page.tsx).
+      page: ComponentPage,
       theme: create({
         base: 'light',
         fontBase: '"Inter", sans-serif',
