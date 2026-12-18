@@ -7,6 +7,7 @@ import { Switch } from "./switch";
  * One setting that is on or off, in a side panel: an icon and its label on the start side, the
  * `Switch` on the end. 40px high, inset like a `NavItem` row, so a `PanelSection` of switch rows
  * and link rows lines up. The label is the switch's accessible name and a click on it toggles.
+ * In a `SettingsDialog` use `SettingsRow` instead, the ruled row of a settings dialog.
  *
  * The switch comes first in the DOM and the row is laid out reversed, so `peer-disabled` greys the
  * label together with the switch and the tab order stays "the switch".

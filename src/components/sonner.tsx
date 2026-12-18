@@ -48,6 +48,9 @@ import { buttonVariants } from "./button-variants";
  *
  * **Close button** on every typed toast except `loading`; Sonner draws none
  * on a custom toast.
+ *
+ * **Overrides.** Sonner joins class names without merging them, so a
+ * `className` given to one toast only wins with `!`-prefixed utilities.
  */
 const Toaster = ({
   className,

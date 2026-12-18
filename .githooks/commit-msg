@@ -26,7 +26,7 @@ esac
 # sentence case ("Added stuff"), which stays rejected.
 #
 # A bare semver is allowed too, because this repo's own release convention is
-# "chore(release): 0.23.0" (see the changelog in docs/DESIGN_SYSTEM.md § 7).
+# "chore(release): 0.23.0" (see docs/CHANGELOG-ARCHIVE.md).
 # Without it the hook rejected the very commit that cuts a release: 0.23.0 was
 # skipped and its tag landed on the wrong commit before this was noticed. Only
 # a version shape is accepted, not any digit, so "fix(x): 2 bugs" stays out.

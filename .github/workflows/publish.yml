@@ -8,12 +8,17 @@ on:
 permissions:
   contents: read
   packages: write
+  # The changelog reads the merged pull requests.
+  pull-requests: read
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The changelog sorts pull requests into releases by the history between tags.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,6 +29,40 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run build
+      # Generated from the merged pull requests and never committed, so it cannot
+      # drift: shipped in the package, and the release's section on its GitHub Release.
+      # The release's own section is resolved first, so a tag the changelog cannot
+      # place fails before anything is published.
+      - run: |
+          node scripts/changelog.mjs --release "$GITHUB_REF_NAME" > /dev/null
+          node scripts/changelog.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Its own job, so a failed release can be re-run without publishing the version again.
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node scripts/changelog.mjs --release "$GITHUB_REF_NAME" > release-notes.md
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag \
+              $(case "$GITHUB_REF_NAME" in *-*) echo --prerelease ;; esac)
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

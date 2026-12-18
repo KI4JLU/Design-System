@@ -158,9 +158,11 @@ npm run build            # dist/: ESM + d.ts + tokens.css
 
 ## Release
 
-Bump the version in `package.json` (semver), update the changelog in
-`docs/DESIGN_SYSTEM.md`, then push the tag — GitHub Actions publishes to
-GitHub Packages:
+Bump the version in `package.json` (semver), then push the tag — GitHub Actions publishes to
+GitHub Packages and writes the changelog from the merged pull requests' titles and
+`**Consumers:**` paragraphs (`docs/DESIGN_SYSTEM.md` §7). Each version's notes are on its
+[GitHub Release](https://github.com/KI4JLU/Design-System/releases), which is also where a git-tag
+install finds them:
 
 ```bash
 npm version 0.2.0

@@ -1,6 +1,12 @@
 ## Summary
 
-<!-- What changes and why. -->
+<!-- What changes and why. The PR title is this change's line in the generated
+changelog (docs/DESIGN_SYSTEM.md §7): commit format, a release ends in its version. -->
+
+<!-- What a consumer has to do or know: a migration, a lint rule to switch on, a
+changed default. One paragraph after the marker, copied into the changelog under
+the title. Delete the line when there is nothing to say. -->
+**Consumers:**
 
 ## Planning issue
 

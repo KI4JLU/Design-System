@@ -5,7 +5,9 @@ import { Meter, MeterHeader, MeterLabel, MeterTrack, MeterValue } from "./meter"
 
 /**
  * A level on a known scale, such as a quota or a microphone's input level.
- * For a share of work done use `Progress`.
+ * For a share of work done use `Progress`. A meter with its own children is named by a
+ * `MeterLabel` or by `aria-label` on its `MeterTrack`: on `Meter` the label stays on the outer
+ * element and names nothing.
  */
 const meta = {
   title: "Components/Feedback/Meter",

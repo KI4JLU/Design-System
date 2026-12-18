@@ -750,7 +750,7 @@ export const WithSidebarHeaderActions: Story = {
  * asserts that frame before it measures, so it cannot silently fall back to
  * bare rows. A head-less panel renders no head, and its list carries the
  * 8px top inset (`pt-2`) the rail's `py-2` mirrors. (The failures
- * this pins: Changelog, 0.35.0 and KI-852.)
+ * this pins: changelog archive, 0.35.0 and KI-852.)
  */
 export const CollapsedRailKeepsVerticalPositions: Story = {
   tags: CHECK_ONLY,
@@ -863,7 +863,7 @@ export const WithResizableColumns: Story = {
  * zone is an `::after` overlay 8px wide that sits **over** the edge line
  * (4px into each neighbour), so no tinted strip shows between two
  * `bg-surface-container-lowest` surfaces. (The report that led here:
- * Changelog, 0.38.0.)
+ * changelog archive, 0.38.0.)
  *
  * This `play` function checks in Chromium exactly what jsdom cannot.
  * **The oracle is the browser's layout and hit-testing**: every expected
