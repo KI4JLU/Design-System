@@ -27,7 +27,7 @@ describe("InlineConfirm", () => {
     expect(screen.getByRole("group", { name: "Beispiel löschen" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Abbrechen" })).toHaveFocus();
     expect(onConfirm).not.toHaveBeenCalled();
-    // Oracle: COMPONENT_GUIDELINES.md, delete actions — the step that removes is the filled `destructive`.
+    // Oracle: rule ACT-01 — the step that removes is the filled `destructive`.
     expect(screen.getByRole("button", { name: "Bestätigen" })).toHaveClass("bg-error");
     await userEvent.click(screen.getByRole("button", { name: "Bestätigen" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);

@@ -6,7 +6,7 @@ import { cn } from "../lib/utils";
 import { type HeadingLevel } from "../lib/heading-level";
 
 /**
- * Template „Tabellen/Admin": PageHeader with actions, a Card holding an
+ * Template "Table/admin": PageHeader with actions, a Card holding an
  * optional toolbar (search/filter), the table itself as `children` in a
  * horizontally scrollable region (wide tables never break the page), and an
  * optional footer (pagination). Sorting/filtering/pagination logic stays
@@ -23,12 +23,12 @@ export interface TableLayoutProps
    * `PageHeader`'s `1`, i.e. an `<h1>` — unchanged for every existing call
    * site. Pass `2` when this table page is nested in a frame that already
    * owns the `<h1>` (an admin shell); see
-   * `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them".
+   * rule PAG-02 (`rules/PAG-02.md`).
    */
   headingLevel?: HeadingLevel;
   /** Muted line under the title. */
   description?: React.ReactNode;
-  /** Right-aligned header actions (e.g. „Neu anlegen"). */
+  /** Right-aligned header actions (e.g. "New"). */
   actions?: React.ReactNode;
   /** Filter/search row above the table, inside the card. */
   toolbar?: React.ReactNode;

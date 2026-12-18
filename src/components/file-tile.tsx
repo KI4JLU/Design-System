@@ -37,7 +37,7 @@ export interface FileTileProps extends Omit<React.HTMLAttributes<HTMLDivElement>
  * there is neither — a large type badge. On the preview: the type badge
  * bottom-left and `marks` (e.g. the dots of linked topics) bottom-right.
  *
- * Hand-built on the registry contract (docs/COMPONENT_GUIDELINES.md); its
+ * Hand-built on the registry contract (rule CMP-05); its
  * relative is the fixed-size `FilePreview`, which a grid cannot use because
  * the tile's width follows the grid column. One root element, `data-slot`,
  * state as data attributes (`data-selected`). Opening is a real button over

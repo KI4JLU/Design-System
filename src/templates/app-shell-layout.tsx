@@ -10,7 +10,7 @@ import { useIsDesktop } from "../lib/pane-layout";
  * Template „App-Shell": the complete app chrome — a branded, collapsible left
  * column (logo, NavItems, pinned footer), a three-region chrome bar above the
  * page content, and an optional right column. Composes `AppShell` (which
- * composes `SidePanel` + `BottomTabBar`); consuming apps only inject content
+ * composes `SidePanel`); consuming apps only inject content
  * into the slots and never rebuild the frame. No business logic: routing and
  * active state live in the injected NavItems.
  *
@@ -68,7 +68,7 @@ export interface AppShellLayoutProps
     // Forwarded verbatim, names included: a consumer reading `AppShell`'s
     // documentation finds the same four props here, and the descriptions in
     // the Controls table cannot drift from the component's. All four are
-    // required there and stay required here — below `lg` the shell shows one
+    // required there and stay required here — below `md` the shell shows one
     // area at a time, and without tabs the nav column would be unreachable.
     Pick<
       AppShellProps,
@@ -90,7 +90,7 @@ export interface AppShellLayoutProps
   /** Pinned bottom of the left column (user menu). */
   sidebarFooter?: React.ReactNode;
   /**
-   * The navigation's primary action below `lg` („Neuer Chat"): a button in
+   * The navigation's primary action below `md` ("New chat"): a button in
    * the drawer's bottom row, beside `sidebarFooter`. See
    * `AppShellPanel.narrowAction`.
    */
@@ -156,7 +156,7 @@ export interface AppShellLayoutProps
    * could neither move, suppress, localize nor address; deciding what belongs
    * in an app's chrome bar is the app's job, not the template's.
    *
-   * Below `lg` this region is rendered next to the `logo` in the narrow bar,
+   * Below `md` this region is rendered next to the `logo` in the narrow bar,
    * so the app's chrome controls stay reachable when the wide bar's other two
    * regions are gone. `search` is not: a `max-w-md` field centred on a 360px
    * bar has no room to be centred in, and an app that needs search on a narrow
@@ -165,7 +165,7 @@ export interface AppShellLayoutProps
    *
    * Whatever goes in is **chrome**, like `pageLabel`: no heading element
    * belongs here. The page's heading is the content template's
-   * (`docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them").
+   * (rule PAG-02, `rules/PAG-02.md`).
    */
   headerActions?: React.ReactNode;
   /**
@@ -223,7 +223,7 @@ export interface AppShellLayoutProps
   /**
    * Forwarded to `AppShell` verbatim (0.37.0): `false` keeps `rightPanel` out
    * of the **desktop** arrangement without touching its `isOpen`, and is
-   * ignored below `lg`. Say what you mean instead of dropping `rightPanel`
+   * ignored below `md`. Say what you mean instead of dropping `rightPanel`
    * for a view — JustRAG's KB screen hides its sources column exactly this
    * way, and omitting the prop instead destroyed the collapse state of the
    * column each time the view came back.
@@ -308,15 +308,14 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
   ) => {
     // The same hook, the same boundary and the same reason as `AppShell`'s own
     // branch (`lib/pane-layout.ts`): what belongs in the chrome bar is not a
-    // narrower version of itself below `lg` — the wide bar's three regions are
+    // narrower version of itself below `md` — the wide bar's three regions are
     // a different composition, not the same one with utilities on top.
     const isDesktop = useIsDesktop();
 
     /* A `<p>` for words — a `<div>` for a node, which may be a breadcrumb,
        and a `<p>` may not hold its `nav` — deliberately, and never a heading: this bar is chrome — it names
        the current location, while the page's heading belongs to the content
-       template hung in as `children` (see `docs/COMPONENT_GUIDELINES.md` →
-       „Page headings: who owns them"). An `<h1>` here would collide with the
+       template hung in as `children` (see rule PAG-02). An `<h1>` here would collide with the
        one every content template already renders. The same is true of
        everything a consumer puts in `search` or `headerActions`: they are two
        further chrome locations in the same bar, not a route around that rule.
@@ -469,7 +468,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
     );
 
     /* Is the nav being rendered as the rail's icon strip rather than as the
-       column body? `isDesktop &&`, not `!leftOpen` alone: below `lg` the shown
+       column body? `isDesktop &&`, not `!leftOpen` alone: below `md` the shown
        column IS the screen and deliberately ignores the collapse state (there
        is no rail and no toggle there), so a stored "minimised" must not empty
        it. Without the guard a user who had minimised the column on a desktop
@@ -478,8 +477,8 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
     // frame also folds an open column beside a side panel.)
 
     /* The narrow bar: brand, plus whatever chrome controls the app placed. No
-       burger button — there is no drawer to open since 0.30.0; the areas are
-       reached through the `BottomTabBar` the shell renders. */
+       toggle of its own — `AppShell` puts the drawer toggle at the start of
+       the bar itself. */
     const narrowBar = (
       <div className="flex w-full items-center gap-4 px-gutter">
         <div className="flex min-w-0 flex-1 items-center">{logo}</div>

@@ -114,7 +114,7 @@ TabsList.displayName = "TabsList";
  * A single `role="tab"`. The active state is the underline plus `text-primary`
  * — the same "recolor, never resize" rule as `BottomTabBar`, so the strip does
  * not reflow when the selection moves. `shrink-0` + `whitespace-nowrap` keep a
- * label at its stock size (guidelines rule 5): a strip that runs out of room
+ * label at its stock size (rule CMP-03): a strip that runs out of room
  * overflows, it does not squeeze its tabs.
  *
  * `disabled` renders a natively disabled `<button>`: Radix drops it from the
@@ -154,7 +154,7 @@ const TabsTrigger = React.forwardRef<
           ? [
               // Equal shares of the track where it has room, never below the
               // label's own width (min-width stays auto — controls are never
-              // shrunk to fit, guidelines rule 5): a strip too narrow for its
+              // shrunk to fit, rule CMP-03): a strip too narrow for its
               // labels overflows, like the underline strip (call-site recipe
               // `overflow-x-auto`, see the "SegmentedNarrow" story). The active
               // segment is a raised surface pill, recoloured, never resized.

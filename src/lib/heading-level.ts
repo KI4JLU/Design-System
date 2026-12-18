@@ -1,6 +1,6 @@
 /**
- * The one dial for „who owns the page heading" — see
- * `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them".
+ * The one dial for „who owns the page heading" — see rule PAG-02
+ * (`rules/PAG-02.md`).
  *
  * The rule this type exists for: a template renders the `title` it is given as
  * a **real heading element**, and the **call site** decides its level in the

@@ -114,7 +114,7 @@ switches on in its own config; JustRAG has not yet.
 | Intake | A defect or need appears in a product. First question: which rule was missing, or not enforced? | DS board card |
 | Design | Draft record + do/don't stories; design the constrained API if the primitives cannot express the pattern | `dev/<topic>` branch or card, Storybook preview |
 | Decide | Owner sets `accepted` (or rejects with the reason on the card) | PR approval = decision log |
-| Enforce | Rule ships with its enforcement in a DS release; Changelog lists rule changes by ID | Release |
+| Enforce | Rule ships with its enforcement in a DS release; the PR's **Consumers:** paragraph names the rule change by ID, and the generated changelog takes it from there | Release |
 | Migrate | Each consumer (today JustRAG) gets one card to comply | Product board cards |
 | Audit | On demand, in an interactive session: scan a consumer for violations of accepted rules, findings become cards | Card per finding batch |
 

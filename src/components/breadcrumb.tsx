@@ -15,7 +15,7 @@ import { cn } from "../lib/utils";
  * - **`BreadcrumbBack`** — the default **back navigation** of a sub-view (a
  *   dialog's second view, a sub-page): one link "‹ Tetris · Mitglieder" above
  *   the title, back to the parent level. Use it instead of a bare ← icon
- *   button (COMPONENT_GUIDELINES.md, "Back navigation").
+ *   button (rule NAV-01).
  */
 function Breadcrumb({ "aria-label": ariaLabel = "Navigationspfad", ...props }: React.ComponentProps<"nav">) {
   return <nav aria-label={ariaLabel} data-slot="breadcrumb" {...props} />;

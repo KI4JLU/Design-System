@@ -11,7 +11,7 @@ import { Button } from "./button";
  * shell's other panes. On a narrow pane the actions wrap. The bar is inverse
  * (dark on a light theme, light on a dark one) to stand out from the list.
  *
- * Hand-built on the registry contract (docs/COMPONENT_GUIDELINES.md): no
+ * Hand-built on the registry contract (rule CMP-05): no
  * shadcn registry has a selection bar. A named `group` (ordinary Tab order —
  * not an APG toolbar). The count is also announced through a visually hidden
  * `status` that stays mounted while the bar comes and goes, so the first

@@ -45,7 +45,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      # Storybook-Story-Tests laufen im Vitest-Browser-Mode (Playwright/Chromium).
+      # Storybook story tests run in Vitest browser mode (Playwright/Chromium).
       # A green run takes 1–2 min; a hung one fails here instead of blocking the PR.
       - run: npm test
         timeout-minutes: 5

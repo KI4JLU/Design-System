@@ -309,7 +309,7 @@
       "name": "AlertAction",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Row of follow-up actions under the message — DS `Button`s, e.g. „Erneut versuchen\".",
+      "description": "Row of follow-up actions under the message — DS `Button`s, e.g. \"Try again\".",
       "source": "src/components/alert.tsx",
       "props": [],
       "inherits": [
@@ -644,7 +644,7 @@
           "name": "sidebarNarrowAction",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The navigation's primary action below `lg` („Neuer Chat\"): a button in the drawer's bottom row, beside `sidebarFooter`.",
+          "description": "The navigation's primary action below `md` (\"New chat\"): a button in the drawer's bottom row, beside `sidebarFooter`.",
           "slot": "node"
         },
         {
@@ -746,7 +746,7 @@
           "name": "showRight",
           "type": "boolean",
           "required": false,
-          "description": "Forwarded to `AppShell` verbatim (0.37.0): `false` keeps `rightPanel` out of the desktop arrangement without touching its `isOpen`, and is ignored below `lg`."
+          "description": "Forwarded to `AppShell` verbatim (0.37.0): `false` keeps `rightPanel` out of the desktop arrangement without touching its `isOpen`, and is ignored below `md`."
         },
         {
           "name": "notice",
@@ -1997,7 +1997,7 @@
       "name": "CardTitle",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them\").",
+      "description": "A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see rule PAG-02, `rules/PAG-02.md`).",
       "source": "src/components/card.tsx",
       "props": [
         {
@@ -2027,7 +2027,7 @@
       "name": "CardTitleProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them\").",
+      "description": "A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see rule PAG-02, `rules/PAG-02.md`).",
       "source": "src/components/card.tsx"
     },
     {
@@ -5678,7 +5678,7 @@
       "name": "HeadingLevel",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "The one dial for „who owns the page heading\" — see `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them\".",
+      "description": "The one dial for „who owns the page heading\" — see rule PAG-02 (`rules/PAG-02.md`).",
       "source": "src/lib/heading-level.ts"
     },
     {
@@ -6416,7 +6416,7 @@
           "name": "variant",
           "type": "\"ghost-destructive\" | \"destructive-outline\" | \"destructive\"",
           "required": false,
-          "description": "The trigger's look, always one of the delete variants (COMPONENT_GUIDELINES.md, delete actions).",
+          "description": "The trigger's look, always one of the delete variants (rule ACT-01).",
           "values": [
             "\"destructive\"",
             "\"destructive-outline\"",
@@ -14879,7 +14879,7 @@
           "name": "actions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Right-aligned header actions (e.g. „Neu anlegen\").",
+          "description": "Right-aligned header actions (e.g. \"New\").",
           "slot": "node"
         },
         {
@@ -14905,7 +14905,7 @@
       "name": "TableLayoutProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Template „Tabellen/Admin\": PageHeader with actions, a Card holding an optional toolbar (search/filter), the table itself as `children` in a horizontally scrollable region (wide tables never break the page), and an optional footer (pagination).",
+      "description": "Template \"Table/admin\": PageHeader with actions, a Card holding an optional toolbar (search/filter), the table itself as `children` in a horizontally scrollable region (wide tables never break the page), and an optional footer (pagination).",
       "source": "src/templates/table-layout.tsx"
     },
     {
