@@ -27,8 +27,8 @@ import { authLayoutVariants } from "./auth-layout-variants";
  * because the slot was not a heading), and a heading added here by default
  * would nest an `<h1>` inside an `<h1>`. Set `headingLevel` to hand the
  * heading to the template — that call site can then pass plain text and drop
- * its wrapper. The rule and the per-template defaults are in
- * `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them".
+ * its wrapper. The rule and the per-template defaults are in rule PAG-02
+ * (`rules/PAG-02.md`).
  *
  * `width` sizes the centered column: `default` (448px) for a login form,
  * `prose` (672px) for long-form page copy such as terms of use or an

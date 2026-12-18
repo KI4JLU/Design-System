@@ -19,8 +19,8 @@ export interface PageToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
  * **The rule it carries:** a page header holds the title and its description,
  * nothing else. Every page's controls sit in this row, so all pages put them
  * in the same place: the header never has to share its width with buttons,
- * and a long title never runs under them on a narrow screen. See
- * `docs/COMPONENT_GUIDELINES.md` → „Page header and toolbar".
+ * and a long title never runs under them on a narrow screen. See rule PAG-01
+ * (`rules/PAG-01.md`).
  *
  * **Order.** `filters` is what narrows the page — usually one `FilterChips`
  * strip; it takes the rest of the row and scrolls. `actions` holds everything

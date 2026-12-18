@@ -129,7 +129,7 @@ describe("ContextMenu", () => {
 //   focusable trigger must receive it.
 // - A long-press on touch must not also start a text selection / the iOS
 //   callout; a mouse keeps selecting text.
-// - COMPONENT_GUIDELINES rule 3: no manual `dark:` colour variants.
+// - rule TOK-02: no manual `dark:` colour variants.
 // - DropdownMenu is the DS menu reference: same disabled dimming.
 const classesOf = (el: Element) => (el.getAttribute("class") ?? "").split(/\s+/);
 

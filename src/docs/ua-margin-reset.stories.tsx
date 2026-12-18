@@ -44,8 +44,7 @@ import {
  * and it wins against the `revert` **as long as that sits in a layer**. The
  * condition is the layer itself, not the name `base`: a declaration outside
  * any layer overrides every layered one of the same importance, so a reset
- * without `@layer` beats `m-0`. Long form in `docs/COMPONENT_GUIDELINES.md` →
- * "Margins: a DS component never leans on the consumer's reset".
+ * without `@layer` beats `m-0`. Long form: rule CMP-06 (`rules/CMP-06.md`).
  */
 const meta = {
   title: "Foundations/UA-Margin-Reset",

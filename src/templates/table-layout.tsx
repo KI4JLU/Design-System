@@ -23,7 +23,7 @@ export interface TableLayoutProps
    * `PageHeader`'s `1`, i.e. an `<h1>` — unchanged for every existing call
    * site. Pass `2` when this table page is nested in a frame that already
    * owns the `<h1>` (an admin shell); see
-   * `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them".
+   * rule PAG-02 (`rules/PAG-02.md`).
    */
   headingLevel?: HeadingLevel;
   /** Muted line under the title. */

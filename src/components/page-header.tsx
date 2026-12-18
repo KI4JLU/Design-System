@@ -34,9 +34,8 @@ export interface PageHeaderProps
    * Right-aligned action area next to the title.
    *
    * Still rendered for existing call sites, so that every page puts its
-   * controls in the same place — see `docs/COMPONENT_GUIDELINES.md` → „Page
-   * header and toolbar". `DashboardLayout`, `TableLayout` and
-   * `SectionedGridLayout` still pass their `actions` here and move first.
+   * controls in the same place — see rule PAG-01 (`rules/PAG-01.md`).
+   * `DashboardLayout`, `TableLayout` and `SectionedGridLayout` still pass their `actions` here and move first.
    *
    * @deprecated 0.107.0 — Put a page's actions into the `PageToolbar` under the
    * header: filters at the start, actions at the end. Removed in 0.145.0.
@@ -65,8 +64,8 @@ export interface PageHeaderProps
  * full-width row below title/actions — meant for tabs or filter toolbars.
  *
  * The title is always a **real heading element**; `headingLevel` says which
- * level it occupies (default `1`). See `docs/COMPONENT_GUIDELINES.md` →
- * „Page headings: who owns them" for the rule this follows and why the level
+ * level it occupies (default `1`). See rule PAG-02 (`rules/PAG-02.md`) for
+ * the rule this follows and why the level
  * is the call site's decision rather than this component's.
  *
  * The `m-0` on the heading and the description is not cosmetic and must not be
@@ -80,8 +79,7 @@ export interface PageHeaderProps
  * wins against that revert as long as the revert is **layered**. Being layered
  * is the condition, not the `base` name: an unlayered declaration outranks
  * every layered one of equal importance, so a reset outside any `@layer`
- * defeats `m-0`. Long form in `docs/COMPONENT_GUIDELINES.md` → „Margins: a DS
- * component never leans on the consumer's reset".
+ * defeats `m-0`. Long form: rule CMP-06 (`rules/CMP-06.md`).
  */
 const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
   (

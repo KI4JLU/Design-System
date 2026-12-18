@@ -32,8 +32,8 @@ export interface SubViewHeaderProps
 /**
  * The head of a sub-view — a form or detail view that replaces a list inside a settings section
  * or a page: `BreadcrumbBack` to the parent level, then the view's title and an optional
- * description. In a dialog the view's actions go to its footer, not here (see „Back navigation" in
- * `docs/COMPONENT_GUIDELINES.md`). In a `DialogHeader` use `BreadcrumbBack` with the
+ * description. In a dialog the view's actions go to its footer, not here (rules NAV-01 and
+ * DLG-01). In a `DialogHeader` use `BreadcrumbBack` with the
  * `DialogTitle` instead.
  */
 const SubViewHeader = React.forwardRef<HTMLElement, SubViewHeaderProps>(

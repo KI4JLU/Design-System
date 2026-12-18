@@ -165,7 +165,7 @@ export interface AppShellLayoutProps
    *
    * Whatever goes in is **chrome**, like `pageLabel`: no heading element
    * belongs here. The page's heading is the content template's
-   * (`docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them").
+   * (rule PAG-02, `rules/PAG-02.md`).
    */
   headerActions?: React.ReactNode;
   /**
@@ -313,8 +313,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
     /* A `<p>` for words — a `<div>` for a node, which may be a breadcrumb,
        and a `<p>` may not hold its `nav` — deliberately, and never a heading: this bar is chrome — it names
        the current location, while the page's heading belongs to the content
-       template hung in as `children` (see `docs/COMPONENT_GUIDELINES.md` →
-       „Page headings: who owns them"). An `<h1>` here would collide with the
+       template hung in as `children` (see rule PAG-02). An `<h1>` here would collide with the
        one every content template already renders. The same is true of
        everything a consumer puts in `search` or `headerActions`: they are two
        further chrome locations in the same bar, not a route around that rule.
