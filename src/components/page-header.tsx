@@ -33,10 +33,13 @@ export interface PageHeaderProps
   /**
    * Right-aligned action area next to the title.
    *
-   * @deprecated A page's actions go into the `PageToolbar` under the header
-   * (filters at the start, actions at the end), so every page puts them in the
-   * same place — see `docs/COMPONENT_GUIDELINES.md` → „Page header and
-   * toolbar". Still rendered for existing call sites.
+   * Still rendered for existing call sites, so that every page puts its
+   * controls in the same place — see `docs/COMPONENT_GUIDELINES.md` → „Page
+   * header and toolbar". `DashboardLayout`, `TableLayout` and
+   * `SectionedGridLayout` still pass their `actions` here and move first.
+   *
+   * @deprecated 0.107.0 — Put a page's actions into the `PageToolbar` under the
+   * header: filters at the start, actions at the end. Removed in 0.145.0.
    */
   actions?: React.ReactNode;
   /**

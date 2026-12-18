@@ -9,10 +9,12 @@ export interface NoticeProps extends Omit<AlertProps, "tone" | "live"> {
 }
 
 /**
- * @deprecated Use `Alert`. `Notice` is now a thin wrapper over it and will be
- * removed in a later release. `<Notice tone icon>text</Notice>` maps to
- * `<Alert tone icon={icon ?? null}>text</Alert>`: Alert is static by default
- * too, and `icon={null}` keeps Notice's "no icon unless given".
+ * A thin wrapper over `Alert`. Alert is static by default too, and
+ * `icon={null}` keeps Notice's "no icon unless given".
+ *
+ * @deprecated 0.62.0 — Use `Alert`: `<Notice tone icon>text</Notice>` is
+ * `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.
+ * Removed in 0.140.0.
  */
 const Notice = React.forwardRef<HTMLDivElement, NoticeProps>(
   ({ tone = "neutral", icon, children, ...props }, ref) => (

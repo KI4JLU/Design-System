@@ -365,7 +365,7 @@ export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
    * or card was dismissed (then it carries the `main` id).
    */
   onMobileTabChange: (id: string) => void;
-  /** @deprecated Unused: the narrow arrangement has no tab bar. */
+  /** @deprecated 0.83.0 — Leave it out: the narrow arrangement has no tab bar. Removed in 0.140.0. */
   mobileTabBarLabel?: string;
 }
 

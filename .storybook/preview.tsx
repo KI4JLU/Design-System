@@ -218,6 +218,7 @@ const preview: Preview = {
           "Installation",
           "Theming",
           "Tokens",
+          "Deprecated APIs",
           "Foundations",
           "Templates",
           // The shell in a desktop window, next to the shell itself.

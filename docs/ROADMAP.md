@@ -44,7 +44,7 @@ site or a shadcn registry.
 | Component: description, props, variants | JSDoc and types in the component file | the inventory table in `DESIGN_SYSTEM.md` §4, parts of the MDX pages |
 | Template slots | the template's props typed `ReactNode` or marked `@slot` | none left |
 | Examples and usage | stories | code snippets in MDX |
-| Since-version, deprecated, replacement | `@since` / `@deprecated` tags in source | changelog prose, the inventory table |
+| Since-version, deprecated, replacement, removal | `@deprecated` notes in source | changelog prose, the inventory table |
 | Changelog | pull requests (source still to decide, see below) | the changelog in `DESIGN_SYSTEM.md` §7 |
 | Rules and patterns | one record per rule, in the format of [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md) §4 | prose spread over three docs |
 | Install and setup | one file | `README.md` and `src/docs/Introduction.mdx`, which contradict each other today |
@@ -179,12 +179,23 @@ is generated.
 
 ### 7. Lifecycle
 
-- `@deprecated` with replacement and removal version on every deprecated API.
-- A lint rule that reports deprecated use in a consumer.
-- A generated page of deprecated APIs.
-- A usage scan against the consumer that reports templates and components it no longer uses.
+Moved ahead of phase 4 (owner decision, 2026-12-18): the deprecation scans are the main pain.
 
-Done when: a deprecation scan is a CI result, not a manual task.
+**Built** (2026-12-18), but consumers still have to switch the rule on.
+
+- Every `@deprecated` note reads `<since> — <what to use instead>. Removed in <version>.` The owner
+  sets the removal version by hand for each deprecation (decided 2026-12-18).
+- `eslint-plugin/deprecations.json` is generated from the notes (`scripts/deprecations.mjs`) and
+  checked by a test, which also fails once the package reaches a removal version while the API
+  is still there.
+- The lint rule `design-system/no-deprecated` reports a deprecated export or prop in a consumer,
+  with the replacement and the removal version.
+- The page `Deprecated APIs` is generated from the same file.
+- Not built: a scan of what a consumer no longer uses. That JustRAG does not use a component is
+  no reason to remove it; other consumers may need it.
+
+Done when: a deprecation scan is a CI result, not a manual task — once JustRAG updates and turns on
+`design-system/no-deprecated`.
 
 ### 8. Agent layer
 
@@ -205,8 +216,6 @@ Done when: the skill's reference files are generated from the manifest and the e
 ## Open decisions
 
 - **Changelog source:** pull-request titles only, or one release-note line per pull request.
-  `// TODO: not yet decided`
-- **Order:** whether phase 7 moves up, since the deprecation scans are the main pain.
   `// TODO: not yet decided`
 - **Repo-wide rename** of "JustRAG" / "JLU RAG" to "JLU Atlas": not ordered. Proposed to happen
   with the product's major release.

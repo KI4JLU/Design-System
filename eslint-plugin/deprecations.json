@@ -1,0 +1,40 @@
+{
+  "exports": {
+    "Notice": {
+      "since": "0.62.0",
+      "replacement": "Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.",
+      "removal": "0.140.0"
+    },
+    "SpeakerDot": {
+      "since": "0.124.0",
+      "replacement": "Use `ColorSwatch`, the same component under its general name.",
+      "removal": "0.140.0"
+    },
+    "SpeakerDotProps": {
+      "since": "0.124.0",
+      "replacement": "Use `ColorSwatchProps`.",
+      "removal": "0.140.0"
+    }
+  },
+  "props": {
+    "AppShellLayout": {
+      "mobileTabBarLabel": {
+        "since": "0.83.0",
+        "replacement": "Leave it out: the narrow arrangement has no tab bar.",
+        "removal": "0.140.0"
+      },
+      "search": {
+        "since": "0.93.0",
+        "replacement": "Put search into the left column, as a row that opens a search palette; the bar has no search.",
+        "removal": "0.140.0"
+      }
+    },
+    "PageHeader": {
+      "actions": {
+        "since": "0.107.0",
+        "replacement": "Put a page's actions into the `PageToolbar` under the header: filters at the start, actions at the end.",
+        "removal": "0.145.0"
+      }
+    }
+  }
+}
