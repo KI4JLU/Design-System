@@ -105,9 +105,12 @@ export interface SidebarCardProps extends Omit<React.LiHTMLAttributes<HTMLLIElem
   titleTestId?: string;
 }
 
-// A long title fades out at the row's end instead of an ellipsis. The hover
-// and current-row fades (`titleFadesUnderMenu`) replace this mask.
-const titleClass = "block w-full overflow-hidden whitespace-nowrap text-left text-sm text-on-surface [mask-image:linear-gradient(to_right,#000_calc(100%_-_1.5rem),transparent)]";
+const titleClass = "block w-full min-w-0 text-left text-sm text-on-surface";
+// The title's text, inside the title: a long one fades out at the row's end
+// instead of an ellipsis. The hover and current-row fades
+// (`titleFadesUnderMenu`) replace this mask. On the text, not the title, so
+// the title's focus ring is not masked with it.
+const titleTextClass = "block overflow-hidden whitespace-nowrap [mask-image:linear-gradient(to_right,#000_calc(100%_-_1.5rem),transparent)]";
 /** The current row's title: primary text, medium weight — as an active NavItem. */
 const activeTextClass = "font-medium text-primary";
 /** The same strength as a muted SidebarRailItem, so card and rail agree. */
@@ -298,17 +301,17 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
               onClick={activate}
               aria-current={active ? "true" : undefined}
               aria-describedby={describedBy}
-              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, menuOverTitle && titleFadesUnderMenu, menuOverTitle && active && activeShowsMenu.title, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring")}
+              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring")}
             >
-              {title}
+              <span data-slot="sidebar-card-title-text" className={cn(titleTextClass, menuOverTitle && titleFadesUnderMenu, menuOverTitle && active && activeShowsMenu.title)}>{title}</span>
             </button>
           ) : (
             <span
               data-testid={titleTestId}
               aria-current={active ? "true" : undefined}
-              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, menuOverTitle && titleFadesUnderMenu, menuOverTitle && active && activeShowsMenu.title)}
+              className={cn(titleClass, active && activeTone === "primary" && activeTextClass)}
             >
-              {title}
+              <span data-slot="sidebar-card-title-text" className={cn(titleTextClass, menuOverTitle && titleFadesUnderMenu, menuOverTitle && active && activeShowsMenu.title)}>{title}</span>
             </span>
           )}
           {description && <span id={errorId} className="sr-only">{description}</span>}

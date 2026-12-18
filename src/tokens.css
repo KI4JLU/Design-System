@@ -729,9 +729,10 @@
     --color-surface-bright: var(--p-night-750);
     --color-on-surface: var(--p-gray-250);
     --color-on-surface-variant: var(--p-gray-350);
-    /* gray-350 sits only 1.3:1 from typed text here. gray-475 is the darkest
-     * gray that keeps AA on the field (#161616 and lighter): ≥4.7:1, and 2.9:1 from the text. */
-    --color-placeholder: var(--p-gray-475);
+    /* gray-350 sits only 1.3:1 from typed text here. gray-450 keeps AA on the
+     * field (#161616): 5.7:1, and on the composer (#252525): 4.8:1, and stays
+     * 2.3:1 from the text. */
+    --color-placeholder: var(--p-gray-450);
     --color-surface-variant: var(--p-night-800);
 
     --color-surface-container-lowest: var(--p-night-860);

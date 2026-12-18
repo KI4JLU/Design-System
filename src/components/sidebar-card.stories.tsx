@@ -283,7 +283,7 @@ export const MenuOverTitle: Story = {
     await expect((box.top + box.bottom) / 2).toBeCloseTo((row.top + row.bottom) / 2, 0);
     // At rest: the trigger hidden, the title only with the end fade every
     // long title has (24px), not the one under the menu.
-    const titleEl = withMenu.querySelector("button:not([aria-haspopup])") as HTMLElement;
+    const titleEl = withMenu.querySelector("[data-slot=sidebar-card-title-text]") as HTMLElement;
     const transparent = "rgba(0, 0, 0, 0)";
     await expect(getComputedStyle(trigger).opacity).toBe("0");
     await expect(getComputedStyle(titleEl).maskImage).toContain("100% - 24px");
@@ -298,7 +298,8 @@ export const MenuOverTitle: Story = {
     // A row without a menu never fades its title under one.
     const plainTitle = plain.querySelector("button") as HTMLElement;
     plainTitle.focus();
-    await expect(getComputedStyle(plainTitle).maskImage).not.toContain("100% - 60px");
+    const plainText = plainTitle.querySelector("[data-slot=sidebar-card-title-text]") as HTMLElement;
+    await expect(getComputedStyle(plainText).maskImage).not.toContain("100% - 60px");
   },
 };
 

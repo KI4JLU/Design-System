@@ -321,7 +321,7 @@ describe("SidebarCard indicator", () => {
 
   it("keeps the title clear of the mark: no fade under the menu, the column is reserved", () => {
     render(card({ indicator: mark, actions, actionsLabel: "Aktionen für" }));
-    expect(screen.getByRole("button", { name: "Budget" }).className).not.toContain("group-hover/sidebar-card:[mask-image");
+    expect(screen.getByRole("button", { name: "Budget" }).querySelector("[data-slot=sidebar-card-title-text]")?.className).not.toContain("group-hover/sidebar-card:[mask-image");
     expect(screen.getByRole("listitem")).not.toHaveAttribute("data-menu");
   });
 
