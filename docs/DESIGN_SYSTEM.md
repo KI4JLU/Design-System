@@ -252,11 +252,11 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
   Which *mechanism* the template uses is its own choice: CSS wherever CSS can
   do it, and a **single** JS media query where the arrangement genuinely
   differs rather than merely narrowing. `AppShell` is the one case so
-  far — below `lg` a pane fills the screen, ignores its collapse state and
-  loses its collapse control, and none of the three is expressible as a class
-  on the same markup. There is one `matchMedia` boundary in this package, not
-  two. It queries Tailwind's own `--breakpoint-lg` (`64rem`),
-  Tailwind's own `--breakpoint-lg`, read from `theme.css` rather than restated; a second, differing
+  far — below `md` the page stays on screen with the columns as drawers over
+  it, a column ignores its collapse state and loses its collapse control, and
+  none of that is expressible as a class on the same markup. There is one
+  `matchMedia` boundary in this package, not two: `DESKTOP_QUERY` in
+  `src/lib/pane-layout.ts`, Tailwind's own `--breakpoint-md` (`48rem`); a second, differing
   breakpoint anywhere in a template is a review FAIL. The consumer still writes
   no ladder — it passes the current pane as a controlled prop.
 - **A dimension a template constrains on an *inner* element needs a prop.** A
@@ -327,7 +327,7 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
   **Since 0.31.0 the navigation moves into the collapsed rail** — the same `nav`
   node, mounted once, as `content` while `leftOpen` and as `collapsedPreview`
   otherwise, so minimising shrinks the column to icons instead of emptying it.
-  Below `lg` the shown column still ignores the collapse state entirely.
+  Below `md` the column, now a drawer, still ignores the collapse state entirely.
   **Since 0.36.0 the same rule covers the column's width**: `leftWidth` and
   `leftResize` are forwarded flat, in the spelling of the column's other props,
   and `leftResize` is typed as `AppShellPanel["resize"]` rather than re-spelled,
@@ -462,7 +462,7 @@ Minimum bar for every shared component:
    its next major release.
 4. **No template is used in an app before its PR is reviewed** (CODEOWNERS
    requests the owner). Check it by hand in **both themes and at both widths**
-   (desktop and below `lg`, where the sidebars collapse) — until the snapshot
+   (desktop and below `md`, where the columns become drawers) — until the snapshot
    suite in §4 exists, that manual pass is the only thing standing between a
    layout regression and a release. Both-theme visual QA (§3) applies.
 

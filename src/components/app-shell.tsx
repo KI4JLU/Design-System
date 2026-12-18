@@ -163,10 +163,10 @@ export interface AppShellPanel {
    * The handle appears **only while the column is expanded** (the collapsed
    * rail is a fixed 60px, so a separator there would report a value with no
    * visible effect) and **only from
-   * `lg` up** (below it the shell shows one area at a time; there is nothing
-   * to resize a column against).
+   * `md` up** (below it the column is a drawer; there is nothing
+   * to resize it against).
    *
-   * **Left column only.** From `lg` up the right column floats as a card and
+   * **Left column only.** From `md` up the right column floats as a card and
    * takes no width in the row, so it has no separator; its `width` sizes the card.
    *
    * **Left column only**: the floating right card has no rail.
@@ -1228,7 +1228,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
       [panelColumnSlot, panelToggleSlot, sidePanelMax, sidePanelDragMax, leftTaken, isDesktop, reportSidePanel, sidePanelPresent],
     );
     /*
-      From `lg` up the right column is not a column: it floats over the main
+      From `md` up the right column is not a column: it floats over the main
       area as a card below the bar, and its toggle is the last control of the
       bar — the top-right corner, on the web and in a native window alike. It
       takes no width, so it has no rail and no resize handle; closed, it is

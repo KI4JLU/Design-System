@@ -788,7 +788,7 @@ export {
 export { cn } from "./lib/utils";
 /**
  * The two shapes the responsive frame (`AppShell`, and `AppShellLayout` on
- * top of it) uses below `lg`: which of the three areas a narrow-screen tab
+ * top of it) uses below `md`: which of the three areas a narrow-screen tab
  * shows, and a tab that declares one. They replace the removed
  * `WorkspacePaneId` / `WorkspaceMobileTab` aliases one-to-one.
  */

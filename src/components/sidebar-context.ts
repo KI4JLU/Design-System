@@ -8,9 +8,9 @@ import * as React from "react";
  *
  * `SidebarSurfaceContext` used to live here too. It told a `Sidebar` whether it
  * was the desktop column or `AppShell`'s second copy inside the mobile drawer.
- * The drawer is gone (0.30.0) — below `lg` the shell shows one area at a time
- * plus a `BottomTabBar`, so no node is mounted twice and nothing produced the
- * value any more. Deleted rather than left declared and unread.
+ * Since 0.30.0 each node is mounted once — below `md` a column's content is in
+ * the drawer, from `md` up in the column, never in both — so nothing produced
+ * the value any more. Deleted rather than left declared and unread.
  */
 
 /**
