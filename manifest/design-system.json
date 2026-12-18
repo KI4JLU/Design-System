@@ -4877,7 +4877,7 @@
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
-      "source": "rawer/node_modules/sonner/dist/index.d.mts"
+      "source": "node_modules/sonner/dist/index.d.mts"
     },
     {
       "name": "Eyebrow",
@@ -15291,7 +15291,7 @@
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
-      "source": "rawer/node_modules/sonner/dist/index.d.mts"
+      "source": "node_modules/sonner/dist/index.d.mts"
     },
     {
       "name": "TokenInput",
@@ -16883,21 +16883,21 @@
       "from": "@ki4jlu/design-system",
       "kind": "hook",
       "description": "",
-      "source": "rawer/node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
     },
     {
       "name": "useMessageScrollerScrollable",
       "from": "@ki4jlu/design-system",
       "kind": "hook",
       "description": "",
-      "source": "rawer/node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
     },
     {
       "name": "useMessageScrollerVisibility",
       "from": "@ki4jlu/design-system",
       "kind": "hook",
       "description": "",
-      "source": "rawer/node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
     },
     {
       "name": "useOptionalPromptInputAttachments",
