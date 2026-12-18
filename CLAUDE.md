@@ -7,8 +7,9 @@ ships. How to run it and triage the findings: `.claude/skills/codex-review/`.
 
 ## Consumer
 
-JustRAG is the only consumer of `@ki4jlu/design-system`; CampusAgents and JLUCampus are not, even
-where older texts name them. Template stories are neutral and English („JLU App"); JustRAG's real
+JustRAG is the only consumer of `@ki4jlu/design-system`. Apps that older texts name as consumers
+are not; they are listed, with the reason, in `src/docs/retired-terms.json`, and a test fails when
+one reappears. Template stories are neutral and English („JLU App"); JustRAG's real
 screens are under `Examples/JLU Atlas/`.
 Details: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) (Consumer; Adding a template).
 
@@ -46,5 +47,6 @@ fix(docker): npm auth for @ki4jlu/design-system in frontend image build
 - **A body is at most 3 lines, and only for a decision or a non-obvious *why*.** Never restate the
   diff or list what was verified — the PR is the durable record and is where reviewers look.
 - Enforced by `.githooks/commit-msg`; wire it once per clone with `git config core.hooksPath
-  .githooks`. Merges, reverts and fixups are exempt.
+  .githooks`. Merges, reverts and fixups are exempt. The same path wires `.githooks/pre-commit`:
+  lint on the staged JS/TS files and typecheck when TS is staged.
 - Do NOT add a `Co-Authored-By: Claude` trailer. Co-author trailers are for humans only.

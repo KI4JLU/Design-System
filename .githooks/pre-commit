@@ -1,0 +1,28 @@
+#!/bin/sh
+# Lints the staged JS/TS files and typechecks the project when any TS file is
+# staged — the two CI gates that take seconds, caught before the commit rather
+# than after the push. Nothing relevant staged: nothing runs. It checks the
+# files as they are in the working tree, not the staged copy.
+# Wired with `git config core.hooksPath .githooks` (CLAUDE.md); skip once with
+# `git commit --no-verify`.
+
+files="$(git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' | grep -E '\.(ts|tsx|js|mjs|cjs)$')"
+[ -z "$files" ] && exit 0
+
+if [ ! -d node_modules ]; then
+  echo "pre-commit: node_modules missing, lint and typecheck skipped (npm ci)" >&2
+  exit 0
+fi
+
+printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 npx --no-install eslint --no-warn-ignored || {
+  echo "pre-commit: lint failed" >&2
+  exit 1
+}
+
+if printf '%s\n' "$files" | grep -qE '\.tsx?$'; then
+  npx --no-install tsc --noEmit || { echo "pre-commit: typecheck failed" >&2; exit 1; }
+  if printf '%s\n' "$files" | grep -q '^src/vendor/'; then
+    npx --no-install tsc --noEmit -p tsconfig.vendor-tests.json || { echo "pre-commit: typecheck failed" >&2; exit 1; }
+  fi
+fi
+exit 0
