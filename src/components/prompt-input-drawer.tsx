@@ -5,7 +5,7 @@ import { ChevronDownIcon, XIcon } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Kbd } from "./kbd";
 import { PromptInputTray, PromptInputTrayScroll } from "./prompt-input-tray";
-import { promptInputTrayRow } from "./prompt-input-variants";
+import { promptInputTrayRow, promptInputTrayRowHover } from "./prompt-input-variants";
 
 /*
  * PromptInputDrawer — a panel attached to the top of the composer that asks
@@ -212,6 +212,7 @@ function PromptInputChoice({ indicator, checked, shortcut, className, children, 
       className={cn(
         // A row of the tray, as a skill in the menu.
         promptInputTrayRow,
+        promptInputTrayRowHover,
         "group/prompt-input-choice items-start",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,

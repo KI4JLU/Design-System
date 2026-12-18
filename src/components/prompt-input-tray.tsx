@@ -52,10 +52,23 @@ const PromptInputTrayScroll = React.forwardRef<HTMLDivElement, React.ComponentPr
     // State, not a ref: a folded drawer unmounts the box and unfolding mounts a new one.
     const [el, setEl] = React.useState<HTMLDivElement | null>(null);
     const [more, setMore] = React.useState(false);
+    // A cleanup-returning callback ref (React 19): React runs the cleanup on
+    // unmount instead of calling with null, so the forwarded ref's own cleanup
+    // must run from here.
     const ref = React.useCallback((node: HTMLDivElement | null) => {
       setEl(node);
-      if (typeof forwarded === "function") forwarded(node);
-      else if (forwarded) forwarded.current = node;
+      let release: (() => void) | undefined;
+      if (typeof forwarded === "function") {
+        const cleanup = forwarded(node);
+        release = typeof cleanup === "function" ? cleanup : () => forwarded(null);
+      } else if (forwarded) {
+        forwarded.current = node;
+        release = () => { forwarded.current = null; };
+      }
+      return () => {
+        setEl(null);
+        release?.();
+      };
     }, [forwarded]);
     React.useLayoutEffect(() => {
       if (!el) return;
@@ -76,7 +89,9 @@ const PromptInputTrayScroll = React.forwardRef<HTMLDivElement, React.ComponentPr
         data-slot="prompt-input-tray-scroll"
         data-scrollable={more || undefined}
         className={cn(
-          "max-h-[min(20rem,40dvh)] overflow-y-auto overscroll-contain p-1.5 [scrollbar-color:var(--color-outline-variant)_transparent] [scrollbar-width:thin]",
+          // Scroll padding as deep as the fade: a row brought into view by the
+          // keys or the focus stays clear of it.
+          "max-h-[min(20rem,40dvh)] overflow-y-auto overscroll-contain scroll-pt-1.5 scroll-pb-11 p-1.5 [scrollbar-color:var(--color-outline-variant)_transparent] [scrollbar-width:thin]",
           "data-[scrollable]:[mask-image:linear-gradient(to_bottom,#000_calc(100%-2.75rem),transparent)]",
           className,
         )}
