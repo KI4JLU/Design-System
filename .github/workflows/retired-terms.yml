@@ -1,0 +1,21 @@
+name: Retired terms
+
+# The unit test (src/docs/retired-terms.test.ts) runs in CI, but CI skips pull
+# requests that touch only docs, which is where a retired term usually comes
+# back. This check needs no `npm ci` and runs on every pull request.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  retired-terms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/retired-terms.mjs

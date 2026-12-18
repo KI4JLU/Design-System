@@ -1,0 +1,12 @@
+[
+  {
+    "term": "CampusAgents",
+    "pattern": "campus[ _-]?agents",
+    "reason": "Not a consumer of the design system (owner decision, 2026-11-23). JustRAG is the only one; consumer impact, audits and reviews weigh JustRAG only."
+  },
+  {
+    "term": "JLUCampus",
+    "pattern": "jlu[ _-]?campus",
+    "reason": "Not a consumer of the design system (owner decision, 2026-11-23). JustRAG is the only one; consumer impact, audits and reviews weigh JustRAG only."
+  }
+]
