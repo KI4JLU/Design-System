@@ -39,11 +39,12 @@ export const Playground: Story = {
   ),
 };
 
-/** A subordinate row (`children`) below the title — here the page's toolbar, with search and action. */
+/** The page's toolbar, with search and action, comes right after the header, never inside it (PAG-01). */
 export const WithToolbarRow: Story = {
   args: { title: "Team" },
   render: (args) => (
-    <PageHeader {...args}>
+    <>
+      <PageHeader {...args} />
       <PageToolbar
         search={
           <InputGroup>
@@ -53,7 +54,7 @@ export const WithToolbarRow: Story = {
         }
         actions={<Button>Neu</Button>}
       />
-    </PageHeader>
+    </>
   ),
 };
 

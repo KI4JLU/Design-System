@@ -69,8 +69,6 @@ import {
   type PropsWithChildren,
   type ReactNode,
   type RefObject,
-  type SubmitEvent,
-  type SubmitEventHandler,
   useCallback,
   useContext,
   useEffect,
@@ -650,7 +648,7 @@ export type PromptInputProps = Omit<
   }) => void;
   onSubmit: (
     message: PromptInputMessage,
-    event: SubmitEvent<HTMLFormElement>,
+    event: Parameters<NonNullable<ComponentProps<"form">["onSubmit"]>>[0],
   ) => void | Promise<void>;
 };
 
@@ -953,7 +951,7 @@ export const PromptInput = ({
     [files, add, remove, clear, openFileDialog],
   );
 
-  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
+  const handleSubmit: NonNullable<ComponentProps<"form">["onSubmit"]> = (event) => {
     event.preventDefault();
 
     const form = event.currentTarget;

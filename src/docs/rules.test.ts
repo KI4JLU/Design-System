@@ -68,6 +68,7 @@ describe("rule records", () => {
     expect(checkRule(record("severity: warn\n"), "rules/ABC-01.md")).toEqual(["severity needs a lint rule"]);
     expect(checkRule(record("lint: design-system/x\nseverity: loud\n"), "rules/ABC-01.md")).toEqual(['severity "loud" is not one of error, warn, off']);
     expect(checkRule(record("lint: design-system/x\nseverity: off\n"), "rules/ABC-01.md")).toEqual([]);
+    expect(checkRule(record("lint: design-system/x\nseverity:\n"), "rules/ABC-01.md")).toEqual(['severity "" is not one of error, warn, off']);
   });
 
   it("rejects what is not a record", () => {

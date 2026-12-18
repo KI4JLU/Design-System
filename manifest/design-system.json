@@ -9615,7 +9615,7 @@
         },
         {
           "name": "onSubmit",
-          "type": "( message: PromptInputMessage, event: SubmitEvent<HTMLFormElement>, ) => void | Promise<void>",
+          "type": "( message: PromptInputMessage, event: Parameters<NonNullable<ComponentProps<\"form\">[\"onSubmit\"]>>[0], ) => void | Promise<void>",
           "required": true,
           "description": ""
         }

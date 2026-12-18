@@ -123,8 +123,8 @@ export function checkRule(record: RuleRecord, file: string): string[] {
   }
   if (record.enforcement === "lint" && !record.lint) problems.push("enforcement is lint, but no lint rule is named");
   if (record.lint && !/^design-system\/[a-z-]+$/.test(record.lint)) problems.push(`lint "${record.lint}" is not design-system/<name>`);
-  if (record.severity && !record.lint) problems.push("severity needs a lint rule");
-  if (record.severity && !LINT_SEVERITIES.includes(record.severity)) problems.push(`severity "${record.severity}" is not one of ${LINT_SEVERITIES.join(", ")}`);
+  if (record.severity !== undefined && !record.lint) problems.push("severity needs a lint rule");
+  if (record.severity !== undefined && !LINT_SEVERITIES.includes(record.severity)) problems.push(`severity "${record.severity}" is not one of ${LINT_SEVERITIES.join(", ")}`);
   if (record.enforcement === "review-only" && !record.enforcementNote) {
     problems.push("review-only needs an enforcementNote: why nothing stronger fits (PATTERN_GOVERNANCE.md §5)");
   }
