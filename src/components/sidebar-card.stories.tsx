@@ -281,23 +281,24 @@ export const MenuOverTitle: Story = {
     await expect(box.right).toBeCloseTo(row.right - 4, 0);
     await expect(box.left).toBeLessThan(titleOf(withMenu).right);
     await expect((box.top + box.bottom) / 2).toBeCloseTo((row.top + row.bottom) / 2, 0);
-    // At rest: the trigger hidden, the title unmasked.
+    // At rest: the trigger hidden, the title only with the end fade every
+    // long title has (24px), not the one under the menu.
     const titleEl = withMenu.querySelector("button:not([aria-haspopup])") as HTMLElement;
     const transparent = "rgba(0, 0, 0, 0)";
     await expect(getComputedStyle(trigger).opacity).toBe("0");
-    await expect(getComputedStyle(titleEl).maskImage).toBe("none");
+    await expect(getComputedStyle(titleEl).maskImage).toContain("100% - 24px");
     // While the row has focus: the trigger shows without a fill of its own,
     // and the title fades out under it.
     trigger.focus();
     await waitFor(() => expect(getComputedStyle(trigger).opacity).toBe("1"));
-    await expect(getComputedStyle(titleEl).maskImage).toContain("linear-gradient");
+    await expect(getComputedStyle(titleEl).maskImage).toContain("100% - 60px");
     // …without a fill: that comes only with the pointer on the trigger itself
     // (`:hover`, which a simulated pointer cannot set — not asserted here).
     await expect(getComputedStyle(trigger).backgroundColor).toBe(transparent);
-    // A row without a menu never masks its title.
+    // A row without a menu never fades its title under one.
     const plainTitle = plain.querySelector("button") as HTMLElement;
     plainTitle.focus();
-    await expect(getComputedStyle(plainTitle).maskImage).toBe("none");
+    await expect(getComputedStyle(plainTitle).maskImage).not.toContain("100% - 60px");
   },
 };
 

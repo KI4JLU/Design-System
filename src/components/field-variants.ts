@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** The framed field's resting surface — `fieldVariants` default and `fieldFrameClassName` share it. */
-const framedFieldSurface = "rounded-field border border-outline-variant bg-surface-container-lowest";
+const framedFieldSurface = "rounded-field border border-outline-variant bg-field";
 
 /** Box and text of every field — `fieldVariants` and `fieldFrameClassName` share it. */
 const fieldBox = "w-full text-on-surface";

@@ -197,6 +197,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -348,7 +349,7 @@
       "props": [
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"default\""
@@ -362,6 +363,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -391,7 +393,7 @@
       "props": [
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"default\""
@@ -405,6 +407,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -1662,6 +1665,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -1684,7 +1688,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": ""
         }
@@ -2161,6 +2165,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -2183,7 +2188,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
@@ -2216,6 +2221,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -2238,7 +2244,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
@@ -3694,7 +3700,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": ""
         },
@@ -3707,6 +3713,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -4870,7 +4877,7 @@
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
-      "source": "node_modules/sonner/dist/index.d.mts"
+      "source": "rawer/node_modules/sonner/dist/index.d.mts"
     },
     {
       "name": "Eyebrow",
@@ -5948,7 +5955,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
@@ -5962,6 +5969,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -6561,6 +6569,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -7334,6 +7343,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -7356,7 +7366,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\" | \"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\" | \"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
@@ -7474,6 +7484,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -7495,7 +7506,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": ""
         },
@@ -7560,6 +7571,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -7581,7 +7593,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": ""
         },
@@ -7700,7 +7712,7 @@
       "props": [
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
@@ -7714,6 +7726,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -8665,7 +8678,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
@@ -8690,7 +8703,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": ""
         }
@@ -8714,7 +8727,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": ""
         }
@@ -9748,6 +9761,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -9959,6 +9973,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -10622,6 +10637,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -10687,6 +10703,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -11284,11 +11301,7 @@
           "name": "count",
           "type": "\"toolbar\" | \"none\"",
           "required": false,
-          "description": "Where the word / character count goes: `toolbar` (default) shows it in the toolbar; `none` leaves it to the caller (e.g. a dialog footer), who reads it through `onCountChange`.",
-          "values": [
-            "\"none\"",
-            "\"toolbar\""
-          ]
+          "description": "Where the word / character count goes: `toolbar` (default) shows it in the toolbar; `none` leaves it to the caller (e.g. a dialog footer), who reads it through `onCountChange`."
         },
         {
           "name": "onCountChange",
@@ -12695,6 +12708,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -12717,7 +12731,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": ""
         },
@@ -13867,7 +13881,7 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"toolbar\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
@@ -13881,6 +13895,7 @@
             "\"default\"",
             "\"secondary\"",
             "\"outline\"",
+            "\"tonal\"",
             "\"ghost\"",
             "\"ghost-primary\"",
             "\"destructive\"",
@@ -15276,7 +15291,7 @@
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
-      "source": "node_modules/sonner/dist/index.d.mts"
+      "source": "rawer/node_modules/sonner/dist/index.d.mts"
     },
     {
       "name": "TokenInput",
@@ -16868,21 +16883,21 @@
       "from": "@ki4jlu/design-system",
       "kind": "hook",
       "description": "",
-      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+      "source": "rawer/node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
     },
     {
       "name": "useMessageScrollerScrollable",
       "from": "@ki4jlu/design-system",
       "kind": "hook",
       "description": "",
-      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+      "source": "rawer/node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
     },
     {
       "name": "useMessageScrollerVisibility",
       "from": "@ki4jlu/design-system",
       "kind": "hook",
       "description": "",
-      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+      "source": "rawer/node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
     },
     {
       "name": "useOptionalPromptInputAttachments",
@@ -17404,6 +17419,42 @@
       ]
     },
     {
+      "name": "--color-surface-floating",
+      "section": "Colours",
+      "group": "Surface and text",
+      "purpose": "What floats over the page — popover, menu, select, hover preview, a floating panel: the card surface; dark mode lifts it one step, so it stands off a sidebar or card of the same grey underneath.",
+      "use": [
+        "bg-surface-floating"
+      ]
+    },
+    {
+      "name": "--color-field",
+      "section": "Colours",
+      "group": "Surface and text",
+      "purpose": "The fill of a text field and of an empty checkbox or radio mark: the card surface; dark mode sinks it below the card (#161616 on #252525).",
+      "use": [
+        "bg-field"
+      ]
+    },
+    {
+      "name": "--color-track",
+      "section": "Colours",
+      "group": "Surface and text",
+      "purpose": "The sunken track a raised chip sits on (a segmented control) and the fill of an empty checkbox or radio mark: a shade over whatever is under it — page, card, hovered row — so it sinks the same step everywhere, in both themes.",
+      "use": [
+        "bg-track"
+      ]
+    },
+    {
+      "name": "--color-selected",
+      "section": "Colours",
+      "group": "Surface and text",
+      "purpose": "The fill of the selected row in a list or the navigation (the open chat): the primary tint; dark mode tints the hover fill.",
+      "use": [
+        "bg-selected"
+      ]
+    },
+    {
       "name": "--color-surface-container",
       "section": "Colours",
       "group": "Surface and text",
@@ -17475,6 +17526,15 @@
       "purpose": "The standard border and divider.",
       "use": [
         "border-outline-variant"
+      ]
+    },
+    {
+      "name": "--color-surface-edge",
+      "section": "Colours",
+      "group": "Surface and text",
+      "purpose": "The edge of a raised surface — card, popover, menu, dialog, sheet, side bubble, composer — and of the side panels against the content: the standard hairline; dark mode at normal contrast draws none, the change of surface is the edge.",
+      "use": [
+        "border-surface-edge"
       ]
     },
     {
@@ -18273,6 +18333,15 @@
       "purpose": "What blocks the page: a dialog, a drawer.",
       "use": [
         "shadow-modal"
+      ]
+    },
+    {
+      "name": "--shadow-seam",
+      "section": "Elevation",
+      "group": "Elevation",
+      "purpose": "A surface over the edge of one it overlaps: the composer over its drawer.",
+      "use": [
+        "shadow-seam"
       ]
     }
   ],

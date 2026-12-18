@@ -725,7 +725,7 @@ function AppShellSidePanel({
         data-slot="app-shell-side-panel"
         data-maximized={maximized ? "" : undefined}
         className={cn(
-          "flex min-h-0 min-w-0 flex-col border-l border-outline-variant bg-canvas text-on-surface",
+          "flex min-h-0 min-w-0 flex-col border-l border-surface-edge bg-canvas text-on-surface",
           maximized && "absolute inset-y-0 right-0 z-10",
           narrow && "z-30 border-l-0",
         )}
@@ -1433,7 +1433,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
         hidden={!floatRight.isOpen}
         data-slot="app-shell-bubble"
         className={cn(
-          "absolute top-14 right-2 z-20 max-h-[calc(100%-4rem)] max-w-[calc(100%-1rem)] flex-col overflow-hidden rounded-[var(--ui-radius-box)] border border-outline-variant bg-surface-container-lowest shadow-overlay",
+          "absolute top-14 right-2 z-20 max-h-[calc(100%-4rem)] max-w-[calc(100%-1rem)] flex-col overflow-hidden rounded-[var(--ui-radius-box)] border border-surface-edge bg-surface-floating shadow-overlay",
           floatRight.isOpen ? "flex" : "hidden",
         )}
         style={{ width: floatRight.width ?? DEFAULT_PANEL_WIDTH }}

@@ -14,7 +14,7 @@ import { legibleColor, onColor } from "../lib/legible-color";
  * can sit at the bottom; any other card keeps the layout its call site gives it.
  */
 export const cardSurfaceClassName =
-  "group/card rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface shadow-card has-[>[data-slot=card-band]]:flex has-[>[data-slot=card-band]]:flex-col";
+  "group/card rounded-xl border border-surface-edge bg-surface-container-lowest text-on-surface shadow-card has-[>[data-slot=card-band]]:flex has-[>[data-slot=card-band]]:flex-col";
 
 /**
  * `CardStrip`: a row across the whole card, flush with its edges, a hairline on one side.

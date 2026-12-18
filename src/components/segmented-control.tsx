@@ -80,8 +80,8 @@ const SegmentedControl = React.forwardRef<
         : variant === "solid"
         ? // A white track on the page; the chosen segment is solid on it.
           "inline-flex gap-1 rounded-[var(--ui-radius-box,var(--radius-xl))] border border-outline-variant bg-surface-container-lowest p-1 shadow-xs"
-        : // A quiet track; the chosen segment is a raised chip on it.
-          "inline-flex gap-0.5 rounded-[var(--ui-radius-control)] bg-surface-container-low p-0.5",
+        : // A sunken track; the chosen segment is a raised chip on it.
+          "inline-flex gap-0.5 rounded-[var(--ui-radius-control)] bg-track p-0.5",
       className,
     )}
     {...props}
