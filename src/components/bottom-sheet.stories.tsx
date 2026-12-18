@@ -12,7 +12,9 @@ import { Button } from "./button";
 const meta = {
   title: "Components/Overlays/BottomSheet",
   component: BottomSheet,
-  parameters: { viewport: { defaultViewport: "mobile1" } },
+  // The stories open on load: on the docs page each is in a frame of its own,
+  // or its sheet would cover the page.
+  parameters: { viewport: { defaultViewport: "mobile1" }, docs: { story: { inline: false, height: "640px" } } },
 } satisfies Meta<typeof BottomSheet>;
 
 export default meta;

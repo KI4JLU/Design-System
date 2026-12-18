@@ -20,7 +20,9 @@ import { page, resolvedColor, resolvedStyle } from "../test/fixtures/combobox-pa
 const meta = {
   title: "Components/Overlays/SettingsDialog",
   component: SettingsDialog,
-  parameters: { layout: "fullscreen" },
+  // Some stories open on load: on the docs page each is in a frame of its own,
+  // or its modal would cover the page.
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "760px" } } },
 } satisfies Meta<typeof SettingsDialog>;
 
 export default meta;

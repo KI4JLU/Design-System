@@ -7,6 +7,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsib
 const meta = {
   title: "Components/Feedback/NoticeDialog",
   component: NoticeDialog,
+  // The stories open on load: on the docs page each is in a frame of its own,
+  // or its modal would cover the page.
+  parameters: { docs: { story: { inline: false, height: "640px" } } },
 } satisfies Meta<typeof NoticeDialog>;
 
 export default meta;

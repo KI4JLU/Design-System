@@ -11,7 +11,9 @@ import { RichTextEditor } from "./rich-text-editor";
 const meta = {
   title: "Components/Files/PreviewDialog",
   component: PreviewDialog,
-  parameters: { layout: "fullscreen" },
+  // The stories open on load: on the docs page each is in a frame of its own,
+  // or its modal would cover the page.
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "760px" } } },
 } satisfies Meta<typeof PreviewDialog>;
 
 export default meta;
