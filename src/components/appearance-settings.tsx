@@ -134,6 +134,10 @@ function Choice<T extends string>({
  * Needs a `ThemeProvider` above it (`useTheme` throws without one). Without an
  * `AppearanceProvider` the contrast and accent rows show their defaults
  * and choosing does nothing — the hooks' documented read-only fallback.
+ *
+ * Language, profile fields, API keys and app switches are deliberately not in
+ * it: they depend on app state and i18n the package does not know. The app
+ * adds them as its own `SettingsRow`s beside it or in sections of its own.
  */
 function AppearanceSettings({ labels: labelsProp }: AppearanceSettingsProps) {
   const labels = mergeLabels(labelsProp);

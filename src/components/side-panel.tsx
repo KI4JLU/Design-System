@@ -11,52 +11,6 @@ import { Button } from "./button";
 import { PANE_TOGGLE_CLASS, SIDE_PANEL_RAIL_WIDTH, sidePanelVariants } from "./side-panel-variants";
 import { SidebarCollapsedContext } from "./sidebar-context";
 
-/**
- * Collapsible pane frame: width, collapsed state and border edge for a
- * side pane beside the main area (history on the left, sources on the right, …).
- *
- * **Controlled only.** `isOpen` and `width` are consumer state — an app
- * usually keeps both in a context and persists them, and two panes plus a
- * template have to agree on them. The frame keeps no open/width state of its
- * own, so there is one source of truth.
- *
- * **The collapse/expand control belongs to the frame, not to `children`:** it
- * is the only control that exists while the pane is collapsed. Passing it in
- * as content would make it disappear exactly when it is needed.
- *
- * **The toggle row can carry a `header`, and the toggle sits on the edge that
- * faces the content.** A left pane reads `[header … toggle]`, a right pane
- * `[toggle … header]` — mirrored, so both panes put their control next to the
- * main column rather than against the window edge, and so the two headers plus
- * the main column's bar line up as one `h-14` chrome row. `header` is
- * expanded-only; `footer` is **not** — it is pinned under the body when
- * expanded and moves into the rail when collapsed, because it is typically the
- * only route to sign-out and a control that vanished on collapse would strand
- * the user (0.30.0; it replaces the shell pinning its own footer inside
- * `children`).
- *
- * **The pane publishes its collapsed state** on `SidebarCollapsedContext`, so
- * `NavItem` and `SidebarUserMenu` hung into `children`/`footer` shrink to their
- * icon form in the rail without being told twice. Before 0.30.0 only the
- * legacy `Sidebar` (removed in KI-846) provided it, which is why a nav column moved onto this frame rendered
- * full-width labels inside a 60px rail.
- *
- * While collapsed the pane shrinks to a `SIDE_PANEL_RAIL_WIDTH` rail showing
- * the expand button, the optional `collapsedPreview` and — since 0.30.0 — the
- * `footer`. **The rail is the expanded column's vertical mirror** (0.35.0): the
- * same `h-14` chrome row for the toggle, then the slot, then the pinned footer
- * — so nothing jumps to a different height when the pane collapses. `children`
- * stay mounted but hidden (attribute `hidden` + `display:none`), so scroll
- * position and half-typed input survive a collapse. All labels are props — a consumer
- * may be bilingual; this follows `navLabel` on `AppShellLayout` rather than
- * inventing a second pattern. The `<aside>` is a `complementary` landmark: with
- * more than one pane on screen, pass an `aria-label` so they can be told apart.
- *
- * Viewport behaviour is **not** here. Deciding whether a pane is shown at all
- * on a narrow screen — typically one pane at a time plus a `BottomTabBar` —
- * belongs to the composing frame (`AppShell`, which reads `useIsDesktop` from
- * `lib/pane-layout.ts`), so the same pane works wherever it is composed.
- */
 export interface SidePanelProps extends React.HTMLAttributes<HTMLElement> {
   /** Which edge the pane sits on — drives the border edge and the chevron direction. */
   side: "left" | "right";
@@ -126,6 +80,58 @@ export interface SidePanelProps extends React.HTMLAttributes<HTMLElement> {
 /** The collapse / expand toggle — shared with `AppShell`'s title-bar toggle. */
 const toggleClass = PANE_TOGGLE_CLASS;
 
+/**
+ * The frame of a collapsible workspace panel: width, collapsed state and
+ * border edge for a side pane beside the main area (history on the left,
+ * sources on the right, …). Apps get their side columns from `AppShellLayout`,
+ * which composes it with `ResizeHandle`; use it directly only to build a new
+ * shell template.
+ *
+ * **Controlled only.** `isOpen` and `width` are consumer state — an app
+ * usually keeps both in a context and persists them, and two panes plus a
+ * template have to agree on them. The frame keeps no open/width state of its
+ * own, so there is one source of truth.
+ *
+ * **The collapse/expand control belongs to the frame, not to `children`:** it
+ * is the only control that exists while the pane is collapsed. Passing it in
+ * as content would make it disappear exactly when it is needed.
+ *
+ * **The toggle row can carry a `header`, and the toggle sits on the edge that
+ * faces the content.** A left pane reads `[header … toggle]`, a right pane
+ * `[toggle … header]` — mirrored, so both panes put their control next to the
+ * main column rather than against the window edge, and so the two headers plus
+ * the main column's bar line up as one `h-14` chrome row. `header` is
+ * expanded-only; `footer` is **not** — it is pinned under the body when
+ * expanded and moves into the rail when collapsed, because it is typically the
+ * only route to sign-out and a control that vanished on collapse would strand
+ * the user (0.30.0; it replaces the shell pinning its own footer inside
+ * `children`).
+ *
+ * **The pane publishes its collapsed state** on `SidebarCollapsedContext`, so
+ * `NavItem` and `SidebarUserMenu` hung into `children`/`footer` shrink to their
+ * icon form in the rail without being told twice. Before 0.30.0 only the
+ * legacy `Sidebar` (removed in KI-846) provided it, which is why a nav column moved onto this frame rendered
+ * full-width labels inside a 60px rail.
+ *
+ * While collapsed the pane shrinks to a `SIDE_PANEL_RAIL_WIDTH` rail showing
+ * the expand button, the optional `collapsedPreview` and — since 0.30.0 — the
+ * `footer`. **The rail is the expanded column's vertical mirror** (0.35.0): the
+ * same `h-14` chrome row for the toggle, then the slot, then the pinned footer
+ * — so nothing jumps to a different height when the pane collapses. `children`
+ * stay mounted but hidden (attribute `hidden` + `display:none`), so scroll
+ * position and half-typed input survive a collapse — anything stateful belongs
+ * in `children`, not in `header`, which unmounts. `collapsedPreview` is not
+ * button content: a rail-as-button would nest interactive elements and pull
+ * their text into its name, so a click elsewhere on the rail does not expand it. All labels are props — a consumer
+ * may be bilingual; this follows `navLabel` on `AppShellLayout` rather than
+ * inventing a second pattern. The `<aside>` is a `complementary` landmark: with
+ * more than one pane on screen, pass an `aria-label` so they can be told apart.
+ *
+ * Viewport behaviour is **not** here. Deciding whether a pane is shown at all
+ * on a narrow screen — typically one pane at a time plus a `BottomTabBar` —
+ * belongs to the composing frame (`AppShell`, which reads `useIsDesktop` from
+ * `lib/pane-layout.ts`), so the same pane works wherever it is composed.
+ */
 const SidePanel = React.forwardRef<HTMLElement, SidePanelProps>(
   (
     {

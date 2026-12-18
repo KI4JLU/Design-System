@@ -3,23 +3,14 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { fieldVariants } from "./field-variants";
 
-/**
- * Shared text input. Replaces the ~12 duplicated
- * `w-full ... border-outline-variant rounded-lg focus:ring-2 ...` snippets.
- * Honors `aria-invalid` for accessible validation styling.
- * `variant="inline"` is the borderless in-flow field for in-row editing
- * (e.g. an editable rule inside a list row); `variant="editable"` edits a
- * piece of text in place, keeping its look — styles live in
- * ./field-variants, shared with Textarea.
- * `leadingIcon` renders a decorative icon inside the field (the search-field
- * pattern: absolutely positioned icon + left padding). The icon carries no
- * meaning for screen readers — the accessible name still comes from a
- * Label/aria-label.
- */
 export interface InputProps
   extends React.ComponentProps<"input">,
     VariantProps<typeof fieldVariants> {
-  /** Decorative icon inside the field, leading edge (e.g. `<Search />`). */
+  /**
+   * Decorative icon inside the field, leading edge (e.g. `<Search />`). It
+   * carries no meaning for screen readers: the name still comes from a `Label`
+   * or `aria-label`.
+   */
   leadingIcon?: React.ReactNode;
   /**
    * Keyboard-shortcut hint inside the field, trailing edge (e.g. a `KbdGroup`
@@ -32,6 +23,18 @@ export interface InputProps
   shortcutHint?: React.ReactNode;
 }
 
+/**
+ * The single-line text field. One look for every form; the error look comes
+ * from `aria-invalid` (inside a `Form`, `FormControl` sets it), not from a prop
+ * of its own. Say what is wrong next to the field and link it with
+ * `aria-describedby` — the red frame alone is not enough. A borderless variant
+ * has no frame to turn red: an invalid `title` colours its placeholder instead.
+ *
+ * `variant="inline"` is the borderless in-flow field for in-row editing (an
+ * editable rule inside a list row); `title` is an editable heading in a
+ * dialog's header row; `editable` edits a piece of text in place, keeping its
+ * look. The styles live in ./field-variants, shared with Textarea.
+ */
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, variant, leadingIcon, shortcutHint, ...props }, ref) => {
     const input = (

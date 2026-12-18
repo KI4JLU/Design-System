@@ -60,6 +60,11 @@ describe("buildCatalog", () => {
       },
     },
     "primitives-stack": { id: "primitives-stack", name: "Stack", reactDocgen: { description: "Vertical rhythm." } },
+    "templates-pagelayout": {
+      id: "templates-pagelayout",
+      name: "PageLayout",
+      docs: { "templates-pagelayout--docs": { content: "<Meta of={S} />\n\n# PageLayout\n\nOne page. More.\n" } },
+    },
   };
   const catalog = buildCatalog(entries, components);
 
@@ -77,11 +82,15 @@ describe("buildCatalog", () => {
     ]);
   });
 
-  it("takes the sentence from the JSDoc, else from the written page, else none", () => {
+  it("takes the sentence from the JSDoc, else none — a component's guide is no source for it", () => {
     const [input, button, highlight] = catalog[0].groups.map((group) => group.items[0]);
     expect(input).toMatchObject({ summary: "A text field.", guide: false, stories: 2 });
-    expect(button).toMatchObject({ summary: "The system's button.", guide: true });
+    expect(button).toMatchObject({ summary: "", guide: true });
     expect(highlight.summary).toBe("");
+  });
+
+  it("lets a template take its sentence from its written page", () => {
+    expect(catalog[2].groups[0].items[0]).toMatchObject({ name: "PageLayout", summary: "One page.", guide: true });
   });
 
   it("links to the docs page, or to the first story where there is none", () => {

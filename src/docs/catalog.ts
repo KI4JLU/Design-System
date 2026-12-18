@@ -96,7 +96,9 @@ export function summarize(description: string | undefined): string {
 
 /**
  * The first prose sentence of an attached MDX page: the paragraph under its
- * `# Title`. The fallback for a component whose JSDoc says nothing.
+ * `# Title`. Only a template may take its sentence from there: its page is a
+ * written anatomy guide that opens with it. A component's guide holds only
+ * guidance; its sentence is JSDoc.
  */
 function guideSummary(component: ManifestComponent | undefined): string {
   const content = Object.values(component?.docs ?? {})[0]?.content ?? "";
@@ -110,11 +112,13 @@ function guideSummary(component: ManifestComponent | undefined): string {
  * opening text: the JSDoc on the stories file's `meta` (it describes the
  * sidebar entry — needed where one entry is a set of parts, `Sharing`, or one
  * view of a component, `Mobile Shell`), else the JSDoc on the component
- * itself, else the first sentence of the attached guide.
+ * itself — for a template, else the first sentence of its page.
  */
-function summary(component: ManifestComponent | undefined): string {
+function summary(component: ManifestComponent | undefined, section: string): string {
   return (
-    summarize(component?.description) || summarize(component?.reactDocgen?.description) || guideSummary(component)
+    summarize(component?.description) ||
+    summarize(component?.reactDocgen?.description) ||
+    (section === "Templates" ? guideSummary(component) : "")
   );
 }
 
@@ -146,7 +150,7 @@ export function buildCatalog(
     const item: CatalogItem = {
       id,
       name: parts[parts.length - 1],
-      summary: summary(component),
+      summary: summary(component, parts[0]),
       href: docs ? `./?path=/docs/${docs.id}` : `./?path=/story/${firstStory.id}`,
       stories: list.filter((entry) => entry.type === "story").length,
       guide: Object.keys(component?.docs ?? {}).length > 0,

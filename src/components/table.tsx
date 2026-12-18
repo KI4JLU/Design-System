@@ -46,8 +46,23 @@ const cardsClasses = cn(
 
 const TableDensityContext = React.createContext<TableDensity>("default");
 
+export interface TableProps extends React.ComponentProps<"table"> {
+  /**
+   * Classes for the scroll container around the table (layout only, e.g.
+   * `max-h-72` for a vertically scrolling table). The `<table>` itself is
+   * styled through `className`.
+   */
+  containerClassName?: string;
+  /** Text size and cell padding of the whole table. Default `"default"`. */
+  density?: TableDensity;
+  /** `cards` (default): a list, every body row its own card. `grid`: a matrix or content table. See `TableVariant`. */
+  variant?: TableVariant;
+}
+
 /**
- * Semantic data table — the shadcn part set, normalised onto JLU tokens.
+ * The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`,
+ * `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` — the
+ * shadcn part set, normalised onto JLU tokens.
  * Deliberately **no Radix**: Radix Primitives ships no table primitive and the
  * shadcn source imports only React + `cn` (verified against the file
  * `npx shadcn@latest add table` emitted). Native `<table>` markup already
@@ -67,19 +82,6 @@ const TableDensityContext = React.createContext<TableDensity>("default");
  * anyway. Use `containerClassName` to reach that container (e.g. a bounded
  * height for a vertically scrolling table).
  */
-export interface TableProps extends React.ComponentProps<"table"> {
-  /**
-   * Classes for the scroll container around the table (layout only, e.g.
-   * `max-h-72` for a vertically scrolling table). The `<table>` itself is
-   * styled through `className`.
-   */
-  containerClassName?: string;
-  /** Text size and cell padding of the whole table. Default `"default"`. */
-  density?: TableDensity;
-  /** `cards` (default): a list, every body row its own card. `grid`: a matrix or content table. See `TableVariant`. */
-  variant?: TableVariant;
-}
-
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, containerClassName, density = "default", variant = "cards", ...props }, ref) => (
     <TableDensityContext.Provider value={density}>

@@ -16,14 +16,18 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // The primary action of an area (save, create) — one per area.
         default: "bg-primary text-on-primary shadow-sm hover:brightness-110",
+        // A secondary action on a filled background.
         secondary:
           "bg-secondary-container text-on-secondary-container hover:brightness-105",
+        // A neutral secondary action (cancel, filter).
         outline: [
           "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-hover",
           "aria-[pressed=true]:border-primary aria-[pressed=true]:bg-primary/10 aria-[pressed=true]:text-primary",
           "data-[state=open]:border-primary data-[state=open]:bg-primary/10 data-[state=open]:text-primary",
         ].join(" "),
+        // A quiet neutral action (icon buttons, menu triggers, close).
         ghost: [
           // The redesign's quiet hover, the same fill as a hovered row.
           "text-on-surface hover:bg-hover",
@@ -34,7 +38,9 @@ export const buttonVariants = cva(
         ].join(" "),
         // A quiet action in the primary colour: a „show all" link-button in a popover's footer.
         "ghost-primary": "text-primary hover:bg-hover",
+        // The confirmation step of a deletion („Endgültig löschen").
         destructive: "bg-error text-on-error shadow-sm hover:brightness-110",
+        // A secondary danger beside other actions („Deaktivieren", „Zugriff widerrufen").
         "destructive-outline":
           "border border-error bg-transparent text-error hover:bg-error hover:text-on-error",
         // A toggle whose work is done and kept (ki-chat's speaker button once the names are saved): the
@@ -42,8 +48,10 @@ export const buttonVariants = cva(
         // the success colour, a stronger fill on hover.
         "success-outline":
           "border border-success/30 bg-success-container text-on-success-container hover:bg-success/15",
+        // A semantic „activate" toggle.
         "primary-outline":
           "border border-primary bg-transparent text-primary hover:bg-primary hover:text-on-primary",
+        // Delete or remove in dialog footers, toolbars and rows, icon buttons too.
         "ghost-destructive":
           "text-error hover:bg-error-container hover:text-on-error-container",
         // An empty slot to fill: „+ Stimme hinzufügen“. A dashed frame on a quiet fill, its label bold and
@@ -66,6 +74,7 @@ export const buttonVariants = cva(
           "text-on-surface-variant hover:text-on-surface",
           "aria-[pressed=true]:text-primary",
         ].join(" "),
+        // An action that sits like a link in running text.
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

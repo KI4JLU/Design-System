@@ -3,9 +3,16 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { TITLEBAR_HEIGHT, useTitlebar } from "../lib/use-titlebar";
 import { cn } from "../lib/utils";
 
+const TooltipProvider = ({
+  delayDuration = 0,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Provider>) => (
+  <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />
+);
+
 /**
- * Accessible tooltip built on Radix — replaces `title=` attributes and
- * hand-rolled hover hints. APG tooltip pattern for free: the content carries
+ * A short hint for a control that already has its accessible name. Built on
+ * Radix — replaces `title=` attributes and hand-rolled hover hints. APG tooltip pattern for free: the content carries
  * `role="tooltip"`, the trigger is described by it (`aria-describedby`), it
  * opens on hover AND keyboard focus, Escape dismisses, and the tooltip itself
  * never takes focus. A tooltip is a *hint* for a control that already has an
@@ -18,13 +25,6 @@ import { cn } from "../lib/utils";
  * (`delayDuration` on `Tooltip`); an app-level `TooltipProvider` is therefore
  * not consulted for these defaults.
  */
-const TooltipProvider = ({
-  delayDuration = 0,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Provider>) => (
-  <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />
-);
-
 const Tooltip = (props: React.ComponentProps<typeof TooltipPrimitive.Root>) => (
   <TooltipProvider>
     <TooltipPrimitive.Root {...props} />
