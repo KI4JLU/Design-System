@@ -22,6 +22,8 @@ on:
       - "docs/TOKENS.md"
       # The rule records; a test validates them and the generated index.
       - "rules/**"
+      # Generated; a test compares the skill's references with the source.
+      - "skills/**"
       - ".github/workflows/ci.yml"
 
 jobs:

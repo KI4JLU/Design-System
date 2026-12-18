@@ -140,6 +140,18 @@ is shown:
 const A2uiView = lazy(() => import("@ki4jlu/design-system/a2ui").then((m) => ({ default: m.A2uiView })));
 ```
 
+### Coding agents: the skill and the manifest
+
+The package ships a skill for coding agents that build UI with it, and the
+public API as JSON (`@ki4jlu/design-system/manifest.json`: exports, props,
+template slots, tokens, deprecations). Both are generated from the source of
+the installed version. Make the skill visible to Claude Code once per app:
+
+```bash
+mkdir -p .claude/skills
+ln -s ../../node_modules/@ki4jlu/design-system/skills/jlu-design-system .claude/skills/jlu-design-system
+```
+
 ## Development
 
 ```bash
