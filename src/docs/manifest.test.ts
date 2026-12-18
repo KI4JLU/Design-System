@@ -29,6 +29,19 @@ describe("manifest", () => {
     for (const template of templates) expect(template.props?.some((prop) => prop.slot), template.name).toBe(true);
   });
 
+  it("keeps a prop's type from every shape of a union of props", () => {
+    // FileDropzone: uncontrolled locks `over` and `onDrop` out (`undefined`, `never`); controlled takes them.
+    const props = manifest.exports.find((entry) => entry.name === "FileDropzone")?.props ?? [];
+    expect(props.find((prop) => prop.name === "over")).toMatchObject({ type: "boolean", required: false });
+    expect(props.find((prop) => prop.name === "onDrop")?.type).toMatch(/DragEventHandler/);
+  });
+
+  it("files a part under its own component where one file holds several", () => {
+    const index = references["references/components.md"];
+    expect(index).toMatch(/^- `PromptInput` — .*Parts: .*`PromptInputSubmit`/m);
+    expect(index).not.toMatch(/^- `AttachmentChip` — .*Parts:/m);
+  });
+
   it("ships with the package, the manifest under its own export", () => {
     const pkg = JSON.parse(read("package.json")) as { files: string[]; exports: Record<string, unknown> };
     expect(pkg.files).toEqual(expect.arrayContaining([MANIFEST_FILE.split("/")[0], SKILL_DIR.split("/")[0]]));

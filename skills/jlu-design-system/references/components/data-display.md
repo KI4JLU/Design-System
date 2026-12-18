@@ -652,3 +652,105 @@ The role picker: one `Select` over the roles a person can be given.
 | `className` | `string` |  |  |
 
 Also takes the props of: `react`.
+
+## Sortable
+
+Drag-to-reorder in groups: sort inside a group, outline the other group, commit on drop.
+
+`import { Sortable } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-data-display-sortable--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `Record<string, T[]>` |  | The groups in their order, each with its items in their order. |
+| `getItemValue` | `(item: T) => string` |  | An item's id: unique across all groups. |
+| `onValueCommit` (required) | `(value: Record<string, T[]>, meta: SortableCommitMeta<T>) => void` |  | A drop changed something: the new `value`, and what happened. |
+| `strategy` | `"grid" \| "vertical"` | `"grid"` | `grid` (cards, default) or `vertical` (rows). |
+| `disabled` | `boolean` | `false` | No dragging. |
+| `lockedGroups` | `readonly string[]` | `NONE` | Groups whose items keep their order (a list sorted by date): items can be carried out of and into them, but are not sorted inside by hand. |
+| `sortableGroups` | `readonly string[]` | `NONE` | Groups that are themselves sorted among the groups, by their `SortableGroupHandle`. |
+| `placement` | `"start" \| "end"` | `"end"` | Where an item lands in a group when dropped on its free area, not on an item. |
+| `outside` | `{ boundsRef: React.RefObject<HTMLElement \| null>; group: string }` |  | An item let go beside `boundsRef` (left or right of it) goes to `group`: dragging a row out of a sidebar returns it to the plain list. |
+| `onDragStart` | `() => void` |  | A drag began / ended (dropped or cancelled) — for the consumer's own drag state. |
+| `onDragEnd` | `() => void` |  |  |
+| `announcements` | `Announcements` |  |  |
+| `screenReaderInstructions` | `ScreenReaderInstructions` |  |  |
+| `children` (required) | `React.ReactNode` |  |  |
+
+### SortableDropZone
+
+A drop target for a group that has no items yet, shown only while an item is dragged — so an empty group can still be dropped into.
+
+`import { SortableDropZone } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `group` (required) | `string` |  | The group a drop here lands in. |
+| `children` (required) | `React.ReactNode` |  |  |
+
+Also takes the props of: `react`.
+
+### SortableGroup
+
+`import { SortableGroup } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  | The group's key in `value`. |
+| `items` (required) | `string[]` |  | The items' ids, in the order they are rendered. |
+| `asChild` | `boolean` |  | Render onto the child element (a `Grid`, a `SidebarSection`) instead of a `<div>`. |
+| `unstyled` | `boolean` |  | The group brings its own look for `data-drop-target` / `data-dragging`: the default dashed outline is left off. |
+
+Also takes the props of: `react`.
+
+### SortableGroupHandle
+
+The part of a sortable group it is dragged by (its heading), with mouse or touch.
+
+`import { SortableGroupHandle } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### SortableItem
+
+One item: the whole element is the mouse and touch handle.
+
+`import { SortableItem } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  | The item's id (`getItemValue`): unique across all groups, and not starting with `group:`. |
+| `asChild` | `boolean` |  | Render onto the child element (a `SidebarCard`) instead of a wrapping `<div>`. |
+
+Also takes the props of: `react`.
+
+### SortableItemHandle
+
+The grip of a sortable item: its keyboard handle.
+
+`import { SortableItemHandle } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
+| `label` (required) | `string` |  | Accessible name ("Verschieben: Biochemie"). |
+| `vertical` | `boolean` | `false` | A vertical grip (beside a list row) instead of the horizontal one (over a card). |
+
+Also takes the props of: `react`.
+
+### SortableOverlay
+
+The carried item, in a layer of its own on `<body>`: lifted — a little larger, with a shadow — and flown to its place on drop (dropped in place with reduced motion).
+
+`import { SortableOverlay } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `children` (required) | `(params: { value: string }) => React.ReactNode` |  | The carried item, by its id. |
+| `lift` | `"card" \| "row"`: `"row"`, `"card"` | `"card"` | How much the carried copy is lifted: a card more than a full-width row. |
+| `className` | `string` |  |  |

@@ -566,110 +566,6 @@
       "source": "src/components/alert-variants.ts"
     },
     {
-      "name": "alertVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/alert-variants.ts"
-    },
-    {
-      "name": "AppearanceProvider",
-      "from": "@ki4jlu/design-system",
-      "kind": "component",
-      "description": "Holds the app-wide appearance preferences — contrast (`useContrast`), accent colour (`useAccent`) and colours (`useColors`) — remembers each per browser and mirrors them to `<html data-contrast data-accent data-colors>`, where the tokens and components pick them up.",
-      "source": "src/components/appearance-provider.tsx",
-      "props": [
-        {
-          "name": "children",
-          "type": "React.ReactNode",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "defaultContrast",
-          "type": "ContrastChoice",
-          "required": false,
-          "description": "Default `system`.",
-          "values": [
-            "\"system\"",
-            "\"normal\"",
-            "\"medium\"",
-            "\"more\""
-          ],
-          "default": "\"system\""
-        },
-        {
-          "name": "defaultAccent",
-          "type": "AccentColor",
-          "required": false,
-          "description": "Default `standard`.",
-          "values": [
-            "\"standard\"",
-            "\"teal\"",
-            "\"violet\"",
-            "\"green\"",
-            "\"rose\"",
-            "\"amber\""
-          ],
-          "default": "\"standard\""
-        },
-        {
-          "name": "defaultColors",
-          "type": "ColorsChoice",
-          "required": false,
-          "description": "Default `system`.",
-          "values": [
-            "\"system\"",
-            "\"reduced\""
-          ],
-          "default": "\"system\""
-        },
-        {
-          "name": "storageKey",
-          "type": "string",
-          "required": false,
-          "description": "Prefix of the localStorage keys: `<key>-contrast`, `<key>-accent` and `<key>-colors`.",
-          "default": "\"ui-shape\""
-        }
-      ]
-    },
-    {
-      "name": "AppearanceProviderProps",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/appearance-provider.tsx"
-    },
-    {
-      "name": "AppearanceSettings",
-      "from": "@ki4jlu/design-system",
-      "kind": "component",
-      "description": "The appearance rows of a settings window — colour scheme, contrast, accent colour and colours — each wired to the provider that owns that preference: `useTheme` (ThemeProvider), `useContrast` / `useAccent` / `useColors` (AppearanceProvider).",
-      "source": "src/components/appearance-settings.tsx",
-      "props": [
-        {
-          "name": "labels",
-          "type": "Omit<Partial<AppearanceSettingsLabels>, \"accents\"> & { accents?: Partial<Record<AccentColor, string>>; }",
-          "required": false,
-          "description": "Overrides for the visible strings."
-        }
-      ]
-    },
-    {
-      "name": "AppearanceSettingsLabels",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "Every visible string of `AppearanceSettings`.",
-      "source": "src/components/appearance-settings.tsx"
-    },
-    {
-      "name": "AppearanceSettingsProps",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/appearance-settings.tsx"
-    },
-    {
       "name": "AppShellLayout",
       "from": "@ki4jlu/design-system",
       "kind": "template",
@@ -1091,6 +987,103 @@
       "source": "src/components/app-shell.tsx"
     },
     {
+      "name": "AppearanceProvider",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Holds the app-wide appearance preferences — contrast (`useContrast`), accent colour (`useAccent`) and colours (`useColors`) — remembers each per browser and mirrors them to `<html data-contrast data-accent data-colors>`, where the tokens and components pick them up.",
+      "source": "src/components/appearance-provider.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "defaultContrast",
+          "type": "ContrastChoice",
+          "required": false,
+          "description": "Default `system`.",
+          "values": [
+            "\"system\"",
+            "\"normal\"",
+            "\"medium\"",
+            "\"more\""
+          ],
+          "default": "\"system\""
+        },
+        {
+          "name": "defaultAccent",
+          "type": "AccentColor",
+          "required": false,
+          "description": "Default `standard`.",
+          "values": [
+            "\"standard\"",
+            "\"teal\"",
+            "\"violet\"",
+            "\"green\"",
+            "\"rose\"",
+            "\"amber\""
+          ],
+          "default": "\"standard\""
+        },
+        {
+          "name": "defaultColors",
+          "type": "ColorsChoice",
+          "required": false,
+          "description": "Default `system`.",
+          "values": [
+            "\"system\"",
+            "\"reduced\""
+          ],
+          "default": "\"system\""
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false,
+          "description": "Prefix of the localStorage keys: `<key>-contrast`, `<key>-accent` and `<key>-colors`.",
+          "default": "\"ui-shape\""
+        }
+      ]
+    },
+    {
+      "name": "AppearanceProviderProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/appearance-provider.tsx"
+    },
+    {
+      "name": "AppearanceSettings",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The appearance rows of a settings window — colour scheme, contrast, accent colour and colours — each wired to the provider that owns that preference: `useTheme` (ThemeProvider), `useContrast` / `useAccent` / `useColors` (AppearanceProvider).",
+      "source": "src/components/appearance-settings.tsx",
+      "props": [
+        {
+          "name": "labels",
+          "type": "Omit<Partial<AppearanceSettingsLabels>, \"accents\"> & { accents?: Partial<Record<AccentColor, string>>; }",
+          "required": false,
+          "description": "Overrides for the visible strings."
+        }
+      ]
+    },
+    {
+      "name": "AppearanceSettingsLabels",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "Every visible string of `AppearanceSettings`.",
+      "source": "src/components/appearance-settings.tsx"
+    },
+    {
+      "name": "AppearanceSettingsProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/appearance-settings.tsx"
+    },
+    {
       "name": "AttachmentChip",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -1271,13 +1264,6 @@
       "source": "src/templates/auth-layout.tsx"
     },
     {
-      "name": "authLayoutVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "AuthLayout — the width of the centered column (logo + card + footer).",
-      "source": "src/templates/auth-layout-variants.ts"
-    },
-    {
       "name": "Avatar",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -1383,13 +1369,6 @@
       "source": "src/components/badge.tsx"
     },
     {
-      "name": "badgeVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/badge-variants.ts"
-    },
-    {
       "name": "BottomSheet",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -1484,13 +1463,6 @@
       ]
     },
     {
-      "name": "bottomTabBarIconVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "The icon pill behind a tab's icon.",
-      "source": "src/components/bottom-tab-bar-variants.ts"
-    },
-    {
       "name": "BottomTabBarItem",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -1503,20 +1475,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/bottom-tab-bar.tsx"
-    },
-    {
-      "name": "bottomTabBarTabVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "A single tab.",
-      "source": "src/components/bottom-tab-bar-variants.ts"
-    },
-    {
-      "name": "bottomTabBarVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "BottomTabBar variants (cva).",
-      "source": "src/components/bottom-tab-bar-variants.ts"
     },
     {
       "name": "Breadcrumb",
@@ -1740,13 +1698,6 @@
       ]
     },
     {
-      "name": "buttonGroupVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/button-group-variants.ts"
-    },
-    {
       "name": "ButtonProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -1754,11 +1705,25 @@
       "source": "src/components/button.tsx"
     },
     {
-      "name": "buttonVariants",
+      "name": "CATEGORY_COLOR_COUNT",
       "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Button style variants (cva).",
-      "source": "src/components/button-variants.ts"
+      "kind": "constant",
+      "description": "Number of hues in the category palette (`--color-category-1..N`).",
+      "source": "src/lib/category-color.ts"
+    },
+    {
+      "name": "CATEGORY_PALETTE",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The palette's light-theme hues, slot 1 first — the values of `--p-category-N` in tokens.css (keep the two in step; a test compares them).",
+      "source": "src/lib/category-color.ts"
+    },
+    {
+      "name": "COLOR_PRESETS",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The system's colours a free colour is picked from (`ColorField`): the brand blue (`--p-blue-700`, primary) and the category palette's hues, as `#RRGGBB`.",
+      "source": "src/lib/category-color.ts"
     },
     {
       "name": "Card",
@@ -1799,13 +1764,6 @@
       "inherits": [
         "react"
       ]
-    },
-    {
-      "name": "cardAccentStyle",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "The card's `style` with its accent colour as `--card-accent`, the custom property `CardBand`, `CardHairline`, `accent` and `tint` read — through `legibleColor`, so a colour that would vanish on the card (white on light, black on dark) is inverted.",
-      "source": "src/components/card-variants.ts"
     },
     {
       "name": "CardBand",
@@ -1944,13 +1902,6 @@
       ]
     },
     {
-      "name": "cardNeutralAccent",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The neutral accent — a list row without a category: the outline colour at 35 %, a quiet grey in both themes.",
-      "source": "src/components/card-variants.ts"
-    },
-    {
       "name": "CardProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -1993,13 +1944,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/card.tsx"
-    },
-    {
-      "name": "cardStripVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "`CardStrip`: a row across the whole card, flush with its edges, a hairline on one side.",
-      "source": "src/components/card-variants.ts"
     },
     {
       "name": "CardTitle",
@@ -2244,34 +2188,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/carousel-context.ts"
-    },
-    {
-      "name": "CATEGORY_COLOR_COUNT",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "Number of hues in the category palette (`--color-category-1..N`).",
-      "source": "src/lib/category-color.ts"
-    },
-    {
-      "name": "CATEGORY_PALETTE",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The palette's light-theme hues, slot 1 first — the values of `--p-category-N` in tokens.css (keep the two in step; a test compares them).",
-      "source": "src/lib/category-color.ts"
-    },
-    {
-      "name": "categoryColor",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "A stable palette colour for a category: the same key always maps to the same `var(--color-category-N)`, so a category keeps its colour when others are added or removed (an index into the list would shift).",
-      "source": "src/lib/category-color.ts"
-    },
-    {
-      "name": "categoryTone",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "A category's own colour (any CSS colour, e.g. an admin-picked hex) as the palette's tokens draw theirs: as is in light mode, dimmed toward the card surface in dark mode (`--category-strength`, tokens.css), and inverted first when it would vanish on the surface (`legibleColor`).",
-      "source": "src/lib/category-color.ts"
     },
     {
       "name": "ChainOfThought",
@@ -2563,13 +2479,6 @@
       "source": "src/components/chat-bubble.tsx"
     },
     {
-      "name": "chatBubbleVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "ChatBubble style variants (cva).",
-      "source": "src/components/chat-bubble-variants.ts"
-    },
-    {
       "name": "ChatStage",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -2751,13 +2660,6 @@
       "source": "src/components/chip-grid.tsx"
     },
     {
-      "name": "cn",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Merge Tailwind class names conditionally, resolving conflicts so the last utility wins (e.g. cn(\"p-2\", condition && \"p-4\") -> \"p-4\").",
-      "source": "src/lib/utils.ts"
-    },
-    {
       "name": "CodeBlock",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -2877,13 +2779,6 @@
       ]
     },
     {
-      "name": "COLOR_PRESETS",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The system's colours a free colour is picked from (`ColorField`): the brand blue (`--p-blue-700`, primary) and the category palette's hues, as `#RRGGBB`.",
-      "source": "src/lib/category-color.ts"
-    },
-    {
       "name": "ColorField",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -2949,20 +2844,6 @@
       "source": "src/components/color-field.tsx"
     },
     {
-      "name": "ColorsChoice",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/appearance-context.ts"
-    },
-    {
-      "name": "ColorsContextValue",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/appearance-context.ts"
-    },
-    {
       "name": "ColorSwatch",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -3006,6 +2887,20 @@
       "kind": "type",
       "description": "",
       "source": "src/components/color-swatch.tsx"
+    },
+    {
+      "name": "ColorsChoice",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/appearance-context.ts"
+    },
+    {
+      "name": "ColorsContextValue",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/appearance-context.ts"
     },
     {
       "name": "Combobox",
@@ -3443,13 +3338,6 @@
       "source": "src/components/container.tsx"
     },
     {
-      "name": "containerVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Container — horizontally centered page column.",
-      "source": "src/components/container-variants.ts"
-    },
-    {
       "name": "ContextMenu",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -3808,13 +3696,6 @@
       "source": "src/components/count-badge.tsx"
     },
     {
-      "name": "createTreeGridItems",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Builds a `TreeGrid` item collection with accessors: ids, labels, children, and which items can be selected (`isSelectionDisabled`, e.g. for sub-rows that only show status).",
-      "source": "src/components/tree-grid-items.ts"
-    },
-    {
       "name": "CreateTreeGridItemsOptions",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -4040,13 +3921,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/dialog.tsx"
-    },
-    {
-      "name": "dialogFooterVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "DialogFooter layouts (cva).",
-      "source": "src/components/dialog-variants.ts"
     },
     {
       "name": "DialogHeader",
@@ -4885,13 +4759,6 @@
       ]
     },
     {
-      "name": "emptyMediaVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/empty-variants.ts"
-    },
-    {
       "name": "EmptyTitle",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -4944,13 +4811,6 @@
       "source": "src/components/eyebrow.tsx"
     },
     {
-      "name": "fieldVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Field style variants (cva), shared by Input and Textarea so both fields speak the same vocabulary.",
-      "source": "src/components/field-variants.ts"
-    },
-    {
       "name": "FileDropzone",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -4963,18 +4823,6 @@
           "type": "(files: File[]) => void",
           "required": false,
           "description": "The dropped files (never empty)."
-        },
-        {
-          "name": "over",
-          "type": "undefined",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "onDrop",
-          "type": "never",
-          "required": false,
-          "description": ""
         },
         {
           "name": "dataType",
@@ -5020,14 +4868,14 @@
         },
         {
           "name": "variant",
-          "type": "\"surface\" | \"translucent\"",
+          "type": "\"surface\" | \"translucent\" | \"surface\" | \"translucent\"",
           "required": false,
           "description": "`surface` (default): the card surface, so an empty panel's dropzone stands out.",
           "default": "\"surface\""
         },
         {
           "name": "layout",
-          "type": "\"stacked\" | \"inline\"",
+          "type": "\"stacked\" | \"inline\" | \"stacked\" | \"inline\"",
           "required": false,
           "description": "`stacked` (default): icon over title over hint, for a panel's drop area.",
           "values": [
@@ -5038,7 +4886,7 @@
         },
         {
           "name": "size",
-          "type": "\"default\" | \"lg\" | \"compact\"",
+          "type": "\"default\" | \"lg\" | \"compact\" | \"default\" | \"lg\" | \"compact\"",
           "required": false,
           "description": "How roomy a `stacked` zone is.",
           "default": "\"default\""
@@ -5051,7 +4899,7 @@
         },
         {
           "name": "actionPlacement",
-          "type": "\"title\" | \"end\"",
+          "type": "\"title\" | \"end\" | \"title\" | \"end\"",
           "required": false,
           "description": "Where the action stands (0.136.0).",
           "default": "\"title\""
@@ -5061,6 +4909,18 @@
           "type": "string",
           "required": false,
           "description": "A sentence under the title (0.136.0), before the hint: what else the user can do („oder klicke, …\")."
+        },
+        {
+          "name": "over",
+          "type": "boolean",
+          "required": false,
+          "description": "Controls the highlight: the zone then handles no drag events of its own — spread the controller's handlers (`onDragEnter`, `onDragOver`, `onDragLeave`, `onDrop`) onto it — and only shows `over`."
+        },
+        {
+          "name": "onDrop",
+          "type": "React.DragEventHandler<HTMLDivElement>",
+          "required": false,
+          "description": "The controller's drop handler."
         }
       ],
       "inherits": [
@@ -5313,13 +5173,6 @@
       "source": "src/components/filter-chips.tsx"
     },
     {
-      "name": "filterChipVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Chip style variants (cva), in their own module so `filter-chips.tsx` exports only components (react-refresh's \"only export components\" rule — the same reason every other `*-variants.ts` here exists).",
-      "source": "src/components/filter-chips-variants.ts"
-    },
-    {
       "name": "FilterMenu",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -5493,20 +5346,6 @@
         "@radix-ui/react-separator",
         "react"
       ]
-    },
-    {
-      "name": "formatMegabytes",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "A file size in megabytes with one decimal (`12.3 MB`); empty for anything not a size.",
-      "source": "src/lib/waveform.ts"
-    },
-    {
-      "name": "formatTime",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "`mm:ss`, or `hh:mm:ss` from an hour on; anything not a time shows `00:00`.",
-      "source": "src/lib/waveform.ts"
     },
     {
       "name": "FormControl",
@@ -5740,13 +5579,6 @@
       "source": "src/components/grid.tsx"
     },
     {
-      "name": "gridVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Grid — responsive column grid.",
-      "source": "src/components/grid-variants.ts"
-    },
-    {
       "name": "HeadingLevel",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -5797,13 +5629,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/highlight.tsx"
-    },
-    {
-      "name": "highlightVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Inline text highlight (cva).",
-      "source": "src/components/highlight-variants.ts"
     },
     {
       "name": "HoverCard",
@@ -6105,13 +5930,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/icon-tile.tsx"
-    },
-    {
-      "name": "iconTileVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "IconTile style variants (cva).",
-      "source": "src/components/icon-tile-variants.ts"
     },
     {
       "name": "ImageViewer",
@@ -6682,13 +6500,6 @@
       "source": "src/components/input.tsx"
     },
     {
-      "name": "isSpeakerColor",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Whether a stored value (from a server, say) is one of `SPEAKER_COLORS`.",
-      "source": "src/lib/category-color.ts"
-    },
-    {
       "name": "Item",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -6786,13 +6597,6 @@
       ]
     },
     {
-      "name": "itemGroupVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/item-variants.ts"
-    },
-    {
       "name": "ItemHeader",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -6821,13 +6625,6 @@
       "inherits": [
         "react"
       ]
-    },
-    {
-      "name": "itemMediaVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/item-variants.ts"
     },
     {
       "name": "ItemSeparator",
@@ -6923,20 +6720,6 @@
       ]
     },
     {
-      "name": "itemTriggerLift",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "In an Item with an `ItemTrigger` (stretched over the row), `ItemMedia` and `ItemActions` let a click through to the row (an `IconTile`, a time) except on their controls, which sit above it.",
-      "source": "src/components/item-variants.ts"
-    },
-    {
-      "name": "itemVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/item-variants.ts"
-    },
-    {
       "name": "Kbd",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -6982,13 +6765,6 @@
       "inherits": [
         "react"
       ]
-    },
-    {
-      "name": "legibleColor",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "A free colour (an admin-picked role or category colour, any CSS colour) as the surface can show it: one too close to the card surface is inverted — its OKLCH lightness mirrored, hue and chroma kept — so white turns black on a light card and black turns white on a dark one.",
-      "source": "src/lib/legible-color.ts"
     },
     {
       "name": "ListToolbar",
@@ -7217,13 +6993,6 @@
       "source": "src/components/logo.tsx"
     },
     {
-      "name": "logoVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Logo — the platform wordmark.",
-      "source": "src/components/logo-variants.ts"
-    },
-    {
       "name": "Markdown",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -7353,13 +7122,6 @@
       "source": "src/components/markdown.tsx"
     },
     {
-      "name": "markdownVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Typography of a rendered markdown document (cva).",
-      "source": "src/components/markdown-variants.ts"
-    },
-    {
       "name": "MenuItem",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -7405,13 +7167,6 @@
       "source": "src/components/menu-item.tsx"
     },
     {
-      "name": "menuItemVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "MenuItem style variants (cva).",
-      "source": "src/components/menu-item-variants.ts"
-    },
-    {
       "name": "Message",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -7450,14 +7205,14 @@
         },
         {
           "name": "size",
-          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
+          "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\" | \"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
           "required": false,
           "description": "",
           "default": "\"icon\""
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\" | \"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
           "required": false,
           "description": "",
           "default": "\"ghost\""
@@ -8154,20 +7909,6 @@
       "source": "src/components/nav-item.tsx"
     },
     {
-      "name": "navItemVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "NavItem style variants (cva).",
-      "source": "src/components/nav-item-variants.ts"
-    },
-    {
-      "name": "normalizeHex",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "`#RRGGBB` in upper case, or null when `raw` is not a six-digit hex colour.",
-      "source": "src/lib/hex-color.ts"
-    },
-    {
       "name": "NotchedInput",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -8404,13 +8145,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/notice.tsx"
-    },
-    {
-      "name": "onColor",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Black or white for a glyph on `color` as a background — the icon on a tile in a role's colour, the check on a colour swatch.",
-      "source": "src/lib/legible-color.ts"
     },
     {
       "name": "OutputField",
@@ -9063,13 +8797,6 @@
       "source": "src/components/person-list.tsx"
     },
     {
-      "name": "playExclusively",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "One sound at a time across the page: call it when `element` starts playing, and whatever else plays (another player, a sample) pauses.",
-      "source": "src/lib/waveform.ts"
-    },
-    {
       "name": "PlayingIndicator",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -9198,13 +8925,6 @@
       "source": "src/components/popover.tsx"
     },
     {
-      "name": "popoverContentVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "",
-      "source": "src/components/popover-variants.ts"
-    },
-    {
       "name": "PopoverDescription",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -9259,13 +8979,6 @@
         "@radix-ui/react-primitive",
         "react"
       ]
-    },
-    {
-      "name": "preloadPdfjs",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Kick off the pdf.js import (and worker fetch) ahead of first use.",
-      "source": "src/lib/pdf-render.ts"
     },
     {
       "name": "PreviewBack",
@@ -9577,7 +9290,7 @@
         },
         {
           "name": "tone",
-          "type": "\"warning\" | \"error\" | \"default\"",
+          "type": "\"warning\" | \"error\" | \"default\" | \"warning\" | \"error\" | \"default\"",
           "required": false,
           "description": ""
         },
@@ -9961,6 +9674,13 @@
       "source": "src/components/prompt-input.tsx"
     },
     {
+      "name": "PromptInputAttachmentStatus",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "Where a consumer's handling of an attached file stands, when it does something with the file before the message is sent (e.g. uploads it).",
+      "source": "src/components/prompt-input.tsx"
+    },
+    {
       "name": "PromptInputAttachments",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -9983,13 +9703,6 @@
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
-      "source": "src/components/prompt-input.tsx"
-    },
-    {
-      "name": "PromptInputAttachmentStatus",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "Where a consumer's handling of an attached file stands, when it does something with the file before the message is sent (e.g. uploads it).",
       "source": "src/components/prompt-input.tsx"
     },
     {
@@ -10189,13 +9902,6 @@
       "source": "src/components/prompt-input.tsx"
     },
     {
-      "name": "promptInputControlShape",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "Radius of a control inside the composer: a circle.",
-      "source": "src/components/prompt-input-variants.ts"
-    },
-    {
       "name": "PromptInputFooter",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -10212,13 +9918,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/prompt-input.tsx"
-    },
-    {
-      "name": "promptInputFrameVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "The composer's (`PromptInput`) frame — the ONE place the frame radius and the radius of everything inside it are decided.",
-      "source": "src/components/prompt-input-variants.ts"
     },
     {
       "name": "PromptInputHeader",
@@ -10905,13 +10604,6 @@
       "source": "src/components/reasoning.tsx"
     },
     {
-      "name": "renderPdfFirstPage",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Renders page 1 of a PDF, fitted into `width`×`height` CSS px, to a data URL.",
-      "source": "src/lib/pdf-render.ts"
-    },
-    {
       "name": "RenderPdfFirstPageOptions",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -11004,13 +10696,6 @@
       "source": "src/components/resize-handle.tsx"
     },
     {
-      "name": "resizeHandleVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "ResizeHandle style variants (cva) — the standard splitter shape since 0.38.0: zero width in layout, a wide hit zone overlaid on the pane border.",
-      "source": "src/components/resize-handle-variants.ts"
-    },
-    {
       "name": "ResolvedContrast",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -11023,13 +10708,6 @@
       "kind": "type",
       "description": "",
       "source": "src/theme/ThemeContext.tsx"
-    },
-    {
-      "name": "resolveTokenColor",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "The value of the token a colour names (`var(--color-chart-1)`) as `element` sees it, so the theme in force applies; any other colour is returned unchanged.",
-      "source": "src/lib/waveform.ts"
     },
     {
       "name": "RichTextEditor",
@@ -11164,6 +10842,20 @@
       "kind": "type",
       "description": "",
       "source": "src/components/rich-text-editor.tsx"
+    },
+    {
+      "name": "SIDE_PANEL_RAIL_WIDTH",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "Width of the collapsed rail, in px.",
+      "source": "src/components/side-panel-variants.ts"
+    },
+    {
+      "name": "SPEAKER_COLORS",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The colours a speaker can wear (`SpeakerColorPicker`), as keys: the nine category hues, then the JLU brand blue (`--color-speaker-brand`, apart from the accent the user picks, so a key keeps its hue for everyone).",
+      "source": "src/lib/category-color.ts"
     },
     {
       "name": "ScrollingText",
@@ -11450,106 +11142,6 @@
       ]
     },
     {
-      "name": "SelectableCard",
-      "from": "@ki4jlu/design-system",
-      "kind": "component",
-      "description": "A card the user picks.",
-      "source": "src/components/selectable-card.tsx",
-      "storybook": "Components/Forms/SelectableCard",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "required": false,
-          "description": "In a `SelectableCardGroup`: the value this card stands for."
-        },
-        {
-          "name": "selected",
-          "type": "boolean",
-          "required": false,
-          "description": "Standalone: whether the card is picked."
-        },
-        {
-          "name": "onSelectedChange",
-          "type": "(selected: boolean) => void",
-          "required": false,
-          "description": "Standalone: called with the new state when the card is clicked."
-        },
-        {
-          "name": "accentColor",
-          "type": "string",
-          "required": false,
-          "description": "The card's colour for a hairline card's band and rule, as on `Card`."
-        },
-        {
-          "name": "action",
-          "type": "React.ReactNode",
-          "required": false,
-          "description": "The card's own controls (e.g. an `ActionMenu`), top-right, outside the pick target."
-        },
-        {
-          "name": "footerAction",
-          "type": "React.ReactNode",
-          "required": false,
-          "description": "A control centred at the card's foot, outside the pick target."
-        },
-        {
-          "name": "selectedLook",
-          "type": "\"fill\" | \"outline\"",
-          "required": false,
-          "description": "How the selected card shows: tinted with a ring (\"fill\", default) or a dotted border only (\"outline\").",
-          "values": [
-            "\"outline\"",
-            "\"fill\""
-          ],
-          "default": "\"fill\""
-        },
-        {
-          "name": "wrapperClassName",
-          "type": "string",
-          "required": false,
-          "description": "Classes for the wrapper that holds the card and its controls (only rendered with `action` or `footerAction`)."
-        }
-      ],
-      "inherits": [
-        "react"
-      ]
-    },
-    {
-      "name": "selectableCardClassName",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The pick target of `SelectableCard`: the `Card` surface as a button.",
-      "source": "src/components/selectable-card-variants.ts"
-    },
-    {
-      "name": "SelectableCardGroup",
-      "from": "@ki4jlu/design-system",
-      "kind": "component",
-      "description": "",
-      "source": "src/components/selectable-card.tsx",
-      "props": [],
-      "inherits": [
-        "@radix-ui/react-primitive",
-        "@radix-ui/react-radio-group",
-        "react"
-      ]
-    },
-    {
-      "name": "SelectableCardGroupProps",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/selectable-card.tsx"
-    },
-    {
-      "name": "SelectableCardProps",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/selectable-card.tsx"
-    },
-    {
       "name": "SelectContent",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -11574,69 +11166,6 @@
         "@radix-ui/react-primitive",
         "react"
       ]
-    },
-    {
-      "name": "SelectionActionBar",
-      "from": "@ki4jlu/design-system",
-      "kind": "component",
-      "description": "The bar that floats at the bottom of a list or grid while items are selected: how many are selected, the batch actions, and a way to clear the selection.",
-      "source": "src/components/selection-action-bar.tsx",
-      "props": [
-        {
-          "name": "aria-label",
-          "type": "string",
-          "required": true,
-          "description": "Names the group, e.g. „Ausgewählte Dateien\"."
-        },
-        {
-          "name": "count",
-          "type": "number",
-          "required": true,
-          "description": "Number of selected items."
-        },
-        {
-          "name": "countLabel",
-          "type": "React.ReactNode",
-          "required": true,
-          "description": "The count text, e.g. „3 ausgewählt\"."
-        },
-        {
-          "name": "emptyLabel",
-          "type": "string",
-          "required": false,
-          "description": "What the status announces when the selection is emptied, e.g. „Keine Auswahl\".",
-          "default": "\"\""
-        },
-        {
-          "name": "onClear",
-          "type": "() => void",
-          "required": false,
-          "description": "Clears the selection; shows the trailing ✕ button."
-        },
-        {
-          "name": "clearLabel",
-          "type": "string",
-          "required": false,
-          "description": "Accessible name of the clear button.",
-          "default": "\"Clear selection\""
-        },
-        {
-          "name": "returnFocusRef",
-          "type": "React.RefObject<HTMLElement | null>",
-          "required": false,
-          "description": "Where focus goes when the bar disappears while it holds focus."
-        }
-      ],
-      "inherits": [
-        "react"
-      ]
-    },
-    {
-      "name": "SelectionActionBarProps",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "The bar that floats at the bottom of a list or grid while items are selected: how many are selected, the batch actions, and a way to clear the selection.",
-      "source": "src/components/selection-action-bar.tsx"
     },
     {
       "name": "SelectItem",
@@ -11721,6 +11250,162 @@
       ]
     },
     {
+      "name": "SelectableCard",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A card the user picks.",
+      "source": "src/components/selectable-card.tsx",
+      "storybook": "Components/Forms/SelectableCard",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "In a `SelectableCardGroup`: the value this card stands for."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "Standalone: whether the card is picked."
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(selected: boolean) => void",
+          "required": false,
+          "description": "Standalone: called with the new state when the card is clicked."
+        },
+        {
+          "name": "accentColor",
+          "type": "string",
+          "required": false,
+          "description": "The card's colour for a hairline card's band and rule, as on `Card`."
+        },
+        {
+          "name": "action",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The card's own controls (e.g. an `ActionMenu`), top-right, outside the pick target."
+        },
+        {
+          "name": "footerAction",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "A control centred at the card's foot, outside the pick target."
+        },
+        {
+          "name": "selectedLook",
+          "type": "\"fill\" | \"outline\"",
+          "required": false,
+          "description": "How the selected card shows: tinted with a ring (\"fill\", default) or a dotted border only (\"outline\").",
+          "values": [
+            "\"outline\"",
+            "\"fill\""
+          ],
+          "default": "\"fill\""
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the wrapper that holds the card and its controls (only rendered with `action` or `footerAction`)."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "SelectableCardGroup",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/selectable-card.tsx",
+      "props": [],
+      "inherits": [
+        "@radix-ui/react-primitive",
+        "@radix-ui/react-radio-group",
+        "react"
+      ]
+    },
+    {
+      "name": "SelectableCardGroupProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/selectable-card.tsx"
+    },
+    {
+      "name": "SelectableCardProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/selectable-card.tsx"
+    },
+    {
+      "name": "SelectionActionBar",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The bar that floats at the bottom of a list or grid while items are selected: how many are selected, the batch actions, and a way to clear the selection.",
+      "source": "src/components/selection-action-bar.tsx",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "Names the group, e.g. „Ausgewählte Dateien\"."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": "Number of selected items."
+        },
+        {
+          "name": "countLabel",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": "The count text, e.g. „3 ausgewählt\"."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the status announces when the selection is emptied, e.g. „Keine Auswahl\".",
+          "default": "\"\""
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "required": false,
+          "description": "Clears the selection; shows the trailing ✕ button."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the clear button.",
+          "default": "\"Clear selection\""
+        },
+        {
+          "name": "returnFocusRef",
+          "type": "React.RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "Where focus goes when the bar disappears while it holds focus."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "SelectionActionBarProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "The bar that floats at the bottom of a list or grid while items are selected: how many are selected, the batch actions, and a way to clear the selection.",
+      "source": "src/components/selection-action-bar.tsx"
+    },
+    {
       "name": "Separator",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -11733,13 +11418,6 @@
         "@radix-ui/react-separator",
         "react"
       ]
-    },
-    {
-      "name": "setPdfWorkerSrc",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Sets the pdf.js worker URL, once at app start: `setPdfWorkerSrc(workerUrl)` with `import workerUrl from \"pdfjs-dist/build/pdf.worker.min.mjs?url\"`.",
-      "source": "src/lib/pdf-render.ts"
     },
     {
       "name": "SettingsDialog",
@@ -12405,11 +12083,113 @@
       "source": "src/components/shimmer.tsx"
     },
     {
-      "name": "SIDE_PANEL_RAIL_WIDTH",
+      "name": "SidePanel",
       "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "Width of the collapsed rail, in px.",
-      "source": "src/components/side-panel-variants.ts"
+      "kind": "component",
+      "description": "The frame of a collapsible workspace panel: width, collapsed state, edge side.",
+      "source": "src/components/side-panel.tsx",
+      "storybook": "Primitives/SidePanel",
+      "props": [
+        {
+          "name": "side",
+          "type": "\"left\" | \"right\"",
+          "required": true,
+          "description": "Which edge the pane sits on — drives the border edge and the chevron direction.",
+          "values": [
+            "\"right\"",
+            "\"left\""
+          ]
+        },
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "description": "Expanded (true) or collapsed to the rail (false)."
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "Expanded width in px."
+        },
+        {
+          "name": "onExpand",
+          "type": "() => void",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "onCollapse",
+          "type": "() => void",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "expandLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the expand button (shown while collapsed)."
+        },
+        {
+          "name": "collapseLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the collapse button (shown while expanded)."
+        },
+        {
+          "name": "header",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Brand/title node rendered in the toggle row while expanded (a pane title, a logo, a small action pair)."
+        },
+        {
+          "name": "headerActions",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Compact controls of the column itself (a notification bell), beside the toggle: in the header row between `header` and the toggle while expanded, and in the collapsed rail directly under the expand button — the same place on every view, in both states."
+        },
+        {
+          "name": "collapsedPreview",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Optional icon strip shown in the collapsed rail below the expand button."
+        },
+        {
+          "name": "footer",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Pinned below the scrolling body (a user menu)."
+        },
+        {
+          "name": "titlebarInset",
+          "type": "boolean",
+          "required": false,
+          "description": "This pane is the top-left corner of a window whose title bar the host hides (`<html data-titlebar>`, see Storybook „Native shell\"), so its header row is the window's title bar: the row starts after the window controls (`--titlebar-inset-start`), so the brand stands right beside them and the toggle at the pane's far edge, as on the web.",
+          "default": "false"
+        },
+        {
+          "name": "railToggleContainer",
+          "type": "HTMLElement | null",
+          "required": false,
+          "description": "Where the collapsed rail's expand toggle renders instead of in the rail."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "SidePanelProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "Collapsible pane frame: width, collapsed state and border edge for a side pane beside the main area (history on the left, sources on the right, …).",
+      "source": "src/components/side-panel.tsx"
     },
     {
       "name": "SidebarAction",
@@ -12729,13 +12509,6 @@
       "source": "src/components/sidebar-card.tsx"
     },
     {
-      "name": "sidebarCardVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "One row of a side panel (SidebarCard): a flat 36px row — no border, no shadow — on the row radius, a quiet fill on hover.",
-      "source": "src/components/sidebar-card-variants.ts"
-    },
-    {
       "name": "SidebarFilter",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -12820,13 +12593,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/sidebar-filter-menu.tsx"
-    },
-    {
-      "name": "sidebarIconTileVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "The leading slot of a card: a quiet 16px glyph in the secondary text colour, or — with `iconText` — a grey type badge (`PDF`, `DOCX`) of 30 × 20.",
-      "source": "src/components/sidebar-card-variants.ts"
     },
     {
       "name": "SidebarItemStatus",
@@ -12965,20 +12731,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/sidebar-rail.tsx"
-    },
-    {
-      "name": "sidebarRowInset",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The row geometry of every side-panel row — cards, the primary action above them and the user-menu trigger below them — so their leading icons line up on one axis: a 10px side inset, then the icon slot (`sidebarIconTileVariants`).",
-      "source": "src/components/sidebar-card-variants.ts"
-    },
-    {
-      "name": "sidebarRowInsetX",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The horizontal half of sidebarRowInset — for rows that set their own height (SidebarAction, the cards) but must put their icon on the same axis.",
-      "source": "src/components/sidebar-card-variants.ts"
     },
     {
       "name": "SidebarScrollArea",
@@ -13133,13 +12885,6 @@
       ]
     },
     {
-      "name": "sidebarSectionButtonClasses",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Classes of a control beside a section heading (`SidebarSectionButton`, and the ⋯ trigger of a section's `actions`): a quiet 32px glyph on the row radius, the rows' hover fill, and that same fill while its menu is open — no tinted box.",
-      "source": "src/components/sidebar-section-variants.ts"
-    },
-    {
       "name": "SidebarSectionButtonProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -13251,122 +12996,6 @@
       "kind": "type",
       "description": "User menu for the sidebar footer: initials avatar, name over role, and a trailing chevron — the whole row is the dropdown trigger.",
       "source": "src/components/sidebar-user-menu.tsx"
-    },
-    {
-      "name": "SidePanel",
-      "from": "@ki4jlu/design-system",
-      "kind": "component",
-      "description": "The frame of a collapsible workspace panel: width, collapsed state, edge side.",
-      "source": "src/components/side-panel.tsx",
-      "storybook": "Primitives/SidePanel",
-      "props": [
-        {
-          "name": "side",
-          "type": "\"left\" | \"right\"",
-          "required": true,
-          "description": "Which edge the pane sits on — drives the border edge and the chevron direction.",
-          "values": [
-            "\"right\"",
-            "\"left\""
-          ]
-        },
-        {
-          "name": "isOpen",
-          "type": "boolean",
-          "required": true,
-          "description": "Expanded (true) or collapsed to the rail (false)."
-        },
-        {
-          "name": "width",
-          "type": "number",
-          "required": true,
-          "description": "Expanded width in px."
-        },
-        {
-          "name": "onExpand",
-          "type": "() => void",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "onCollapse",
-          "type": "() => void",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "expandLabel",
-          "type": "string",
-          "required": true,
-          "description": "Accessible name of the expand button (shown while collapsed)."
-        },
-        {
-          "name": "collapseLabel",
-          "type": "string",
-          "required": true,
-          "description": "Accessible name of the collapse button (shown while expanded)."
-        },
-        {
-          "name": "header",
-          "type": "React.ReactNode",
-          "required": false,
-          "description": "Brand/title node rendered in the toggle row while expanded (a pane title, a logo, a small action pair)."
-        },
-        {
-          "name": "headerActions",
-          "type": "React.ReactNode",
-          "required": false,
-          "description": "Compact controls of the column itself (a notification bell), beside the toggle: in the header row between `header` and the toggle while expanded, and in the collapsed rail directly under the expand button — the same place on every view, in both states."
-        },
-        {
-          "name": "collapsedPreview",
-          "type": "React.ReactNode",
-          "required": false,
-          "description": "Optional icon strip shown in the collapsed rail below the expand button."
-        },
-        {
-          "name": "footer",
-          "type": "React.ReactNode",
-          "required": false,
-          "description": "Pinned below the scrolling body (a user menu)."
-        },
-        {
-          "name": "titlebarInset",
-          "type": "boolean",
-          "required": false,
-          "description": "This pane is the top-left corner of a window whose title bar the host hides (`<html data-titlebar>`, see Storybook „Native shell\"), so its header row is the window's title bar: the row starts after the window controls (`--titlebar-inset-start`), so the brand stands right beside them and the toggle at the pane's far edge, as on the web.",
-          "default": "false"
-        },
-        {
-          "name": "railToggleContainer",
-          "type": "HTMLElement | null",
-          "required": false,
-          "description": "Where the collapsed rail's expand toggle renders instead of in the rail."
-        },
-        {
-          "name": "children",
-          "type": "React.ReactNode",
-          "required": true,
-          "description": ""
-        }
-      ],
-      "inherits": [
-        "react"
-      ]
-    },
-    {
-      "name": "SidePanelProps",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "Collapsible pane frame: width, collapsed state and border edge for a side pane beside the main area (history on the left, sources on the right, …).",
-      "source": "src/components/side-panel.tsx"
-    },
-    {
-      "name": "sidePanelVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "SidePanel frame variants (cva).",
-      "source": "src/components/side-panel-variants.ts"
     },
     {
       "name": "Skeleton",
@@ -13496,6 +13125,7 @@
       "kind": "component",
       "description": "Drag-to-reorder in groups: sort inside a group, outline the other group, commit on drop.",
       "source": "src/components/sortable.tsx",
+      "storybook": "Components/Data Display/Sortable",
       "props": [
         {
           "name": "value",
@@ -13918,13 +13548,6 @@
       "source": "src/components/sources.tsx"
     },
     {
-      "name": "SPEAKER_COLORS",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The colours a speaker can wear (`SpeakerColorPicker`), as keys: the nine category hues, then the JLU brand blue (`--color-speaker-brand`, apart from the accent the user picks, so a key keeps its hue for everyone).",
-      "source": "src/lib/category-color.ts"
-    },
-    {
       "name": "SpeakerColor",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -14013,13 +13636,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/speaker-color-picker.tsx"
-    },
-    {
-      "name": "speakerColorVar",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "A speaker colour's token: `\"category-3\"` → `var(--color-category-3)`, `\"brand\"` → `var(--color-speaker-brand)`.",
-      "source": "src/lib/category-color.ts"
     },
     {
       "name": "SpeakerDot",
@@ -14154,13 +13770,6 @@
       ]
     },
     {
-      "name": "splitBoardContentClassName",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The read-only content area (`SplitBoardContent`): the board field's insets and height, filling the pane, scrolling inside it, long words broken.",
-      "source": "src/components/split-board-variants.ts"
-    },
-    {
       "name": "SplitBoardCorner",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -14186,13 +13795,6 @@
       "source": "src/components/split-board.tsx"
     },
     {
-      "name": "splitBoardCornerVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Where a `SplitBoardCorner` sits in its body (cva).",
-      "source": "src/components/split-board-variants.ts"
-    },
-    {
       "name": "SplitBoardFooter",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -14202,13 +13804,6 @@
       "inherits": [
         "react"
       ]
-    },
-    {
-      "name": "splitBoardInsetClassName",
-      "from": "@ki4jlu/design-system",
-      "kind": "constant",
-      "description": "The text inset of a board's field: generous at the start, and the end side kept clear of the `SplitBoardCorner` button.",
-      "source": "src/components/split-board-variants.ts"
     },
     {
       "name": "SplitBoardPane",
@@ -14277,13 +13872,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/stack.tsx"
-    },
-    {
-      "name": "stackVariants",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Stack — one-dimensional flex layout.",
-      "source": "src/components/stack-variants.ts"
     },
     {
       "name": "StatusIndicator",
@@ -14698,6 +14286,13 @@
       ]
     },
     {
+      "name": "TableHeadProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/table.tsx"
+    },
+    {
       "name": "TableHeader",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -14707,13 +14302,6 @@
       "inherits": [
         "react"
       ]
-    },
-    {
-      "name": "TableHeadProps",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/table.tsx"
     },
     {
       "name": "TableLayout",
@@ -15038,6 +14626,13 @@
       "source": "src/components/task.tsx"
     },
     {
+      "name": "TextInputContext",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input.tsx"
+    },
+    {
       "name": "Textarea",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -15062,13 +14657,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/textarea.tsx"
-    },
-    {
-      "name": "TextInputContext",
-      "from": "@ki4jlu/design-system",
-      "kind": "type",
-      "description": "",
-      "source": "src/components/prompt-input.tsx"
     },
     {
       "name": "Theme",
@@ -15152,13 +14740,6 @@
       "kind": "type",
       "description": "",
       "source": "src/components/title-tooltips.tsx"
-    },
-    {
-      "name": "toast",
-      "from": "@ki4jlu/design-system",
-      "kind": "function",
-      "description": "Sonner's `toast`, with the creation time in every typed toast's title row.",
-      "source": "src/components/sonner.tsx"
     },
     {
       "name": "Toaster",
@@ -15402,8 +14983,9 @@
       "name": "TreeGrid",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "",
+      "description": "A table whose rows nest and open: a folder to its files, a file to the rows under it.",
       "source": "src/components/tree-grid.tsx",
+      "storybook": "Components/Lists & Filters/Tree Grid",
       "props": [
         {
           "name": "multiple",
@@ -15576,37 +15158,37 @@
       "props": [
         {
           "name": "disabled",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | boolean | undefined",
           "required": false,
           "description": "Whether the button should ignore user interaction."
         },
         {
           "name": "controlKeys",
-          "type": "TreeGridCellControlKeys | undefined",
+          "type": "TreeGridCellControlKeys | undefined | TreeGridCellControlKeys | undefined",
           "required": false,
           "description": "Which keys the button handles itself instead of the tree."
         },
         {
           "name": "focusableWhenDisabled",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | boolean | undefined",
           "required": false,
           "description": "Whether the button remains focusable when disabled."
         },
         {
           "name": "asChild",
-          "type": "false",
+          "type": "false | true",
           "required": false,
           "description": ""
         },
         {
           "name": "children",
-          "type": "React.ReactNode",
+          "type": "React.ReactNode | React.ReactElement",
           "required": false,
           "description": ""
         },
         {
           "name": "variant",
-          "type": "\"ghost\" | \"primary\" | \"icon\" | \"chip\"",
+          "type": "\"ghost\" | \"primary\" | \"icon\" | \"chip\" | \"ghost\" | \"primary\" | \"icon\" | \"chip\"",
           "required": false,
           "description": "`ghost`: a quiet text action.",
           "values": [
@@ -15619,16 +15201,10 @@
         },
         {
           "name": "reveal",
-          "type": "\"always\" | \"hover\"",
+          "type": "\"always\" | \"hover\" | \"always\" | \"hover\"",
           "required": false,
           "description": "`hover`: hidden until the row is hovered or holds focus, e.g. a row's „…\" menu.",
           "default": "\"always\""
-        },
-        {
-          "name": "render",
-          "type": "never",
-          "required": false,
-          "description": ""
         }
       ],
       "inherits": [
@@ -15982,153 +15558,6 @@
       "source": "src/components/tree-grid.tsx"
     },
     {
-      "name": "useAccent",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Outside an AppearanceProvider: the standard accent, read-only.",
-      "source": "src/components/appearance-context.ts"
-    },
-    {
-      "name": "useCarousel",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "The carousel around the caller: its Embla API, scrolling and whether it can.",
-      "source": "src/components/carousel-context.ts"
-    },
-    {
-      "name": "useCarouselSlides",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "The slides of the carousel around the caller and which of them are in view, kept current as it scrolls and resizes.",
-      "source": "src/components/carousel-context.ts"
-    },
-    {
-      "name": "useColors",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Outside an AppearanceProvider: the design's colours, read-only.",
-      "source": "src/components/appearance-context.ts"
-    },
-    {
-      "name": "useContrast",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Outside an AppearanceProvider: follow the system, read-only.",
-      "source": "src/components/appearance-context.ts"
-    },
-    {
-      "name": "useMessageScroller",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
-    },
-    {
-      "name": "useMessageScrollerScrollable",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
-    },
-    {
-      "name": "useMessageScrollerVisibility",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
-    },
-    {
-      "name": "useOptionalPromptInputAttachments",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Attachments context when inside a PromptInput/Provider, else null.",
-      "source": "src/components/prompt-input.tsx"
-    },
-    {
-      "name": "usePdfPreviewImage",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Pre-renders a PDF's first page to a bitmap as soon as `url` is known — not when a preview opens — so the hover card shows a plain <img> that is already in memory, in sync with the card.",
-      "source": "src/lib/use-pdf-preview.ts"
-    },
-    {
-      "name": "usePersistedWidth",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "A pane width that survives a reload, per device.",
-      "source": "src/lib/persisted-width.ts"
-    },
-    {
-      "name": "usePromptInputAttachments",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "src/components/prompt-input.tsx"
-    },
-    {
-      "name": "usePromptInputController",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "src/components/prompt-input.tsx"
-    },
-    {
-      "name": "useProviderAttachments",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "src/components/prompt-input.tsx"
-    },
-    {
-      "name": "useReasoning",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "src/components/reasoning-context.ts"
-    },
-    {
-      "name": "useScrollbarGutter",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Keeps a scroll container's content at full width when a classic scrollbar appears: the scrollbar is moved into the right gutter instead of being taken out of the content box.",
-      "source": "src/lib/use-scrollbar-gutter.ts"
-    },
-    {
-      "name": "useScrollFade",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Fades a scroll container's content out at an edge instead of cropping it hard — only where there is more to scroll to: at the very top there is no top fade, at the end no bottom fade.",
-      "source": "src/lib/use-scroll-fade.ts"
-    },
-    {
-      "name": "useSettingsSearch",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "The SettingsDialog's search, for a section's content.",
-      "source": "src/components/settings-search-context.ts"
-    },
-    {
-      "name": "useSidebarCollapsed",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "",
-      "source": "src/components/sidebar-context.ts"
-    },
-    {
-      "name": "useTheme",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "Access the theme context.",
-      "source": "src/theme/ThemeContext.tsx"
-    },
-    {
-      "name": "useWindowFileDrag",
-      "from": "@ki4jlu/design-system",
-      "kind": "hook",
-      "description": "True while files from the OS are dragged anywhere over the window — so a drop target elsewhere (a side panel's dropzone) can appear before the pointer reaches it.",
-      "source": "src/lib/use-window-file-drag.ts"
-    },
-    {
       "name": "WaveformPlayer",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -16459,6 +15888,573 @@
       "kind": "type",
       "description": "Template „Chat-Widget\": a Card-framed column — optional header (bot name, Avatar, status), a scrollable message area (`children`, typically <ChatBubble>s), and a `composer` pinned at the bottom.",
       "source": "src/templates/widget-chat-layout.tsx"
+    },
+    {
+      "name": "alertVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/alert-variants.ts"
+    },
+    {
+      "name": "authLayoutVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "AuthLayout — the width of the centered column (logo + card + footer).",
+      "source": "src/templates/auth-layout-variants.ts"
+    },
+    {
+      "name": "badgeVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/badge-variants.ts"
+    },
+    {
+      "name": "bottomTabBarIconVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "The icon pill behind a tab's icon.",
+      "source": "src/components/bottom-tab-bar-variants.ts"
+    },
+    {
+      "name": "bottomTabBarTabVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "A single tab.",
+      "source": "src/components/bottom-tab-bar-variants.ts"
+    },
+    {
+      "name": "bottomTabBarVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "BottomTabBar variants (cva).",
+      "source": "src/components/bottom-tab-bar-variants.ts"
+    },
+    {
+      "name": "buttonGroupVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/button-group-variants.ts"
+    },
+    {
+      "name": "buttonVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Button style variants (cva).",
+      "source": "src/components/button-variants.ts"
+    },
+    {
+      "name": "cardAccentStyle",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "The card's `style` with its accent colour as `--card-accent`, the custom property `CardBand`, `CardHairline`, `accent` and `tint` read — through `legibleColor`, so a colour that would vanish on the card (white on light, black on dark) is inverted.",
+      "source": "src/components/card-variants.ts"
+    },
+    {
+      "name": "cardNeutralAccent",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The neutral accent — a list row without a category: the outline colour at 35 %, a quiet grey in both themes.",
+      "source": "src/components/card-variants.ts"
+    },
+    {
+      "name": "cardStripVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "`CardStrip`: a row across the whole card, flush with its edges, a hairline on one side.",
+      "source": "src/components/card-variants.ts"
+    },
+    {
+      "name": "categoryColor",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "A stable palette colour for a category: the same key always maps to the same `var(--color-category-N)`, so a category keeps its colour when others are added or removed (an index into the list would shift).",
+      "source": "src/lib/category-color.ts"
+    },
+    {
+      "name": "categoryTone",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "A category's own colour (any CSS colour, e.g. an admin-picked hex) as the palette's tokens draw theirs: as is in light mode, dimmed toward the card surface in dark mode (`--category-strength`, tokens.css), and inverted first when it would vanish on the surface (`legibleColor`).",
+      "source": "src/lib/category-color.ts"
+    },
+    {
+      "name": "chatBubbleVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "ChatBubble style variants (cva).",
+      "source": "src/components/chat-bubble-variants.ts"
+    },
+    {
+      "name": "cn",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Merge Tailwind class names conditionally, resolving conflicts so the last utility wins (e.g. cn(\"p-2\", condition && \"p-4\") -> \"p-4\").",
+      "source": "src/lib/utils.ts"
+    },
+    {
+      "name": "containerVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Container — horizontally centered page column.",
+      "source": "src/components/container-variants.ts"
+    },
+    {
+      "name": "createTreeGridItems",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Builds a `TreeGrid` item collection with accessors: ids, labels, children, and which items can be selected (`isSelectionDisabled`, e.g. for sub-rows that only show status).",
+      "source": "src/components/tree-grid-items.ts"
+    },
+    {
+      "name": "dialogFooterVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "DialogFooter layouts (cva).",
+      "source": "src/components/dialog-variants.ts"
+    },
+    {
+      "name": "emptyMediaVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/empty-variants.ts"
+    },
+    {
+      "name": "fieldVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Field style variants (cva), shared by Input and Textarea so both fields speak the same vocabulary.",
+      "source": "src/components/field-variants.ts"
+    },
+    {
+      "name": "filterChipVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Chip style variants (cva), in their own module so `filter-chips.tsx` exports only components (react-refresh's \"only export components\" rule — the same reason every other `*-variants.ts` here exists).",
+      "source": "src/components/filter-chips-variants.ts"
+    },
+    {
+      "name": "formatMegabytes",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "A file size in megabytes with one decimal (`12.3 MB`); empty for anything not a size.",
+      "source": "src/lib/waveform.ts"
+    },
+    {
+      "name": "formatTime",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "`mm:ss`, or `hh:mm:ss` from an hour on; anything not a time shows `00:00`.",
+      "source": "src/lib/waveform.ts"
+    },
+    {
+      "name": "gridVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Grid — responsive column grid.",
+      "source": "src/components/grid-variants.ts"
+    },
+    {
+      "name": "highlightVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Inline text highlight (cva).",
+      "source": "src/components/highlight-variants.ts"
+    },
+    {
+      "name": "iconTileVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "IconTile style variants (cva).",
+      "source": "src/components/icon-tile-variants.ts"
+    },
+    {
+      "name": "isSpeakerColor",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Whether a stored value (from a server, say) is one of `SPEAKER_COLORS`.",
+      "source": "src/lib/category-color.ts"
+    },
+    {
+      "name": "itemGroupVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/item-variants.ts"
+    },
+    {
+      "name": "itemMediaVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/item-variants.ts"
+    },
+    {
+      "name": "itemTriggerLift",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "In an Item with an `ItemTrigger` (stretched over the row), `ItemMedia` and `ItemActions` let a click through to the row (an `IconTile`, a time) except on their controls, which sit above it.",
+      "source": "src/components/item-variants.ts"
+    },
+    {
+      "name": "itemVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/item-variants.ts"
+    },
+    {
+      "name": "legibleColor",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "A free colour (an admin-picked role or category colour, any CSS colour) as the surface can show it: one too close to the card surface is inverted — its OKLCH lightness mirrored, hue and chroma kept — so white turns black on a light card and black turns white on a dark one.",
+      "source": "src/lib/legible-color.ts"
+    },
+    {
+      "name": "logoVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Logo — the platform wordmark.",
+      "source": "src/components/logo-variants.ts"
+    },
+    {
+      "name": "markdownVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Typography of a rendered markdown document (cva).",
+      "source": "src/components/markdown-variants.ts"
+    },
+    {
+      "name": "menuItemVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "MenuItem style variants (cva).",
+      "source": "src/components/menu-item-variants.ts"
+    },
+    {
+      "name": "navItemVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "NavItem style variants (cva).",
+      "source": "src/components/nav-item-variants.ts"
+    },
+    {
+      "name": "normalizeHex",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "`#RRGGBB` in upper case, or null when `raw` is not a six-digit hex colour.",
+      "source": "src/lib/hex-color.ts"
+    },
+    {
+      "name": "onColor",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Black or white for a glyph on `color` as a background — the icon on a tile in a role's colour, the check on a colour swatch.",
+      "source": "src/lib/legible-color.ts"
+    },
+    {
+      "name": "playExclusively",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "One sound at a time across the page: call it when `element` starts playing, and whatever else plays (another player, a sample) pauses.",
+      "source": "src/lib/waveform.ts"
+    },
+    {
+      "name": "popoverContentVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/popover-variants.ts"
+    },
+    {
+      "name": "preloadPdfjs",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Kick off the pdf.js import (and worker fetch) ahead of first use.",
+      "source": "src/lib/pdf-render.ts"
+    },
+    {
+      "name": "promptInputControlShape",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "Radius of a control inside the composer: a circle.",
+      "source": "src/components/prompt-input-variants.ts"
+    },
+    {
+      "name": "promptInputFrameVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "The composer's (`PromptInput`) frame — the ONE place the frame radius and the radius of everything inside it are decided.",
+      "source": "src/components/prompt-input-variants.ts"
+    },
+    {
+      "name": "renderPdfFirstPage",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Renders page 1 of a PDF, fitted into `width`×`height` CSS px, to a data URL.",
+      "source": "src/lib/pdf-render.ts"
+    },
+    {
+      "name": "resizeHandleVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "ResizeHandle style variants (cva) — the standard splitter shape since 0.38.0: zero width in layout, a wide hit zone overlaid on the pane border.",
+      "source": "src/components/resize-handle-variants.ts"
+    },
+    {
+      "name": "resolveTokenColor",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "The value of the token a colour names (`var(--color-chart-1)`) as `element` sees it, so the theme in force applies; any other colour is returned unchanged.",
+      "source": "src/lib/waveform.ts"
+    },
+    {
+      "name": "selectableCardClassName",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The pick target of `SelectableCard`: the `Card` surface as a button.",
+      "source": "src/components/selectable-card-variants.ts"
+    },
+    {
+      "name": "setPdfWorkerSrc",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Sets the pdf.js worker URL, once at app start: `setPdfWorkerSrc(workerUrl)` with `import workerUrl from \"pdfjs-dist/build/pdf.worker.min.mjs?url\"`.",
+      "source": "src/lib/pdf-render.ts"
+    },
+    {
+      "name": "sidePanelVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "SidePanel frame variants (cva).",
+      "source": "src/components/side-panel-variants.ts"
+    },
+    {
+      "name": "sidebarCardVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "One row of a side panel (SidebarCard): a flat 36px row — no border, no shadow — on the row radius, a quiet fill on hover.",
+      "source": "src/components/sidebar-card-variants.ts"
+    },
+    {
+      "name": "sidebarIconTileVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "The leading slot of a card: a quiet 16px glyph in the secondary text colour, or — with `iconText` — a grey type badge (`PDF`, `DOCX`) of 30 × 20.",
+      "source": "src/components/sidebar-card-variants.ts"
+    },
+    {
+      "name": "sidebarRowInset",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The row geometry of every side-panel row — cards, the primary action above them and the user-menu trigger below them — so their leading icons line up on one axis: a 10px side inset, then the icon slot (`sidebarIconTileVariants`).",
+      "source": "src/components/sidebar-card-variants.ts"
+    },
+    {
+      "name": "sidebarRowInsetX",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The horizontal half of sidebarRowInset — for rows that set their own height (SidebarAction, the cards) but must put their icon on the same axis.",
+      "source": "src/components/sidebar-card-variants.ts"
+    },
+    {
+      "name": "sidebarSectionButtonClasses",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Classes of a control beside a section heading (`SidebarSectionButton`, and the ⋯ trigger of a section's `actions`): a quiet 32px glyph on the row radius, the rows' hover fill, and that same fill while its menu is open — no tinted box.",
+      "source": "src/components/sidebar-section-variants.ts"
+    },
+    {
+      "name": "speakerColorVar",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "A speaker colour's token: `\"category-3\"` → `var(--color-category-3)`, `\"brand\"` → `var(--color-speaker-brand)`.",
+      "source": "src/lib/category-color.ts"
+    },
+    {
+      "name": "splitBoardContentClassName",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The read-only content area (`SplitBoardContent`): the board field's insets and height, filling the pane, scrolling inside it, long words broken.",
+      "source": "src/components/split-board-variants.ts"
+    },
+    {
+      "name": "splitBoardCornerVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Where a `SplitBoardCorner` sits in its body (cva).",
+      "source": "src/components/split-board-variants.ts"
+    },
+    {
+      "name": "splitBoardInsetClassName",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The text inset of a board's field: generous at the start, and the end side kept clear of the `SplitBoardCorner` button.",
+      "source": "src/components/split-board-variants.ts"
+    },
+    {
+      "name": "stackVariants",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Stack — one-dimensional flex layout.",
+      "source": "src/components/stack-variants.ts"
+    },
+    {
+      "name": "toast",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "Sonner's `toast`, with the creation time in every typed toast's title row.",
+      "source": "src/components/sonner.tsx"
+    },
+    {
+      "name": "useAccent",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Outside an AppearanceProvider: the standard accent, read-only.",
+      "source": "src/components/appearance-context.ts"
+    },
+    {
+      "name": "useCarousel",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "The carousel around the caller: its Embla API, scrolling and whether it can.",
+      "source": "src/components/carousel-context.ts"
+    },
+    {
+      "name": "useCarouselSlides",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "The slides of the carousel around the caller and which of them are in view, kept current as it scrolls and resizes.",
+      "source": "src/components/carousel-context.ts"
+    },
+    {
+      "name": "useColors",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Outside an AppearanceProvider: the design's colours, read-only.",
+      "source": "src/components/appearance-context.ts"
+    },
+    {
+      "name": "useContrast",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Outside an AppearanceProvider: follow the system, read-only.",
+      "source": "src/components/appearance-context.ts"
+    },
+    {
+      "name": "useMessageScroller",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+    },
+    {
+      "name": "useMessageScrollerScrollable",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+    },
+    {
+      "name": "useMessageScrollerVisibility",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "node_modules/@shadcn/react/dist/message-scroller/index.d.ts"
+    },
+    {
+      "name": "useOptionalPromptInputAttachments",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Attachments context when inside a PromptInput/Provider, else null.",
+      "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "usePdfPreviewImage",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Pre-renders a PDF's first page to a bitmap as soon as `url` is known — not when a preview opens — so the hover card shows a plain <img> that is already in memory, in sync with the card.",
+      "source": "src/lib/use-pdf-preview.ts"
+    },
+    {
+      "name": "usePersistedWidth",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "A pane width that survives a reload, per device.",
+      "source": "src/lib/persisted-width.ts"
+    },
+    {
+      "name": "usePromptInputAttachments",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "usePromptInputController",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "useProviderAttachments",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "useReasoning",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "src/components/reasoning-context.ts"
+    },
+    {
+      "name": "useScrollFade",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Fades a scroll container's content out at an edge instead of cropping it hard — only where there is more to scroll to: at the very top there is no top fade, at the end no bottom fade.",
+      "source": "src/lib/use-scroll-fade.ts"
+    },
+    {
+      "name": "useScrollbarGutter",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Keeps a scroll container's content at full width when a classic scrollbar appears: the scrollbar is moved into the right gutter instead of being taken out of the content box.",
+      "source": "src/lib/use-scrollbar-gutter.ts"
+    },
+    {
+      "name": "useSettingsSearch",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "The SettingsDialog's search, for a section's content.",
+      "source": "src/components/settings-search-context.ts"
+    },
+    {
+      "name": "useSidebarCollapsed",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "src/components/sidebar-context.ts"
+    },
+    {
+      "name": "useTheme",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "Access the theme context.",
+      "source": "src/theme/ThemeContext.tsx"
+    },
+    {
+      "name": "useWindowFileDrag",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "True while files from the OS are dragged anywhere over the window — so a drop target elsewhere (a side panel's dropzone) can appear before the pointer reaches it.",
+      "source": "src/lib/use-window-file-drag.ts"
     }
   ],
   "tokens": [

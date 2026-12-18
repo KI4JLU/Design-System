@@ -5,6 +5,25 @@
 Every component of `@ki4jlu/design-system`, by its group in Storybook, with one sentence on what it is for.
 The props of each are in the group's file. Page layouts are in [templates.md](./templates.md).
 
+## AI
+
+Props: [components/ai.md](./components/ai.md)
+
+- `A2uiView` — Shows an interface an agent describes with A2UI (https://a2ui.org), built from design-system components.
+- `ChainOfThought` — The steps a model took on the way to its answer — a search, its results, a conclusion — folded under one line. Parts: `ChainOfThoughtContent`, `ChainOfThoughtHeader`, `ChainOfThoughtImage`, `ChainOfThoughtSearchResult`, `ChainOfThoughtSearchResults`, `ChainOfThoughtStep`.
+- `ChatBubble` — Conversation bubble with the messenger-style asymmetric corner.
+- `ChatStage` — The column of a full-page chat: messages (or an empty state), composer and footer. Parts: `ChatStageColumn`.
+- `InlineCitationCard` — A numbered source chip inside an answer's text; a card with the source opens from it. Parts: `InlineCitation`, `InlineCitationCardBody`, `InlineCitationCardTrigger`, `InlineCitationQuote`, `InlineCitationSource`, `InlineCitationText`.
+- `Message` — One turn of a conversation: the user's message or the assistant's answer, with its actions under it. Parts: `MessageAction`, `MessageActions`, `MessageBranch`, `MessageBranchContent`, `MessageBranchNext`, `MessageBranchPage`, `MessageBranchPrevious`, `MessageBranchSelector`, `MessageContent`, `MessageResponse`, `MessageToolbar`.
+- `MessageScroller` — The scrolling list of a chat's messages, which follows a streaming answer. Parts: `MessageScrollerButton`, `MessageScrollerContent`, `MessageScrollerItem`, `MessageScrollerProvider`, `MessageScrollerViewport`.
+- `PromptInput` — The chat composer's form: it owns the draft, the attachments and the submit. Parts: `PromptInputActionAddAttachments`, `PromptInputActionMenu`, `PromptInputActionMenuContent`, `PromptInputActionMenuItem`, `PromptInputActionMenuTrigger`, `PromptInputBody`, `PromptInputButton`, `PromptInputCommand`, `PromptInputCommandEmpty`, `PromptInputCommandGroup`, `PromptInputCommandInput`, `PromptInputCommandItem`, `PromptInputCommandList`, `PromptInputCommandSeparator`, `PromptInputFooter`, `PromptInputHeader`, `PromptInputHoverCard`, `PromptInputHoverCardContent`, `PromptInputHoverCardTrigger`, `PromptInputProvider`, `PromptInputSelect`, `PromptInputSelectContent`, `PromptInputSelectItem`, `PromptInputSelectTrigger`, `PromptInputSelectValue`, `PromptInputSpeechButton`, `PromptInputSubmit`, `PromptInputTab`, `PromptInputTabBody`, `PromptInputTabItem`, `PromptInputTabLabel`, `PromptInputTabsList`, `PromptInputTextarea`, `PromptInputTools`.
+- `PromptInputAdaptiveTextarea` — The composer's textarea in two layouts, switched by its own content.
+- `PromptInputAttachment` — A file attached to the message being written: a chip in the composer with a preview on hover, a remove button, and the state of its upload. Parts: `PromptInputAttachments`.
+- `PromptSuggestions` — Starter prompts beneath the composer (PromptInput) of an empty chat: a header (icon, headline, previous/next, optional close) over every suggestion in a single row (scrolling sideways, faded at the edges), each handing its text to `onSelect`.
+- `Reasoning` — What a model thought before it answered, folded under a line that says how long it took. Parts: `ReasoningContent`, `ReasoningTrigger`.
+- `Sources` — The sources an answer was built from, folded under a line with their count. Parts: `Source`, `SourcesContent`, `SourcesTrigger`.
+- `Task` — A piece of work an agent is doing: its title over the steps done so far, which fold away. Parts: `TaskContent`, `TaskItem`, `TaskItemFile`, `TaskTrigger`.
+
 ## Actions
 
 Props: [components/actions.md](./components/actions.md)
@@ -17,25 +36,6 @@ Props: [components/actions.md](./components/actions.md)
 - `DropdownMenu` — A menu of actions that opens from a button: the user menu, a row's „more" menu, a sort menu. Parts: `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuPortal`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger`.
 - `InlineConfirm` — A small action that asks once, in its own place: the icon button turns into a pair — ✕ to cancel, ✓ to confirm — framed together, where it stood.
 - `MenuItem` — Row inside a dropdown/popover menu or listbox.
-
-## AI
-
-Props: [components/ai.md](./components/ai.md)
-
-- `A2uiView` — Shows an interface an agent describes with A2UI (https://a2ui.org), built from design-system components.
-- `ChainOfThought` — The steps a model took on the way to its answer — a search, its results, a conclusion — folded under one line. Parts: `ChainOfThoughtContent`, `ChainOfThoughtHeader`, `ChainOfThoughtImage`, `ChainOfThoughtSearchResult`, `ChainOfThoughtSearchResults`, `ChainOfThoughtStep`.
-- `ChatBubble` — Conversation bubble with the messenger-style asymmetric corner.
-- `ChatStage` — The column of a full-page chat: messages (or an empty state), composer and footer. Parts: `ChatStageColumn`.
-- `InlineCitationCard` — A numbered source chip inside an answer's text; a card with the source opens from it. Parts: `InlineCitation`, `InlineCitationCardBody`, `InlineCitationCardTrigger`, `InlineCitationQuote`, `InlineCitationSource`, `InlineCitationText`.
-- `Message` — One turn of a conversation: the user's message or the assistant's answer, with its actions under it. Parts: `MessageAction`, `MessageActions`, `MessageBranch`, `MessageBranchContent`, `MessageBranchNext`, `MessageBranchPage`, `MessageBranchPrevious`, `MessageBranchSelector`, `MessageContent`, `MessageResponse`, `MessageToolbar`.
-- `MessageScroller` — The scrolling list of a chat's messages, which follows a streaming answer. Parts: `MessageScrollerButton`, `MessageScrollerContent`, `MessageScrollerItem`, `MessageScrollerProvider`, `MessageScrollerViewport`.
-- `PromptInput` — The chat composer's form: it owns the draft, the attachments and the submit.
-- `PromptInputAdaptiveTextarea` — The composer's textarea in two layouts, switched by its own content.
-- `PromptInputAttachment` — A file attached to the message being written: a chip in the composer with a preview on hover, a remove button, and the state of its upload.
-- `PromptSuggestions` — Starter prompts beneath the composer (PromptInput) of an empty chat: a header (icon, headline, previous/next, optional close) over every suggestion in a single row (scrolling sideways, faded at the edges), each handing its text to `onSelect`.
-- `Reasoning` — What a model thought before it answered, folded under a line that says how long it took. Parts: `ReasoningContent`, `ReasoningTrigger`.
-- `Sources` — The sources an answer was built from, folded under a line with their count. Parts: `Source`, `SourcesContent`, `SourcesTrigger`.
-- `Task` — A piece of work an agent is doing: its title over the steps done so far, which fold away. Parts: `TaskContent`, `TaskItem`, `TaskItemFile`, `TaskTrigger`.
 
 ## Content
 
@@ -64,6 +64,7 @@ Props: [components/data-display.md](./components/data-display.md)
 - `ScrollingText` — One line of text that never wraps: cut with an ellipsis at rest, and shown in full by scrolling to its end while the pointer rests on it — or anywhere on the `Card` it is in — or while it holds the keyboard focus.
 - `Separator` — A thin rule between two blocks, or between two controls in a row. Parts: `LabeledSeparator`.
 - `SharingMembers` — Everyone holding a role: the owner as a badge, everyone else with a role picker and an actions menu. Parts: `SharingBulkAdd`, `SharingInviteLinks`, `SharingPending`, `SharingRoleSelect`.
+- `Sortable` — Drag-to-reorder in groups: sort inside a group, outline the other group, commit on drop. Parts: `SortableDropZone`, `SortableGroup`, `SortableGroupHandle`, `SortableItem`, `SortableItemHandle`, `SortableOverlay`.
 
 ## Feedback
 
@@ -88,7 +89,7 @@ Props: [components/feedback.md](./components/feedback.md)
 
 Props: [components/files.md](./components/files.md)
 
-- `AttachmentChip` — A file chip: the type glyph or image thumbnail, the file name and a preview (`FilePreview` in a `HoverPreview`: it opens when the pointer rests on the chip, not while it passes over). Parts: `PromptInputActionAddAttachments`, `PromptInputActionMenu`, `PromptInputActionMenuContent`, `PromptInputActionMenuItem`, `PromptInputActionMenuTrigger`, `PromptInputAttachments`, `PromptInputBody`, `PromptInputButton`, `PromptInputCommand`, `PromptInputCommandEmpty`, `PromptInputCommandGroup`, `PromptInputCommandInput`, `PromptInputCommandItem`, `PromptInputCommandList`, `PromptInputCommandSeparator`, `PromptInputFooter`, `PromptInputHeader`, `PromptInputHoverCard`, `PromptInputHoverCardContent`, `PromptInputHoverCardTrigger`, `PromptInputProvider`, `PromptInputSelect`, `PromptInputSelectContent`, `PromptInputSelectItem`, `PromptInputSelectTrigger`, `PromptInputSelectValue`, `PromptInputSpeechButton`, `PromptInputSubmit`, `PromptInputTab`, `PromptInputTabBody`, `PromptInputTabItem`, `PromptInputTabLabel`, `PromptInputTabsList`, `PromptInputTextarea`, `PromptInputTools`.
+- `AttachmentChip` — A file chip: the type glyph or image thumbnail, the file name and a preview (`FilePreview` in a `HoverPreview`: it opens when the pointer rests on the chip, not while it passes over).
 - `FileDropzone` — File drop target, and the window-wide "files are being dragged" signal that reveals it.
 - `FilePreview` — Fixed-size (160×192) preview of a file: the picture, the first PDF page (`PdfThumbnail`), the first lines of a text file (`text`), a custom body (`children`), or a file glyph — with a filetype badge bottom-left.
 - `ImageViewer` — An image on the design system's surfaces: the toolbar zooms, fits, copies and goes full screen.
@@ -140,6 +141,7 @@ Props: [components/lists-filters.md](./components/lists-filters.md)
 - `FilterMenu` — Labeled dropdown button for a single filter/sort dimension above a list — shows the active option in its own label once it differs from the default (e.g. "Filter (Aktiv)").
 - `ListToolbar` — Responsive row above a list/card grid: a primary control (typically a search `Input`) that grows to fill the width, and filter/sort controls (typically one or more `FilterMenu`s) that wrap to their own row on mobile.
 - `Table` — The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`. Parts: `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow`.
+- `TreeGrid` — A table whose rows nest and open: a folder to its files, a file to the rows under it. Parts: `TreeGridCell`, `TreeGridCellButton`, `TreeGridCollection`, `TreeGridHeaderCell`, `TreeGridHeaderCheckbox`, `TreeGridHeaderRow`, `TreeGridIndent`, `TreeGridRow`, `TreeGridRowCheckbox`, `TreeGridRowCheckboxSpacer`, `TreeGridRowExpansionSpacer`, `TreeGridRowExpansionTrigger`, `TreeGridSortButton`, `TreeGridStatus`, `TreeGridTable`.
 
 ## Navigation
 
@@ -194,9 +196,9 @@ Props: [components/primitives.md](./components/primitives.md)
 Props: [components/other.md](./components/other.md)
 
 - `AccentSwatch` — A round dot in an accent colour (the accent's light-theme primary) — for pickers.
+- `AppShellSidePanel` —
 - `AppearanceProvider` — Holds the app-wide appearance preferences — contrast (`useContrast`), accent colour (`useAccent`) and colours (`useColors`) — remembers each per browser and mirrors them to `<html data-contrast data-accent data-colors>`, where the tokens and components pick them up.
 - `AppearanceSettings` — The appearance rows of a settings window — colour scheme, contrast, accent colour and colours — each wired to the provider that owns that preference: `useTheme` (ThemeProvider), `useContrast` / `useAccent` / `useColors` (AppearanceProvider).
-- `AppShellSidePanel` —
 - `ChipGrid` — A row of equal short choices that wraps as a grid (ki-chat's samples of a voice, „Beispiel 1“ … „Beispiel 7“): every chip as wide as the others, row under row, a short last row left short rather than stretched.
 - `CountBadge` — A count over the corner of an icon — the unread number on a bell, a mail icon, a tab.
 - `Highlight` — Inline text mark that stays in the line flow: a search hit, a marked passage, or an insertion/deletion in a „show changes" diff.
@@ -204,28 +206,5 @@ Props: [components/other.md](./components/other.md)
 - `Notice` — **Deprecated**, Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.
 - `PageSection` — One run of a page's content under a small heading — the same heading as a `GridLayout` group („Favoriten"): muted, semibold, body-small.
 - `SelectionActionBar` — The bar that floats at the bottom of a list or grid while items are selected: how many are selected, the batch actions, and a way to clear the selection.
-- `Sortable` — Drag-to-reorder in groups: sort inside a group, outline the other group, commit on drop.
-- `SortableDropZone` — A drop target for a group that has no items yet, shown only while an item is dragged — so an empty group can still be dropped into.
-- `SortableGroup` —
-- `SortableGroupHandle` — The part of a sortable group it is dragged by (its heading), with mouse or touch.
-- `SortableItem` — One item: the whole element is the mouse and touch handle.
-- `SortableItemHandle` — The grip of a sortable item: its keyboard handle.
-- `SortableOverlay` — The carried item, in a layer of its own on `<body>`: lifted — a little larger, with a shadow — and flown to its place on drop (dropped in place with reduced motion).
 - `ThemeProvider` —
 - `Toaster` — Toasts — the shadcn `sonner` component (`npx shadcn add sonner`), normalised to the design system.
-- `TreeGrid` —
-- `TreeGridCell` —
-- `TreeGridCellButton` — A button inside a cell; the keyboard reaches it in cell mode.
-- `TreeGridCollection` —
-- `TreeGridHeaderCell` —
-- `TreeGridHeaderCheckbox` — Selects or clears every row, in the header cell above the row checkboxes.
-- `TreeGridHeaderRow` —
-- `TreeGridIndent` — The hierarchy inside a cell: indents by the row's level and lines up leaves with expandable siblings.
-- `TreeGridRow` —
-- `TreeGridRowCheckbox` — Selects the row.
-- `TreeGridRowCheckboxSpacer` — Keeps the checkbox column when a row has no checkbox (e.g. a sub-row that can't be selected).
-- `TreeGridRowExpansionSpacer` — Keeps the expansion column in a row whose trigger sits elsewhere (e.g. a bare trigger in another cell).
-- `TreeGridRowExpansionTrigger` — Expands and collapses the row.
-- `TreeGridSortButton` — A sortable column's label.
-- `TreeGridStatus` — Announces selection changes politely (screen readers don't announce them reliably in a tree).
-- `TreeGridTable` —

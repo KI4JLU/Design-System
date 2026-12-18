@@ -13,7 +13,9 @@ JSON: `@ki4jlu/design-system/manifest.json`.
 
 1. **Template first.** A page starts from a template: read [templates.md](references/templates.md)
    and pick the one whose sentence describes the page. Inside the app frame (`AppShellLayout`) the
-   page is a second template. Do not lay a page out by hand with `div`s and `flex`.
+   page is a second template — except a full-page chat, which is `ChatStage` itself
+   (`WidgetChatLayout` is the embedded chat widget). Do not lay a page out by hand with `div`s
+   and `flex`.
 2. **Components into slots.** Find each piece in [components.md](references/components.md) — one
    sentence per component, by group — then read its props in the group's file under
    `references/components/`. A component listed with parts is composed from them.

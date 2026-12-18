@@ -260,7 +260,7 @@ A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `aria-label` | `string` |  | Defines a string value that labels the current element. |
-| `tone` | `"warning" \| "error" \| "default"` |  |  |
+| `tone` | `"warning" \| "error" \| "default" \| "warning" \| "error" \| "default"` |  |  |
 | `value` (required) | `number` |  |  |
 | `threshold` | `number` |  |  |
 | `size` | `keyof typeof progressRingSizes`: `"xs"`, `"sm"`, `"default"`, `"lg"` | `"default"` |  |

@@ -218,8 +218,8 @@ Also takes the props of: `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `asChild` | `boolean` |  |  |
-| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm" \| "icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link" \| "default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
 | `tooltip` | `string` |  |  |
 | `label` | `string` |  |  |
 
@@ -379,6 +379,260 @@ The chat composer's form: it owns the draft, the attachments and the submit.
 
 Also takes the props of: `react`.
 
+### PromptInputActionAddAttachments
+
+`import { PromptInputActionAddAttachments } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `variant` | `"default" \| "destructive"` |  |  |
+| `selected` | `boolean` |  |  |
+| `label` | `string` | `"Add photos or files"` |  |
+
+Also takes the props of: `@radix-ui/react-menu`, `@radix-ui/react-primitive`, `react`.
+
+### PromptInputActionMenu
+
+`import { PromptInputActionMenu } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-dropdown-menu`.
+
+### PromptInputActionMenuContent
+
+`import { PromptInputActionMenuContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-menu`, `@radix-ui/react-popper`, `@radix-ui/react-primitive`, `react`.
+
+### PromptInputActionMenuItem
+
+`import { PromptInputActionMenuItem } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `variant` | `"default" \| "destructive"` |  |  |
+| `selected` | `boolean` |  |  |
+
+Also takes the props of: `@radix-ui/react-menu`, `@radix-ui/react-primitive`, `react`.
+
+### PromptInputActionMenuTrigger
+
+`import { PromptInputActionMenuTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
+| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
+
+Also takes the props of: `react`.
+
+### PromptInputBody
+
+`import { PromptInputBody } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputButton
+
+`import { PromptInputButton } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
+| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
+
+Also takes the props of: `react`.
+
+### PromptInputCommand
+
+`import { PromptInputCommand } from "@ki4jlu/design-system";`
+
+Also takes the props of: `cmdk`, `react`.
+
+### PromptInputCommandEmpty
+
+`import { PromptInputCommandEmpty } from "@ki4jlu/design-system";`
+
+Also takes the props of: `cmdk`, `react`.
+
+### PromptInputCommandGroup
+
+`import { PromptInputCommandGroup } from "@ki4jlu/design-system";`
+
+Also takes the props of: `cmdk`, `react`.
+
+### PromptInputCommandInput
+
+`import { PromptInputCommandInput } from "@ki4jlu/design-system";`
+
+Also takes the props of: `cmdk`, `react`.
+
+### PromptInputCommandItem
+
+`import { PromptInputCommandItem } from "@ki4jlu/design-system";`
+
+Also takes the props of: `cmdk`, `react`.
+
+### PromptInputCommandList
+
+`import { PromptInputCommandList } from "@ki4jlu/design-system";`
+
+Also takes the props of: `cmdk`, `react`.
+
+### PromptInputCommandSeparator
+
+`import { PromptInputCommandSeparator } from "@ki4jlu/design-system";`
+
+Also takes the props of: `cmdk`, `react`.
+
+### PromptInputFooter
+
+`import { PromptInputFooter } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputHeader
+
+`import { PromptInputHeader } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputHoverCard
+
+`import { PromptInputHoverCard } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-hover-card`.
+
+### PromptInputHoverCardContent
+
+`import { PromptInputHoverCardContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-hover-card`, `@radix-ui/react-popper`, `@radix-ui/react-primitive`, `react`.
+
+### PromptInputHoverCardTrigger
+
+`import { PromptInputHoverCardTrigger } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-primitive`, `react`.
+
+### PromptInputProvider
+
+Optional global provider that lifts PromptInput state outside of PromptInput.
+
+`import { PromptInputProvider } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `initialInput` | `string` | `""` |  |
+
+Also takes the props of: `react`.
+
+### PromptInputSelect
+
+`import { PromptInputSelect } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-select`.
+
+### PromptInputSelectContent
+
+`import { PromptInputSelectContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-popper`, `@radix-ui/react-primitive`, `@radix-ui/react-select`, `react`.
+
+### PromptInputSelectItem
+
+`import { PromptInputSelectItem } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-primitive`, `@radix-ui/react-select`, `react`.
+
+### PromptInputSelectTrigger
+
+`import { PromptInputSelectTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `variant` | `"field" \| "ghost" \| "editable"`: `"ghost"`, `"field"`, `"editable"` |  | `field` (default): the framed form field. |
+
+Also takes the props of: `@radix-ui/react-primitive`, `react`.
+
+### PromptInputSelectValue
+
+`import { PromptInputSelectValue } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-primitive`, `@radix-ui/react-select`, `react`.
+
+### PromptInputSpeechButton
+
+`import { PromptInputSpeechButton } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
+| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
+| `textareaRef` | `RefObject<HTMLTextAreaElement \| null>` |  |  |
+| `onTranscriptionChange` | `(text: string) => void` |  |  |
+
+Also takes the props of: `react`.
+
+### PromptInputSubmit
+
+`import { PromptInputSubmit } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"default"` |  |
+| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"icon-sm"` |  |
+| `status` | `ChatStatus`: `"error"`, `"submitted"`, `"streaming"`, `"ready"` |  |  |
+| `voice` | `{ onActivate: () => void; label: string; active?: boolean }` |  | Voice input for the idle state. |
+| `idle` | `boolean` |  | The draft is empty — consumer-controlled, the button cannot read an uncontrolled textarea. |
+
+Also takes the props of: `react`.
+
+### PromptInputTab
+
+`import { PromptInputTab } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputTabBody
+
+`import { PromptInputTabBody } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputTabItem
+
+`import { PromptInputTabItem } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputTabLabel
+
+`import { PromptInputTabLabel } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputTabsList
+
+`import { PromptInputTabsList } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputTextarea
+
+`import { PromptInputTextarea } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputTools
+
+`import { PromptInputTools } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
 ## PromptInputAdaptiveTextarea
 
 The composer's textarea in two layouts, switched by its own content.
@@ -407,6 +661,16 @@ A file attached to the message being written: a chip in the composer with a prev
 | `data` (required) | `FileUIPart & { id: string }` |  |  |
 | `status` | `PromptInputAttachmentStatus`: `"error"`, `"uploading"` |  | `uploading`: spinner in place of the file glyph, `aria-busy`. |
 | `statusMessage` | `string` |  | What the status means, in the consumer's language: read out with the chip and shown above the preview in the hover card (e.g. the upload error). |
+
+Also takes the props of: `react`.
+
+### PromptInputAttachments
+
+`import { PromptInputAttachments } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `children` (required) | `(attachment: FileUIPart & { id: string }) => ReactNode` |  |  |
 
 Also takes the props of: `react`.
 

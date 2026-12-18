@@ -21,8 +21,8 @@ Exports that are not components. Types are in the manifest.
 - `usePromptInputController` (`@ki4jlu/design-system`)
 - `useProviderAttachments` (`@ki4jlu/design-system`)
 - `useReasoning` (`@ki4jlu/design-system`)
-- `useScrollbarGutter` (`@ki4jlu/design-system`) — Keeps a scroll container's content at full width when a classic scrollbar appears: the scrollbar is moved into the right gutter instead of being taken out of the content box.
 - `useScrollFade` (`@ki4jlu/design-system`) — Fades a scroll container's content out at an edge instead of cropping it hard — only where there is more to scroll to: at the very top there is no top fade, at the end no bottom fade.
+- `useScrollbarGutter` (`@ki4jlu/design-system`) — Keeps a scroll container's content at full width when a classic scrollbar appears: the scrollbar is moved into the right gutter instead of being taken out of the content box.
 - `useSettingsSearch` (`@ki4jlu/design-system`) — The SettingsDialog's search, for a section's content.
 - `useSidebarCollapsed` (`@ki4jlu/design-system`)
 - `useTheme` (`@ki4jlu/design-system`) — Access the theme context.
@@ -74,10 +74,10 @@ Exports that are not components. Types are in the manifest.
 - `resizeHandleVariants` (`@ki4jlu/design-system`) — ResizeHandle style variants (cva) — the standard splitter shape since 0.38.0: zero width in layout, a wide hit zone overlaid on the pane border.
 - `resolveTokenColor` (`@ki4jlu/design-system`) — The value of the token a colour names (`var(--color-chart-1)`) as `element` sees it, so the theme in force applies; any other colour is returned unchanged.
 - `setPdfWorkerSrc` (`@ki4jlu/design-system`) — Sets the pdf.js worker URL, once at app start: `setPdfWorkerSrc(workerUrl)` with `import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"`.
+- `sidePanelVariants` (`@ki4jlu/design-system`) — SidePanel frame variants (cva).
 - `sidebarCardVariants` (`@ki4jlu/design-system`) — One row of a side panel (SidebarCard): a flat 36px row — no border, no shadow — on the row radius, a quiet fill on hover.
 - `sidebarIconTileVariants` (`@ki4jlu/design-system`) — The leading slot of a card: a quiet 16px glyph in the secondary text colour, or — with `iconText` — a grey type badge (`PDF`, `DOCX`) of 30 × 20.
 - `sidebarSectionButtonClasses` (`@ki4jlu/design-system`) — Classes of a control beside a section heading (`SidebarSectionButton`, and the ⋯ trigger of a section's `actions`): a quiet 32px glyph on the row radius, the rows' hover fill, and that same fill while its menu is open — no tinted box.
-- `sidePanelVariants` (`@ki4jlu/design-system`) — SidePanel frame variants (cva).
 - `speakerColorVar` (`@ki4jlu/design-system`) — A speaker colour's token: `"category-3"` → `var(--color-category-3)`, `"brand"` → `var(--color-speaker-brand)`.
 - `splitBoardCornerVariants` (`@ki4jlu/design-system`) — Where a `SplitBoardCorner` sits in its body (cva).
 - `stackVariants` (`@ki4jlu/design-system`) — Stack — one-dimensional flex layout.
@@ -86,16 +86,16 @@ Exports that are not components. Types are in the manifest.
 ## Constants
 
 - `ACCENT_COLORS` (`@ki4jlu/design-system`)
-- `cardNeutralAccent` (`@ki4jlu/design-system`) — The neutral accent — a list row without a category: the outline colour at 35 %, a quiet grey in both themes.
 - `CATEGORY_COLOR_COUNT` (`@ki4jlu/design-system`) — Number of hues in the category palette (`--color-category-1..N`).
 - `CATEGORY_PALETTE` (`@ki4jlu/design-system`) — The palette's light-theme hues, slot 1 first — the values of `--p-category-N` in tokens.css (keep the two in step; a test compares them).
 - `COLOR_PRESETS` (`@ki4jlu/design-system`) — The system's colours a free colour is picked from (`ColorField`): the brand blue (`--p-blue-700`, primary) and the category palette's hues, as `#RRGGBB`.
+- `SIDE_PANEL_RAIL_WIDTH` (`@ki4jlu/design-system`) — Width of the collapsed rail, in px.
+- `SPEAKER_COLORS` (`@ki4jlu/design-system`) — The colours a speaker can wear (`SpeakerColorPicker`), as keys: the nine category hues, then the JLU brand blue (`--color-speaker-brand`, apart from the accent the user picks, so a key keeps its hue for everyone).
+- `cardNeutralAccent` (`@ki4jlu/design-system`) — The neutral accent — a list row without a category: the outline colour at 35 %, a quiet grey in both themes.
 - `itemTriggerLift` (`@ki4jlu/design-system`) — In an Item with an `ItemTrigger` (stretched over the row), `ItemMedia` and `ItemActions` let a click through to the row (an `IconTile`, a time) except on their controls, which sit above it.
 - `promptInputControlShape` (`@ki4jlu/design-system`) — Radius of a control inside the composer: a circle.
 - `selectableCardClassName` (`@ki4jlu/design-system`) — The pick target of `SelectableCard`: the `Card` surface as a button.
-- `SIDE_PANEL_RAIL_WIDTH` (`@ki4jlu/design-system`) — Width of the collapsed rail, in px.
 - `sidebarRowInset` (`@ki4jlu/design-system`) — The row geometry of every side-panel row — cards, the primary action above them and the user-menu trigger below them — so their leading icons line up on one axis: a 10px side inset, then the icon slot (`sidebarIconTileVariants`).
 - `sidebarRowInsetX` (`@ki4jlu/design-system`) — The horizontal half of sidebarRowInset — for rows that set their own height (SidebarAction, the cards) but must put their icon on the same axis.
-- `SPEAKER_COLORS` (`@ki4jlu/design-system`) — The colours a speaker can wear (`SpeakerColorPicker`), as keys: the nine category hues, then the JLU brand blue (`--color-speaker-brand`, apart from the accent the user picks, so a key keeps its hue for everyone).
 - `splitBoardContentClassName` (`@ki4jlu/design-system`) — The read-only content area (`SplitBoardContent`): the board field's insets and height, filling the pane, scrolling inside it, long words broken.
 - `splitBoardInsetClassName` (`@ki4jlu/design-system`) — The text inset of a board's field: generous at the start, and the end side kept clear of the `SplitBoardCorner` button.

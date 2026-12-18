@@ -86,6 +86,8 @@ const ENTRIES: [from: string, file: string][] = [
   [`${PACKAGE}/a2ui`, "src/a2ui/index.ts"],
 ];
 
+/** A fixed order, not the machine's locale: the committed file must not depend on it. */
+export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 const posix = (file: string) => file.split(path.sep).join("/");
 
@@ -119,11 +121,13 @@ function storyMetas(program: ts.Program, src: string): Map<string, StoryMeta[]> 
           node.properties.find((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && p.name.getText(file) === key)?.initializer;
         const title = property("title");
         const component = property("component");
-        if (title && ts.isStringLiteral(title) && component && ts.isIdentifier(component)) {
+        if (title && ts.isStringLiteral(title) && (!component || ts.isIdentifier(component))) {
+          // Without `component`, the entry is the component its title names (`Tree Grid` → `TreeGrid`).
+          const named = component && ts.isIdentifier(component) ? component.text : title.text.split("/").pop()!.replace(/[^A-Za-z0-9]/g, "");
           const statement = ts.findAncestor(node, ts.isVariableStatement);
           const docs = statement ? ts.getJSDocCommentsAndTags(statement).filter(ts.isJSDoc) : [];
           const description = summarize(docs.map((doc) => ts.getTextOfJSDocComment(doc.comment) ?? "").join("\n\n"));
-          metas.set(component.text, [...(metas.get(component.text) ?? []), { title: title.text, base, description }]);
+          metas.set(named, [...(metas.get(named) ?? []), { title: title.text, base, description }]);
         }
       }
       ts.forEachChild(node, visit);
@@ -285,21 +289,24 @@ export function buildManifest(root = process.cwd()): Manifest {
           continue;
         }
         const propType = checker.getTypeOfSymbolAtLocation(prop, declaration);
-        // `never` locks a prop out of one shape of a union: it takes nothing there.
-        if (propType.flags & ts.TypeFlags.Never) continue;
+        // `never` or `undefined` locks a prop out of one shape of a union: it takes nothing there.
+        const taken = checker.getNonNullableType(propType);
+        if (taken.flags & ts.TypeFlags.Never) continue;
         const required = !(prop.flags & ts.SymbolFlags.Optional);
+        const typeNode = own.map((d) => (ts.isPropertySignature(d) || ts.isPropertyDeclaration(d) ? d.type : undefined)).find(Boolean);
+        const typeText = oneLine(
+          typeNode ? typeNode.getText() : checker.typeToString(taken, declaration, ts.TypeFormatFlags.NoTruncation),
+        );
+        const values = literals(taken);
         const known = props.get(name);
         if (known) {
+          // Another shape's type for the same prop: it takes either.
+          if (!known.type.split(" | ").includes(typeText)) known.type = `${known.type} | ${typeText}`;
+          if (known.values && values) known.values = [...new Set([...known.values, ...values])];
           known.required &&= required;
           known.shapes += 1;
           continue;
         }
-        const typeNode = own.map((d) => (ts.isPropertySignature(d) || ts.isPropertyDeclaration(d) ? d.type : undefined)).find(Boolean);
-        const typeText = oneLine(
-          typeNode
-            ? typeNode.getText()
-            : checker.typeToString(checker.getNonNullableType(propType), declaration, ts.TypeFormatFlags.NoTruncation),
-        );
         const tags = own.flatMap((d) => [...ts.getJSDocTags(d)]);
         const entry: ManifestProp & { shapes: number } = {
           name,
@@ -308,7 +315,6 @@ export function buildManifest(root = process.cwd()): Manifest {
           description: summarize(docText(prop.getDocumentationComment(checker))),
           shapes: 1,
         };
-        const values = literals(checker.getNonNullableType(propType));
         if (values && values.join(" | ") !== typeText) entry.values = values;
         if (defaults.has(name)) entry.default = defaults.get(name);
         const deprecated = deprecations.props[component]?.[name];
@@ -324,7 +330,7 @@ export function buildManifest(root = process.cwd()): Manifest {
         // Missing from a shape: optional overall.
         required: prop.required && count === shapes.length,
       })),
-      ...(inherits.size > 0 ? { inherits: [...inherits].sort() } : {}),
+      ...(inherits.size > 0 ? { inherits: [...inherits].sort(byText) } : {}),
     };
   }
 
@@ -350,7 +356,7 @@ export function buildManifest(root = process.cwd()): Manifest {
     $comment: "Generated from the source by `node scripts/manifest.mjs`. Do not edit.",
     package: PACKAGE,
     entryPoints: Object.fromEntries(ENTRIES),
-    exports: exports.sort((a, b) => a.name.localeCompare(b.name)),
+    exports: exports.sort((a, b) => byText(a.name, b.name)),
     tokens,
     deprecations,
   };

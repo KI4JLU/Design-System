@@ -1,4 +1,4 @@
-import { STORYBOOK_URL, type Manifest, type ManifestExport, type ManifestProp } from "./manifest.ts";
+import { byText, STORYBOOK_URL, type Manifest, type ManifestExport, type ManifestProp } from "./manifest.ts";
 
 /*
  * The reference files of the consumer skill (`skills/jlu-design-system/references/`),
@@ -63,12 +63,16 @@ interface ComponentFamily {
 function families(manifest: Manifest): Map<string, ComponentFamily[]> {
   const components = manifest.exports.filter((entry) => entry.kind === "component");
   const roots = components.filter((entry) => entry.storybook && !entry.storybook.startsWith("Examples/"));
-  const rootBySource = new Map<string, ManifestExport>();
-  for (const root of roots) if (!rootBySource.has(root.source)) rootBySource.set(root.source, root);
   const byRoot = new Map<ManifestExport, ManifestExport[]>(roots.map((root) => [root, []]));
   for (const entry of components) {
     if (byRoot.has(entry)) continue;
-    const root = rootBySource.get(entry.source);
+    // Its family: the one root in its file; where a file has several, the one whose name
+    // it starts with, the longest (`PromptInputSubmit` is `PromptInput`'s, not `AttachmentChip`'s).
+    const inFile = roots.filter((candidate) => candidate.source === entry.source);
+    const root =
+      inFile.length === 1
+        ? inFile[0]
+        : inFile.filter((candidate) => entry.name.startsWith(candidate.name)).sort((a, b) => b.name.length - a.name.length)[0];
     if (root) byRoot.get(root)!.push(entry);
     else byRoot.set(entry, []);
   }
@@ -79,8 +83,8 @@ function families(manifest: Manifest): Map<string, ComponentFamily[]> {
   }
   return new Map(
     [...groups]
-      .sort(([a], [b]) => (a === "Other" ? 1 : b === "Other" ? -1 : a.localeCompare(b)))
-      .map(([group, list]) => [group, list.sort((a, b) => a.root.name.localeCompare(b.root.name))]),
+      .sort(([a], [b]) => (a === "Other" ? 1 : b === "Other" ? -1 : byText(a, b)))
+      .map(([group, list]) => [group, list.sort((a, b) => byText(a.root.name, b.root.name))]),
   );
 }
 

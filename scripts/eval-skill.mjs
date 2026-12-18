@@ -25,13 +25,23 @@ const ROOT = resolve(import.meta.dirname, "..");
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const manifest = JSON.parse(readFileSync(join(ROOT, "manifest/design-system.json"), "utf8"));
 const { cases } = JSON.parse(readFileSync(join(ROOT, "evals/jlu-design-system/cases.json"), "utf8"));
-const exported = new Set(manifest.exports.map((entry) => entry.name));
+/** `<entry point> <name>` of every export: a name counts only from the entry that has it. */
+const exported = new Set(manifest.exports.map((entry) => `${entry.from} ${entry.name}`));
 const PACKAGES = new Set(Object.keys(manifest.entryPoints));
 const SCREEN = "src/Screen.tsx";
 
 const only = process.argv.slice(2);
+const unknownIds = only.filter((id) => !cases.some((c) => c.id === id));
+if (unknownIds.length) {
+  console.error(`No such case: ${unknownIds.join(", ")}. Cases: ${cases.map((c) => c.id).join(", ")}`);
+  process.exit(2);
+}
 const selected = only.length ? cases.filter((c) => only.includes(c.id)) : cases;
 const concurrency = Number(process.env.EVAL_CONCURRENCY ?? 4);
+if (!Number.isInteger(concurrency) || concurrency < 1) {
+  console.error(`EVAL_CONCURRENCY must be a positive integer, not "${process.env.EVAL_CONCURRENCY}".`);
+  process.exit(2);
+}
 const runDir = mkdtempSync(join(tmpdir(), "jlu-skill-eval-"));
 
 /** A scratch app with the package as a consumer has it after `npm install`. */
@@ -79,14 +89,15 @@ function claude(dir, prompt) {
   });
 }
 
-/** Names the file imports from the package. */
+/** What the file imports from the package, as `{ from, name }`. */
 function importedNames(file) {
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const names = [];
   for (const statement of source.statements) {
     if (!ts.isImportDeclaration(statement) || !PACKAGES.has(statement.moduleSpecifier.text)) continue;
     const bindings = statement.importClause?.namedBindings;
-    if (bindings && ts.isNamedImports(bindings)) names.push(...bindings.elements.map((e) => (e.propertyName ?? e.name).text));
+    const from = statement.moduleSpecifier.text;
+    if (bindings && ts.isNamedImports(bindings)) names.push(...bindings.elements.map((e) => ({ from, name: (e.propertyName ?? e.name).text })));
   }
   return names;
 }
@@ -112,9 +123,10 @@ async function check(dir, uses) {
   const file = join(dir, SCREEN);
   if (!existsSync(file)) return [`no ${SCREEN}`];
   const failures = [];
-  const names = importedNames(file);
-  const unknown = names.filter((name) => !exported.has(name));
-  if (unknown.length) failures.push(`not exported: ${unknown.join(", ")}`);
+  const imports = importedNames(file);
+  const unknown = imports.filter(({ from, name }) => !exported.has(`${from} ${name}`));
+  if (unknown.length) failures.push(`not exported: ${unknown.map(({ from, name }) => `${name} from ${from}`).join(", ")}`);
+  const names = imports.filter(({ from, name }) => exported.has(`${from} ${name}`)).map(({ name }) => name);
   for (const group of uses) if (!group.some((name) => names.includes(name))) failures.push(`missing: ${group.join(" | ")}`);
   const [lint] = await linter(dir).lintFiles([file]);
   // `ruleId` null: a file ESLint could not parse, or ignored.
@@ -130,10 +142,10 @@ async function check(dir, uses) {
   mkdirSync(join(dir, "src"), { recursive: true });
   writeFileSync(
     join(dir, SCREEN),
-    `import { Notice, NoSuchThing } from "${pkg.name}";\nexport function Screen() {\n  return <div className="bg-blue-500"><Notice>x</Notice><button>y</button><NoSuchThing /></div>;\n}\n`,
+    `import { Notice, NoSuchThing } from "${pkg.name}";\nimport { Button } from "${pkg.name}/a2ui";\nexport function Screen() {\n  return <div className="bg-blue-500"><Notice>x</Notice><button>y</button><NoSuchThing /></div>;\n}\n`,
   );
   const failures = (await check(dir, [["Button"]])).join("\n");
-  for (const expected of ["not exported: NoSuchThing", "missing: Button", "no-hardcoded-colors", "no-deprecated"]) {
+  for (const expected of ["NoSuchThing from", `Button from ${pkg.name}/a2ui`, "missing: Button", "no-hardcoded-colors", "no-deprecated"]) {
     if (!failures.includes(expected)) {
       console.error(`The checks miss "${expected}"; they reported:\n${failures}`);
       process.exit(2);
@@ -177,6 +189,7 @@ for (const r of results) {
   lines.push(`| ${r.id} | ${r.pass ? "pass" : "fail"} | ${r.skillUsed ? "yes" : "no"} | ${r.seconds}s | ${r.cost === undefined ? "" : `$${r.cost.toFixed(2)}`} | ${r.failures.join("; ").replace(/\|/g, "\\|")} |`);
 }
 const passed = results.filter((r) => r.pass).length;
+if (results.length === 0) process.exit(2);
 lines.push("", `${passed}/${results.length} passed. Scratch apps and transcripts: ${runDir}`);
 writeFileSync(join(runDir, "results.json"), JSON.stringify(results, null, 2));
 console.log(lines.join("\n"));
