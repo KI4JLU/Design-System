@@ -160,7 +160,7 @@ Also takes the props of: `react`.
 
 ### CardTitle
 
-A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them").
+A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see rule PAG-02, `rules/PAG-02.md`).
 
 `import { CardTitle } from "@ki4jlu/design-system";`
 

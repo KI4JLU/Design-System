@@ -23,7 +23,7 @@ Also takes the props of: `react`.
 
 ### AlertAction
 
-Row of follow-up actions under the message — DS `Button`s, e.g. „Erneut versuchen".
+Row of follow-up actions under the message — DS `Button`s, e.g. "Try again".
 
 `import { AlertAction } from "@ki4jlu/design-system";`
 
