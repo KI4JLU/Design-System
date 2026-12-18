@@ -379,24 +379,23 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
   logo={<Brand />}
   nav={<NavItems />}
   sidebarFooter={<UserMenu />}
-  // controlled column state + the narrow-screen tabs, both required since 0.30.0
+  // controlled column state + the narrow-screen areas, both required since 0.30.0
   leftOpen={leftOpen}
   onLeftOpenChange={setLeftOpen}
-  mobileTabs={[{ id: "nav", icon: <Menu />, label: "Bereiche", pane: "left" },
-               { id: "page", icon: <Home />, label: "Seite", pane: "main" }]}
+  mobileTabs={[{ id: "nav", icon: <Menu />, label: "Navigation", pane: "left" },
+               { id: "page", icon: <Home />, label: "Page", pane: "main" }]}
   activeMobileTab={tab}
   onMobileTabChange={setTab}
-  mobileTabBarLabel="Bereich wechseln"
 >
-  <DashboardLayout title="Statistiken" actions={<RangeSwitch />} stats={<KpiCards />}>
+  <DashboardLayout title="Statistics" actions={<RangeSwitch />} stats={<KpiCards />}>
     <Grid cols={2}>…</Grid>
   </DashboardLayout>
 </AppShellLayout>
 ```
 
 - **Use the templates**: [LAY-01](../rules/LAY-01.md).
-- **Three-pane screens** (side pane | content | side pane, one area at a
-  time on narrow screens) are `AppShellLayout` with a `rightPanel`: pass each
+- **Three-pane screens** (side pane | content | side pane; drawers over the
+  page on narrow screens) are `AppShellLayout` with a `rightPanel`: pass each
   column's open state and width and the current mobile tab in as controlled
   props — never a breakpoint check or a pane frame of your own. Hiding the
   right column goes through `showRight`, never through its collapse state.
