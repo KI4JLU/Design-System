@@ -45,7 +45,6 @@ const meta = {
     mobileTabs: TABS,
     activeMobileTab: "page",
     onMobileTabChange: () => {},
-    mobileTabBarLabel: "Bereichswechsel",
   },
   argTypes: {
     left: { control: false },
@@ -136,7 +135,6 @@ function Frame() {
       mobileTabs={TABS}
       activeMobileTab={activeTab}
       onMobileTabChange={setActiveTab}
-      mobileTabBarLabel="Bereichswechsel"
     >
       <Container className="py-gutter md:py-margin-page">
         <PageHeader title="Übersicht" description="Hauptbereich — Inhalt kommt von der Seite." />

@@ -49,6 +49,7 @@
     "lint": "eslint .",
     "storybook": "LAUNCH_EDITOR=code storybook dev -p 6006",
     "build-storybook": "node scripts/build-storybook.mjs",
+    "generate": "node scripts/tokens-doc.mjs && node scripts/deprecations.mjs && node scripts/rules.mjs && node scripts/icon-usage.mjs && node scripts/manifest.mjs",
     "changelog": "node scripts/changelog.mjs",
     "eval:skill": "node scripts/eval-skill.mjs",
     "build:licenses": "mkdir -p dist/vendor/base-ui && cp src/vendor/base-ui/LICENSE dist/vendor/base-ui/LICENSE && cp src/vendor/registry-LICENSES.txt dist/vendor/"

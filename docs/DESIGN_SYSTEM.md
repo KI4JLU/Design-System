@@ -98,7 +98,7 @@ consuming repo** — new exceptions get the same scrutiny there.
   without it the page flashes the light theme before React mounts). Users
   switch it in the settings window: the
   [`AppearanceSettings`](../src/components/appearance-settings.tsx) section
-  inside a `SettingsDialog`, together with contrast, accent and Style
+  inside a `SettingsDialog`, together with contrast, accent and colours
   (`AppearanceProvider`). There is no standalone theme switch component any
   more: `ThemeToggle` was removed in KI-846.
 - **Controlled mode**: a consumer that already owns theme state passes
@@ -122,48 +122,19 @@ consuming repo** — new exceptions get the same scrutiny there.
 
 ## 4. Component Rules
 
-- Application code uses the **shared components from
-  `@ki4jlu/design-system`**. No raw `<button>` / form controls without a
-  documented justification in the PR.
-- **No hardcoded colors.** Every color goes through a semantic token.
-- **A delete or remove action is always red** — a destructive `Button`
-  variant, never a neutral `ghost`/`outline` with a trash icon:
-  `ghost-destructive` in dialog footers, toolbars and rows,
-  `destructive-outline` for a secondary danger next to other actions,
-  `destructive` for the confirm step. In menus, `DropdownMenuItem
-  variant="destructive"` / `ActionMenu`'s `destructive: true`. All three
-  button variants are red at rest, not only on hover. The remove `×` on
-  `PromptInputAttachment` and `TokenInputChip` is red too. Pattern and examples:
-  [COMPONENT_GUIDELINES.md → „Delete and remove actions"](./COMPONENT_GUIDELINES.md#delete-and-remove-actions),
-  stories `Components/Actions/Button → Delete Actions` and
-  `Components/Overlays/SettingsDialog → Delete In Footer`.
+The rules are records with IDs, listed in [`rules/INDEX.md`](../rules/INDEX.md); this section
+cites them rather than restating them.
+
+- Application code uses the shared components: [CMP-01](../rules/CMP-01.md).
+- No hardcoded colors: [TOK-01](../rules/TOK-01.md).
+- A delete or remove action uses a destructive variant: [ACT-01](../rules/ACT-01.md).
 - Compose classes with `cn()` (exported by the package).
-- **Every raw element with a non-zero user-agent margin carries an explicit
-  margin utility** (`m-0` unless the design says otherwise): headings, `<p>`,
-  `<pre>`, and the `<ol>` Radix renders for the toast viewport. Without it a
-  consuming app's `@layer base { margin: revert }` — the counterweight any app
-  keeping its own prose styling next to Tailwind Preflight has — wins the
-  cascade and the user-agent margin lands *inside* the component (measured:
-  16.08 px on `PageHeader`'s heading in production). A utility sits in the
-  `utilities` layer, so it changes nothing where Preflight is intact and it
-  beats a **layered** consumer reset — the `@layer base` shape a Preflight app
-  has. Being layered is the condition, not the `base` name: an **unlayered**
-  declaration outranks every layered one of equal importance whatever its
-  specificity, so a reset written outside any `@layer` defeats `m-0` (measured
-  in Chromium: unlayered `p { margin: revert }` leaves 14 px on a `text-sm`
-  `<p>`, exactly as if the utility were absent). Pinned — for the layered case,
-  the only one a consumer is known to have — by the
-  `Foundations/UA-Margin-Reset` story;
-  rationale in [COMPONENT_GUIDELINES.md → „Page headings: who owns
-  them"](./COMPONENT_GUIDELINES.md#page-headings-who-owns-them).
+- A component never leans on the consumer's margin reset: [CMP-06](../rules/CMP-06.md).
 - New component **variants require review** by the design system owner before
   merge.
 - New components follow shadcn/ui patterns (Radix primitives + cva + tokens),
   and `npx shadcn@latest add <component>` is the preferred way to start one.
-  **Premade components first (standing rule):** where a shadcn registry already
-  has the component (shadcn/ui, AI Elements, …), it is imported as published
-  and only normalised, never rewritten. The rule and the allowed changes are in
-  [COMPONENT_GUIDELINES.md → „Premade components first"](./COMPONENT_GUIDELINES.md#premade-components-first--a-standing-rule).
+  Premade components first: [CMP-04](../rules/CMP-04.md).
   A generated file is **not** mergeable as emitted: it ships shadcn's own token
   vocabulary, the unified `radix-ui` import, an inline `cva` map, and it writes
   a token block into `src/tokens.css`. The canonical, ordered normalisation
@@ -252,11 +223,11 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
   Which *mechanism* the template uses is its own choice: CSS wherever CSS can
   do it, and a **single** JS media query where the arrangement genuinely
   differs rather than merely narrowing. `AppShell` is the one case so
-  far — below `lg` a pane fills the screen, ignores its collapse state and
-  loses its collapse control, and none of the three is expressible as a class
-  on the same markup. There is one `matchMedia` boundary in this package, not
-  two. It queries Tailwind's own `--breakpoint-lg` (`64rem`),
-  Tailwind's own `--breakpoint-lg`, read from `theme.css` rather than restated; a second, differing
+  far — below `md` the page stays on screen with the columns as drawers over
+  it, a column ignores its collapse state and loses its collapse control, and
+  none of that is expressible as a class on the same markup. There is one
+  `matchMedia` boundary in this package, not two: `DESKTOP_QUERY` in
+  `src/lib/pane-layout.ts`, Tailwind's own `--breakpoint-md` (`48rem`); a second, differing
   breakpoint anywhere in a template is a review FAIL. The consumer still writes
   no ladder — it passes the current pane as a controlled prop.
 - **A dimension a template constrains on an *inner* element needs a prop.** A
@@ -273,21 +244,8 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
   fixes? Where it doesn't, name the choices as variants. Templates whose width
   comes from `Container` (`TableLayout`, `DashboardLayout`) are
   fine — `className` merges onto the same element that carries the `max-w-*`.
-- **Who renders the page heading is one rule for all templates, and the level
-  is the call site's.** A template renders its `title` as a real heading
-  element; `headingLevel` (`1`–`6`, type `HeadingLevel`) says where in the
-  outline it sits, defaulting per template to exactly what it rendered before
-  the prop existed. A template with a second heading role *derives* it
-  (`SectionedGridLayout`'s sections are `headingLevel + 1`) and never hardcodes
-  a second level; a template with no `title` prop contributes no heading, and
-  its text slots (`AppShellLayout.pageLabel`) are chrome, not the page heading
-  — and since 0.29.0 that slot may be left out entirely (the bar then renders
-  no element for it), which changes who *shows* the title, never who owns it.
-  A new template answers this in its MDX. The rule, the reasoning and the
-  frozen per-template defaults live in one place —
-  [COMPONENT_GUIDELINES.md → „Page headings: who owns
-  them"](./COMPONENT_GUIDELINES.md#page-headings-who-owns-them) — because the
-  four-way split it replaced was the cost of never writing it down.
+- Who renders the page heading, and at which level: [PAG-02](../rules/PAG-02.md). A new
+  template answers it in its MDX.
 - **A template does not decide which controls belong in its chrome — it opens
   the position.** A control a template mounts by itself can be neither moved,
   suppressed, localized nor addressed by the app, and the app has no way to
@@ -327,7 +285,7 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
   **Since 0.31.0 the navigation moves into the collapsed rail** — the same `nav`
   node, mounted once, as `content` while `leftOpen` and as `collapsedPreview`
   otherwise, so minimising shrinks the column to icons instead of emptying it.
-  Below `lg` the shown column still ignores the collapse state entirely.
+  Below `md` the column, now a drawer, still ignores the collapse state entirely.
   **Since 0.36.0 the same rule covers the column's width**: `leftWidth` and
   `leftResize` are forwarded flat, in the spelling of the column's other props,
   and `leftResize` is typed as `AppShellPanel["resize"]` rather than re-spelled,
@@ -356,30 +314,14 @@ components (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
 ### Tooling & enforcement
 - **Lint gate** — the shipped ESLint plugin
   ([`eslint-plugin/index.js`](../eslint-plugin/index.js), exported as
-  `@ki4jlu/design-system/eslint-plugin`):
-  - `design-system/no-hardcoded-colors` (**error**) — blocks raw Tailwind
-    palette utilities (`bg-blue-500`, `dark:text-green-400`) and hex classes
-    (`bg-[#1e1e2e]`). Genuine exceptions need an `// eslint-disable-next-line`
-    **with a reason**.
-  - `design-system/no-raw-ui-elements` (**warn**) — surfaces raw
-    `<button>`/`<input>` that should be `Button`/`Input`. Warn, not error,
-    because some low-level controls (dropdown internals, range/color inputs,
-    textareas) legitimately stay raw.
-  - `design-system/layout-only-classname` (**warn**) — flags skin classes
-    (positive paddings, font sizes/families, line-height, wrap/truncate) in
-    `className` on design-system controls. Encodes guideline rules 4 and 5:
-    looks belong in variants; controls are never shrunk to fit. `p-0` and
-    padding on `variant="inline"` fields are allowed.
-  - `design-system/no-page-header-actions` (**error**, 0.121.0) — no
-    `actions` on `PageHeader`: the page's controls go into a `PageToolbar`
-    under the header.
-  - `design-system/no-masked-placeholder` (**error**, 0.120.0) — a
-    `placeholder` is never a row of mask characters (`••••••••`, `********`):
-    it reads as a filled-in password. A secret field has no placeholder; the
-    label or help text says what belongs in it.
+  `@ki4jlu/design-system/eslint-plugin`). Which rule a lint rule enforces is
+  the `lint` field of its record in [`rules/INDEX.md`](../rules/INDEX.md); the
+  rules and severities a consumer switches on are the plugin's
+  `configs.recommended`. Genuine exceptions need an
+  `// eslint-disable-next-line` **with a reason**.
 - **Component workbench & docs** — Storybook (`npm run storybook`): autodocs
-  props tables, a11y addon, MDX pages (Introduction / Tokens / Theming), theme
-  toolbar switching light/dark/system live via the real ThemeProvider.
+  props tables, a11y addon, MDX pages (foundations, component and template
+  pages), theme toolbar switching light/dark/system live via the real ThemeProvider.
   CI publishes the build of `main` to GitHub Pages —
   <https://ki4jlu.github.io/Design-System/> (public) — once `verify` is green.
 - **Review gate** — [`.github/CODEOWNERS`](../.github/CODEOWNERS).
@@ -462,7 +404,7 @@ Minimum bar for every shared component:
    its next major release.
 4. **No template is used in an app before its PR is reviewed** (CODEOWNERS
    requests the owner). Check it by hand in **both themes and at both widths**
-   (desktop and below `lg`, where the sidebars collapse) — until the snapshot
+   (desktop and below `md`, where the columns become drawers) — until the snapshot
    suite in §4 exists, that manual pass is the only thing standing between a
    layout regression and a release. Both-theme visual QA (§3) applies.
 

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { summarize } from "./catalog.ts";
@@ -207,7 +207,16 @@ export function buildManifest(root = process.cwd()): Manifest {
   const checker = program.getTypeChecker();
   // TypeScript writes file names with forward slashes, on Windows too.
   const src = `${posix(path.join(root, "src"))}/`;
-  const relative = (fileName: string) => fileName.slice(src.length - "src/".length);
+  // A file's path from the repository root. TypeScript names files by their real path, so a
+  // symlinked node_modules (a worktree's) would lie outside the root: map it back by its own.
+  const rootReal = posix(realpathSync(root));
+  const modules = path.join(root, "node_modules");
+  const modulesReal = existsSync(modules) ? posix(realpathSync(modules)) : undefined;
+  const relative = (fileName: string) => {
+    const real = posix(realpathSync(fileName));
+    if (modulesReal && real.startsWith(`${modulesReal}/`)) return `node_modules/${real.slice(modulesReal.length + 1)}`;
+    return path.posix.relative(rootReal, real);
+  };
   const ownDeclarations = (symbol: ts.Symbol) => (symbol.declarations ?? []).filter((d) => d.getSourceFile().fileName.startsWith(src));
   const deprecations = JSON.parse(readFileSync(path.join(root, "eslint-plugin/deprecations.json"), "utf8")) as Deprecations;
   const metas = storyMetas(program, src);

@@ -43,6 +43,7 @@ describe("ColorSwatch", () => {
     expect(screen.getByRole("img", { name: "Frau Becker" })).toBeInTheDocument();
   });
   it("keeps SpeakerDot, its name before 0.124.0, as the same component", () => {
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated alias
     expect(SpeakerDot).toBe(ColorSwatch);
   });
 });

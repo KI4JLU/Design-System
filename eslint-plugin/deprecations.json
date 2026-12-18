@@ -5,6 +5,16 @@
       "replacement": "Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.",
       "removal": "0.150.0"
     },
+    "NoticeProps": {
+      "since": "0.62.0",
+      "replacement": "Use `AlertProps`.",
+      "removal": "0.150.0"
+    },
+    "NoticeTone": {
+      "since": "0.62.0",
+      "replacement": "Use Alert's `tone`.",
+      "removal": "0.150.0"
+    },
     "SpeakerDot": {
       "since": "0.124.0",
       "replacement": "Use `ColorSwatch`, the same component under its general name.",

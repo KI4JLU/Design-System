@@ -15,7 +15,7 @@ export interface IconTileProps
  * of an `Item` (`<ItemMedia><IconTile tone="warning"><Star /></IconTile></ItemMedia>`),
  * a card's emblem on its hairline.
  *
- * Hand-built on the registry contract (docs/COMPONENT_GUIDELINES.md). Its
+ * Hand-built on the registry contract (rule CMP-05). Its
  * relatives are shadcn/ui's `ItemMedia variant="icon"` and `Avatar`:
  * ItemMedia's icon field has one neutral look, no tones and no sizes, and
  * exists only inside an Item; Avatar is round and for people. Neither can be

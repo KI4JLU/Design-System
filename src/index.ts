@@ -32,6 +32,7 @@ export { Avatar, type AvatarProps } from "./components/avatar";
 export { Badge, type BadgeProps } from "./components/badge";
 export { CountBadge, type CountBadgeProps } from "./components/count-badge";
 /** A round dot in one colour (a speaker, a category); `SpeakerDot` is its deprecated name. */
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- exported until removal
 export { ColorSwatch, type ColorSwatchProps, SpeakerDot, type SpeakerDotProps } from "./components/color-swatch";
 /** A row of equal short choices that wraps as a grid by its container's width, an action in a column beside it. */
 export { ChipGrid, type ChipGridProps } from "./components/chip-grid";
@@ -236,6 +237,7 @@ export { MenuItem, type MenuItemProps } from "./components/menu-item";
 export { menuItemVariants } from "./components/menu-item-variants";
 export { NavItem, type NavItemProps } from "./components/nav-item";
 export { navItemVariants } from "./components/nav-item-variants";
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- exported until removal
 export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
 export { PageHeader, type PageHeaderProps, type PageHeaderHome } from "./components/page-header";
 export { SubViewHeader, type SubViewHeaderBack, type SubViewHeaderProps } from "./components/sub-view-header";
@@ -788,7 +790,7 @@ export {
 export { cn } from "./lib/utils";
 /**
  * The two shapes the responsive frame (`AppShell`, and `AppShellLayout` on
- * top of it) uses below `lg`: which of the three areas a narrow-screen tab
+ * top of it) uses below `md`: which of the three areas a narrow-screen tab
  * shows, and a tab that declares one. They replace the removed
  * `WorkspacePaneId` / `WorkspaceMobileTab` aliases one-to-one.
  */

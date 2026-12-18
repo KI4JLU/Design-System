@@ -139,7 +139,6 @@ describe("SectionedGridLayout — landmarks and nesting", () => {
           mobileTabs={[]}
           activeMobileTab="page"
           onMobileTabChange={noop}
-          mobileTabBarLabel="Bereichswechsel"
         >
           <SectionedGridLayout label="Sammlungen" sections={[alpha()]} />
         </AppShellLayout>

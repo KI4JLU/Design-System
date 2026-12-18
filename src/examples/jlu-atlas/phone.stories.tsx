@@ -41,7 +41,6 @@ const meta = {
     ],
     activeMobileTab: "page",
     onMobileTabChange: () => {},
-    mobileTabBarLabel: "Bereich wechseln",
   },
 } satisfies Meta<typeof AppShellLayout>;
 

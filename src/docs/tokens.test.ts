@@ -104,7 +104,7 @@ describe("src/tokens.css", () => {
     expect(tokensIn(docs).length).toBeGreaterThan(100);
   });
 
-  it("is what docs/TOKENS.md says (run `node scripts/tokens-doc.mjs` when this fails)", () => {
+  it("is what docs/TOKENS.md says (run `npm run generate` when this fails)", () => {
     expect(readFileSync("docs/TOKENS.md", "utf8").replace(/\r\n/g, "\n")).toBe(tokensMarkdown(docs));
   });
 

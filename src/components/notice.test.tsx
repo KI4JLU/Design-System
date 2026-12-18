@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- tests the deprecated Notice */
 import { describe, expect, it } from "vitest";
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";

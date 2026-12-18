@@ -58,9 +58,10 @@ of any tool: Storybook, a later docs site or an MCP server are renderers of the 
 - **For people, in Storybook:** component pages from one skeleton, a components overview, the
   tokens page with swatches, template anatomy and slot tables, the changelog, the rule index, a
   page of deprecated APIs.
-- **For agents:** an `AGENTS.md` routing table, flat token and component references, and the
-  reference files of a consumer skill. All of it ships inside the npm package, so an agent working
-  in a consumer can read it from `node_modules`.
+- **For agents:** an `AGENTS.md` routing table in this repo, and flat token and component
+  references in a consumer skill. The skill, the rules and the manifest ship inside the npm
+  package, so an agent working in a consumer can read them from `node_modules`; `AGENTS.md` does
+  not.
 - **For enforcement:** ESLint rules that cite rule IDs, and a rule that flags use of `@deprecated`
   APIs in a consumer.
 
@@ -140,7 +141,7 @@ by default".
 - `Templates/Native shell` shows the neutral app in a desktop window.
 - JustRAG's screens are in `src/examples/jlu-atlas/`.
 
-Done when: all eight templates have an anatomy, a slots table and a neutral example, and no story
+Done when: every template has an anatomy, a slots table and a neutral example, and no story
 under `Templates/` carries product content.
 
 ### 4. Component pages
@@ -168,7 +169,7 @@ under `Templates/` carries product content.
 
 **Built** (2026-12-18).
 
-- 21 records in `rules/`, a generated `rules/INDEX.md` (shipped in the package) and a `Rules`
+- The records in `rules/`, a generated `rules/INDEX.md` (shipped in the package) and a `Rules`
   page with each rule's do and don't stories. Every lint message names its rule's ID.
 - The pilot rules DLG-01 and DLG-02 are enforced by lint and were accepted on 2026-12-18. The decision dates of most accepted rules are the date the rule first appeared in the
   guidelines; the owner checks them.
@@ -200,7 +201,7 @@ Done when: a deprecation scan is a CI result, not a manual task.
   from the manifest, its rules come from `rules/INDEX.md`.
 - `AGENTS.md` routes tasks to skills; maintainer skills `import-shadcn-component` and
   `add-template`.
-- Seven eval cases (`npm run eval:skill`, Claude CLI, not part of `npm test`): 7/7 on 2026-12-18.
+- Eval cases (`npm run eval:skill`, Claude CLI, not part of `npm test`): all passed on 2026-12-18.
 
 ## Also on the list
 

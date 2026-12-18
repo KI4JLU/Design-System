@@ -7,9 +7,9 @@ Goal: **one** consistent look and feel, consumed as a dependency
 - **Tokens** (`tokens.css`): two layers — primitives (`--p-*`) → semantic
   tokens (`--color-primary`, `--color-surface-container-*`, status,
   interaction, elevation, typography/spacing/radius tokens), light + dark.
-- **Components**: Button, Card, Input, Label, Dialog, form field primitives,
-  SettingsDialog — based on shadcn/ui (Radix + Tailwind 4), styled only
-  through semantic tokens.
+- **Components**: listed on Storybook's
+  [Components overview](https://ki4jlu.github.io/Design-System/?path=/docs/components-overview--docs)
+  — based on shadcn/ui (Radix + Tailwind 4), styled only through semantic tokens.
 - **Theming**: `ThemeProvider` (light / dark / system, `data-theme` on
   `<html>`), `useTheme`, `AppearanceSettings`.
 - **Enforcement**: ESLint plugin (`no-hardcoded-colors`, `no-raw-ui-elements`, `no-deprecated`, …).
@@ -89,23 +89,11 @@ import designSystem from "@ki4jlu/design-system/eslint-plugin";
 
 export default [
   // … the app's own configs; one of them sets the TypeScript parser (typescript-eslint)
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    plugins: { "design-system": designSystem },
-    rules: {
-      "design-system/no-hardcoded-colors": "error",
-      // Covers `<PageHeader actions>` too; `no-page-header-actions` stays for older configs.
-      "design-system/no-deprecated": "error",
-      "design-system/no-masked-placeholder": "error",
-      // New rules ship as `warn` for one release, then `error`.
-      "design-system/dialog-actions-in-footer": "warn",
-      "design-system/dialog-header-content": "warn",
-      "design-system/no-raw-ui-elements": "warn",
-      "design-system/layout-only-classname": "warn",
-    },
-  },
+  { files: ["src/**/*.{ts,tsx}"], ...designSystem.configs.recommended },
 ];
 ```
+
+The rules and their severities: [`rules/INDEX.md`](rules/INDEX.md) (generated from the rule records).
 
 ### PDF components: the pdf.js worker
 
@@ -160,7 +148,7 @@ ln -s ../../node_modules/@ki4jlu/design-system/skills/jlu-design-system .claude/
 ```bash
 npm install
 npm run storybook        # workbench + docs (port 6006)
-npm test                 # unit tests (jsdom), then story tests (Chromium) — one after the other
+npm test                 # the unit, vendor and story projects (vitest), one after the other
 npm test -- <file|-t …>  # one vitest run with just that filter
 npm run lint             # including the dogfooded design-system rules
 npm run build            # dist/: ESM + d.ts + tokens.css

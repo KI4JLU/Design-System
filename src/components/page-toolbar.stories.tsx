@@ -335,6 +335,7 @@ export const HeaderActionsDont: Story = {
       <PageHeader
         title="Benachrichtigungen"
         description="Updates zu deinen Themen, Freigaben und Ankündigungen des KI-Teams."
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- the don't example shows the deprecated prop
         actions={(
           <>
             <IconAction variant="outline" label="Alle als gelesen markieren"><CheckCheck /></IconAction>

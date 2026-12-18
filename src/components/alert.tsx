@@ -255,8 +255,8 @@ AlertDescription.displayName = "AlertDescription";
 
 /**
  * Row of follow-up actions under the message — DS `Button`s, e.g.
- * „Erneut versuchen". Its own row rather than beside the text, so neither the
- * text nor a button is squeezed (COMPONENT_GUIDELINES rule 5); the buttons
+ * "Try again". Its own row rather than beside the text, so neither the
+ * text nor a button is squeezed (rule CMP-03); the buttons
  * stay in the normal tab order.
  */
 const AlertAction = React.forwardRef<

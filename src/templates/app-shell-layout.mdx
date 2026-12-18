@@ -90,7 +90,6 @@ const [leftOpen, setLeftOpen] = useState(true);   // or URL, context, localStora
   mobileTabs={TABS}
   activeMobileTab={tab}
   onMobileTabChange={setTab}
-  mobileTabBarLabel={t("switchArea")}
 >
   {page}
 </AppShellLayout>
@@ -187,7 +186,6 @@ const [rightWidth, setRightWidth] = usePersistedWidth("myapp.kb.rightWidth", {
     },
   }}
   mobileTabs={TABS} activeMobileTab={tab} onMobileTabChange={setTab}
-  mobileTabBarLabel={t("switchArea")}
 >
   {page}
 </AppShellLayout>

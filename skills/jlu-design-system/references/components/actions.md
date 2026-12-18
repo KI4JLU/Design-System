@@ -290,7 +290,7 @@ A small action that asks once, in its own place: the icon button turns into a pa
 | `onConfirm` (required) | `() => void` |  | Runs on the second step, the ✓. |
 | `confirmLabel` | `string` | `"Bestätigen"` | Name of the ✓. |
 | `cancelLabel` | `string` | `"Abbrechen"` | Name of the ✕. |
-| `variant` | `"ghost-destructive" \| "destructive-outline" \| "destructive"`: `"destructive"`, `"destructive-outline"`, `"ghost-destructive"` | `"ghost-destructive"` | The trigger's look, always one of the delete variants (COMPONENT_GUIDELINES.md, delete actions). |
+| `variant` | `"ghost-destructive" \| "destructive-outline" \| "destructive"`: `"destructive"`, `"destructive-outline"`, `"ghost-destructive"` | `"ghost-destructive"` | The trigger's look, always one of the delete variants (rule ACT-01). |
 | `className` | `string` |  |  |
 
 ## MenuItem

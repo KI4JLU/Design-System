@@ -147,6 +147,7 @@ function DefaultPage() {
           <Settings size={20} aria-hidden="true" />
         </Button>
       }
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the bar slot, which ships until removal
       search={<ClientCombobox onSelect={setSelected} />}
     >
       <p className="m-0 p-gutter text-on-surface-variant" data-testid="selected">

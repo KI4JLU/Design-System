@@ -227,7 +227,6 @@ function OverviewShell({ section = "mine", ...props }: ContextProps & { section?
       mobileTabs={OVERVIEW_TABS}
       activeMobileTab={tab}
       onMobileTabChange={setTab}
-      mobileTabBarLabel="Bereich wechseln"
       {...props}
     />
   );
@@ -611,7 +610,6 @@ function TopicShell({
       mobileTabs={TOPIC_TABS}
       activeMobileTab={tab}
       onMobileTabChange={setTab}
-      mobileTabBarLabel="Bereich wechseln"
       {...props}
     />
   );

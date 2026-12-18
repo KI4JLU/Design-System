@@ -29,7 +29,7 @@ export interface CardProps extends React.ComponentProps<"div"> {
  * A surface that holds one item: a topic in a grid, a step in a guide, a row in
  * a list. `Card` is the frame — the rounded box, the border, the shadow; its
  * parts give the inside its shape. It has no padding of its own: the parts
- * bring theirs, or the call site sets it.
+ * bring theirs (a call site sets none, rule CMP-02).
  *
  * The hairline card (developer mockup „Hairline", 30.10.2026; glow
  * 05.11.2026), the card of an overview page: a `CardBand` on top — title and
@@ -183,7 +183,7 @@ CardHeader.displayName = "CardHeader";
  * A card title is **not** a page heading, which is why this renders a `div`
  * and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s
  * that name nothing in the outline is worse than a grid of styled text (see
- * `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them").
+ * rule PAG-02, `rules/PAG-02.md`).
  *
  * `asChild` is the way out for the cases where the card genuinely *is* a
  * titled section of the page — the one in this library is `AuthLayout`, whose

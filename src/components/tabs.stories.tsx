@@ -260,7 +260,7 @@ export const Vertical: Story = {
 
 /**
  * Many tabs: the bar brings **no** scroll container. Tabs are never squeezed
- * (`shrink-0`, rule 5 of the COMPONENT_GUIDELINES) — if the row doesn't fit,
+ * (`shrink-0`, rule CMP-03) — if the row doesn't fit,
  * it overflows, and the call site decides with
  * `className="overflow-x-auto overflow-y-hidden"` (layout, not skin) that it
  * scrolls instead. The arrow keys bring the focused tab into view by
@@ -340,7 +340,7 @@ export const Segmented: Story = {
 };
 
 /**
- * The segmented strip in a narrow container: labels keep their width (rule 5,
+ * The segmented strip in a narrow container: labels keep their width (rule CMP-03,
  * never shrunk to fit) and the strip scrolls sideways instead — the same
  * call-site recipe as the underline strip ("ManyTabs").
  */

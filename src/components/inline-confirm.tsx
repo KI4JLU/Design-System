@@ -15,7 +15,7 @@ export interface InlineConfirmProps {
   /** Name of the ✕. Default „Abbrechen". */
   cancelLabel?: string;
   /**
-   * The trigger's look, always one of the delete variants (COMPONENT_GUIDELINES.md, delete actions).
+   * The trigger's look, always one of the delete variants (rule ACT-01).
    * Default `ghost-destructive`: red at rest, the error container on hover.
    */
   variant?: "ghost-destructive" | "destructive-outline" | "destructive";

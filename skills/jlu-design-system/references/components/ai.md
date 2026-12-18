@@ -375,7 +375,7 @@ The chat composer's form: it owns the draft, the attachments and the submit.
 | `maxFiles` | `number` |  |  |
 | `maxFileSize` | `number` |  |  |
 | `onError` | `(err: { code: "max_files" \| "max_file_size" \| "accept"; message: string; }) => void` |  |  |
-| `onSubmit` (required) | `( message: PromptInputMessage, event: FormEvent<HTMLFormElement>, ) => void \| Promise<void>` |  |  |
+| `onSubmit` (required) | `( message: PromptInputMessage, event: Parameters<NonNullable<ComponentProps<"form">["onSubmit"]>>[0], ) => void \| Promise<void>` |  |  |
 
 Also takes the props of: `react`.
 

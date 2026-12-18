@@ -5,8 +5,8 @@ import { SIDE_PANEL_RAIL_WIDTH } from "../components/side-panel-variants";
 /**
  * The one responsive arrangement rule this library has, in one place.
  *
- * `AppShell` (left nav column, main column, right pane) answers it: "one area
- * at a time plus a `BottomTabBar` below `lg`". Until KI-846 a second frame,
+ * `AppShell` (left nav column, main column, right pane) answers it: "below
+ * `md`, the page with drawers over it". Until KI-846 a second frame,
  * `WorkspaceLayout`, asked the same question, which is why the hook, the
  * breakpoint and the two data shapes live here and not inside `AppShell`. A
  * second `matchMedia` boundary in this package would be a second answer to
@@ -49,12 +49,12 @@ function assumeDesktop(): boolean {
 }
 
 /**
- * `true` from `lg` up. `useSyncExternalStore` rather than an effect + state:
+ * `true` from `md` up. `useSyncExternalStore` rather than an effect + state:
  * the first render already reads the real viewport, so the layout does not
  * flash the wrong arrangement.
  *
- * **Why a frame asks this in JS at all** — and why it is not a `lg:` utility:
- * below `lg` an area is not a narrower version of itself. It fills the screen,
+ * **Why a frame asks this in JS at all** — and why it is not a `md:` utility:
+ * below `md` an area is not a narrower version of itself. It fills the screen,
  * it ignores the collapse state, and its collapse control must be gone (a
  * control that collapses the only visible area would leave an empty screen and
  * would destroy the desktop preference on the way). None of those three is
@@ -74,7 +74,7 @@ export type PaneId = "left" | "main" | "right";
  * apart by the app's own view state).
  */
 export interface MobilePaneTab extends BottomTabBarItem {
-  /** Which area this tab shows below `lg`. */
+  /** Which area this tab shows below `md`. */
   pane: PaneId;
 }
 
@@ -82,7 +82,7 @@ export interface MobilePaneTab extends BottomTabBarItem {
 export const PANE_FILL = "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto";
 
 /**
- * `BottomTabBar` is `fixed`, so the area below `lg` has to reserve its height
+ * `BottomTabBar` is `fixed`, so the area below `md` has to reserve its height
  * or the last row of content sits behind it. The bar is one „chrome unit"
  * tall — the same number as the collapsed rail, which is why
  * `SIDE_PANEL_RAIL_WIDTH` is reused here instead of a second literal 60 (see

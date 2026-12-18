@@ -12,7 +12,7 @@ import { Button } from "../components/button";
 import { ThemeProvider } from "../theme/ThemeContext";
 
 /**
- * „Who owns the page heading" — the rule in `docs/COMPONENT_GUIDELINES.md`,
+ * „Who owns the page heading" — rule PAG-02 (`rules/PAG-02.md`),
  * asserted once for all eight templates instead of per file, because the point
  * of the rule is that it is **one** rule.
  *
@@ -30,13 +30,13 @@ import { ThemeProvider } from "../theme/ThemeContext";
  *    card was opened for: a consumer's admin frame renders the `<h1>`, the
  *    template rendered a second one.
  * 3. **The frozen per-template default table** on the card and in
- *    COMPONENT_GUIDELINES. Two apps ship against these defaults, so „what a
+ *    PAG-02. Two apps ship against these defaults, so „what a
  *    consumer passing no new prop gets" is asserted explicitly for every
  *    template — including the three that must contribute **no** heading, and
  *    `AuthLayout`, whose title is deliberately *not* a heading by default.
  *
  * `matchMedia` is stubbed for `ThemeProvider` (it reads
- * `prefers-color-scheme`) and for `AppShell` (it reads `--breakpoint-lg`);
+ * `prefers-color-scheme`) and for `AppShell` (it reads `DESKTOP_QUERY`, `--breakpoint-md`);
  * jsdom implements neither. `matches` answers the
  * *viewport* query only, so `prefers-color-scheme` still resolves to „no"
  * while a shell renders its wide arrangement.
@@ -54,7 +54,6 @@ const SHELL_PROPS = {
   mobileTabs: [],
   activeMobileTab: "page",
   onMobileTabChange: () => {},
-  mobileTabBarLabel: "Bereichswechsel",
 };
 
 function stubMatchMedia() {

@@ -57,6 +57,8 @@ rule:            one sentence, testable
 why:             one or two sentences, hand-written
 enforcement:     api | lint | runtime | visual | review-only   (strongest that applies)
 lint:            design-system/<rule>                           (when a lint rule carries it)
+severity:        error | warn | off   (with lint; default error — its level in the plugin's
+                 configs.recommended; off keeps it out, e.g. when another rule reports the same)
 enforcementNote: what carries it; for review-only, why nothing stronger fits
 decided:         <date>          (accepted or deprecated only)
 decidedIn:       <PR or commit>  (accepted or deprecated only)
@@ -67,10 +69,12 @@ supersededBy:    <ID>            (deprecated only, optional)
 **Do / Don't** are stories tagged `rule:<ID>` and `do` or `dont` (plus `!dev` and `!autodocs`,
 so they stay out of the sidebar and the component's docs), next to the component's other stories.
 
-**Generated from the records — never edit these by hand:**
+**Generated from the records (`npm run generate`) — never edit these by hand:**
 
+- `eslint-plugin/recommended.json`, the rules and severities of the lint plugin's
+  `configs.recommended`: every accepted record's `lint` at its `severity`.
 - `rules/INDEX.md`, the compact index (ID, title, status, enforcement, lint rule, the rule
-  sentence) for agents and reviews: `node scripts/rules.mjs`. Consumer repos reference it from
+  sentence) for agents and reviews. Consumer repos reference it from
   their CLAUDE.md (`node_modules/@ki4jlu/design-system/rules/INDEX.md`; the records ship in the
   package), not the full records.
 - The Storybook page **Rules**: the same index, then every record in full as its own section
@@ -90,7 +94,8 @@ Every accepted rule names the strongest level that can carry it:
    footer itself). The primary tool. Open primitives stay available as a documented escape hatch.
 2. **lint** — a rule in `@ki4jlu/design-system/eslint-plugin`. Every message of it ends with the
    record's ID (`… [PAG-01]`) and its `meta.docs.url` is the record; the record's `lint` names the
-   rule back. One lint rule enforces one record. Ships as `warn` for one release, then `error`.
+   rule back. One lint rule enforces one record. A new rule's record sets `severity: warn` for its first
+   release; then the owner raises it to `error`.
 3. **runtime** — a development-only `console.warn` with the rule ID, for cases lint cannot see
    (wrapped components, computed children).
 4. **visual** — story/screenshot tests on the canonical do-stories.
@@ -110,7 +115,7 @@ switches on in its own config; JustRAG has not yet.
 | Intake | A defect or need appears in a product. First question: which rule was missing, or not enforced? | DS board card |
 | Design | Draft record + do/don't stories; design the constrained API if the primitives cannot express the pattern | `dev/<topic>` branch or card, Storybook preview |
 | Decide | Owner sets `accepted` (or rejects with the reason on the card) | PR approval = decision log |
-| Enforce | Rule ships with its enforcement in a DS release; Changelog lists rule changes by ID | Release |
+| Enforce | Rule ships with its enforcement in a DS release; the PR's **Consumers:** paragraph names the rule change by ID, and the generated changelog takes it from there | Release |
 | Migrate | Each consumer (today JustRAG) gets one card to comply | Product board cards |
 | Audit | On demand, in an interactive session: scan a consumer for violations of accepted rules, findings become cards | Card per finding batch |
 

@@ -21,7 +21,7 @@ The complete app chrome: a collapsible, branded left column (logo, navigation, p
 | `nav` | node | yes | Navigation content, typically a list of <NavItem>s. |
 | `sidebarHeaderActions` | node | no | Compact controls of the left column itself — a notification bell: in its header row between the logo and the collapse toggle, in the collapsed rail directly under the expand button, in the narrow drawer beside its close button. |
 | `sidebarFooter` | node | no | Pinned bottom of the left column (user menu). |
-| `sidebarNarrowAction` | node | no | The navigation's primary action below `lg` („Neuer Chat"): a button in the drawer's bottom row, beside `sidebarFooter`. |
+| `sidebarNarrowAction` | node | no | The navigation's primary action below `md` ("New chat"): a button in the drawer's bottom row, beside `sidebarFooter`. |
 | `pageLabel` | node | no | Current location (e.g. "Dashboard") — shown H1-sized and bold on the left of the chrome bar. |
 | `headerActions` | node | no | Chrome controls at the right end of the bar: a button that opens the settings dialog, a menu, several of them, or nothing. |
 | `rightPanel` | structured | no | An optional second column on the right (details, sources, help), passed whole — `AppShell`'s own `AppShellPanel`, not re-spelled as six props. |
@@ -44,7 +44,7 @@ The complete app chrome: a collapsible, branded left column (logo, navigation, p
 | `expandLabel` | `string` | `"Navigation ausklappen"` | Accessible name of the toggle while collapsed. |
 | `leftWidth` | `number` |  | Expanded width of the left column in px (0.36.0). |
 | `leftResize` | `AppShellPanel["resize"]` |  | Makes the left column drag-resizable (0.36.0) — the same all-or-nothing contract `AppShellPanel.resize` carries, forwarded verbatim rather than re-spelled, so the two cannot drift. |
-| `showRight` | `boolean` |  | Forwarded to `AppShell` verbatim (0.37.0): `false` keeps `rightPanel` out of the desktop arrangement without touching its `isOpen`, and is ignored below `lg`. |
+| `showRight` | `boolean` |  | Forwarded to `AppShell` verbatim (0.37.0): `false` keeps `rightPanel` out of the desktop arrangement without touching its `isOpen`, and is ignored below `md`. |
 | `bar` | `boolean` | `true` | `false`: this view has no chrome bar — not on a wide screen, not on a narrow one. |
 | `noticeLabel` | `AppShellProps["noticeLabel"]` |  | Accessible name of the region around `notice`. |
 | `statusPosition` | `AppShellProps["statusPosition"]`: `"top"`, `"top-end"`, `"bottom-end"` |  | Where `status` floats. |
@@ -199,7 +199,7 @@ Table/admin pages: a `PageHeader` with actions, a `Card` with an optional toolba
 | `children` | node | no | The table. |
 | `title` | node | yes | Page title. |
 | `description` | node | no | Muted line under the title. |
-| `actions` | node | no | Right-aligned header actions (e.g. „Neu anlegen"). |
+| `actions` | node | no | Right-aligned header actions (e.g. "New"). |
 | `toolbar` | node | no | Filter/search row above the table, inside the card. |
 | `footer` | node | no | Row below the table (pagination, result count). |
 

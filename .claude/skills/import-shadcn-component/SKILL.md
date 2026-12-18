@@ -17,9 +17,9 @@ Read both before you start; this skill only gives the order.
 3. **Normalise** with exactly the checklist's steps, nothing else. A bug or a11y defect upstream is
    fixed in a separate commit after the import.
 4. **Export it** from `src/index.ts`, with a JSDoc sentence on the component saying what it is for.
-5. **Regenerate** what is derived from the source, in this order: `node scripts/deprecations.mjs`
-   if a `@deprecated` note changed (the manifest reads its output), then
-   `node scripts/manifest.mjs`. `npm test` fails while they are stale.
+5. **Regenerate** what is derived from the source: `npm run generate`. `npm test` fails while it
+   is stale.
 6. **Prove fidelity** in the PR: the registry URL of every item and a diff against it, every hunk
    mapped to an allowed change.
-7. **Ship** through the five gates and the Codex review ([codex-review](../codex-review/SKILL.md)).
+7. **Ship** through `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and
+   `npm run build-storybook` (what CI runs) and the Codex review ([codex-review](../codex-review/SKILL.md)).
