@@ -1,0 +1,40 @@
+{
+  "$comment": "Cases for the consumer skill (skills/jlu-design-system). Run: node scripts/eval-skill.mjs. `uses`: each entry is a list of names, at least one of which the answer must import from the package. Every case also fails on a name the package does not export and on any error of the package's lint rules (hard-coded colours, deprecated APIs, raw controls, …).",
+  "cases": [
+    {
+      "id": "settings-form",
+      "prompt": "A settings page with a form: display name, e-mail address, a switch for e-mail notifications, a language select, and a save button.",
+      "uses": [["PageLayout"], ["Input"], ["Switch", "SwitchRow"], ["Select"], ["Button"]]
+    },
+    {
+      "id": "projects-cards",
+      "prompt": "A page that lists the user's projects as cards, each with its name, a short description and when it was last changed, with a button to create a new project.",
+      "uses": [["GridLayout", "SectionedGridLayout"], ["Card"], ["Button"]]
+    },
+    {
+      "id": "sign-in",
+      "prompt": "A sign-in page with e-mail and password fields, a sign-in button and a link to reset the password.",
+      "uses": [["AuthLayout"], ["Input"], ["Button"]]
+    },
+    {
+      "id": "users-table",
+      "prompt": "An admin page with a table of users (name, role, last login) and filter chips for the role above the table.",
+      "uses": [["TableLayout"], ["Table"]]
+    },
+    {
+      "id": "delete-confirm",
+      "prompt": "A button that deletes a project after the user confirms it in a dialog that says the project cannot be restored.",
+      "uses": [["AlertDialog", "Dialog", "InlineConfirm"], ["Button", "AlertDialogAction"]]
+    },
+    {
+      "id": "outage-banner",
+      "prompt": "A warning at the top of a page that says the search service is down and results may be incomplete.",
+      "uses": [["Alert"]]
+    },
+    {
+      "id": "app-frame",
+      "prompt": "The app frame: a left sidebar with the app's logo, navigation entries for Home, Projects and Settings, a user menu at the bottom, and the current page next to it.",
+      "uses": [["AppShellLayout"], ["NavItem"]]
+    }
+  ]
+}
