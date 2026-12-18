@@ -6,7 +6,8 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  # write: the job creates the tag's GitHub Release.
+  contents: write
   packages: write
 
 jobs:
@@ -14,6 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The changelog sorts pull requests into releases by the history between tags.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,6 +28,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run build
+      # Generated from the merged pull requests and never committed, so it cannot
+      # drift: shipped in the package, and the release's section on its GitHub Release.
+      - run: node scripts/changelog.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          node scripts/changelog.mjs --release "$GITHUB_REF_NAME" > release-notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

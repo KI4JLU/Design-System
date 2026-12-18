@@ -158,9 +158,9 @@ npm run build            # dist/: ESM + d.ts + tokens.css
 
 ## Release
 
-Bump the version in `package.json` (semver), update the changelog in
-`docs/DESIGN_SYSTEM.md`, then push the tag — GitHub Actions publishes to
-GitHub Packages:
+Bump the version in `package.json` (semver), then push the tag — GitHub Actions publishes to
+GitHub Packages and writes the changelog from the merged pull requests' titles and
+`**Consumers:**` paragraphs (`docs/DESIGN_SYSTEM.md` §7):
 
 ```bash
 npm version 0.2.0

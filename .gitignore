@@ -8,3 +8,6 @@ coverage/
 
 *storybook.log
 *.tgz
+
+# Generated at release time from merged pull requests (scripts/changelog.mjs).
+CHANGELOG.md

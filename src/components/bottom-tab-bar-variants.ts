@@ -45,7 +45,7 @@ export const bottomTabBarTabVariants = cva(
 
 /**
  * The icon pill behind a tab's icon. The active tint uses `bg-primary/10`
- * (the documented way to build a tint — DESIGN_SYSTEM §7, 0.21.0 — since there
+ * (the documented way to build a tint — docs/CHANGELOG-ARCHIVE.md, 0.21.0 — since there
  * are deliberately no `--color-*-rgb` tokens). Icon size is set here so
  * consumers pass a bare `<History />` and every tab matches.
  */
