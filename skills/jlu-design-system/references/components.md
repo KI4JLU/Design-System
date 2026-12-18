@@ -29,7 +29,7 @@ Props: [components/ai.md](./components/ai.md)
 Props: [components/actions.md](./components/actions.md)
 
 - `ActionMenu` — The ⋮ overflow menu of a card or list row: a ghost icon trigger and a dropdown of labelled actions.
-- `Button` — The system's button — a `<button>` with the variants from `buttonVariants`, and via `asChild` (Radix Slot) also a link.
+- `Button` — The system's button — a `<button>` with the variants from `buttonVariants`, and via `asChild` also a link.
 - `ButtonGroup` — Joins buttons into one bar: inner corners squared, inner borders shared. Parts: `ButtonGroupSeparator`, `ButtonGroupText`.
 - `ContextMenu` — A menu of actions for the thing under the pointer: it opens on right-click (and the context-menu key) on desktop and on a long-press (~700 ms) on touch — the mobile entry point to a message's actions. Parts: `ContextMenuCheckboxItem`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuPortal`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuShortcut`, `ContextMenuSub`, `ContextMenuSubContent`, `ContextMenuSubTrigger`, `ContextMenuTrigger`.
 - `CopyButton` — Copies a text to the clipboard.
@@ -78,8 +78,8 @@ Props: [components/feedback.md](./components/feedback.md)
 - `NoticeDialog` — A notice the user has to answer before going on — an AI-use notice, changed terms. Parts: `NoticeDialogLink`.
 - `PlayingIndicator` — Marks what is sounding now: a speaker icon whose two sound arcs come in turn — none, the small one, both — in steps, 0.9 s a round, as ki-chat marks the sample being played.
 - `Progress` — A bar for a known share of work done, e.g. a file's upload.
-- `ProgressRing` — A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`).
-- `SegmentedMeter` — Show how several categories share a fixed capacity. Parts: `SegmentedMeterLegend`.
+- `ProgressRing` — Shows a known percentage in the space of a composer action.
+- `SegmentedMeter` — Shows how several categories share a fixed capacity. Parts: `SegmentedMeterLegend`.
 - `Shimmer` — Shimmering status text for the moments an AI is working ("Denke nach …", "Suche tiefer …").
 - `Skeleton` — A placeholder in the measures of content that is still loading (shadcn/ui `skeleton`). Parts: `SkeletonCover`, `SkeletonText`.
 - `Spinner` — Shows that something is loading.
@@ -140,14 +140,14 @@ Props: [components/lists-filters.md](./components/lists-filters.md)
 - `FilterChips` — Single-select filter strip: a row of pill chips above a list, exactly one of them active, with an optional trailing action chip for adding a new one.
 - `FilterMenu` — Labeled dropdown button for a single filter/sort dimension above a list — shows the active option in its own label once it differs from the default (e.g. "Filter (Aktiv)").
 - `ListToolbar` — Responsive row above a list/card grid: a primary control (typically a search `Input`) that grows to fill the width, and filter/sort controls (typically one or more `FilterMenu`s) that wrap to their own row on mobile.
-- `Table` — The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`. Parts: `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow`.
+- `Table` — The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` — the shadcn part set, normalised onto JLU tokens. Parts: `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow`.
 - `TreeGrid` — A table whose rows nest and open: a folder to its files, a file to the rows under it. Parts: `TreeGridCell`, `TreeGridCellButton`, `TreeGridCollection`, `TreeGridHeaderCell`, `TreeGridHeaderCheckbox`, `TreeGridHeaderRow`, `TreeGridIndent`, `TreeGridRow`, `TreeGridRowCheckbox`, `TreeGridRowCheckboxSpacer`, `TreeGridRowExpansionSpacer`, `TreeGridRowExpansionTrigger`, `TreeGridSortButton`, `TreeGridStatus`, `TreeGridTable`.
 
 ## Navigation
 
 Props: [components/navigation.md](./components/navigation.md)
 
-- `BottomTabBar` — The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N tabs of icon + label; the active one carries `aria-current="page"`.
+- `BottomTabBar` — The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N icon+label tabs, the current one marked `aria-current="page"`.
 - `Breadcrumb` — The path to the current page or view. Parts: `BreadcrumbBack`, `BreadcrumbEllipsis`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbList`, `BreadcrumbPage`, `BreadcrumbSeparator`.
 - `NavItem` — Sidebar/menu navigation row: icon + label (+ optional trailing element, e.g. a chevron with `ml-auto`).
 - `Pagination` — The page switch under a long list or table: previous, next and the page numbers between them. Parts: `PaginationContent`, `PaginationEllipsis`, `PaginationItem`, `PaginationLink`, `PaginationNext`, `PaginationPrevious`.
@@ -187,7 +187,7 @@ Props: [components/primitives.md](./components/primitives.md)
 - `PageHeader` — The top of a page: its title and an optional description.
 - `PageToolbar` — The row under a page's `PageHeader`: what narrows the page at the start (`filters` — a `FilterChips` strip), the page's toggles and actions at the end (`actions` — „Alle / Ungelesen", „Karten / Liste", „Alle als gelesen markieren", a settings icon, the primary action „Neues Thema").
 - `ResizeHandle` — The accessible drag handle between two areas.
-- `SidePanel` — The frame of a collapsible workspace panel: width, collapsed state, edge side.
+- `SidePanel` — The frame of a collapsible workspace panel: width, collapsed state and border edge for a side pane beside the main area (history on the left, sources on the right, …).
 - `Stack` — One-dimensional layout primitive: stacks children vertically (default) or in a row, with gaps from the spacing tokens (`stack-sm/md/lg`, `gutter`).
 - `SubViewHeader` — The head of a sub-view — a form or detail view that replaces a list inside a settings section or a page: `BreadcrumbBack` to the parent level, then the view's title and an optional description.
 

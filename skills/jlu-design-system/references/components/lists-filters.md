@@ -107,7 +107,7 @@ Also takes the props of: `react`.
 
 ## Table
 
-The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
+The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` — the shadcn part set, normalised onto JLU tokens.
 
 `import { Table } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-lists-filters-table--docs)
 
@@ -120,8 +120,6 @@ The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFo
 Also takes the props of: `react`.
 
 ### TableBody
-
-The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
 
 `import { TableBody } from "@ki4jlu/design-system";`
 
@@ -137,8 +135,6 @@ Also takes the props of: `react`.
 
 ### TableCell
 
-The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
-
 `import { TableCell } from "@ki4jlu/design-system";`
 
 | Prop | Type | Default | What it is |
@@ -152,8 +148,6 @@ The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFo
 Also takes the props of: `react`.
 
 ### TableFooter
-
-The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
 
 `import { TableFooter } from "@ki4jlu/design-system";`
 
@@ -180,15 +174,11 @@ Also takes the props of: `react`.
 
 ### TableHeader
 
-The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
-
 `import { TableHeader } from "@ki4jlu/design-system";`
 
 Also takes the props of: `react`.
 
 ### TableRow
-
-The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
 
 `import { TableRow } from "@ki4jlu/design-system";`
 

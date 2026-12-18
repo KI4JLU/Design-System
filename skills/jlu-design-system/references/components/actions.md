@@ -20,15 +20,15 @@ The ⋮ overflow menu of a card or list row: a ghost icon trigger and a dropdown
 
 ## Button
 
-The system's button — a `<button>` with the variants from `buttonVariants`, and via `asChild` (Radix Slot) also a link.
+The system's button — a `<button>` with the variants from `buttonVariants`, and via `asChild` also a link.
 
 `import { Button } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-actions-button--docs)
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` | `false` |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `asChild` | `boolean` | `false` | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
 
 Also takes the props of: `react`.
 
@@ -180,7 +180,7 @@ Copies a text to the clipboard.
 | `onCopied` | `(text: string) => void` |  | Called with the text once it is on the clipboard (`onCopy` stays the DOM's copy-event handler). |
 | `onCopyError` | `() => void` |  | Called when the text could not be written (the app says so, e.g. with a toast). |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
 
 Also takes the props of: `react`.
 

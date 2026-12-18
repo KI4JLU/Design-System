@@ -59,8 +59,8 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `dot` | `boolean` |  | Leading status dot in the tone color (e.g. live/online pills). |
-| `asChild` | `boolean` |  | Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge). |
+| `dot` | `boolean` |  | Leading status dot in the tone color (live/online pills). |
+| `asChild` | `boolean` |  | Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge) — never `onClick` on the plain badge. |
 | `color` | `string` |  | Colour-codes a filled badge outside the status tones — a category, say. |
 | `tone` | `"neutral" \| "info" \| "success" \| "warning" \| "error" \| "primary" \| "secondary" \| "caution"` |  |  |
 | `appearance` | `"filled" \| "text"` |  |  |
@@ -217,9 +217,9 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm" \| "icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link" \| "default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
 | `tooltip` | `string` |  |  |
 | `label` | `string` |  |  |
 
@@ -256,9 +256,9 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
 | `formatLabel` | `(target: number, total: number) => string` | `(target, total) => 'Nächste Version (${target} von ${total})'` | The button's name from the version it goes to (1-based) and the total. |
 
 Also takes the props of: `react`.
@@ -279,9 +279,9 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
 | `formatLabel` | `(target: number, total: number) => string` | `(target, total) => 'Vorherige Version (${target} von ${total})'` | The button's name from the version it goes to (1-based) and the total. |
 
 Also takes the props of: `react`.
@@ -329,7 +329,7 @@ Also takes the props of: `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"outline"` |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `label` | `string` |  | Screen-reader label. |
 
 Also takes the props of: `@shadcn/react`, `react`.
@@ -420,8 +420,8 @@ Also takes the props of: `@radix-ui/react-menu`, `@radix-ui/react-primitive`, `r
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
 
 Also takes the props of: `react`.
@@ -438,8 +438,8 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
 
 Also takes the props of: `react`.
@@ -568,8 +568,8 @@ Also takes the props of: `@radix-ui/react-primitive`, `@radix-ui/react-select`, 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
 | `textareaRef` | `RefObject<HTMLTextAreaElement \| null>` |  |  |
 | `onTranscriptionChange` | `(text: string) => void` |  |  |
@@ -582,8 +582,8 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"default"` |  |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"default"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"icon-sm"` |  |
 | `status` | `ChatStatus`: `"error"`, `"submitted"`, `"streaming"`, `"ready"` |  |  |
 | `voice` | `{ onActivate: () => void; label: string; active?: boolean }` |  | Voice input for the idle state. |

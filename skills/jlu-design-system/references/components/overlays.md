@@ -19,7 +19,7 @@ Also takes the props of: `@radix-ui/react-dialog`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"default"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"default"` |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"default"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 
 Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
@@ -30,7 +30,7 @@ Also takes the props of: `@radix-ui/react-primitive`, `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"default"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"outline"` |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 
 Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
@@ -127,15 +127,11 @@ Also takes the props of: `react`.
 
 ### DialogClose
 
-A modal window over the page for a short, self-contained task: create, rename, confirm.
-
 `import { DialogClose } from "@ki4jlu/design-system";`
 
 Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
 ### DialogContent
-
-A modal window over the page for a short, self-contained task: create, rename, confirm.
 
 `import { DialogContent } from "@ki4jlu/design-system";`
 
@@ -149,8 +145,6 @@ A modal window over the page for a short, self-contained task: create, rename, c
 Also takes the props of: `@radix-ui/react-dialog`, `@radix-ui/react-dismissable-layer`, `@radix-ui/react-primitive`, `react`.
 
 ### DialogDescription
-
-A modal window over the page for a short, self-contained task: create, rename, confirm.
 
 `import { DialogDescription } from "@ki4jlu/design-system";`
 
@@ -166,7 +160,7 @@ Also takes the props of: `react`.
 
 ### DialogFooter
 
-The dialog's actions.
+The dialog's actions: Abbrechen (`outline`) first, the primary action last; a confirm step that deletes uses `variant="destructive"`.
 
 `import { DialogFooter } from "@ki4jlu/design-system";`
 
@@ -178,15 +172,11 @@ Also takes the props of: `react`.
 
 ### DialogHeader
 
-A modal window over the page for a short, self-contained task: create, rename, confirm.
-
 `import { DialogHeader } from "@ki4jlu/design-system";`
 
 Also takes the props of: `react`.
 
 ### DialogOverlay
-
-A modal window over the page for a short, self-contained task: create, rename, confirm.
 
 `import { DialogOverlay } from "@ki4jlu/design-system";`
 
@@ -210,23 +200,19 @@ Also takes the props of: `react`.
 
 ### DialogPortal
 
-A modal window over the page for a short, self-contained task: create, rename, confirm.
-
 `import { DialogPortal } from "@ki4jlu/design-system";`
 
 Also takes the props of: `@radix-ui/react-dialog`.
 
 ### DialogTitle
 
-A modal window over the page for a short, self-contained task: create, rename, confirm.
+The dialog's accessible name — always there.
 
 `import { DialogTitle } from "@ki4jlu/design-system";`
 
 Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
 ### DialogTrigger
-
-A modal window over the page for a short, self-contained task: create, rename, confirm.
 
 `import { DialogTrigger } from "@ki4jlu/design-system";`
 
@@ -554,8 +540,6 @@ Also takes the props of: `@radix-ui/react-tooltip`.
 
 ### TooltipContent
 
-A short hint for a control that already has its accessible name.
-
 `import { TooltipContent } from "@ki4jlu/design-system";`
 
 | Prop | Type | Default | What it is |
@@ -566,8 +550,6 @@ A short hint for a control that already has its accessible name.
 Also takes the props of: `@radix-ui/react-popper`, `@radix-ui/react-primitive`, `@radix-ui/react-tooltip`, `react`.
 
 ### TooltipProvider
-
-Accessible tooltip built on Radix — replaces `title=` attributes and hand-rolled hover hints.
 
 `import { TooltipProvider } from "@ki4jlu/design-system";`
 

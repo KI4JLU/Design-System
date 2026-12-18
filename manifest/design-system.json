@@ -355,9 +355,25 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"default\""
         }
       ],
@@ -382,9 +398,25 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"outline\""
         }
       ],
@@ -1328,14 +1360,14 @@
           "name": "dot",
           "type": "boolean",
           "required": false,
-          "description": "Leading status dot in the tone color (e.g. live/online pills).",
+          "description": "Leading status dot in the tone color (live/online pills).",
           "default": "false"
         },
         {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": "Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge).",
+          "description": "Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge) — never `onClick` on the plain badge.",
           "default": "false"
         },
         {
@@ -1365,7 +1397,7 @@
       "name": "BadgeProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Status badge/chip.",
+      "description": "",
       "source": "src/components/badge.tsx"
     },
     {
@@ -1429,7 +1461,7 @@
       "name": "BottomTabBar",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N tabs of icon + label; the active one carries `aria-current=\"page\"`.",
+      "description": "The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N icon+label tabs, the current one marked `aria-current=\"page\"`.",
       "source": "src/components/bottom-tab-bar.tsx",
       "storybook": "Components/Navigation/BottomTabBar",
       "props": [
@@ -1455,7 +1487,7 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name of the <nav> landmark."
+          "description": "Accessible name of the <nav> landmark; translate it with the rest of the UI."
         }
       ],
       "inherits": [
@@ -1466,7 +1498,7 @@
       "name": "BottomTabBarItem",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Fixed bottom pane switcher for narrow viewports: a `<nav>` landmark with N icon+label tabs, the current one marked `aria-current=\"page\"`.",
+      "description": "",
       "source": "src/components/bottom-tab-bar.tsx"
     },
     {
@@ -1617,26 +1649,42 @@
       "name": "Button",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The system's button — a `<button>` with the variants from `buttonVariants`, and via `asChild` (Radix Slot) also a link.",
+      "description": "The system's button — a `<button>` with the variants from `buttonVariants`, and via `asChild` also a link.",
       "source": "src/components/button.tsx",
       "storybook": "Components/Actions/Button",
       "props": [
         {
+          "name": "variant",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
+          "required": false,
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ]
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": "",
+          "description": "Render the single child with the button's look.",
           "default": "false"
         },
         {
           "name": "size",
           "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
           "required": false,
           "description": ""
         }
@@ -1701,7 +1749,7 @@
       "name": "ButtonProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Shared button.",
+      "description": "",
       "source": "src/components/button.tsx"
     },
     {
@@ -1737,7 +1785,7 @@
           "name": "interactive",
           "type": "boolean",
           "required": false,
-          "description": "Hover highlight for clickable cards — recolors the border, no movement.",
+          "description": "Hover highlight for clickable cards — recolors the border, no movement, so nothing around it shifts.",
           "default": "false"
         },
         {
@@ -1751,7 +1799,7 @@
           "name": "accentColor",
           "type": "string",
           "required": false,
-          "description": "The card's colour (any CSS colour) for the band glow, the hairline and `accent`/`tint`."
+          "description": "The card's colour (any CSS colour, usually a category's) for the band glow, the hairline and `accent`/`tint`."
         },
         {
           "name": "tint",
@@ -1769,7 +1817,7 @@
       "name": "CardBand",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.",
+      "description": "",
       "source": "src/components/card.tsx",
       "props": [],
       "inherits": [
@@ -1791,7 +1839,7 @@
       "name": "CardDescription",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.",
+      "description": "",
       "source": "src/components/card.tsx",
       "props": [],
       "inherits": [
@@ -1802,7 +1850,7 @@
       "name": "CardFooter",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.",
+      "description": "",
       "source": "src/components/card.tsx",
       "props": [],
       "inherits": [
@@ -1824,7 +1872,7 @@
       "name": "CardHeader",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.",
+      "description": "",
       "source": "src/components/card.tsx",
       "props": [],
       "inherits": [
@@ -1846,7 +1894,7 @@
       "name": "CardMetaItem",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.",
+      "description": "One fact: an icon, a muted label and the value in the text colour — `<CardMetaItem><Clock aria-hidden=\"true\" /><CardMetaLabel>Genutzt</CardMetaLabel> <CardMetaValue>vor 2 Stunden</CardMetaValue></CardMetaItem>`.",
       "source": "src/components/card.tsx",
       "props": [
         {
@@ -1905,7 +1953,7 @@
       "name": "CardProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Shared card surface.",
+      "description": "",
       "source": "src/components/card.tsx"
     },
     {
@@ -1949,7 +1997,7 @@
       "name": "CardTitle",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.",
+      "description": "A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them\").",
       "source": "src/components/card.tsx",
       "props": [
         {
@@ -2105,10 +2153,33 @@
       "source": "src/components/carousel.tsx",
       "props": [
         {
+          "name": "variant",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
+          "required": false,
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
+          "default": "\"outline\""
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "size",
@@ -2116,13 +2187,6 @@
           "required": false,
           "description": "",
           "default": "\"icon\""
-        },
-        {
-          "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
-          "required": false,
-          "description": "",
-          "default": "\"outline\""
         },
         {
           "name": "label",
@@ -2144,10 +2208,33 @@
       "source": "src/components/carousel.tsx",
       "props": [
         {
+          "name": "variant",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
+          "required": false,
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
+          "default": "\"outline\""
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "size",
@@ -2155,13 +2242,6 @@
           "required": false,
           "description": "",
           "default": "\"icon\""
-        },
-        {
-          "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
-          "required": false,
-          "description": "",
-          "default": "\"outline\""
         },
         {
           "name": "label",
@@ -2302,13 +2382,13 @@
           "name": "dot",
           "type": "boolean",
           "required": false,
-          "description": "Leading status dot in the tone color (e.g. live/online pills)."
+          "description": "Leading status dot in the tone color (live/online pills)."
         },
         {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": "Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge)."
+          "description": "Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge) — never `onClick` on the plain badge."
         },
         {
           "name": "color",
@@ -3316,7 +3396,7 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": "",
+          "description": "Render the single child (a `<main>`, a `<section>`) as the column, instead of nesting a `div`.",
           "default": "false"
         },
         {
@@ -3334,7 +3414,7 @@
       "name": "ContainerProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Centered page column with token-based side margins (`gutter` → mobile, `margin-page` → desktop).",
+      "description": "",
       "source": "src/components/container.tsx"
     },
     {
@@ -3620,9 +3700,25 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": ""
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ]
         }
       ],
       "inherits": [
@@ -3812,7 +3908,7 @@
       "name": "DialogClose",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "",
       "source": "src/components/dialog.tsx",
       "props": [],
       "inherits": [
@@ -3824,7 +3920,7 @@
       "name": "DialogContent",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "",
       "source": "src/components/dialog.tsx",
       "props": [
         {
@@ -3877,7 +3973,7 @@
       "name": "DialogDescription",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "",
       "source": "src/components/dialog.tsx",
       "props": [],
       "inherits": [
@@ -3900,7 +3996,7 @@
       "name": "DialogFooter",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The dialog's actions.",
+      "description": "The dialog's actions: Abbrechen (`outline`) first, the primary action last; a confirm step that deletes uses `variant=\"destructive\"`.",
       "source": "src/components/dialog.tsx",
       "props": [
         {
@@ -3926,7 +4022,7 @@
       "name": "DialogHeader",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "",
       "source": "src/components/dialog.tsx",
       "props": [],
       "inherits": [
@@ -3937,7 +4033,7 @@
       "name": "DialogOverlay",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "",
       "source": "src/components/dialog.tsx",
       "props": [],
       "inherits": [
@@ -3999,7 +4095,7 @@
       "name": "DialogPortal",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "",
       "source": "src/components/dialog.tsx",
       "props": [],
       "inherits": [
@@ -4010,7 +4106,7 @@
       "name": "DialogTitle",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "The dialog's accessible name — always there.",
       "source": "src/components/dialog.tsx",
       "props": [],
       "inherits": [
@@ -4022,7 +4118,7 @@
       "name": "DialogTrigger",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A modal window over the page for a short, self-contained task: create, rename, confirm.",
+      "description": "",
       "source": "src/components/dialog.tsx",
       "props": [],
       "inherits": [
@@ -5859,9 +5955,25 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"ghost\""
         }
       ],
@@ -6438,13 +6550,29 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"ghost\""
         },
         {
@@ -6496,7 +6624,7 @@
       "name": "InputProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Shared text input.",
+      "description": "",
       "source": "src/components/input.tsx"
     },
     {
@@ -7198,10 +7326,33 @@
       "source": "src/components/message.tsx",
       "props": [
         {
+          "name": "variant",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
+          "required": false,
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
+          "default": "\"ghost\""
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "size",
@@ -7209,13 +7360,6 @@
           "required": false,
           "description": "",
           "default": "\"icon\""
-        },
-        {
-          "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\" | \"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
-          "required": false,
-          "description": "",
-          "default": "\"ghost\""
         },
         {
           "name": "tooltip",
@@ -7322,20 +7466,36 @@
       "source": "src/components/message.tsx",
       "props": [
         {
+          "name": "variant",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
+          "required": false,
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ]
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "size",
           "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
           "required": false,
           "description": ""
         },
@@ -7392,20 +7552,36 @@
       "source": "src/components/message.tsx",
       "props": [
         {
+          "name": "variant",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
+          "required": false,
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ]
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "size",
           "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
           "required": false,
           "description": ""
         },
@@ -7531,9 +7707,25 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"outline\""
         },
         {
@@ -9278,7 +9470,7 @@
       "name": "ProgressRing",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`).",
+      "description": "Shows a known percentage in the space of a composer action.",
       "source": "src/components/progress-ring.tsx",
       "storybook": "Components/Feedback/ProgressRing",
       "props": [
@@ -9298,19 +9490,19 @@
           "name": "value",
           "type": "number",
           "required": true,
-          "description": ""
+          "description": "The known percentage, clamped to 0–100."
         },
         {
           "name": "threshold",
           "type": "number",
           "required": false,
-          "description": ""
+          "description": "A tick at this percentage (clamped to 0–100), shown before the value reaches it."
         },
         {
           "name": "size",
           "type": "keyof typeof progressRingSizes",
           "required": false,
-          "description": "",
+          "description": "The diameter: `default` matches a composer action, `xs` is the glyph inside an icon button.",
           "values": [
             "\"xs\"",
             "\"sm\"",
@@ -9545,13 +9737,29 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": ""
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ]
         },
         {
           "name": "size",
@@ -9734,13 +9942,29 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"ghost\""
         },
         {
@@ -10156,13 +10380,29 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": ""
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ]
         },
         {
           "name": "size",
@@ -10205,13 +10445,29 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"default\""
         },
         {
@@ -10692,7 +10948,7 @@
       "name": "ResizeHandleProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Accessible drag handle for resizing a neighbouring pane (`SidePanel`).",
+      "description": "",
       "source": "src/components/resize-handle.tsx"
     },
     {
@@ -11054,7 +11310,7 @@
       "name": "SegmentedMeter",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Show how several categories share a fixed capacity.",
+      "description": "Shows how several categories share a fixed capacity.",
       "source": "src/components/segmented-meter.tsx",
       "storybook": "Components/Feedback/SegmentedMeter",
       "props": [
@@ -11062,19 +11318,19 @@
           "name": "segments",
           "type": "readonly SegmentedMeterShare[]",
           "required": true,
-          "description": ""
+          "description": "The shares, in display order."
         },
         {
           "name": "threshold",
           "type": "{ value: number; label: string }",
           "required": false,
-          "description": ""
+          "description": "A marker that stays at its percentage as the shares change; its visible label says what happens there."
         },
         {
           "name": "freeLabel",
           "type": "string",
           "required": false,
-          "description": "",
+          "description": "The name of the unassigned share — translate it.",
           "default": "\"Frei\""
         },
         {
@@ -11145,7 +11401,7 @@
       "name": "SelectContent",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Picks one value from a short, fixed list.",
+      "description": "",
       "source": "src/components/select.tsx",
       "props": [],
       "inherits": [
@@ -11159,7 +11415,7 @@
       "name": "SelectGroup",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Picks one value from a short, fixed list.",
+      "description": "",
       "source": "src/components/select.tsx",
       "props": [],
       "inherits": [
@@ -11171,7 +11427,7 @@
       "name": "SelectItem",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Picks one value from a short, fixed list.",
+      "description": "",
       "source": "src/components/select.tsx",
       "props": [],
       "inherits": [
@@ -11184,7 +11440,7 @@
       "name": "SelectLabel",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Picks one value from a short, fixed list.",
+      "description": "",
       "source": "src/components/select.tsx",
       "props": [],
       "inherits": [
@@ -11196,7 +11452,7 @@
       "name": "SelectSeparator",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Picks one value from a short, fixed list.",
+      "description": "",
       "source": "src/components/select.tsx",
       "props": [],
       "inherits": [
@@ -11208,7 +11464,7 @@
       "name": "SelectTrigger",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Picks one value from a short, fixed list.",
+      "description": "",
       "source": "src/components/select.tsx",
       "props": [
         {
@@ -11240,7 +11496,7 @@
       "name": "SelectValue",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Picks one value from a short, fixed list.",
+      "description": "",
       "source": "src/components/select.tsx",
       "props": [],
       "inherits": [
@@ -12086,7 +12342,7 @@
       "name": "SidePanel",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The frame of a collapsible workspace panel: width, collapsed state, edge side.",
+      "description": "The frame of a collapsible workspace panel: width, collapsed state and border edge for a side pane beside the main area (history on the left, sources on the right, …).",
       "source": "src/components/side-panel.tsx",
       "storybook": "Primitives/SidePanel",
       "props": [
@@ -12188,7 +12444,7 @@
       "name": "SidePanelProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Collapsible pane frame: width, collapsed state and border edge for a side pane beside the main area (history on the left, sources on the right, …).",
+      "description": "",
       "source": "src/components/side-panel.tsx"
     },
     {
@@ -12200,23 +12456,39 @@
       "storybook": "Components/Navigation/SidebarAction",
       "props": [
         {
+          "name": "variant",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
+          "required": false,
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
+          "default": "\"ghost\""
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "size",
           "type": "\"icon\" | \"sm\" | \"default\" | \"lg\" | \"field\" | \"control\" | \"icon-sm\"",
           "required": false,
           "description": ""
-        },
-        {
-          "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
-          "required": false,
-          "description": "",
-          "default": "\"ghost\""
         },
         {
           "name": "icon",
@@ -12865,7 +13137,7 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "reveal",
@@ -12994,7 +13266,7 @@
       "name": "SidebarUserMenuProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "User menu for the sidebar footer: initials avatar, name over role, and a trailing chevron — the whole row is the dropdown trigger.",
+      "description": "",
       "source": "src/components/sidebar-user-menu.tsx"
     },
     {
@@ -13360,7 +13632,7 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Render the single child with the button's look."
         },
         {
           "name": "size",
@@ -13371,9 +13643,25 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"ghost-primary\" | \"destructive\" | \"destructive-outline\" | \"success-outline\" | \"primary-outline\" | \"ghost-destructive\" | \"dashed\" | \"chip\" | \"bare\" | \"link\"",
+          "type": "VariantProps<typeof buttonVariants>[\"variant\"]",
           "required": false,
-          "description": "",
+          "description": "The look, and with it the weight: one `default` per area, and a delete is always red.",
+          "values": [
+            "\"default\"",
+            "\"secondary\"",
+            "\"outline\"",
+            "\"ghost\"",
+            "\"ghost-primary\"",
+            "\"destructive\"",
+            "\"destructive-outline\"",
+            "\"success-outline\"",
+            "\"primary-outline\"",
+            "\"ghost-destructive\"",
+            "\"dashed\"",
+            "\"chip\"",
+            "\"bare\"",
+            "\"link\""
+          ],
           "default": "\"ghost\""
         },
         {
@@ -14053,7 +14341,7 @@
       "name": "Table",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.",
+      "description": "The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` — the shadcn part set, normalised onto JLU tokens.",
       "source": "src/components/table.tsx",
       "storybook": "Components/Lists & Filters/Table",
       "props": [
@@ -14094,7 +14382,7 @@
       "name": "TableBody",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.",
+      "description": "",
       "source": "src/components/table.tsx",
       "props": [],
       "inherits": [
@@ -14116,7 +14404,7 @@
       "name": "TableCell",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.",
+      "description": "",
       "source": "src/components/table.tsx",
       "props": [
         {
@@ -14195,7 +14483,7 @@
       "name": "TableFooter",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.",
+      "description": "",
       "source": "src/components/table.tsx",
       "props": [],
       "inherits": [
@@ -14296,7 +14584,7 @@
       "name": "TableHeader",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.",
+      "description": "",
       "source": "src/components/table.tsx",
       "props": [],
       "inherits": [
@@ -14397,14 +14685,14 @@
       "name": "TableProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "Semantic data table — the shadcn part set, normalised onto JLU tokens.",
+      "description": "",
       "source": "src/components/table.tsx"
     },
     {
       "name": "TableRow",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The part set for real HTML tables: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.",
+      "description": "",
       "source": "src/components/table.tsx",
       "props": [
         {
@@ -14474,7 +14762,7 @@
       "name": "TabsList",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A tab bar plus panels: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`.",
+      "description": "The `role=\"tablist\"`.",
       "source": "src/components/tabs.tsx",
       "props": [
         {
@@ -14932,7 +15220,7 @@
       "name": "TooltipContent",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "A short hint for a control that already has its accessible name.",
+      "description": "",
       "source": "src/components/tooltip.tsx",
       "props": [
         {
@@ -14960,7 +15248,7 @@
       "name": "TooltipProvider",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "Accessible tooltip built on Radix — replaces `title=` attributes and hand-rolled hover hints.",
+      "description": "",
       "source": "src/components/tooltip.tsx",
       "props": [],
       "inherits": [

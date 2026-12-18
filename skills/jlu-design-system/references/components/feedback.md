@@ -58,8 +58,8 @@ A short label for a state or a property: „Öffentlich", „Beta", „Fehler", 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `dot` | `boolean` | `false` | Leading status dot in the tone color (e.g. live/online pills). |
-| `asChild` | `boolean` | `false` | Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge). |
+| `dot` | `boolean` | `false` | Leading status dot in the tone color (live/online pills). |
+| `asChild` | `boolean` | `false` | Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge) — never `onClick` on the plain badge. |
 | `color` | `string` |  | Colour-codes a filled badge outside the status tones — a category, say. |
 | `tone` | `"neutral" \| "info" \| "success" \| "warning" \| "error" \| "primary" \| "secondary" \| "caution"` |  |  |
 | `appearance` | `"filled" \| "text"` |  |  |
@@ -253,7 +253,7 @@ Also takes the props of: `@radix-ui/react-primitive`, `@radix-ui/react-progress`
 
 ## ProgressRing
 
-A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`).
+Shows a known percentage in the space of a composer action.
 
 `import { ProgressRing } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-feedback-progressring--docs)
 
@@ -261,9 +261,9 @@ A bar for a known share of work done, e.g. a file's upload (shadcn/ui `progress`
 |---|---|---|---|
 | `aria-label` | `string` |  | Defines a string value that labels the current element. |
 | `tone` | `"warning" \| "error" \| "default" \| "warning" \| "error" \| "default"` |  |  |
-| `value` (required) | `number` |  |  |
-| `threshold` | `number` |  |  |
-| `size` | `keyof typeof progressRingSizes`: `"xs"`, `"sm"`, `"default"`, `"lg"` | `"default"` |  |
+| `value` (required) | `number` |  | The known percentage, clamped to 0–100. |
+| `threshold` | `number` |  | A tick at this percentage (clamped to 0–100), shown before the value reaches it. |
+| `size` | `keyof typeof progressRingSizes`: `"xs"`, `"sm"`, `"default"`, `"lg"` | `"default"` | The diameter: `default` matches a composer action, `xs` is the glyph inside an icon button. |
 | `format` | `(value: number) => string` |  | Formats the value for assistive technology (`aria-valuetext`), e.g. per locale. |
 | `aria-labelledby` | `string` |  | Identifies the element (or elements) that labels the current element. |
 
@@ -271,15 +271,15 @@ Also takes the props of: `react`.
 
 ## SegmentedMeter
 
-Show how several categories share a fixed capacity.
+Shows how several categories share a fixed capacity.
 
 `import { SegmentedMeter } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-feedback-segmentedmeter--docs)
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `segments` (required) | `readonly SegmentedMeterShare[]` |  |  |
-| `threshold` | `{ value: number; label: string }` |  |  |
-| `freeLabel` | `string` | `"Frei"` |  |
+| `segments` (required) | `readonly SegmentedMeterShare[]` |  | The shares, in display order. |
+| `threshold` | `{ value: number; label: string }` |  | A marker that stays at its percentage as the shares change; its visible label says what happens there. |
+| `freeLabel` | `string` | `"Frei"` | The name of the unassigned share — translate it. |
 | `format` | `(value: number) => string` | `percentText` | Formats the values of the bar's text alternative; pass the same function to the legend. |
 
 Also takes the props of: `react`.

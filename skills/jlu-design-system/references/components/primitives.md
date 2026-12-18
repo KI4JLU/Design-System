@@ -12,7 +12,7 @@ The centered page column: page margins from the spacing tokens (`px-gutter` on m
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` | `false` |  |
+| `asChild` | `boolean` | `false` | Render the single child (a `<main>`, a `<section>`) as the column, instead of nesting a `div`. |
 | `size` | `"content" \| "page" \| "reading"` |  |  |
 
 Also takes the props of: `react`.
@@ -84,7 +84,7 @@ Also takes the props of: `react`.
 
 ## SidePanel
 
-The frame of a collapsible workspace panel: width, collapsed state, edge side.
+The frame of a collapsible workspace panel: width, collapsed state and border edge for a side pane beside the main area (history on the left, sources on the right, …).
 
 `import { SidePanel } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/primitives-sidepanel--docs)
 
