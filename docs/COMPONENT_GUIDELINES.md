@@ -6,7 +6,7 @@ use the components and points to the records. PRs that violate an accepted rule
 are sent back. See [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) for tokens and
 governance.
 
-## The three rules
+## The core rules
 
 1. **Use shared components** — [CMP-01](../rules/CMP-01.md).
 2. **No hardcoded colors** — [TOK-01](../rules/TOK-01.md).
@@ -163,24 +163,23 @@ Run these in order on every file `shadcn add` produced, before the PR:
 import { Button } from "@ki4jlu/design-system";
 import { Menu } from "lucide-react";
 
-<Button onClick={save}>Speichern</Button>                 // primary
-<Button variant="secondary">Abbrechen</Button>
+<Button onClick={save}>Save</Button>                      // primary
+<Button variant="secondary">Cancel</Button>
 <Button variant="outline" size="sm">Filter</Button>
-<Button variant="ghost" size="icon" aria-label="Menü"><Menu size={20} /></Button>  // icons: Foundations/Icons
+<Button variant="ghost" size="icon" aria-label="Menu"><Menu size={20} /></Button>  // icons: Foundations/Icons
 // Delete in a footer / toolbar:
-<Button variant="ghost-destructive">Löschen</Button>
+<Button variant="ghost-destructive">Delete</Button>
 
 // Render a router Link with button styling:
 <Button asChild variant="outline">
-  <Link to="/widgets/1">Öffnen</Link>
+  <Link to="/widgets/1">Open</Link>
 </Button>
 ```
-- Variants: `default` (primary) · `secondary` · `outline` · `ghost` · `primary-outline` ·
-  `destructive` · `destructive-outline` · `ghost-destructive` · `link`.
-- Sizes: `default` · `sm` · `lg` · `field` (matches a framed field in the same row) · `icon`.
+- Variants and sizes: the props table on the
+  [Button page](https://ki4jlu.github.io/Design-System/?path=/docs/components-actions-button--docs).
 - Icon-only buttons **must** have an `aria-label`.
 - To style variants elsewhere, import `buttonVariants` from
-  `@ki4jlu/design-system-variants` (not from `button.tsx`).
+  `@ki4jlu/design-system` (not from `button.tsx`).
 
 ### Growing on hover — only a colour dot (proposed)
 
@@ -197,15 +196,16 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 
 <Card>
   <CardHeader>
-    <CardTitle>Titel</CardTitle>
-    <CardDescription>Untertitel</CardDescription>
+    <CardTitle>Title</CardTitle>
+    <CardDescription>Subtitle</CardDescription>
   </CardHeader>
   <CardContent>…</CardContent>
   <CardFooter>…</CardFooter>
 </Card>
 ```
-`Card` has **no padding** by default — use the sub-parts (each `p-6`) or add
-`className="p-6"`. It defaults to `rounded-xl`; override with `className="rounded-2xl"`.
+`Card` has **no padding** of its own — the sub-parts bring theirs, so content
+goes into `CardContent`, never into a `Card` padded or re-rounded through
+`className` ([CMP-02](../rules/CMP-02.md)). A different look is a variant.
 
 ## Forms (Input + Label + Form field primitives)
 
