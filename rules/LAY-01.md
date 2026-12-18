@@ -2,9 +2,8 @@
 id: LAY-01
 title: Pages are assembled from the templates
 status: accepted
-rule: A page uses the template of its category (`AppShellLayout`, `AuthLayout`,
-  `DashboardLayout`, `WidgetChatLayout`, `TableLayout`, `SectionedGridLayout`) and never rebuilds
-  a page skeleton in the app.
+rule: A page uses the template of its category (Storybook `Templates/`) and never rebuilds a
+  page skeleton in the app.
 why: A forked layout drifts from the template with every change to it; a missing slot or variant
   added to the template reaches every page.
 enforcement: review-only
