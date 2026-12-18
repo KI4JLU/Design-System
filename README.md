@@ -7,9 +7,9 @@ Goal: **one** consistent look and feel, consumed as a dependency
 - **Tokens** (`tokens.css`): two layers — primitives (`--p-*`) → semantic
   tokens (`--color-primary`, `--color-surface-container-*`, status,
   interaction, elevation, typography/spacing/radius tokens), light + dark.
-- **Components**: Button, Card, Input, Label, Dialog, form field primitives,
-  SettingsDialog — based on shadcn/ui (Radix + Tailwind 4), styled only
-  through semantic tokens.
+- **Components**: listed on Storybook's
+  [Components overview](https://ki4jlu.github.io/Design-System/?path=/docs/components-overview--docs)
+  — based on shadcn/ui (Radix + Tailwind 4), styled only through semantic tokens.
 - **Theming**: `ThemeProvider` (light / dark / system, `data-theme` on
   `<html>`), `useTheme`, `AppearanceSettings`.
 - **Enforcement**: ESLint plugin (`no-hardcoded-colors`, `no-raw-ui-elements`, `no-deprecated`, …).
@@ -160,7 +160,7 @@ ln -s ../../node_modules/@ki4jlu/design-system/skills/jlu-design-system .claude/
 ```bash
 npm install
 npm run storybook        # workbench + docs (port 6006)
-npm test                 # unit tests (jsdom), then story tests (Chromium) — one after the other
+npm test                 # the unit, vendor and story projects (vitest), one after the other
 npm test -- <file|-t …>  # one vitest run with just that filter
 npm run lint             # including the dogfooded design-system rules
 npm run build            # dist/: ESM + d.ts + tokens.css
