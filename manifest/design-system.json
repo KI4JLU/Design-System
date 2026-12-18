@@ -9900,6 +9900,12 @@
           "type": "(attachment: FileUIPart & { id: string }) => ReactNode",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Chips before the files, e.g. a chosen skill (`PromptInputChip`); the row shows while it or a file is there."
         }
       ],
       "inherits": [
@@ -9980,6 +9986,50 @@
     },
     {
       "name": "PromptInputButtonProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "PromptInputChip",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A chip in the composer's attachment row for something that is not a file — a chosen skill: an attachment chip's look (`AttachmentChip`) with its own glyph and no preview.",
+      "source": "src/components/prompt-input.tsx",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": true,
+          "description": "A 12px glyph before the label (a lucide icon)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "onRemove",
+          "type": "() => void",
+          "required": false,
+          "description": "Shows the remove button (top right, on hover / focus)."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "description": "The remove button's name, e.g. \"Skill deep-research entfernen\".",
+          "default": "\"Remove\""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputChipProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
@@ -10218,6 +10268,187 @@
       "kind": "type",
       "description": "",
       "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "PromptInputMenu",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A list from behind the composer while its text keeps the focus — a slash-command or skill picker: a tray under the composer's frame, a listbox driven from the text field (`usePromptInputMenu`).",
+      "source": "src/components/prompt-input-menu.tsx",
+      "storybook": "Components/AI/PromptInputMenu",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "description": "Called with false on a pointer press outside the menu and its composer."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The highlighted option's `value`; the first option while it names none."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuAnchor",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Holds the composer, above the tray.",
+      "source": "src/components/prompt-input-menu.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuContent",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The tray, shown while the menu is open.",
+      "source": "src/components/prompt-input-menu.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The list's accessible name (\"Skills\")."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuContentProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-menu.tsx"
+    },
+    {
+      "name": "PromptInputMenuEmpty",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Shown while the list has no option.",
+      "source": "src/components/prompt-input-menu.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuGroup",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A section of the list under a heading (the skills' source).",
+      "source": "src/components/prompt-input-menu.tsx",
+      "props": [
+        {
+          "name": "heading",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuGroupProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-menu.tsx"
+    },
+    {
+      "name": "PromptInputMenuItem",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "One option: label and description on a line.",
+      "source": "src/components/prompt-input-menu.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Identifies the option; what `value` / `onValueChange` carry."
+        },
+        {
+          "name": "onSelect",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Runs on click, ↵ or Tab."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuItemDescription",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Cut to the line it has.",
+      "source": "src/components/prompt-input-menu.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuItemLabel",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/prompt-input-menu.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputMenuItemProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-menu.tsx"
+    },
+    {
+      "name": "PromptInputMenuProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-menu.tsx"
     },
     {
       "name": "PromptInputMessage",
@@ -16687,6 +16918,13 @@
       "kind": "hook",
       "description": "",
       "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "usePromptInputMenu",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "For the composer's text field, inside `PromptInputMenu`: the list attributes (`aria-controls`, `aria-activedescendant`) and `onKeyDown`, which returns true when the menu took the key (then the field must not act on it, e.g. not send on ↵).",
+      "source": "src/components/prompt-input-menu-context.ts"
     },
     {
       "name": "useProviderAttachments",

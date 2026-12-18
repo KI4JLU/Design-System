@@ -488,6 +488,54 @@ export function AttachmentChip({
   );
 }
 
+export type PromptInputChipProps = HTMLAttributes<HTMLDivElement> & {
+  /** A 12px glyph before the label (a lucide icon). */
+  icon: ReactNode;
+  label: string;
+  /** Shows the remove button (top right, on hover / focus). */
+  onRemove?: () => void;
+  /** The remove button's name, e.g. "Skill deep-research entfernen". */
+  removeLabel?: string;
+};
+
+/**
+ * A chip in the composer's attachment row for something that is not a file —
+ * a chosen skill: an attachment chip's look (`AttachmentChip`) with its own
+ * glyph and no preview. Goes into `PromptInputAttachments`' `leading`.
+ */
+export function PromptInputChip({ icon, label, onRemove, removeLabel = "Remove", className, ...props }: PromptInputChipProps) {
+  return (
+    <div
+      data-slot="prompt-input-chip"
+      className={cn(
+        "group relative flex h-8 select-none items-center gap-1.5 border border-outline-variant px-1.5 font-medium text-sm transition-all hover:bg-hover hover:text-on-surface",
+        promptInputControlShape,
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center text-on-surface-variant [&_svg]:size-3">
+        {icon}
+      </span>
+      <span className="flex-1 truncate pr-1">{label}</span>
+      {onRemove && (
+        <Button
+          aria-label={removeLabel}
+          className="absolute -top-2 -right-2 z-10 size-5 cursor-pointer rounded-full border border-outline-variant bg-surface-container-lowest p-0 shadow-card opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [&>svg]:size-3"
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          type="button"
+          variant="ghost-destructive"
+        >
+          <XIcon />
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /**
  * The whole file name under the preview, only when the chip cuts it off:
  * a name that fits is already readable right next to the card.
@@ -511,16 +559,20 @@ export type PromptInputAttachmentsProps = Omit<
   "children"
 > & {
   children: (attachment: FileUIPart & { id: string }) => ReactNode;
+  /** Chips before the files, e.g. a chosen skill (`PromptInputChip`); the
+   *  row shows while it or a file is there. */
+  leading?: ReactNode;
 };
 
 export function PromptInputAttachments({
   children,
+  leading,
   className,
   ...props
 }: PromptInputAttachmentsProps) {
   const attachments = usePromptInputAttachments();
 
-  if (!attachments.files.length) {
+  if (!attachments.files.length && !leading) {
     return null;
   }
 
@@ -530,6 +582,7 @@ export function PromptInputAttachments({
       className={cn("flex flex-wrap items-center gap-2 p-3 w-full", className)}
       {...props}
     >
+      {leading}
       {/* One preview card for the row: it moves from chip to chip. */}
       <HoverPreviewGroup>
         {attachments.files.map((file) => (
@@ -1034,6 +1087,7 @@ export type PromptInputTextareaProps = ComponentProps<
 
 export const PromptInputTextarea = ({
   onChange,
+  onKeyDown,
   className,
   placeholder = "What would you like to know?",
   ...props
@@ -1043,8 +1097,15 @@ export const PromptInputTextarea = ({
   const [isComposing, setIsComposing] = useState(false);
 
   const handleKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = (e) => {
+    // The consumer's handler first; a key it took (preventDefault), e.g. ↵
+    // picking from a PromptInputMenu, neither sends nor removes a file.
+    onKeyDown?.(e);
+    if (e.defaultPrevented) {
+      return;
+    }
     if (e.key === "Enter") {
-      if (isComposing || e.nativeEvent.isComposing) {
+      // keyCode 229: still composing (Safari reports isComposing false on that Enter).
+      if (isComposing || e.nativeEvent.isComposing || e.keyCode === 229) {
         return;
       }
       if (e.shiftKey) {
