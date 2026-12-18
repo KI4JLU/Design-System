@@ -34,7 +34,7 @@ describe("no-deprecated", () => {
   it("names the replacement and the removal version", async () => {
     const [message] = await lint('import { Notice } from "@ki4jlu/design-system";');
     const note = list.exports.Notice;
-    expect(message.message).toBe(`\`Notice\` is deprecated since ${note.since} and removed in ${note.removal}. ${note.replacement}`);
+    expect(message.message).toBe(`\`Notice\` is deprecated since ${note.since} and removed in ${note.removal}. ${note.replacement} [API-01]`);
   });
 
   it.each([

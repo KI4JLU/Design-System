@@ -1,30 +1,18 @@
 # Component Usage Guidelines
 
-How to build UI in this app. These are enforceable rules — PRs that violate them
-should be sent back. See [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) for tokens and
+How to build UI in this app. The rules themselves are records in
+[`rules/`](../rules/INDEX.md), one per rule with its ID; this page shows how to
+use the components and points to the records. PRs that violate an accepted rule
+are sent back. See [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) for tokens and
 governance.
 
 ## The three rules
 
-1. **Use shared components.** Reach for `@ki4jlu/design-system` (Button, Card, Input,
-   Label, Dialog, Form field primitives) instead of raw `<button>` / `<input>` /
-   ad-hoc card `<div>`s. A raw control needs a one-line justification in the PR.
-2. **No hardcoded colors.** Every color goes through a semantic token
-   (`bg-primary`, `text-on-surface`, `border-outline-variant`, `bg-success`, …).
-   Never `bg-blue-500`, `text-gray-700`, `#0052ff`, `green-600`, etc.
-3. **No manual `dark:` color variants.** Tokens switch with the theme
-   automatically. `dark:` is only for the rare non-color tweak.
-4. **`className` on shared components is layout-only** (width, margins, grid
-   placement, `ml-auto`). Never re-skin a component at the call site (colors,
-   padding, typography) — that makes the app diverge from Storybook. If a
-   component doesn't look right, add/change a variant in the design system;
-   Storybook and every app then stay 1:1. Enforced by
-   `design-system/layout-only-classname` (warn).
-5. **Controls are never shrunk to fit.** A button's label must fit at its
-   stock size — no `leading-tight`, `break-words`, `truncate`, or crushed
-   paddings to squeeze it in. If the space can't hold the actions, reduce the
-   number of actions or switch to icon buttons with `aria-label`. (Origin:
-   three squeezed footer buttons on the connector cards.)
+1. **Use shared components** — [CMP-01](../rules/CMP-01.md).
+2. **No hardcoded colors** — [TOK-01](../rules/TOK-01.md).
+3. **No manual `dark:` color variants** — [TOK-02](../rules/TOK-02.md).
+4. **`className` on shared components is layout-only** — [CMP-02](../rules/CMP-02.md).
+5. **Controls are never shrunk to fit** — [CMP-03](../rules/CMP-03.md).
 
 ## Colors → tokens cheat sheet
 
@@ -50,74 +38,11 @@ restating it.
 
 ### Premade components first — a standing rule
 
-**If a premade component exists in a shadcn registry (shadcn/ui, AI Elements
-at `elements.ai-sdk.dev`, ReUI at `reui.io`, or another free registry), the DS takes it as
-published. It does not write its own.** This holds whether or not a card
-mentions it. A component is built from scratch only when no registry has one,
-and the card says so.
-
-1. **Import, don't port.** Install with `npx shadcn@latest add <name or registry
-   URL>`. For AI Elements that URL is
-   `https://elements.ai-sdk.dev/api/registry/<name>.json`, the current source
-   (the older `registry.ai-sdk.dev/<name>.json` serves a stale revision).
-   `components.json` registers it as `@ai-elements`, so `npx shadcn@latest add
-   @ai-elements/<name>` installs from the same URL, and the shadcn MCP can
-   search it. The `ai-elements` CLI does the same, but it is announced as deprecated, and
-   `npx ai-elements` without `add <name>` installs **every** component. ReUI is
-   registered as `@reui`, pinned to its Radix build (`/r/styles/radix-vega/`):
-   ReUI has no `new-york` style and redirects it to `base-nova`, its Base UI
-   build. Its Pro blocks need a licence and return 401. Copying the registry JSON and
-   rewriting the code by hand is not an import. If the CLI fails, report it as a
-   blocker. Don't work around it. Neither CLI may overwrite an existing DS file
-   (`badge.tsx`, `shimmer.tsx`, …); revert any it touched.
-2. **Change only what this checklist requires.** The allowed changes are the
-   [post-generation checklist](#post-generation-checklist) steps (JLU tokens,
-   the reverted `tokens.css` injection, the `@radix-ui/react-*` import, the
-   sibling `*-variants.ts`, stories and tests), plus:
-   - pointing a registry dependency at the **existing DS primitive** of the
-     same name (Shimmer, Badge, CodeBlock, …) instead of a second copy;
-   - dropping a heavy runtime the DS deliberately does not ship (`motion`,
-     `streamdown`), with the smallest change that keeps the component working;
-   - default labels translated to German, as a change to the string literals
-     only (the logic that picks them stays upstream's);
-   - a change a gate forces (e.g. moving a hook into a `*-context.ts` file for
-     `react-refresh`), named in the PR.
-3. **Everything else stays upstream.** That covers the component structure,
-   behaviour, prop names and types, which elements are rendered, `asChild`, and
-   function vs `forwardRef`. A bug or a11y defect in upstream is not fixed
-   inside the import. It gets its own commit after the import,
-   so the fix is visible against the original.
-4. **Prove fidelity.** The PR lists the registry URL of every imported item.
-   Diff each file against the registry source; every remaining hunk must map to
-   an allowed change from step 2. The review checks this diff, not only the
-   behaviour.
+Moved to the rule record [CMP-04](../rules/CMP-04.md).
 
 ### Hand-built components follow the registry contract
 
-When no registry has the component and the DS builds it itself, it is built
-**on the API a registry component of that kind has** — so it reads like the
-rest of the library, and a registry component can replace it later without
-rewriting its consumers. Before writing one, read the closest registry
-relatives (shadcn/ui, ReUI, Dice UI, …) and take their contract:
-
-- **Compound parts, named after the registry family** — `Sortable` ·
-  `SortableGroup` · `SortableItem` · `SortableItemHandle` · `SortableOverlay`,
-  not one component with render props.
-- **State through `value`** (plus `defaultValue` where uncontrolled makes
-  sense) and `onValueChange` / `onValueCommit(value, meta)`; items identified
-  by `getItemValue`, parts by a `value` prop.
-- **`asChild`** (Radix `Slot`) to render onto the consumer's own element
-  instead of a wrapper. A part rendered `asChild` leaves the child's own
-  `data-slot` alone.
-- **`data-slot`** on every part and **state as data attributes**
-  (`data-dragging`, `data-drop-target`, `data-state`), styled with
-  `data-[…]:` utilities — no state class names, no injected `className`.
-- `forwardRef`, `className` merged with `cn`, remaining props spread onto the
-  element; variant maps in a sibling `*-variants.ts`.
-- The file's header comment names the registry components whose contract it
-  follows, and why none of them could be imported.
-
-[`sortable.tsx`](../src/components/sortable.tsx) is the reference.
+Moved to the rule record [CMP-05](../rules/CMP-05.md).
 
 ### shadcn → JLU token mapping
 
@@ -259,66 +184,11 @@ import { Menu } from "lucide-react";
 
 ### Growing on hover — only a colour dot (proposed)
 
-> **Proposed, not accepted yet:** the owner decides (`PATTERN_GOVERNANCE.md`). Until then it
-> describes `SpeakerColorPicker` only and is no rule for other components.
-
-A control changes its fill on hover, never its size. The one exception is a
-round colour dot that is itself the control (`SpeakerColorPicker`'s dot and the
-dots of its grid): it grows by a tenth (`scale-110`) and darkens under a 25 %
-scrim (`bg-scrim/25` on a `::before`, so the ring stays as it is), after
-ki-chat's avatar picker. The growth is `motion-safe` only and never on press
-(`no-press-squish.test`). A new component that wants to grow on hover is a new
-pattern: propose it (`PATTERN_GOVERNANCE.md`), do not copy this one.
+Moved to the rule record [ACT-02](../rules/ACT-02.md) (proposed, not accepted yet).
 
 ### Delete and remove actions
 
-**Every action that deletes or removes something uses a destructive variant.**
-Never a neutral `ghost` or `outline` with a trash icon: next to Abbrechen and
-Speichern it does not look dangerous, not even on hover. Which one fits where:
-
-| Where | Variant |
-|-------|---------|
-| Dialog footer, toolbar, selection bar, table or list row (also icon-only, also next to outlined controls: a transcript's trash beside its „+“, a queued file's ✕) | `ghost-destructive` — red text, error container on hover |
-| A secondary danger standing next to other actions ("Deaktivieren", "Zugriff widerrufen") | `destructive-outline` — red border and text, fills red on hover |
-| The confirm step ("Wirklich löschen?") | `destructive` — filled red |
-
-Menus follow the same rule: `<DropdownMenuItem variant="destructive">`, or
-`destructive: true` on an `ActionMenu` action.
-
-```tsx
-// SettingsDialog footer: delete + status left, Abbrechen + Speichern right.
-// The footer spreads its two children apart, so delete and status share one wrapper.
-footer={(
-  <>
-    <div className="flex items-center gap-3">
-      <Button variant="ghost-destructive" onClick={() => setConfirming(true)}>
-        <Trash2 aria-hidden="true" className="size-4" />
-        Löschen
-      </Button>
-      <span className="text-sm text-on-surface-variant">{status}</span>
-    </div>
-    <div className="flex gap-2">
-      <Button variant="outline" onClick={close}>Abbrechen</Button>
-      <Button onClick={save}>Speichern</Button>
-    </div>
-  </>
-)}
-
-// The confirm step it opens:
-<DialogFooter>
-  <DialogClose asChild><Button variant="outline">Abbrechen</Button></DialogClose>
-  <Button variant="destructive" onClick={remove}>Endgültig löschen</Button>
-</DialogFooter>
-```
-
-The remove `×` on a `PromptInputAttachment` or `TokenInputChip` is a remove
-action too, so it is red at rest. On hover the attachment `×` lays the error
-container under itself (`ghost-destructive`); the chip `×` fills red
-(`error` with `on-error`), because the error chip's own background is the
-error container.
-
-Live: Storybook `Components/Actions/Button → Delete Actions` and
-`Components/Overlays/SettingsDialog → Delete In Footer`.
+Moved to the rule record [ACT-01](../rules/ACT-01.md).
 
 ## Card
 
@@ -381,41 +251,13 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
   </DialogContent>
 </Dialog>
 ```
-Radix gives focus trap, Escape-to-close, scroll lock, and ARIA roles for free —
-**always** use this instead of a hand-rolled modal. Every dialog needs a
-`DialogTitle` (screen-reader requirement); a close "X" is included automatically.
+- Every dialog has a `DialogTitle`, and is never hand-rolled: [DLG-03](../rules/DLG-03.md).
+- Actions go in the `DialogFooter`: [DLG-01](../rules/DLG-01.md) (proposed).
+- The header holds eyebrow, title and description only: [DLG-02](../rules/DLG-02.md) (proposed).
 
 ## Back navigation
 
-A view that has a parent level — a dialog's second view, a sub-page — goes back
-with **`BreadcrumbBack`**, never a bare ← icon button:
-
-```tsx
-<DialogHeader>
-  <BreadcrumbBack trail={["Tetris", "Mitglieder"]} onClick={backToMembers} />
-  <DialogTitle>Mitglieder hinzufügen</DialogTitle>
-</DialogHeader>
-```
-
-- It sits **above the title**, left-aligned with it: "‹ Tetris · Mitglieder",
-  the path to the parent level, as one link back one level.
-- In a dialog, every other exit agrees with it: **"Abbrechen" and a tab's
-  "Fertig" return to the parent view**, they do not close the dialog — only the
-  ✕ does. Otherwise "Abbrechen" duplicates the ✕, and a tab without
-  "Abbrechen" has no way back.
-- The view's actions stay in the `DialogFooter` (see Dialog).
-- Outside a `DialogHeader` — a sub-view inside a settings section or a page section —
-  use **`SubViewHeader`**: the same back link above the title (an `<h3>` by default),
-  plus an optional description. Never rebuild it from `BreadcrumbBack` and a heading.
-- A page outside the app shell that can be reached from several places (a legal
-  page, from the login or from the app) has no single parent, so no breadcrumb:
-  **`PageHeader`'s `home`** puts the app's logo above the title as a link home.
-  Not a back button in the header's (deprecated) `actions` or the `PageToolbar` —
-  the toolbar holds the page's controls, not its way out.
-
-For a page inside a deeper hierarchy, use the full trail (`Breadcrumb` >
-`BreadcrumbList` > `BreadcrumbItem` / `BreadcrumbSeparator`, the current page
-as `BreadcrumbPage`).
+Moved to the rule record [NAV-01](../rules/NAV-01.md).
 
 ## Tooltip
 
@@ -524,12 +366,7 @@ disappears and can't be found afterwards. A shell card that piles with the
 toasts (`AppShell` `status` at `top-end`) shows its creation time the same way:
 `<AlertTitle time={raisedAt}>`.
 
-**A file refused on upload is a toast.** A file the user chose or dropped that is
-not taken (wrong type, too large, already in the list) gets **one `toast.error`
-per choice**: the first file's reason („Das Dateiformat von „x.dmg" wird nicht
-unterstützt."), then how many more were refused. Every upload in the app says it
-the same way, never an `Alert` above the drop area. The refused file is not in
-the list, so there is nothing to find again once the toast is gone.
+**A file refused on upload is a toast:** [FBK-01](../rules/FBK-01.md).
 
 ## Layout & Templates
 
@@ -557,11 +394,7 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
 </AppShellLayout>
 ```
 
-- **Use the templates** (`AppShellLayout`, `AuthLayout`, `DashboardLayout`,
-  `WidgetChatLayout`, `TableLayout`, `SectionedGridLayout`) for their
-  page category — never rebuild a page skeleton in the app. Missing slot/variant?
-  Extend the template in the design system (owner review), don't fork the
-  layout.
+- **Use the templates**: [LAY-01](../rules/LAY-01.md).
 - **Three-pane screens** (side pane | content | side pane, one area at a
   time on narrow screens) are `AppShellLayout` with a `rightPanel`: pass each
   column's open state and width and the current mobile tab in as controlled
@@ -606,20 +439,8 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
   (`sm|md|lg|gutter` = spacing tokens), page margins via `Container` — no
   ad-hoc `gap-[13px]` or hand-rolled breakpoint ladders; `Grid cols` already
   collapses responsively.
-- **The page width is a `Container` `size`, never a class at the call site.**
-  Three named roles: `page` (1440px, the page maximum — dashboards, wide
-  tables, editor views), `content` (1000px — the ordinary page of cards,
-  grids and sections) and `reading` (672px — running text or form fields).
-  A new page starts at `content`. `max-w-[1000px]` or
-  any `max-w-*` on a `Container` is a review FAIL and **lint cannot catch
-  it**: `layout-only-classname` only checks `DS_CONTROLS`, which contains no
-  composition components (KI-711). If the width you need has no name, add a
-  token + variant in the design system — see `container.mdx`, which also
-  carries the measured characters-per-line per width.
-- **Who renders the page heading is one rule, not a per-template habit** — see
-  "Page headings: who owns them" below. Short version: the template renders the
-  `title` as a real heading, `headingLevel` picks its level (default `1`), and a
-  template nested in a page that already has an `<h1>` passes `headingLevel={2}`.
+- **The page width is a `Container` `size`**: [LAY-02](../rules/LAY-02.md).
+- **Who renders the page heading**: [PAG-02](../rules/PAG-02.md).
 - Templates carry **no business logic**: routing lives in the injected
   `NavItem`s, form state in the app, chat state in the widget.
 - Storybook group `Templates/` documents each template's slots, responsive
@@ -627,159 +448,15 @@ import { AppShellLayout, DashboardLayout, Grid, Stack } from "@ki4jlu/design-sys
 
 ## Page header and toolbar — a standing rule
 
-Every page outside the chat — a list, an overview, an inbox, a settings
-page — builds its top the same way:
-
-1. **`PageHeader` holds the title and its description. Nothing else.** No
-   buttons, no menus, no filters beside the title. `PageHeader`'s `actions`
-   prop is deprecated since 0.107.0 and stays only for existing call sites;
-   the lint rule `design-system/no-page-header-actions` flags it in an app.
-   (`TableLayout` and `SectionedGridLayout` still pass their `actions` to it;
-   they get a toolbar slot before those are deprecated.)
-2. **Directly under it, one `PageToolbar` row**: the `FilterChips` strip at
-   the start (`filters`), everything else at the end (`actions`, in reading
-   order: toggles like „Alle / Ungelesen" or „Karten / Liste" first, icon
-   actions, the primary action last). A name search (`InputGroup`) goes into
-   `search`, between the two. The DOM order is the visual order.
-   `GridLayout` renders this row for its `filters` / `toolbarActions`.
-3. **Two rows at most.** Below 42rem of the row's own width the chips take
-   the top row and the actions one line under it — the first (a toggle) at
-   the start, the rest at the end; an icon + label `SegmentedControl` shows
-   its icons only there. The actions must fit that line, so besides the
-   primary action use icon actions (`IconAction`). **With a `search` field**
-   the chips always keep the top row; wide, the search field starts the
-   second row and the actions end it; narrow, the search field is a line of
-   its own and the actions the line under it (three rows — a search field
-   beside the actions is too short to type into).
-4. **No hand-built toolbar rows** (`flex justify-between` around filters and
-   buttons) in an app: the row and its wrapping are the DS's.
-
-Why: with actions beside the title, every page put its controls somewhere
-else, and on a narrow screen a long title ran under the buttons
-(JustRAG's „Benachrichtigungen", 2026-12-01), and a page with a search
-field that built its own row pushed the view switch out of the viewport
-(JustRAG's „Dateien", 2026-12-08). One row under the header gives
-the title the full width and the controls one place on every page.
+Moved to the rule record [PAG-01](../rules/PAG-01.md).
 
 ## Page headings: who owns them
 
-**The rule, one sentence: a template renders the `title` it is given as a real
-heading element, and the call site owns that heading's *level* through one prop,
-`headingLevel`.** A template never decides where in the outline it sits, because
-it cannot know what is above it.
-
-This was the third boundary question this system had to settle only after a
-consumer hit it (Tabs vs. SegmentedControl on KI-560, Checkbox vs. Switch on
-KI-698), and the state it replaced was **four different behaviours in eight
-templates**: one rendered the title as a `div` (no heading at all), three forced
-an unreachable `<h1>`, one rendered a forced `<h1>` *and* a hardcoded `<h2>`,
-and three rendered no heading. No consumer could form an expectation, and one
-did the reasonable thing and shipped a defect: two admin pages that used to
-carry `<h2>` (they render inside a frame whose own `<h1>` is the page title)
-came out with **two `<h1>`s** after adopting `DashboardLayout` correctly — a
-fresh WCAG 1.3.1 failure created by using the library as documented.
-
-### The four parts of the rule
-
-1. **A `title` prop is rendered as a heading element, never as styled text.**
-   `PageHeader` does this for the content templates; `CardTitle asChild` does it
-   for `AuthLayout`. A visually obvious heading that is a `div` is a 1.3.1
-   defect, and it silently pushes the work back to every call site.
-2. **The level is the call site's, through `headingLevel: 1 | 2 | 3 | 4 | 5 | 6`**
-   (exported as `HeadingLevel`). One prop name, one type, everywhere. It is a
-   *number* and not `as="h2"` on purpose: a number cannot express "render this
-   as a `div`", so the prop can never re-open the defect it was added to close,
-   and levels compose arithmetically (see 3).
-3. **A template with two heading roles derives the inner one — it never
-   hardcodes a second level.** `SectionedGridLayout`'s page title sits at
-   `headingLevel` and every section heading one step inside it
-   (`headingLevel + 1`, clamped at 6). One dial moves both, so they cannot
-   contradict each other. Two independent hardcoded levels was the bug.
-4. **A template with no `title` prop contributes no heading, and its text slots
-   are not the page heading.** `AppShellLayout.pageLabel` is a chrome location
-   label and stays a `<p>`; `WidgetChatLayout.header` and the shell's side columns
-   (`rightPanel`) are free-form slots. The page heading belongs to the content template hung
-   inside the shell, or to the call site. An `<h1>` in the shell's page-label
-   bar would sit next to the one every content template already renders.
-   **A slot in a chrome bar inherits that rule** — `AppShellLayout.headerActions`
-   (0.26.0) sits in the same bar as `pageLabel`, so its content is chrome too:
-   a toggle, a search field, small tools, never a heading. Opening a slot is
-   not a way around the rule; it only moves *who* fills the position.
-   **Nor does removing the label reopen it** — `pageLabel` is optional since
-   0.29.0 (a page whose content template renders the title would otherwise
-   show it twice), and the bar then renders no element for it at all. The bar
-   stays chrome with the label gone: the vacancy is not an invitation, and
-   `heading-owner.test.tsx` asserts the label-less combination too.
-
-**A template nested in a page that already has an `<h1>` is normal, not an edge
-case.** An admin frame, a CMS page or a portal owns the page title and the
-template is a section of it: that is `headingLevel={2}`. Only the element
-changes — the type tokens do not depend on the level, so the heading looks
-identical wherever it sits.
-
-**A card title is not a page heading.** `CardTitle` renders a `div` and keeps
-doing so by default: cards appear in grids, and a grid of headings that name
-nothing in the outline is worse than a grid of styled text. Where a card really
-is a titled section of the page, `<CardTitle asChild><h2>…</h2></CardTitle>`
-gives it a level without copying the typography to the call site. Inside a
-template whose page heading is an `<h1>`, that level is `2` — a jump to `h4` is
-an axe `heading-order` violation (measured, and it was one in this repo's own
-`DashboardLayout` story).
-
-### What a consumer passing no new prop gets — frozen, per template
-
-Two apps ship against these defaults, so none of them moved. The prop is
-additive everywhere.
-
-| Template | Default outline contribution | `headingLevel` |
-|---|---|---|
-| `PageHeader` | `<h1>` title (+ `<p>` description) | default `1` |
-| `DashboardLayout` | `<h1>` via `PageHeader` | forwarded, default `1` |
-| `TableLayout` | `<h1>` via `PageHeader` | forwarded, default `1` |
-| `SectionedGridLayout` | `<h1>` title (when `title` is set) + one `<h2>` per section | default `1`; sections are `+1` |
-| `AuthLayout` | **no heading** — `title` is styled text in `CardTitle` | **omitted** by default; set it to opt in |
-| `AppShellLayout` | no heading (`pageLabel` is a `<p>`; optional since 0.29.0, and omitted it renders no element at all) | none — no `title` prop |
-| `WidgetChatLayout` | no heading | none — no `title` prop |
-
-`AuthLayout` is the one template whose default looks like it contradicts part 1
-of the rule, and the reason is a real call site rather than a preference: a
-shipping consumer passes its own `<h1>` **element** into the `title` slot,
-precisely because the slot never was a heading. A heading added here by default
-would nest an `<h1>` inside an `<h1>`. So the template offers `headingLevel` and
-documents the default loudly; that consumer can pass plain text and drop its
-wrapper whenever it bumps the pin. Whether the default should later flip to `1`
-as a breaking change is an owner decision, not a worker's.
+Moved to the rule record [PAG-02](../rules/PAG-02.md).
 
 ### Margins: a DS component never leans on the consumer's reset
 
-Related, and the second half of the same card. Every element this library
-renders that has a **non-zero user-agent margin** carries an explicit margin
-utility (`m-0`) — headings, `<p>`, `<pre>`, and Radix's `<ol>` viewport. It is
-not cosmetic: an app that keeps its own prose styling next to Tailwind Preflight
-reverts element margins in `@layer base`, and without a utility that `revert`
-wins the cascade and the user-agent margin lands *inside* the component. One
-consumer measured **16.08 px** on `PageHeader`'s heading in production and
-patched it from the outside with `[&>header_h1]:m-0` — a call-site selector
-reaching into a template, which is exactly what this package exists to make
-unnecessary.
-
-`m-0` sits in Tailwind's `utilities` layer, so it changes nothing where
-Preflight is intact and it wins against that revert — **as long as the revert is
-layered.** That condition is the whole guarantee, and it is narrower than
-"`utilities` outranks `base`" sounds: in the cascade an **unlayered**
-declaration outranks every layered one of equal importance, whatever its
-specificity. A consumer whose reset sits outside any `@layer` therefore defeats
-`m-0` and the user-agent margin lands inside the component again — measured in
-Chromium, an unlayered `p { margin: revert }` leaves 14 px on a `text-sm` `<p>`,
-exactly as if the utility were absent. Only an `!important` utility would win
-that (measured: `margin: 0 !important` in `utilities` does beat it), and this
-package deliberately ships none — the answer for such a consumer is to layer its
-reset, which is what every Preflight app does anyway. The invariant — for the
-layered case — is pinned by the `Foundations/UA-Margin-Reset` story, which sets
-the reset up the way a consuming app does and measures the computed margins in
-Chromium — with two control elements that must move, so a green run cannot mean
-"the reset never arrived". Adding a raw element with a user-agent margin to a
-component means adding the utility in the same commit.
+Moved to the rule record [CMP-06](../rules/CMP-06.md).
 
 ## Theming
 

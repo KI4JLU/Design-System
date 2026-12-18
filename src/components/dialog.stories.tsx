@@ -308,3 +308,122 @@ export const Reading: Story = {
     await waitFor(() => expect(within(dialog).getByText("2 von 3")).toBeInTheDocument());
   },
 };
+
+/*
+ * Do and don't for the rules DLG-01 and DLG-02. Tagged with the rule's ID, they show on the
+ * rule's section of the `Rules` page and stay out of the sidebar and this component's docs.
+ */
+function MembersDialog({ header, footer }: { header: React.ReactNode; footer?: React.ReactNode }) {
+  return (
+    <Dialog defaultOpen>
+      <DialogContent>
+        {header}
+        <Item variant="muted">
+          <ItemContent>
+            <ItemTitle>Anna Becker</ItemTitle>
+            <ItemDescription>Bearbeiterin</ItemDescription>
+          </ItemContent>
+        </Item>
+        {footer}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** The actions in the footer, the primary one last. */
+export const ActionsInFooterDo: Story = {
+  name: "Actions in the footer",
+  tags: ["!dev", "!autodocs", "rule:DLG-01", "do"],
+  render: () => (
+    <MembersDialog
+      header={(
+        <DialogHeader>
+          <DialogTitle>Mitglieder</DialogTitle>
+          <DialogDescription>Wer an diesem Thema mitarbeitet.</DialogDescription>
+        </DialogHeader>
+      )}
+      footer={(
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Schließen</Button>
+          </DialogClose>
+          <Button>Hinzufügen</Button>
+        </DialogFooter>
+      )}
+    />
+  ),
+};
+
+/** The primary action beside the title, in a hand-built row (JustRAG's `MembersModal`). */
+export const ActionsInFooterDont: Story = {
+  name: "An action beside the title",
+  tags: ["!dev", "!autodocs", "rule:DLG-01", "dont"],
+  render: () => (
+    <MembersDialog
+      header={(
+        <DialogHeader>
+          <div className="flex items-center justify-between gap-4 pr-10">
+            <DialogTitle>Mitglieder</DialogTitle>
+            <Button size="sm">Hinzufügen</Button>
+          </div>
+          <DialogDescription>Wer an diesem Thema mitarbeitet.</DialogDescription>
+        </DialogHeader>
+      )}
+    />
+  ),
+};
+
+/** A status badge in the eyebrow, then the title and the description. */
+export const HeaderContentDo: Story = {
+  name: "Eyebrow, title, description",
+  tags: ["!dev", "!autodocs", "rule:DLG-02", "do"],
+  render: () => (
+    <MembersDialog
+      header={(
+        <DialogHeader>
+          <DialogEyebrow>
+            <Badge tone="primary"><Mail className="size-3.5" aria-hidden />Einladung</Badge>
+          </DialogEyebrow>
+          <DialogTitle>Projekt „Tetris"</DialogTitle>
+          <DialogDescription>Anna lädt dich als Mitglied ein.</DialogDescription>
+        </DialogHeader>
+      )}
+      footer={(
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Ablehnen</Button>
+          </DialogClose>
+          <Button>Beitreten</Button>
+        </DialogFooter>
+      )}
+    />
+  ),
+};
+
+/** The badge beside the title and a search field in the header. */
+export const HeaderContentDont: Story = {
+  name: "Badge and field in the header",
+  tags: ["!dev", "!autodocs", "rule:DLG-02", "dont"],
+  render: () => (
+    <MembersDialog
+      header={(
+        <DialogHeader>
+          <div className="flex items-center gap-2">
+            <DialogTitle>Projekt „Tetris"</DialogTitle>
+            <Badge tone="primary">Einladung</Badge>
+          </div>
+          <DialogDescription>Anna lädt dich als Mitglied ein.</DialogDescription>
+          <Input aria-label="Mitglieder suchen" placeholder="Suchen" />
+        </DialogHeader>
+      )}
+      footer={(
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Ablehnen</Button>
+          </DialogClose>
+          <Button>Beitreten</Button>
+        </DialogFooter>
+      )}
+    />
+  ),
+};

@@ -1,10 +1,9 @@
 # Pattern Governance — design, decide, enforce
 
-Status: **guide, not yet implemented** (2026-10-14). This page tells agents how design patterns
-and design rules are meant to be proposed, decided and enforced across every product that consumes
-`@ki4jlu/design-system`. The registry, the record format and the enforcement tooling described here
-**do not exist yet** — each section says what is in place today. Build towards this page; do not
-claim a part of it exists until it does.
+Status: **the registry exists** (2026-12-18); the constrained dialog of the pilot (§8) does not.
+This page tells agents how design patterns and design rules are proposed, decided and enforced
+across every product that consumes `@ki4jlu/design-system`. Where a part is still planned, the
+section says so; do not claim it exists until it does.
 
 Ownership and the token/component contribution steps stay in
 [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) (§1, §6). This page adds the layer above them: **rules about
@@ -44,27 +43,43 @@ Our own addition is the **enforcement ladder** (§5): published models leave enf
 
 ## 4. The rule record
 
-Every rule has an ID (`<AREA>-<NN>`, e.g. `DLG-01`, `CMP-03`) and exactly one record. Planned home:
-a **Patterns** section in Storybook, one MDX page per pattern, so the rule and its rendered
-examples sit together.
+Every rule has an ID (`<AREA>-<NN>`, e.g. `DLG-01`, `CMP-03`) and exactly one record, the file
+`rules/<ID>.md`. An ID is never reused. The record is a front matter of `key: value` lines (a value
+goes on over lines indented by two spaces), then the rule's details — when to use it, when not,
+examples — as Markdown:
 
 ```
-ID:           DLG-01
-Title:        Dialog actions live in the footer
-Status:       proposed | accepted | deprecated (superseded by …)
-Rule:         one sentence, testable
-Why:          one or two sentences
-When to use / When not to use
-Do / Don't:   two stories, rendered side by side
-Enforcement:  api | lint | runtime | visual | review-only   (strongest that applies)
-Decided:      <owner>, <date>, <PR>
+---
+id:              DLG-01
+title:           Dialog actions live in the footer
+status:          proposed | accepted | deprecated
+rule:            one sentence, testable
+why:             one or two sentences, hand-written
+enforcement:     api | lint | runtime | visual | review-only   (strongest that applies)
+lint:            design-system/<rule>                           (when a lint rule carries it)
+enforcementNote: what carries it; for review-only, why nothing stronger fits
+decided:         <date>          (accepted or deprecated only)
+decidedIn:       <PR or commit>  (accepted or deprecated only)
+supersededBy:    <ID>            (deprecated only, optional)
+---
 ```
 
-A compact index (ID, title, status, enforcement) is generated from the records for agents and for
-reviews. Consumer repos reference that index from their CLAUDE.md, not the full pages.
+**Do / Don't** are stories tagged `rule:<ID>` and `do` or `dont` (plus `!dev` and `!autodocs`,
+so they stay out of the sidebar and the component's docs), next to the component's other stories.
 
-**Today:** no registry, no IDs. Existing rules live unnumbered in COMPONENT_GUIDELINES.md and
-DESIGN_SYSTEM.md §4. They migrate into records as part of building the registry.
+**Generated from the records — never edit these by hand:**
+
+- `rules/INDEX.md`, the compact index (ID, title, status, enforcement, lint rule, the rule
+  sentence) for agents and reviews: `node scripts/rules.mjs`. Consumer repos reference it from
+  their CLAUDE.md (`node_modules/@ki4jlu/design-system/rules/INDEX.md`; the records ship in the
+  package), not the full records.
+- The Storybook page **Rules**: the same index, then every record in full as its own section
+  (anchor `#<id>`), with its do / don't stories rendered side by side, found by their tags in
+  Storybook's index.
+
+`src/docs/rules.test.ts` fails when a record is invalid (keys, status, enforcement, a decision on a
+proposed rule, a review-only rule without its note), an ID is used twice, the index is stale, a
+story tag names no record, or the lint plugin and the records disagree (§5).
 
 ## 5. Enforcement ladder
 
@@ -73,8 +88,9 @@ Every accepted rule names the strongest level that can carry it:
 1. **api** — a constrained component owns the layout, so the wrong arrangement cannot be written
    (e.g. a dialog taking `eyebrow`, `title`, `description`, `actions` and rendering header and
    footer itself). The primary tool. Open primitives stay available as a documented escape hatch.
-2. **lint** — a rule in `@ki4jlu/design-system/eslint-plugin`; the message cites the rule ID.
-   Ships as `warn` for one release, then `error`.
+2. **lint** — a rule in `@ki4jlu/design-system/eslint-plugin`. Every message of it ends with the
+   record's ID (`… [PAG-01]`) and its `meta.docs.url` is the record; the record's `lint` names the
+   rule back. One lint rule enforces one record. Ships as `warn` for one release, then `error`.
 3. **runtime** — a development-only `console.warn` with the rule ID, for cases lint cannot see
    (wrapped components, computed children).
 4. **visual** — story/screenshot tests on the canonical do-stories.
@@ -82,9 +98,10 @@ Every accepted rule names the strongest level that can carry it:
    accepted at this level only when the record says why nothing stronger fits, and it stays
    visible in the index as such.
 
-**Today:** the ESLint plugin exists (tokens, raw controls, layout-only `className`); constrained
-patterns exist for some areas (`SettingsDialog`, `AppShell`, `ChatStage`). `Dialog` itself is fully
-open.
+**Today:** every rule of the ESLint plugin cites its record. Constrained patterns exist for some
+areas (`SettingsDialog`, `AppShellLayout`, `ChatStage`). `Dialog` itself is fully open; DLG-01 and
+DLG-02 have lint rules (`dialog-actions-in-footer`, `dialog-header-content`) that this repo does not
+switch on while the records are `proposed`.
 
 ## 6. Lifecycle
 
@@ -103,23 +120,25 @@ a consumer.
 ## 7. What agents do with this today
 
 - **Building UI in a consumer:** prefer a constrained pattern where one exists. With open
-  primitives, follow COMPONENT_GUIDELINES.md, including its examples (e.g. dialog actions in
-  `DialogFooter`).
+  primitives, follow the accepted rules (`rules/INDEX.md`) and COMPONENT_GUIDELINES.md's examples.
 - **Spotting a pattern defect:** report it as a candidate rule (proposed ID, one-sentence rule,
   where it was seen) on a DS card. Do not invent a local workaround.
-- **Writing a rule:** use the §4 format, mark it `proposed`, and propose the strongest feasible
-  enforcement level. Do not mark anything `accepted`.
-- **Claiming a rule exists:** only for records that are actually in the repo. Until the registry
-  exists, there are no rule IDs to cite.
+- **Writing a rule:** add `rules/<ID>.md` in the §4 format with `status: proposed` and no
+  decision, propose the strongest feasible enforcement level, and run `node scripts/rules.mjs`. Do
+  not mark anything `accepted`; the owner does, with the date and the PR.
+- **Claiming a rule exists:** only for records that are actually in `rules/`. Cite it by its ID.
 
-## 8. Planned pilot (not started)
+## 8. Pilot
 
-1. Registry skeleton (Storybook Patterns section + generated index), with `DLG-01` (actions in the
-   footer) and `DLG-02` (header = eyebrow / title / description).
+1. **Done:** the registry (records in `rules/`, the generated index and `Rules` page), with
+   `DLG-01` (actions in the footer) and `DLG-02` (header = eyebrow / title / description) as
+   `proposed` records enforced by lint, with do / don't stories.
 2. A constrained dialog pattern that renders header and footer itself. Name and API are still open
    — `// TODO: not yet decided`.
 3. Migrate JustRAG `MembersModal`.
-4. Move the existing guideline rules into records with IDs.
+4. **Done:** the standing guideline rules moved into records with IDs. Where the docs named no
+   date, `decided` is the date the rule entered the guidelines on `main` and `decidedIn` that
+   commit or PR; the hover rule (`ACT-02`), still marked proposed there, stayed `proposed`.
 
 Open question: whether a Figma library becomes the design stage, with Storybook as the enforcement
 source of truth, or Storybook serves both — `// TODO: not yet decided`.

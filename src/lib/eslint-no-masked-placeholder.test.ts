@@ -38,6 +38,7 @@ describe("no-masked-placeholder", () => {
   ])("flags %s", async (code) => {
     const messages = await lint(code);
     expect(messages.map((m) => m.ruleId)).toEqual(["design-system/no-masked-placeholder"]);
+    expect(messages.map((m) => m.message.endsWith(" [FRM-01]"))).toEqual([true]);
   });
 
   it.each([

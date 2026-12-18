@@ -1,0 +1,20 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { RuleIndex, RuleRecords } from "./rule-registry";
+
+<Meta title="Rules" />
+
+# Rules
+
+The design rules: how components are combined, one record per rule with a stable ID. Only an
+`accepted` rule is binding; a `proposed` one waits for the owner's decision. A lint message names
+the rule it enforces by its ID, e.g. `[PAG-01]`.
+
+This page is generated from the records in `rules/` and from the stories tagged with a rule's ID
+(`rule:<ID>` plus `do` or `dont`). How a rule is proposed, decided and enforced:
+`docs/PATTERN_GOVERNANCE.md`.
+
+<Unstyled>
+  <RuleIndex />
+</Unstyled>
+
+<RuleRecords />
