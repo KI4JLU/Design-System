@@ -13191,6 +13191,13 @@
           "description": "What `status` says (\"Antwort wird erstellt\"): the accessible description of the row's controls (the glyph is decorative)."
         },
         {
+          "name": "statusSlot",
+          "type": "\"icon\" | \"indicator\"",
+          "required": false,
+          "description": "Where the `status` glyph stands.",
+          "default": "\"icon\""
+        },
+        {
           "name": "selectionTone",
           "type": "SidebarSelectionTone",
           "required": false,
@@ -13440,6 +13447,13 @@
           "required": false,
           "description": "Fade at scrollable edges in px (0 = hard crop).",
           "default": "24"
+        },
+        {
+          "name": "density",
+          "type": "\"default\" | \"compact\"",
+          "required": false,
+          "description": "`compact`: the panel of a card under its own header row (the frame's card at the top right): no top inset, and its `SidebarSection`s start without the heading's top margin and stand 14px apart.",
+          "default": "\"default\""
         }
       ],
       "inherits": [
@@ -13582,6 +13596,12 @@
       "source": "src/components/sidebar-section.tsx",
       "storybook": "Components/Navigation/SidebarSection",
       "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "description": "How many rows the section holds, at the heading's end: primary while there is something, quiet at 0, so an empty section says so without a line of its own."
+        },
         {
           "name": "label",
           "type": "string",

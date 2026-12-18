@@ -18,6 +18,13 @@ export interface SidebarPanelProps extends Omit<React.HTMLAttributes<HTMLDivElem
   nav?: React.ReactNode;
   /** Fade at scrollable edges in px (0 = hard crop). Default 24. */
   fade?: number;
+  /**
+   * `compact`: the panel of a card under its own header row (the frame's
+   * card at the top right): no top inset, and its `SidebarSection`s start
+   * without the heading's top margin and stand 14px apart. Default `default`,
+   * the side column's spacing.
+   */
+  density?: "default" | "compact";
 }
 
 /** A node React renders as nothing — `head`'s notion of "not passed". */
@@ -45,17 +52,21 @@ function rendersNothing(node: React.ReactNode) {
  * and a head give — so a nav-only column's first row sits on the same line
  * expanded and in the rail.
  *
+ * `density="compact"` drops that top inset and tightens the sections: for a
+ * panel under a card's header row, where the header is the inset.
+ *
  * `head` counts as passed unless React renders it as nothing (`null`,
  * `undefined`, a boolean, `""`). A component that returns `null` is still a
  * passed node — the panel cannot see inside it.
  */
 const SidebarPanel = React.forwardRef<HTMLDivElement, SidebarPanelProps>(
-  ({ title, titleAside, head, nav, fade = 24, className, children, ...props }, ref) => {
+  ({ title, titleAside, head, nav, fade = 24, density = "default", className, children, ...props }, ref) => {
     const hasHead = Boolean(title) || !rendersNothing(head) || Boolean(nav);
     return (
       <div
         ref={ref}
         data-slot="sidebar-panel"
+        data-density={density === "compact" ? "compact" : undefined}
         className={cn("flex h-full min-h-0 flex-col", className)}
         {...props}
       >
@@ -83,7 +94,7 @@ const SidebarPanel = React.forwardRef<HTMLDivElement, SidebarPanelProps>(
         <SidebarScrollArea
           gutter={8}
           fade={fade}
-          className={cn("pb-4 pl-2", !hasHead && "pt-2")}
+          className={cn("pb-4 pl-2", !hasHead && density !== "compact" && "pt-2")}
         >
           {children}
         </SidebarScrollArea>

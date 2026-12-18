@@ -139,6 +139,23 @@ describe("SidebarCard", () => {
     expect(li).not.toHaveAttribute("data-error");
   });
 
+  // Oracle: the documented statusSlot contract — "indicator" keeps the icon,
+  // shows the glyph in the trailing column, and still describes the row; an
+  // explicit indicator wins over the glyph.
+  it("statusSlot indicator keeps the icon and shows the glyph at the row's end", () => {
+    const { container, rerender } = render(card({ icon: <svg data-testid="glyph" />, status: "failed", statusLabel: "Fehlgeschlagen", statusSlot: "indicator" }));
+    const li = container.querySelector("[data-slot=sidebar-card]")!;
+    expect(screen.getByTestId("glyph")).toBeInTheDocument();
+    expect(li.querySelector("[data-slot=sidebar-card-icon]")).not.toHaveAttribute("data-status");
+    expect(li.querySelector("[data-slot=sidebar-card-indicator] [data-status-glyph=failed]")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Fehlgeschlagen");
+    rerender(card({ icon: <svg data-testid="glyph" />, status: "failed", statusSlot: "indicator", indicator: <svg data-testid="area" /> }));
+    expect(screen.getByTestId("area")).toBeInTheDocument();
+    expect(li.querySelector("[data-status-glyph]")).toBeNull();
+    rerender(card({ status: "running", statusSlot: "indicator", indicator: false }));
+    expect(li.querySelector("[data-slot=sidebar-card-indicator] [data-status-glyph=running]")).not.toBeNull();
+  });
+
   it("shows the icon again once there is nothing to report, and busy or error win over status", () => {
     const { container, rerender } = render(card({ icon: <svg data-testid="glyph" />, status: "unread", statusLabel: "Neu" }));
     rerender(card({ icon: <svg data-testid="glyph" /> }));

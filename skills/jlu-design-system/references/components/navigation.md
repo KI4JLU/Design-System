@@ -206,6 +206,7 @@ The row of a side panel — a chat in a history list, a source in a sources list
 | `busy` | `string` |  | Work in progress on this row (an ingest running or queued): the leading tile becomes a spinner, and the text is its tooltip and accessible description — no status line. |
 | `status` | `SidebarItemStatus`: `"failed"`, `"running"`, `"attention"`, `"unread"`, `"draft"` |  | The state of the row's own work (a chat answer): its glyph takes the leading slot in place of the icon, which only shows while there is nothing to report (see SidebarItemStatus). |
 | `statusLabel` | `string` |  | What `status` says ("Antwort wird erstellt"): the accessible description of the row's controls (the glyph is decorative). |
+| `statusSlot` | `"icon" \| "indicator"` | `"icon"` | Where the `status` glyph stands. |
 | `selectionTone` | `SidebarSelectionTone`: `"default"`, `"destructive"` | `"default"` | What the selection is for. |
 | `titleTestId` | `string` |  |  |
 
@@ -271,6 +272,7 @@ The body of a side column — the SAME frame on the left and the right, so a cha
 | `head` | `React.ReactNode` |  | Fixed content under the heading: the primary action, a search, a selection bar. |
 | `nav` | `React.ReactNode` |  | Navigation rows (`NavItem`s) that stay put between the head and the scrolling list — so one column can carry page navigation AND a content list (`SidebarCard`s). |
 | `fade` | `number` | `24` | Fade at scrollable edges in px (0 = hard crop). |
+| `density` | `"default" \| "compact"` | `"default"` | `compact`: the panel of a card under its own header row (the frame's card at the top right): no top inset, and its `SidebarSection`s start without the heading's top margin and stand 14px apart. |
 
 Also takes the props of: `react`.
 
@@ -321,6 +323,7 @@ A named, foldable section of a side panel's list ("Angepinnt", a section of the 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
+| `count` | `number` |  | How many rows the section holds, at the heading's end: primary while there is something, quiet at 0, so an empty section says so without a line of its own. |
 | `label` (required) | `string` |  | The section's name: its heading, which folds it. |
 | `aside` | `React.ReactNode` |  | Another control beside the heading (a `SidebarSectionButton`, a filter menu). |
 | `actions` | `ActionMenuItem[]` |  | The section's own menu, as a ⋯ beside the heading (revealed on hover). |

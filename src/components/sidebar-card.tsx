@@ -97,6 +97,13 @@ export interface SidebarCardProps extends Omit<React.LiHTMLAttributes<HTMLLIElem
    */
   statusLabel?: string;
   /**
+   * Where the `status` glyph stands. `icon` (default): in the leading slot, in
+   * place of the icon. `indicator`: in the trailing column as the row's
+   * `indicator` (an explicit `indicator` wins), and the icon stays: for rows
+   * whose icon says what they are, not what they do (an agent run).
+   */
+  statusSlot?: "icon" | "indicator";
+  /**
    * What the selection is for. `destructive` = a delete selection: a ticked
    * card and its checkbox take the error colour instead of primary, so the
    * user sees what is about to go. Only matters in `selectionMode`.
@@ -225,7 +232,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
     {
       icon, iconText, title, onOpen, meta, extra, indicator, actions, actionsLabel,
       active, activeTone = "primary", selectable, selected = false, onSelectedChange, selectLabel,
-      selectionMode, muted, error, busy, status: workStatus, statusLabel, selectionTone = "default", titleTestId, className, onClick, ...rest
+      selectionMode, muted, error, busy, status: workStatus, statusLabel, statusSlot = "icon", selectionTone = "default", titleTestId, className, onClick, ...rest
     },
     ref,
   ) => {
@@ -245,7 +252,11 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
     const describedBy = description ? errorId : undefined;
     const glyph = spinning
       ? <Loader2 className="animate-spin motion-reduce:animate-none" />
-      : shownStatus ? <SidebarStatusGlyph status={shownStatus} /> : (iconText ?? icon);
+      : shownStatus && statusSlot === "icon" ? <SidebarStatusGlyph status={shownStatus} /> : (iconText ?? icon);
+    const leadingStatus = statusSlot === "icon" ? shownStatus : undefined;
+    const trailingStatus = shownStatus && statusSlot === "indicator" ? <SidebarStatusGlyph status={shownStatus} /> : undefined;
+    // A conditional indicator (`done && <Check />`) that is off leaves the column to the glyph.
+    const indicatorShown = indicator != null && indicator !== false ? indicator : trailingStatus;
     const planeClick = (e: React.MouseEvent<HTMLLIElement>) => {
       onClick?.(e);
       if (!interactive || e.defaultPrevented || isControlClick(e)) return;
@@ -256,7 +267,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
     // beside a checkbox or an `extra` it keeps its place in the trailing column.
     const hasMenu = !selectionMode && !!actions?.length;
     // The indicator holds the trailing column unless an extra or a checkbox does.
-    const showIndicator = indicator != null && indicator !== false && !extra && !selectable && !selectionMode;
+    const showIndicator = indicatorShown != null && !extra && !selectable && !selectionMode;
     const menuOverIndicator = hasMenu && showIndicator;
     const menuOverTitle = hasMenu && !extra && !selectable && !showIndicator;
     const row = (
@@ -287,8 +298,8 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
           <span
             aria-hidden="true"
             data-slot="sidebar-card-icon"
-            data-status={shownStatus ?? (spinning ? "running" : undefined)}
-            className={cn(sidebarIconTileVariants({ kind: iconText && !spinning && !shownStatus ? "text" : "icon" }), active && activeTone === "primary" && "text-primary", interactive && "group-hover/sidebar-card:text-primary", muted && mutedClass)}
+            data-status={leadingStatus ?? (spinning ? "running" : undefined)}
+            className={cn(sidebarIconTileVariants({ kind: iconText && !spinning && !leadingStatus ? "text" : "icon" }), active && activeTone === "primary" && "text-primary", interactive && "group-hover/sidebar-card:text-primary", muted && mutedClass)}
           >
             {glyph}
           </span>
@@ -343,9 +354,9 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
         {showIndicator && (
           <span
             data-slot="sidebar-card-indicator"
-            className={cn(trailingBox, "text-outline transition-opacity [&>svg]:size-4", menuOverIndicator && indicatorYieldsToMenu, menuOverIndicator && active && activeShowsMenu.indicator)}
+            className={cn(trailingBox, "text-outline transition-opacity [&>svg]:size-4 [[data-density=compact]_&]:justify-end", menuOverIndicator && indicatorYieldsToMenu, menuOverIndicator && active && activeShowsMenu.indicator)}
           >
-            {indicator}
+            {indicatorShown}
           </span>
         )}
       </li>

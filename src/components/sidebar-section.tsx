@@ -114,6 +114,12 @@ export interface SidebarSectionProps extends Omit<React.ComponentProps<"li">, "t
   actions?: ActionMenuItem[];
   /** Accessible name of that ⋯ trigger. Required with `actions`. */
   actionsLabel?: string;
+  /**
+   * How many rows the section holds, at the heading's end: primary while
+   * there is something, quiet at 0, so an empty section says so without a
+   * line of its own. With `actions`, the ⋯ takes its place on hover or focus.
+   */
+  count?: number;
   /** Another control beside the heading (a `SidebarSectionButton`, a filter menu). */
   aside?: React.ReactNode;
   /** The heading is a field holding the name, selected: the name is edited in place. */
@@ -148,17 +154,23 @@ export interface SidebarSectionProps extends Omit<React.ComponentProps<"li">, "t
 const SidebarSection = React.forwardRef<HTMLLIElement, SidebarSectionProps>(
   (
     {
-      label, open = true, onOpenChange, actions, actionsLabel, aside, renaming = false, onRename, renameLabel,
+      label, open = true, onOpenChange, actions, actionsLabel, aside, count, renaming = false, onRename, renameLabel,
       maxNameLength, empty, className, children, ...props
     },
     ref,
   ) => {
     const hasRows = React.Children.toArray(children).length > 0;
+    const hasActions = !!actions && actions.length > 0;
     const heading = (
         <div
         data-slot="sidebar-section-heading"
-        className="group/sidebar-section-heading mt-2.5 flex min-h-6 items-center justify-between gap-2 px-2.5"
+        className={cn(
+          "group/sidebar-section-heading mt-2.5 flex min-h-6 items-center justify-between gap-2 px-2.5",
+          // In a compact panel (a card under its header row) the heading sits on the section's top edge.
+          "[[data-density=compact]_&]:mt-0 [[data-density=compact]_&]:mb-0.5 [[data-density=compact]_&]:min-h-5",
+        )}
       >
+        <div className={cn("flex items-center gap-1.5", renaming && "min-w-0 flex-1")}>
         <h2 className={cn("m-0 text-[13px] font-medium text-outline", renaming && "min-w-0 flex-1")}>
           {renaming ? (
             <SectionNameField
@@ -180,9 +192,32 @@ const SidebarSection = React.forwardRef<HTMLLIElement, SidebarSectionProps>(
             </Button>
           )}
         </h2>
+        </div>
         {aside}
-        {actions && actions.length > 0 && (
-          <ActionMenu label={actionsLabel ?? label} triggerClassName={sidebarSectionButtonClasses()} actions={actions} />
+        {count !== undefined && !renaming ? (
+          // The count stands at the row's end, on the rows' right inset; where the section has a
+          // menu, its ⋯ takes the count's place while the heading is hovered, focused or the menu open.
+          <div className="relative flex items-center">
+            <span
+              data-slot="sidebar-section-count"
+              className={cn(
+                "text-[13px] font-medium tabular-nums",
+                count > 0 ? "text-primary" : "text-outline",
+                hasActions && "group-hover/sidebar-section-heading:opacity-0 group-has-[:focus-visible]/sidebar-section-heading:opacity-0 group-has-[[data-state=open]]/sidebar-section-heading:opacity-0 [@media(hover:none)]:group-hover/sidebar-section-heading:opacity-100",
+              )}
+            >
+              {count}
+            </span>
+            {hasActions && (
+              <div className="absolute top-1/2 right-0 flex -translate-y-1/2 [@media(hover:none)]:static [@media(hover:none)]:ml-1 [@media(hover:none)]:translate-y-0">
+                <ActionMenu label={actionsLabel ?? label} triggerClassName={sidebarSectionButtonClasses()} actions={actions} />
+              </div>
+            )}
+          </div>
+        ) : (
+          hasActions && (
+            <ActionMenu label={actionsLabel ?? label} triggerClassName={sidebarSectionButtonClasses()} actions={actions} />
+          )
         )}
       </div>
     );
@@ -192,6 +227,12 @@ const SidebarSection = React.forwardRef<HTMLLIElement, SidebarSectionProps>(
         data-slot="sidebar-section"
         className={cn(
           "list-none rounded-[var(--ui-radius-row)] [[data-slot=sidebar-section]+&]:mt-3",
+          // In a compact panel the sections stand 14px apart, a hairline in the middle of the gap
+          // at the rows' inset (Claude's and ChatGPT's details card).
+          "[[data-density=compact]_[data-slot=sidebar-section]+&]:mt-3.5",
+          "[[data-density=compact]_[data-slot=sidebar-section]+&]:before:pointer-events-none [[data-density=compact]_[data-slot=sidebar-section]+&]:before:absolute",
+          "[[data-density=compact]_[data-slot=sidebar-section]+&]:before:inset-x-2.5 [[data-density=compact]_[data-slot=sidebar-section]+&]:before:-top-[7.5px]",
+          "[[data-density=compact]_[data-slot=sidebar-section]+&]:before:h-px [[data-density=compact]_[data-slot=sidebar-section]+&]:before:bg-outline-variant/50",
           // The target's tint and hairline, on a layer of their own: it reaches
           // down over the room the rows make (`--sortable-room`), which the
           // section's own box does not grow by.
