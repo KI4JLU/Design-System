@@ -1,4 +1,4 @@
-import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled, Description } from "@storybook/addon-docs/blocks";
 import * as AppShellLayoutStories from "./app-shell-layout.stories";
 import { AppShellLayout } from "./app-shell-layout";
 import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
@@ -7,10 +7,7 @@ import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 # AppShellLayout
 
-The complete app chrome: a collapsible, branded **left column** (logo,
-navigation, pinned footer), a three-region chrome bar above the page content,
-and optionally a **second column on the right**. Apps import this template and
-fill its slots — the frame is **never** rebuilt in the app.
+<Description of={AppShellLayout} />
 
 **One shell for every view of an app.** What changes between views is what goes
 into the slots, not which frame renders them. A view may have no chrome bar

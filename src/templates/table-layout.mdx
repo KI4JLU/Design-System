@@ -1,4 +1,4 @@
-import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled, Description } from "@storybook/addon-docs/blocks";
 import * as TableLayoutStories from "./table-layout.stories";
 import { TableLayout } from "./table-layout";
 import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
@@ -7,10 +7,7 @@ import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 # TableLayout
 
-Table/admin pages: a `PageHeader` with actions, a `Card` with an optional
-toolbar (search/filter), the table as `children` in a horizontally scrollable
-zone, and an optional footer (pagination). Sorting, filtering and pagination
-logic stays in the app.
+<Description of={TableLayout} />
 
 <Canvas of={TableLayoutStories.Example} />
 

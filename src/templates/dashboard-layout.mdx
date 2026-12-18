@@ -1,4 +1,4 @@
-import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled, Description } from "@storybook/addon-docs/blocks";
 import * as DashboardLayoutStories from "./dashboard-layout.stories";
 import { DashboardLayout } from "./dashboard-layout";
 import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
@@ -7,11 +7,7 @@ import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 # DashboardLayout
 
-Overview pages: an optional toolbar row (search/filter) first, then the
-`PageHeader` (title, description, actions), an optional KPI row in a
-responsive grid, and free content below. Usually sits as `children` in
-`AppShellLayout`. Fetching and aggregating data stays in the app — the
-template owns only the skeleton.
+<Description of={DashboardLayout} />
 
 <Canvas of={DashboardLayoutStories.Example} />
 

@@ -95,31 +95,15 @@ export function summarize(description: string | undefined): string {
 }
 
 /**
- * The first prose sentence of an attached MDX page: the paragraph under its
- * `# Title`. Only a template may take its sentence from there: its page is a
- * written anatomy guide that opens with it. A component's guide holds only
- * guidance; its sentence is JSDoc.
- */
-function guideSummary(component: ManifestComponent | undefined): string {
-  const content = Object.values(component?.docs ?? {})[0]?.content ?? "";
-  const body = content.split(/^# .*$/m)[1] ?? "";
-  const paragraph = body.split(/\n\s*\n/).find((block) => /^[A-Za-z`*„"]/.test(block.trim()));
-  return summarize(paragraph);
-}
-
-/**
  * What a card says, in the order Storybook's own docs page uses for its
  * opening text: the JSDoc on the stories file's `meta` (it describes the
  * sidebar entry — needed where one entry is a set of parts, `Sharing`, or one
  * view of a component, `Mobile Shell`), else the JSDoc on the component
- * itself — for a template, else the first sentence of its page.
+ * itself. A guide never supplies it: `scripts/check-catalog.mjs` fails the
+ * build for an entry without one.
  */
-function summary(component: ManifestComponent | undefined, section: string): string {
-  return (
-    summarize(component?.description) ||
-    summarize(component?.reactDocgen?.description) ||
-    (section === "Templates" ? guideSummary(component) : "")
-  );
+function summary(component: ManifestComponent | undefined): string {
+  return summarize(component?.description) || summarize(component?.reactDocgen?.description);
 }
 
 /**
@@ -150,7 +134,7 @@ export function buildCatalog(
     const item: CatalogItem = {
       id,
       name: parts[parts.length - 1],
-      summary: summary(component, parts[0]),
+      summary: summary(component),
       href: docs ? `./?path=/docs/${docs.id}` : `./?path=/story/${firstStory.id}`,
       stories: list.filter((entry) => entry.type === "story").length,
       guide: Object.keys(component?.docs ?? {}).length > 0,

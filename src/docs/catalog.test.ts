@@ -89,8 +89,8 @@ describe("buildCatalog", () => {
     expect(highlight.summary).toBe("");
   });
 
-  it("lets a template take its sentence from its written page", () => {
-    expect(catalog[2].groups[0].items[0]).toMatchObject({ name: "PageLayout", summary: "One page.", guide: true });
+  it("does not let a template take its sentence from its written page either", () => {
+    expect(catalog[2].groups[0].items[0]).toMatchObject({ name: "PageLayout", summary: "", guide: true });
   });
 
   it("links to the docs page, or to the first story where there is none", () => {

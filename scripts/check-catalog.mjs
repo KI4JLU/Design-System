@@ -1,7 +1,7 @@
 // Fails when a building block has no sentence that says what it is for: its card
 // on `Components overview` and the top of its docs page would be empty. The
-// sentence is JSDoc — a component's guide holds only guidance; a template may
-// still take it from its anatomy page's opening (`summary` in catalog.ts). Runs
+// sentence is JSDoc on the component or its stories `meta`, for templates too;
+// a guide holds only guidance and is never its source. Runs
 // at the end of `npm run build-storybook`, on the two files the page reads.
 //
 //   node scripts/check-catalog.mjs [storybook-static]

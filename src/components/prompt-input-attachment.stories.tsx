@@ -199,6 +199,9 @@ export const ChipAndPreview: Story = {
 export const ChipAndPreviewDark: Story = {
   ...ChipAndPreview,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
   play: async (context) => {
     // The story really runs dark (`ThemeProvider` is the only writer of `<html data-theme>`).
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));

@@ -36,6 +36,12 @@ export interface TableLayoutProps
   footer?: React.ReactNode;
 }
 
+/**
+ * Table/admin pages: a `PageHeader` with actions, a `Card` with an optional
+ * toolbar (search/filter), the table as `children` in a horizontally
+ * scrollable zone, and an optional footer (pagination). Sorting, filtering and
+ * pagination logic stays in the app.
+ */
 const TableLayout = React.forwardRef<HTMLDivElement, TableLayoutProps>(
   (
     {
