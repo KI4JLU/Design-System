@@ -7,8 +7,8 @@ rule: A page's width is a `Container` `size` (`page`, `content`, `reading`), nev
 why: Three named widths give every page one of three measures; a call-site width is a fourth that
   nobody can find again.
 enforcement: review-only
-enforcementNote: `design-system/layout-only-classname` only checks controls, and `Container` is a
-  composition component (KI-711).
+enforcementNote: "`design-system/layout-only-classname` only checks controls, and `Container` is a
+  composition component (KI-711)."
 decided: 2026-09-10
 decidedIn: cef2ea4
 ---

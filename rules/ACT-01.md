@@ -7,7 +7,7 @@ why: Next to Abbrechen and Speichern a neutral delete does not look dangerous, n
 enforcement: review-only
 enforcementNote: Whether an action deletes is in its handler and its label, not in anything lint can see.
 decided: 2026-10-21
-decidedIn: #87
+decidedIn: "#87"
 ---
 
 **Every action that deletes or removes something uses a destructive variant.**

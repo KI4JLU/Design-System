@@ -7,7 +7,7 @@ why: A hand-port or redesign drifts from upstream with every change and hides th
 enforcement: review-only
 enforcementNote: Review checks the fidelity diff against the registry source (step 4). No tool can tell whether a registry has a component, or whether a hunk maps to an allowed change.
 decided: 2026-10-22
-decidedIn: #94
+decidedIn: "#94"
 ---
 
 **If a premade component exists in a shadcn registry (shadcn/ui, AI Elements
@@ -31,7 +31,7 @@ and the card says so.
    blocker. Don't work around it. Neither CLI may overwrite an existing DS file
    (`badge.tsx`, `shimmer.tsx`, …); revert any it touched.
 2. **Change only what this checklist requires.** The allowed changes are the
-   [post-generation checklist](../docs/COMPONENT_GUIDELINES.md#post-generation-checklist) steps (JLU tokens,
+   [post-generation checklist](https://github.com/KI4JLU/Design-System/blob/main/docs/COMPONENT_GUIDELINES.md#post-generation-checklist) steps (JLU tokens,
    the reverted `tokens.css` injection, the `@radix-ui/react-*` import, the
    sibling `*-variants.ts`, stories and tests), plus:
    - pointing a registry dependency at the **existing DS primitive** of the

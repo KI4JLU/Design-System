@@ -5,7 +5,7 @@ status: proposed
 rule: A control changes its fill on hover, never its size; the one exception is a round colour dot that is itself the control (`SpeakerColorPicker`).
 why: A control that grows moves its neighbours and reads as a different control; the colour dot is the control itself, so growing it is its feedback.
 enforcement: review-only
-enforcementNote: `no-press-squish.test` guards press only; nothing checks hover growth. Until the owner decides, this describes `SpeakerColorPicker` only.
+enforcementNote: "`no-press-squish.test` guards press only; nothing checks hover growth. Until the owner decides, this describes `SpeakerColorPicker` only."
 ---
 
 A control changes its fill on hover, never its size. The one exception is a

@@ -10,7 +10,8 @@ why: Actions beside the title put the primary action somewhere else in every dia
 enforcement: lint
 lint: design-system/dialog-actions-in-footer
 enforcementNote: The lint rule flags a `Button`, `IconAction`, `ActionMenu` or raw `<button>`
-  inside a `DialogHeader` or `DialogEyebrow` of the design system. The planned constrained dialog
+  inside a `DialogHeader` or `DialogEyebrow` of the design system, or in a row of its own beside
+  the `DialogHeader`. The planned constrained dialog
   (PATTERN_GOVERNANCE.md §8, name and API not decided) would carry it at the api level.
 ---
 
@@ -31,4 +32,4 @@ in the eyebrow steps through a series; it is navigation, not an action, and stay
 </DialogContent>
 ```
 
-Where the trigger case came from: [PATTERN_GOVERNANCE.md §1](../docs/PATTERN_GOVERNANCE.md#1-why).
+Where the trigger case came from: [PATTERN_GOVERNANCE.md §1](https://github.com/KI4JLU/Design-System/blob/main/docs/PATTERN_GOVERNANCE.md#1-why).

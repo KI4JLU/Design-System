@@ -9,7 +9,7 @@ why: It reads as a filled-in password, so people take the field for done, and pa
 enforcement: lint
 lint: design-system/no-masked-placeholder
 decided: 2026-12-08
-decidedIn: #205
+decidedIn: "#205"
 ---
 
 What belongs in the field is said by its label or its help text. The lint rule flags every

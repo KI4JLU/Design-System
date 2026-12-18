@@ -13,4 +13,4 @@ decided: 2026-07-15
 decidedIn: 2bee696
 ---
 
-The close ✕ is included automatically. Usage: [COMPONENT_GUIDELINES.md → Dialog](../docs/COMPONENT_GUIDELINES.md#dialog).
+The close ✕ is included automatically. Usage: [COMPONENT_GUIDELINES.md → Dialog](https://github.com/KI4JLU/Design-System/blob/main/docs/COMPONENT_GUIDELINES.md#dialog).

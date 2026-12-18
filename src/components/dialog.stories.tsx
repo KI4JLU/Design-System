@@ -316,6 +316,10 @@ export const Reading: Story = {
 function MembersDialog({ header, footer }: { header: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <Dialog defaultOpen>
+      {/* Stays on the page, so a closed example opens again. */}
+      <DialogTrigger asChild>
+        <Button variant="outline">Dialog öffnen</Button>
+      </DialogTrigger>
       <DialogContent>
         {header}
         <Item variant="muted">
@@ -354,20 +358,20 @@ export const ActionsInFooterDo: Story = {
   ),
 };
 
-/** The primary action beside the title, in a hand-built row (JustRAG's `MembersModal`). */
+/** The primary action beside the header, in a hand-built row (JustRAG's `MembersModal`). */
 export const ActionsInFooterDont: Story = {
   name: "An action beside the title",
   tags: ["!dev", "!autodocs", "rule:DLG-01", "dont"],
   render: () => (
     <MembersDialog
       header={(
-        <DialogHeader>
-          <div className="flex items-center justify-between gap-4 pr-10">
+        <div className="flex items-start justify-between gap-4 pr-10">
+          <DialogHeader>
             <DialogTitle>Mitglieder</DialogTitle>
-            <Button size="sm">Hinzufügen</Button>
-          </div>
-          <DialogDescription>Wer an diesem Thema mitarbeitet.</DialogDescription>
-        </DialogHeader>
+            <DialogDescription>Wer an diesem Thema mitarbeitet.</DialogDescription>
+          </DialogHeader>
+          <Button size="sm">Hinzufügen</Button>
+        </div>
       )}
     />
   ),

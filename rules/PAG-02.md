@@ -1,11 +1,11 @@
 ---
 id: PAG-02
-title: Page headings: the template renders, the call site sets the level
+title: "Page headings: the template renders, the call site sets the level"
 status: accepted
 rule: A template renders the `title` it is given as a real heading element, and the call site owns that heading's level through one prop, `headingLevel`.
 why: A template cannot know what is above it; four different behaviours in eight templates shipped a page with two `<h1>`s (WCAG 1.3.1).
 enforcement: api
-enforcementNote: `headingLevel: HeadingLevel` on every template with a `title`; `heading-owner.test.tsx` pins the defaults.
+enforcementNote: "`headingLevel: HeadingLevel` on every template with a `title`; `heading-owner.test.tsx` pins the defaults."
 decided: 2026-09-09
 decidedIn: 4a982c3
 ---

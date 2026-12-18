@@ -13,6 +13,6 @@ decided: 2026-07-15
 decidedIn: 2bee696
 ---
 
-Which token is for what: [TOKENS.md](../docs/TOKENS.md), generated from `src/tokens.css`, and the
+Which token is for what: [TOKENS.md](https://github.com/KI4JLU/Design-System/blob/main/docs/TOKENS.md), generated from `src/tokens.css`, and the
 Storybook page „Tokens". Opaque `white` / `black` stay allowed (contrast overlays). A genuine
 exception gets an `eslint-disable` with a reason.

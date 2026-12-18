@@ -31,7 +31,7 @@ async function lint(code: string) {
 }
 
 const IMPORTS =
-  'import { Button, IconAction, ActionMenu, Badge, DialogHeader, DialogEyebrow, DialogTitle, DialogDescription, DialogFooter, DialogClose, BreadcrumbBack } from "@ki4jlu/design-system";\n';
+  'import { Button, IconAction, ActionMenu, DialogContent, Badge, DialogHeader, DialogEyebrow, DialogTitle, DialogDescription, DialogFooter, DialogClose, BreadcrumbBack } from "@ki4jlu/design-system";\n';
 
 describe("dialog-actions-in-footer", () => {
   it.each([
@@ -50,6 +50,17 @@ describe("dialog-actions-in-footer", () => {
   });
 
   it.each([
+    ['<DialogContent><div className="flex"><DialogHeader><DialogTitle>Mitglieder</DialogTitle></DialogHeader><Button>Hinzufügen</Button></div></DialogContent>', "<Button>"],
+    ['<div className="flex">{x && <IconAction label="Teilen" />}<DialogHeader><DialogTitle>T</DialogTitle></DialogHeader></div>', "<IconAction>"],
+  ])("flags an action beside the header: %s", async (jsx, action) => {
+    const messages = (await lint(IMPORTS + jsx)).filter((m) => m.ruleId === "design-system/dialog-actions-in-footer");
+    expect(messages.map((m) => m.message)).toEqual([
+      `${action} in a row with the <DialogHeader>: a dialog's actions go in its <DialogFooter>. [DLG-01]`,
+    ]);
+  });
+
+  it.each([
+    "<DialogContent><DialogHeader><DialogTitle>T</DialogTitle></DialogHeader><Button>Im Inhalt</Button><DialogFooter><Button>OK</Button></DialogFooter></DialogContent>",
     "<DialogFooter><DialogClose asChild><Button>Abbrechen</Button></DialogClose><Button>Speichern</Button></DialogFooter>",
     "<DialogHeader><DialogTitle>T</DialogTitle></DialogHeader>",
     // Not the design system's: a local DialogHeader, or a name that shadows the import.
@@ -68,6 +79,8 @@ describe("dialog-header-content", () => {
     ["<DialogHeader>{ok ? <DialogTitle>T</DialogTitle> : <p>Fehler</p>}</DialogHeader>", "<p> in <DialogHeader>"],
     ["<DialogHeader><><DialogTitle>T</DialogTitle><span /></></DialogHeader>", "<span> in <DialogHeader>"],
     ["<DialogHeader>Mitglieder</DialogHeader>", "Bare text in <DialogHeader>"],
+    ["<DialogHeader>{'Mitglieder'}</DialogHeader>", "Bare text in <DialogHeader>"],
+    ["<DialogHeader>{ok ? <DialogTitle>T</DialogTitle> : `Fehler`}</DialogHeader>", "Bare text in <DialogHeader>"],
   ])("flags %s", async (jsx, start) => {
     const messages = (await lint(IMPORTS + jsx)).filter((m) => m.ruleId === "design-system/dialog-header-content");
     expect(messages).toHaveLength(1);

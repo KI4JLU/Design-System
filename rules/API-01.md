@@ -14,4 +14,4 @@ decidedIn: 2ba5b34
 
 What is deprecated, the replacement and the removal version: Storybook „Deprecated APIs",
 generated from the `@deprecated` notes like the lint rule. How to deprecate:
-[DESIGN_SYSTEM.md §6](../docs/DESIGN_SYSTEM.md#6-contribution-process), „Deprecating an API".
+[DESIGN_SYSTEM.md §6](https://github.com/KI4JLU/Design-System/blob/main/docs/DESIGN_SYSTEM.md#6-contribution-process), „Deprecating an API".

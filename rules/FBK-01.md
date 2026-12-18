@@ -7,7 +7,7 @@ why: The refused file is not in the list, so there is nothing to find again once
 enforcement: review-only
 enforcementNote: Which feedback an upload handler gives is in the app's logic, not in its markup.
 decided: 2026-12-10
-decidedIn: #211
+decidedIn: "#211"
 ---
 
 **A file refused on upload is a toast.** A file the user chose or dropped that is

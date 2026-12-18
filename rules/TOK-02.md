@@ -7,9 +7,9 @@ rule: No `dark:` colour variants; tokens switch with the theme. `dark:` is only 
 why: A hand-written dark colour is a second theme next to the tokens, and it is wrong as soon as
   the tokens, the contrast setting or the accent change.
 enforcement: review-only
-enforcementNote: `design-system/no-hardcoded-colors` (TOK-01) catches a palette colour behind
+enforcementNote: "`design-system/no-hardcoded-colors` (TOK-01) catches a palette colour behind
   `dark:`; a `dark:` with a token is valid syntax, and only a reviewer can tell whether it
-  re-colours.
+  re-colours."
 decided: 2026-07-15
 decidedIn: 2bee696
 ---

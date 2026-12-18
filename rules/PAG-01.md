@@ -2,13 +2,13 @@
 id: PAG-01
 title: Page header and toolbar
 status: accepted
-rule: `PageHeader` holds the page's title and description only; the page's filters, search and actions go into one `PageToolbar` row directly under it.
+rule: "`PageHeader` holds the page's title and description only; the page's filters, search and actions go into one `PageToolbar` row directly under it."
 why: With actions beside the title every page put its controls somewhere else, and on a narrow screen a long title ran under the buttons.
 enforcement: lint
 lint: design-system/no-page-header-actions
 enforcementNote: The lint rule flags `<PageHeader actions>` (deprecated since 0.107.0). A hand-built toolbar row (part 4) is review-only.
 decided: 2026-12-01
-decidedIn: #185
+decidedIn: "#185"
 ---
 
 Every page outside the chat — a list, an overview, an inbox, a settings

@@ -500,8 +500,9 @@ const isRawButton = (name) => name.type === "JSXIdentifier" && name.name === "bu
  * design-system/dialog-actions-in-footer (DLG-01, proposed)
  *
  * A `Button`, `IconAction`, `ActionMenu` or raw `<button>` anywhere inside a
- * `DialogHeader` or `DialogEyebrow` of the design system: a dialog's actions
- * go in its `DialogFooter`. A raw `<button>` that is a DS action's own
+ * `DialogHeader` or `DialogEyebrow` of the design system, or in an element of
+ * its own that also holds the `DialogHeader` (a hand-built row beside the
+ * title): a dialog's actions go in its `DialogFooter`. A raw `<button>` that is a DS action's own
  * `asChild` target is reported once, as that action.
  */
 const dialogActionsInFooter = {
@@ -510,6 +511,7 @@ const dialogActionsInFooter = {
     docs: { description: "A dialog's actions go in its DialogFooter, not in its header." },
     messages: {
       action: "{{action}} in <{{part}}>: a dialog's actions go in its <DialogFooter>.",
+      beside: "{{action}} in a row with the <DialogHeader>: a dialog's actions go in its <DialogFooter>.",
     },
     schema: [],
   },
@@ -528,10 +530,21 @@ const dialogActionsInFooter = {
           const host = nearestElement(node.parent);
           if (host && DIALOG_ACTIONS.has(dsExport(host.openingElement.name, host.openingElement))) return;
         }
+        const action = raw ? "<button>" : `<${exported}>`;
         for (let element = nearestElement(node.parent); element; element = nearestElement(element)) {
           const part = dsExport(element.openingElement.name, element.openingElement);
           if (part === "DialogHeader" || part === "DialogEyebrow") {
-            context.report({ node, messageId: "action", data: { action: raw ? "<button>" : `<${exported}>`, part } });
+            context.report({ node, messageId: "action", data: { action, part } });
+            return;
+          }
+          // The footer is where it belongs; the content itself holds the body's own controls.
+          if (part === "DialogFooter" || part === "DialogContent") return;
+          // A row of its own around the header and the action (JustRAG's `MembersModal`).
+          const besideHeader = element.children.some(
+            (child) => child.type === "JSXElement" && dsExport(child.openingElement.name, child.openingElement) === "DialogHeader",
+          );
+          if (besideHeader) {
+            context.report({ node, messageId: "beside", data: { action } });
             return;
           }
         }
@@ -548,7 +561,8 @@ const DIALOG_HEADER_CONTENT = new Set(["DialogEyebrow", "BreadcrumbBack", "Dialo
  *
  * A child of a design-system `DialogHeader` that is not a `DialogEyebrow`,
  * `BreadcrumbBack`, `DialogTitle` or `DialogDescription` — another element or
- * bare text. Looks through fragments and the branches of `?:` and `&&`; what a
+ * bare text, also as a string in braces. Looks through fragments and the
+ * branches of `?:` and `&&`; what a
  * variable or call produces is not visible and left alone. Actions are
  * DLG-01's and reported by `dialog-actions-in-footer`, not here.
  */
@@ -589,6 +603,9 @@ const dialogHeaderContent = {
     const expression = (e) => {
       if (!e) return;
       if (e.type === "JSXElement" || e.type === "JSXFragment") check(e);
+      else if ((e.type === "Literal" || e.type === "TemplateLiteral") && staticStrings(e).some((text) => text.trim() !== "")) {
+        context.report({ node: e, messageId: "text" });
+      }
       else if (e.type === "ConditionalExpression") {
         expression(e.consequent);
         expression(e.alternate);

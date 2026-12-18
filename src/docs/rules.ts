@@ -5,7 +5,8 @@
  * Storybook page alike; whoever calls it reads the files.
  *
  * Front matter: one key per line; a value may go on over lines indented by two spaces, which
- * are joined with a space. No quoting, no lists.
+ * are joined with a space. A value YAML would read differently (it starts with a backtick or `#`,
+ * holds `: `, …) is written in double quotes, so GitHub shows the front matter as it is meant.
  */
 
 export const RULE_STATUSES = ["proposed", "accepted", "deprecated"] as const;
@@ -76,7 +77,26 @@ export function parseRule(file: string, source: string): RuleRecord {
     fields[key] = value.trim();
     last = key;
   }
+  for (const [key, value] of Object.entries(fields)) fields[key] = scalar(file, key, value);
   return { ...(fields as unknown as Omit<RuleRecord, "body">), body: match[2].trim() };
+}
+
+// What YAML would not read as the same plain string: GitHub renders the front matter as YAML,
+// so a value that starts with one of these, or holds `: ` or ` #`, is written in double quotes.
+const UNSAFE_START = /^[`#&*!|>'"%@,[\]{}?:-]/;
+const UNSAFE_INSIDE = /: | #|:$/;
+
+/** A front-matter value as text: plain, or in double quotes with `\"` and `\\` escaped. */
+function scalar(file: string, key: string, value: string): string {
+  if (value.startsWith('"')) {
+    const inner = /^"((?:[^"\\]|\\["\\])*)"$/.exec(value);
+    if (!inner) throw new Error(`${file}: ${key} opens a quote it does not close`);
+    return inner[1].replace(/\\(["\\])/g, "$1");
+  }
+  if (UNSAFE_START.test(value) || UNSAFE_INSIDE.test(value)) {
+    throw new Error(`${file}: ${key} must be in double quotes (YAML would read it differently)`);
+  }
+  return value;
 }
 
 /** What is wrong with a record, as sentences; empty when it is valid. */

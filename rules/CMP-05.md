@@ -2,7 +2,7 @@
 id: CMP-05
 title: Hand-built components follow the registry contract
 status: accepted
-rule: A component no registry has is built on the API a registry component of its kind has: compound parts, `value` / `onValueChange`, `asChild`, `data-slot` and state as data attributes.
+rule: "A component no registry has is built on the API a registry component of its kind has: compound parts, `value` / `onValueChange`, `asChild`, `data-slot` and state as data attributes."
 why: It then reads like the rest of the library, and a registry component can replace it later without rewriting its consumers.
 enforcement: review-only
 enforcementNote: Whether an API matches its closest registry relatives is a judgement against those relatives; review checks it, with `sortable.tsx` as the reference.
@@ -33,4 +33,4 @@ relatives (shadcn/ui, ReUI, Dice UI, …) and take their contract:
 - The file's header comment names the registry components whose contract it
   follows, and why none of them could be imported.
 
-[`sortable.tsx`](../src/components/sortable.tsx) is the reference.
+[`sortable.tsx`](https://github.com/KI4JLU/Design-System/blob/main/src/components/sortable.tsx) is the reference.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Markdown, Unstyled } from "@storybook/addon-docs/blocks";
 import { Badge } from "../components/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/table";
@@ -37,6 +37,15 @@ function Status({ record }: { record: RuleRecord }) {
   );
 }
 
+/** Scrolls this page to a rule's section, inside the docs pane. */
+function jump(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = document.getElementById(event.currentTarget.hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ block: "start" });
+}
+
 /** ID, title, status, enforcement and lint rule of every record; the ID leads to its section. */
 export function RuleIndex() {
   return (
@@ -55,7 +64,8 @@ export function RuleIndex() {
           {records.map((record) => (
             <TableRow key={record.id}>
               <TableCell className="whitespace-nowrap">
-                <a href={`#${ruleAnchor(record.id)}`} className="font-mono text-sm text-primary">
+                {/* The preview's `<base target="_parent">` would send a bare anchor to the manager's window. */}
+                <a href={`#${ruleAnchor(record.id)}`} onClick={jump} className="font-mono text-sm text-primary">
                   {record.id}
                 </a>
               </TableCell>

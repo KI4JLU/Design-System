@@ -2,8 +2,8 @@
 id: CMP-02
 title: className on shared components is layout-only
 status: accepted
-rule: `className` on a design-system component sets layout only (width, margins, grid placement,
-  `ml-auto`), never its look (colours, padding, typography).
+rule: "`className` on a design-system component sets layout only (width, margins, grid placement,
+  `ml-auto`), never its look (colours, padding, typography)."
 why: A component re-skinned at the call site diverges from Storybook. If it does not look right,
   a variant in the design system fixes it for Storybook and every app at once.
 enforcement: lint

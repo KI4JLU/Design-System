@@ -16,4 +16,4 @@ decidedIn: 2a15907
 
 Missing slot or variant? Extend the template in the design system (owner review), don't fork the
 layout. Which template for what, and its slots: Storybook `Templates/`, and
-[COMPONENT_GUIDELINES.md → Layout & Templates](../docs/COMPONENT_GUIDELINES.md#layout--templates).
+[COMPONENT_GUIDELINES.md → Layout & Templates](https://github.com/KI4JLU/Design-System/blob/main/docs/COMPONENT_GUIDELINES.md#layout--templates).

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { checkRule, parseRule, parseRules, ruleExamples, RULES_DIR, RULES_INDEX, serializeIndex } from "./rules";
+import { checkRule, parseRule, parseRules, RULE_ID, ruleExamples, RULES_DIR, RULES_INDEX, serializeIndex } from "./rules";
 
 /*
  * The rule registry (`rules/<ID>.md`, PATTERN_GOVERNANCE.md §4): every record is valid, IDs are
@@ -28,6 +28,10 @@ describe("rule records", () => {
 
   it.each(rules.map(({ file, record }) => [file, record] as const))("%s is a valid record", (file, record) => {
     expect(checkRule(record, file)).toEqual([]);
+  });
+
+  it("links in a record work from the installed package too (no ../ into the repository)", () => {
+    expect(rules.filter(({ record }) => /\]\(\.\.\//.test(`${record.body} ${record.enforcementNote ?? ""}`)).map(({ file }) => file)).toEqual([]);
   });
 
   it("IDs are unique", () => {
@@ -90,8 +94,9 @@ describe("do and don't stories", () => {
     const files = execFileSync("git", ["grep", "-l", "rule:", "--", "src/**/*.stories.tsx"], { encoding: "utf8" })
       .split("\n")
       .filter(Boolean);
-    const cited = files.flatMap((file) => [...readFileSync(file, "utf8").matchAll(/rule:([A-Z]{3}-\d{2})/g)].map((m) => m[1]));
-    expect(cited.length).toBeGreaterThan(0);
-    expect(cited.filter((id) => !byId.has(id))).toEqual([]);
+    // The whole tag, as the page matches it: `rule:DLG-010` or `rule:DLG-1` would silently show nowhere.
+    const tags = files.flatMap((file) => [...readFileSync(file, "utf8").matchAll(/["'`]rule:([^"'`]*)["'`]/g)].map((m) => m[1]));
+    expect(tags.length).toBeGreaterThan(0);
+    expect(tags.filter((id) => !RULE_ID.test(id) || !byId.has(id))).toEqual([]);
   });
 });
