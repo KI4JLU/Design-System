@@ -10,6 +10,7 @@ review. Then pick the skill for the task:
 | Add or change a page template | [add-template](./.claude/skills/add-template/SKILL.md) |
 | Review a change before it ships | [codex-review](./.claude/skills/codex-review/SKILL.md) |
 | Story tests in Vitest | [storybook-vitest-addon](./.claude/skills/storybook-vitest-addon/SKILL.md) |
+| Look up a design rule (lint messages name its ID) | [rules/INDEX.md](./rules/INDEX.md) — generated, ships in the package |
 | Propose a pattern or design rule | [docs/PATTERN_GOVERNANCE.md](./docs/PATTERN_GOVERNANCE.md) §7 |
 
 What is generated, and from what: [docs/ROADMAP.md](./docs/ROADMAP.md). After changing an export, a

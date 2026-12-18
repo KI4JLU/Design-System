@@ -27,14 +27,11 @@ JSON: `@ki4jlu/design-system/manifest.json`.
 
 ## Rules
 
-The app's lint (`@ki4jlu/design-system/eslint-plugin`) checks most of these; write code that passes it.
-
-- Import only from `@ki4jlu/design-system` (or `/a2ui`), never from its `dist/` or `src/`.
-- No hard-coded colour: no hex, `rgb()`, Tailwind palette class (`bg-blue-500`) or manual `dark:`
-  colour. Colours switch with the theme on their own.
-- No raw `<button>` or `<input>` where a component exists.
-- `className` on a design-system component is for layout only (width, margin, grid placement),
-  never to restyle it.
+The design rules are records shipped next to this skill: `../../rules/INDEX.md` in the installed
+package (`node_modules/@ki4jlu/design-system/rules/`). `accepted` rules are binding; a `proposed`
+one is not yet. The app's lint (`@ki4jlu/design-system/eslint-plugin`) enforces those marked
+`lint`, and its messages name the rule's ID in brackets, such as `[TOK-01]`: read that record.
+Import only from `@ki4jlu/design-system` (or `/a2ui`), never from its `dist/` or `src/`.
 
 ## When nothing fits
 
