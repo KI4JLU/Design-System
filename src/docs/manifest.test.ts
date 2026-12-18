@@ -13,11 +13,11 @@ const filesIn = (dir: string): string[] =>
   );
 
 describe("manifest", () => {
-  it(`${MANIFEST_FILE} matches the source (node scripts/manifest.mjs)`, () => {
+  it(`${MANIFEST_FILE} matches the source (npm run generate)`, () => {
     expect(read(MANIFEST_FILE)).toBe(serializeManifest(manifest));
   });
 
-  it(`${SKILL_DIR}/references matches the manifest (node scripts/manifest.mjs)`, () => {
+  it(`${SKILL_DIR}/references matches the manifest (npm run generate)`, () => {
     const committed = filesIn(join(SKILL_DIR, "references")).map((file) => relative(SKILL_DIR, file).split("\\").join("/"));
     expect(committed.sort()).toEqual(Object.keys(references).sort());
     for (const [file, text] of Object.entries(references)) expect(read(join(SKILL_DIR, file)), file).toBe(text);

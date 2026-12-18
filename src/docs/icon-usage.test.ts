@@ -32,7 +32,7 @@ function drawnByComponents(): Record<string, string[]> {
   return Object.fromEntries(Object.keys(ds).sort().map((glyph) => [glyph, [...ds[glyph]].sort()]));
 }
 
-describe("icon-usage.json (run `node scripts/icon-usage.mjs` when this fails)", () => {
+describe("icon-usage.json (run `npm run generate` when this fails)", () => {
   it("lists exactly the icons the DS components draw, and where", () => {
     expect(iconUsage.ds).toEqual(drawnByComponents());
   });

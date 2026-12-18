@@ -21,8 +21,9 @@ Read §6 first; this skill only gives the order and what is generated for you.
    template (`src/templates/page-layout.*`) for the shape.
 4. **MDX page:** `SlotsTable` and `OptionsTable`; by hand only when to use it and responsive
    behaviour.
-5. **Export it** from `src/index.ts` and run `node scripts/manifest.mjs`; `npm test` fails while the
+5. **Export it** from `src/index.ts` and run `npm run generate`; `npm test` fails while the
    manifest or the skill's references are stale.
-6. **Check by hand** in both themes and at both widths, then ship through the five gates and the
-   Codex review ([codex-review](../codex-review/SKILL.md)). The owner reviews a template before any
-   app uses it.
+6. **Check by hand** in both themes and at both widths, then ship through `npm run lint`,
+   `npm run typecheck`, `npm test`, `npm run build` and `npm run build-storybook` (what CI runs)
+   and the Codex review ([codex-review](../codex-review/SKILL.md)). The owner reviews a template
+   before any app uses it.

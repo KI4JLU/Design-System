@@ -69,12 +69,12 @@ supersededBy:    <ID>            (deprecated only, optional)
 **Do / Don't** are stories tagged `rule:<ID>` and `do` or `dont` (plus `!dev` and `!autodocs`,
 so they stay out of the sidebar and the component's docs), next to the component's other stories.
 
-**Generated from the records — never edit these by hand:**
+**Generated from the records (`npm run generate`) — never edit these by hand:**
 
 - `eslint-plugin/recommended.json`, the rules and severities of the lint plugin's
-  `configs.recommended`: every accepted record's `lint` at its `severity`. `node scripts/rules.mjs`.
+  `configs.recommended`: every accepted record's `lint` at its `severity`.
 - `rules/INDEX.md`, the compact index (ID, title, status, enforcement, lint rule, the rule
-  sentence) for agents and reviews: `node scripts/rules.mjs`. Consumer repos reference it from
+  sentence) for agents and reviews. Consumer repos reference it from
   their CLAUDE.md (`node_modules/@ki4jlu/design-system/rules/INDEX.md`; the records ship in the
   package), not the full records.
 - The Storybook page **Rules**: the same index, then every record in full as its own section

@@ -54,11 +54,11 @@ describe("rule records", () => {
     for (const { record } of rules) if (record.supersededBy) expect(byId.has(record.supersededBy), record.id).toBe(true);
   });
 
-  it(`${RULES_INDEX} matches the records (node scripts/rules.mjs)`, () => {
+  it(`${RULES_INDEX} matches the records (npm run generate)`, () => {
     expect(readFileSync(RULES_INDEX, "utf8").replace(/\r\n/g, "\n")).toBe(serializeIndex(rules.map(({ record }) => record)));
   });
 
-  it(`${RECOMMENDED_FILE} matches the records (node scripts/rules.mjs)`, () => {
+  it(`${RECOMMENDED_FILE} matches the records (npm run generate)`, () => {
     expect(readFileSync(RECOMMENDED_FILE, "utf8").replace(/\r\n/g, "\n")).toBe(serializeRecommended(rules.map(({ record }) => record)));
   });
 

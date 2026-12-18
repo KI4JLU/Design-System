@@ -14,4 +14,5 @@ review. Then pick the skill for the task:
 | Propose a pattern or design rule | [docs/PATTERN_GOVERNANCE.md](./docs/PATTERN_GOVERNANCE.md) §7 |
 
 What is generated, and from what: [docs/ROADMAP.md](./docs/ROADMAP.md). After changing an export, a
-prop comment or a token, run `node scripts/manifest.mjs`; `npm test` fails while its output is stale.
+prop comment, a token or a rule record, run `npm run generate` (every generator, in order); `npm test`
+fails while their output is stale.

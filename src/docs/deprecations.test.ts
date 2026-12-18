@@ -24,7 +24,7 @@ describe("deprecations", () => {
     expect(malformed, "write it as: @deprecated <since> — <instead>. Removed in <version>.").toEqual([]);
   });
 
-  it(`${DEPRECATIONS_FILE} matches the source (node scripts/deprecations.mjs)`, () => {
+  it(`${DEPRECATIONS_FILE} matches the source (npm run generate)`, () => {
     expect(readFileSync(DEPRECATIONS_FILE, "utf8").replace(/\r\n/g, "\n")).toBe(serializeDeprecations(deprecations));
   });
 
