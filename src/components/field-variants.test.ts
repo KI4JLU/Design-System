@@ -52,7 +52,7 @@ describe("fieldFrameClassName", () => {
   });
 
   it("shares the field's resting surface", () => {
-    for (const cls of ["rounded-field", "border", "border-outline-variant", "bg-surface-container-lowest"]) {
+    for (const cls of ["rounded-field", "border", "border-outline-variant", "bg-field"]) {
       expect(field.split(/\s+/)).toContain(cls);
       expect(fieldFrameClassName.split(/\s+/)).toContain(cls);
     }

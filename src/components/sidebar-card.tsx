@@ -105,7 +105,12 @@ export interface SidebarCardProps extends Omit<React.LiHTMLAttributes<HTMLLIElem
   titleTestId?: string;
 }
 
-const titleClass = "block w-full truncate text-left text-sm text-on-surface";
+const titleClass = "block w-full min-w-0 text-left text-sm text-on-surface";
+// The title's text, inside the title: a long one fades out at the row's end
+// instead of an ellipsis. The hover and current-row fades
+// (`titleFadesUnderMenu`) replace this mask. On the text, not the title, so
+// the title's focus ring is not masked with it.
+const titleTextClass = "block overflow-hidden whitespace-nowrap [mask-image:linear-gradient(to_right,#000_calc(100%_-_1.5rem),transparent)]";
 /** The current row's title: primary text, medium weight — as an active NavItem. */
 const activeTextClass = "font-medium text-primary";
 /** The same strength as a muted SidebarRailItem, so card and rail agree. */
@@ -126,7 +131,9 @@ const trailingBox = "flex size-8 shrink-0 items-center justify-center";
  */
 const revealOnHover = cn(
   // No fill of its own on hover: the row is already tinted, the glyph darkens.
-  "size-8 rounded-md text-on-surface-variant hover:bg-transparent hover:text-on-surface",
+  // 28px on the row's 4px end inset, centred in its 36px: 4px around, so its
+  // corners are the row's less that inset (concentric).
+  "size-7 rounded-[calc(var(--ui-radius-row)-0.25rem)] text-on-surface-variant hover:bg-transparent hover:text-on-surface",
   "opacity-0 group-hover/sidebar-card:opacity-100 group-focus-visible/sidebar-card:opacity-100 group-has-[:focus-visible]/sidebar-card:opacity-100",
   "data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100",
   // Open: no tinted box on the trigger — the ROW shows that its menu is open.
@@ -138,7 +145,7 @@ const revealOnHover = cn(
  * the end of the title, so a hidden control reserves no room and the title
  * runs to the row's edge. It has no fill of its own — the title fades out
  * under it instead (`titleFadesUnderMenu`) — and takes one only while the
- * pointer is on it or its menu is open. Same place as in the flow: 32px wide
+ * pointer is on it or its menu is open. Same place as in the flow: 28px wide
  * on the row's 4px end inset. Without hover (touch) the trigger is always
  * visible, so it stays in the flow there and the title ends before it.
  */
@@ -163,6 +170,16 @@ const titleFadesUnderMenu = cn(
   "[@media(hover:hover)]:group-has-[:focus-visible]/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
   "[@media(hover:hover)]:group-has-[>button[data-state=open]]/sidebar-card:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
 );
+
+/**
+ * The current row (`active`) keeps its ⋯ showing without hover: the trigger,
+ * the title's fade under it and the indicator giving way to it, at rest.
+ */
+const activeShowsMenu = {
+  trigger: "opacity-100",
+  title: "[@media(hover:hover)]:[mask-image:linear-gradient(to_right,#000_calc(100%_-_3.75rem),transparent_calc(100%_-_2rem))]",
+  indicator: "[@media(hover:hover)]:opacity-0",
+};
 
 /**
  * The `indicator` of a row with a ⋯ menu: gone while the trigger shows (row
@@ -284,17 +301,17 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
               onClick={activate}
               aria-current={active ? "true" : undefined}
               aria-describedby={describedBy}
-              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, menuOverTitle && titleFadesUnderMenu, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring")}
+              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring")}
             >
-              {title}
+              <span data-slot="sidebar-card-title-text" className={cn(titleTextClass, menuOverTitle && titleFadesUnderMenu, menuOverTitle && active && activeShowsMenu.title)}>{title}</span>
             </button>
           ) : (
             <span
               data-testid={titleTestId}
               aria-current={active ? "true" : undefined}
-              className={cn(titleClass, active && activeTone === "primary" && activeTextClass, menuOverTitle && titleFadesUnderMenu)}
+              className={cn(titleClass, active && activeTone === "primary" && activeTextClass)}
             >
-              {title}
+              <span data-slot="sidebar-card-title-text" className={cn(titleTextClass, menuOverTitle && titleFadesUnderMenu, menuOverTitle && active && activeShowsMenu.title)}>{title}</span>
             </span>
           )}
           {description && <span id={errorId} className="sr-only">{description}</span>}
@@ -316,7 +333,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
           <ActionMenu
             actions={actions}
             label={actionsLabel ? `${actionsLabel} ${title}` : title}
-            triggerClassName={cn(revealOnHover, (menuOverTitle || menuOverIndicator) && overTitle)}
+            triggerClassName={cn(revealOnHover, active && activeShowsMenu.trigger, (menuOverTitle || menuOverIndicator) && overTitle)}
           />
         )}
         {/* Last: a visible extra (retry) holds the trailing column the
@@ -326,7 +343,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
         {showIndicator && (
           <span
             data-slot="sidebar-card-indicator"
-            className={cn(trailingBox, "text-outline transition-opacity [&>svg]:size-4", menuOverIndicator && indicatorYieldsToMenu)}
+            className={cn(trailingBox, "text-outline transition-opacity [&>svg]:size-4", menuOverIndicator && indicatorYieldsToMenu, menuOverIndicator && active && activeShowsMenu.indicator)}
           >
             {indicator}
           </span>

@@ -81,7 +81,7 @@ function PromptInputMenuContent({ label, children, className, ...props }: Prompt
       data-slot="prompt-input-menu-content"
       className={cn(
         // Inset 2.5rem from the composer's sides; its last 1.5rem run under the frame.
-        "absolute inset-x-10 bottom-[calc(100%-1.5rem)] z-0 overflow-hidden rounded-t-[var(--ui-radius-box)] border border-b-0 border-outline-variant bg-surface-container-low pb-6 text-on-surface",
+        "absolute inset-x-10 bottom-[calc(100%-1.5rem)] z-0 overflow-hidden rounded-t-[var(--ui-radius-box)] border border-b-0 border-surface-edge bg-surface-container-lowest pb-6 text-on-surface",
         "shadow-[0_-2px_8px_rgb(0_0_0/0.04),0_12px_40px_rgb(0_0_0/0.16)]",
         className,
       )}

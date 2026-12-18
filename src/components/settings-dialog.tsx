@@ -476,7 +476,7 @@ function SettingsDialog({
               : undefined
           }
           className={cn(
-            "fixed z-50 flex overflow-hidden border-outline-variant bg-surface-container-lowest text-on-surface shadow-modal focus:outline-none",
+            "fixed z-50 flex overflow-hidden border-surface-edge bg-surface-container-lowest text-on-surface shadow-modal focus:outline-none",
             phoneList && "flex-col",
             maximized
               ? cn(maximizedClasses, smRadius)

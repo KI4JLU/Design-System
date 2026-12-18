@@ -41,12 +41,12 @@ export const navItemVariants = cva(
       {
         level: "top",
         active: true,
-        className: "bg-primary/10 font-medium text-primary",
+        className: "bg-selected font-medium text-primary",
       },
       {
         level: "sub",
         active: true,
-        className: "bg-primary/10 font-medium text-primary",
+        className: "bg-selected font-medium text-primary",
       },
     ],
     defaultVariants: {

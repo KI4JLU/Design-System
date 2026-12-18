@@ -70,7 +70,7 @@ const DialogContent = React.forwardRef<
       className={cn(
         "group/dialog fixed left-1/2 top-1/2 z-50 isolate grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 [--dialog-inset:1.5rem]",
         dialogContentVariants({ size, scrollable }),
-        "rounded-[var(--ui-radius-box)] border border-outline-variant bg-surface-container-lowest p-[var(--dialog-inset)] text-on-surface shadow-modal",
+        "rounded-[var(--ui-radius-box)] border border-surface-edge bg-surface-container-lowest p-[var(--dialog-inset)] text-on-surface shadow-modal",
         "focus:outline-none",
         // The close button's geometry as custom properties, so content can
         // align with it: `--dialog-close-inset` (its distance from the top and

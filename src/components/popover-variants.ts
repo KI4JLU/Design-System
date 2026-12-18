@@ -9,7 +9,7 @@ import { cva } from "class-variance-authority";
  * (an inbox: the bell's list). Never wider than the viewport less 1rem a side.
  */
 export const popoverContentVariants = cva(
-  "group/popover z-50 max-w-[calc(100vw-2rem)] rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface shadow-overlay focus:outline-none",
+  "group/popover z-50 max-w-[calc(100vw-2rem)] rounded-xl border border-surface-edge bg-surface-floating text-on-surface shadow-overlay focus:outline-none",
   {
     variants: {
       size: {

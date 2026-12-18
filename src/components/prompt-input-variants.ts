@@ -13,7 +13,8 @@ import { cva } from "class-variance-authority";
  */
 export const promptInputFrameVariants = cva(
   [
-    "group/prompt-input flex-wrap overflow-hidden bg-surface-container-lowest rounded-full has-[>textarea[data-multiline]]:rounded-2xl has-[>[data-slot=prompt-input-attachments]]:rounded-2xl",
+    // The edge of a raised surface (`--color-surface-edge`), not a field's.
+    "group/prompt-input flex-wrap overflow-hidden border-surface-edge bg-surface-container-lowest rounded-full has-[>textarea[data-multiline]]:rounded-2xl has-[>[data-slot=prompt-input-attachments]]:rounded-2xl",
     // The drop zone (PromptInput `data-dragging`): armed — a dashed primary
     // border, as an idle FileDropzone; over — plus the focus ring.
     "data-[dragging]:border-dashed data-[dragging]:border-primary",

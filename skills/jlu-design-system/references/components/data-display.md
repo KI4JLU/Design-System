@@ -221,9 +221,9 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
-| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
 | `label` | `string` | `"Next slide"` | Screen-reader text of the button. |
 
 Also takes the props of: `react`.
@@ -234,9 +234,9 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
-| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
 | `label` | `string` | `"Previous slide"` | Screen-reader text of the button. |
 
 Also takes the props of: `react`.
@@ -297,7 +297,7 @@ Also takes the props of: `react`.
 
 ### SpeakerDot
 
-**Deprecated** since 0.124.0, removed in 0.140.0. Use `ColorSwatch`, the same component under its general name.
+**Deprecated** since 0.124.0, removed in 0.150.0. Use `ColorSwatch`, the same component under its general name.
 
 `import { SpeakerDot } from "@ki4jlu/design-system";`
 
@@ -728,8 +728,8 @@ The grip of a sortable item: its keyboard handle.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
-| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `label` (required) | `string` |  | Accessible name ("Verschieben: Biochemie"). |
 | `vertical` | `boolean` | `false` | A vertical grip (beside a list row) instead of the horizontal one (over a card). |
 

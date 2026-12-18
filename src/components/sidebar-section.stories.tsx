@@ -147,8 +147,8 @@ export const FilterActive: Story = {
   // Oracle: only the active trigger sits on the selected fill, and it shows without hover.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Filter aktiv" })).toHaveClass("bg-primary/10");
-    await expect(canvas.getByRole("button", { name: "Filter" })).not.toHaveClass("bg-primary/10");
+    await expect(canvas.getByRole("button", { name: "Filter aktiv" })).toHaveClass("bg-selected");
+    await expect(canvas.getByRole("button", { name: "Filter" })).not.toHaveClass("bg-selected");
   },
 };
 

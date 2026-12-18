@@ -65,11 +65,14 @@
   /* Dunkelmodus-Palette — neutrale Graustufen (dunkel → hell) und fünf
    * Akzente, nur im Dunkelmodus verwendet. */
   --p-night-950: #0e0e0e;
+  --p-night-940: #161616;
   --p-night-925: #191919;
   --p-night-900: #1e1e1e;
+  --p-night-860: #252525;
   --p-night-850: #272727;
   --p-night-800: #353535;
   --p-night-750: #3c3c3c;
+  --p-night-700: #4a4a4a;
   /* Akzente je als Paar: hell (Text, Akzent) und tief (Container). */
   --p-night-pink: #ff5b8a;
   --p-night-pink-deep: #e84077;
@@ -184,6 +187,9 @@
   --elevation-3: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   /* 4 — modale Schicht über dem Scrim: Dialog, Drawer */
   --elevation-4: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  /* Naht — eine Fläche, die über einer anderen liegt und ihren Rand
+   * verdeckt (Composer über seiner Schublade): Schatten nach oben. */
+  --elevation-seam: 0 -2px 6px -1px rgb(0 0 0 / 0.08);
 }
 
 /* ============================================================================
@@ -303,6 +309,23 @@
   /** Hover on something that already has the hover tone: a control in a hovered row.
    * @use hover:bg-hover-raised */
   --color-hover-raised: var(--color-surface-container);
+  /** What floats over the page — popover, menu, select, hover preview, a
+   * floating panel: the card surface; dark mode lifts it one step, so it
+   * stands off a sidebar or card of the same grey underneath.
+   * @use bg-surface-floating */
+  --color-surface-floating: var(--color-surface-container-lowest);
+  /** The fill of a text field and of an empty checkbox or radio mark: the
+   * card surface; dark mode sinks it below the card (#161616 on #252525).
+   * @use bg-field */
+  --color-field: var(--color-surface-container-lowest);
+  /** The sunken track a raised chip sits on (a segmented control) and the
+   * fill of an empty checkbox or radio mark: a shade over whatever is under
+   * it — page, card, hovered row — so it sinks the same step everywhere, in
+   * both themes. @use bg-track */
+  --color-track: rgb(0 0 0 / 0.07);
+  /** The fill of the selected row in a list or the navigation (the open
+   * chat): the primary tint; dark mode tints the hover fill. @use bg-selected */
+  --color-selected: color-mix(in oklab, var(--color-primary) 10%, transparent);
   /** A neutral fill on a card: a grouped area, a muted block. */
   --color-surface-container: var(--p-gray-150);
   /** A stronger neutral fill: a neutral badge, a skeleton bar. */
@@ -321,6 +344,12 @@
   --color-outline: var(--p-gray-500);
   /** The standard border and divider. @use border-outline-variant */
   --color-outline-variant: var(--p-gray-100);
+  /** The edge of a raised surface — card, popover, menu, dialog, sheet, side
+   * bubble, composer — and of the side panels against the content: the
+   * standard hairline; dark mode at normal contrast draws none, the change of
+   * surface is the edge.
+   * @use border-surface-edge */
+  --color-surface-edge: var(--color-outline-variant);
   /** Material's tint for raised surfaces. The elevation here is a shadow, not a tint. */
   --color-surface-tint: var(--p-blue-700);
 
@@ -670,6 +699,8 @@
   --shadow-overlay: var(--elevation-3);
   /** What blocks the page: a dialog, a drawer. */
   --shadow-modal: var(--elevation-4);
+  /** A surface over the edge of one it overlaps: the composer over its drawer. */
+  --shadow-seam: var(--elevation-seam);
 }
 
 /*
@@ -686,26 +717,37 @@
     color-scheme: dark;
 
     /* Flächen aus der neutralen Dunkel-Palette (`--p-night-*`): Seite,
-     * Arbeitsfläche auf #0e0e0e, Seitenleisten, Karten, Menüs, Dialoge
-     * und Felder (surface-container-lowest) eine Spur heller auf #191919,
-     * Hover und Container in den helleren Stufen. */
-    --color-background: var(--p-night-950);
-    --color-on-background: var(--p-gray-125);
+     * Arbeitsfläche und Felder auf #161616, Seitenleisten, Karten,
+     * Composer und Dialoge (surface-container-lowest) eine Spur heller auf
+     * #252525, Hover und Container in den helleren Stufen. */
+    --color-background: var(--p-night-940);
+    /* Text one step under gray-125: full white-ish text glares on the dark page. */
+    --color-on-background: var(--p-gray-250);
 
-    --color-surface: var(--p-night-950);
+    --color-surface: var(--p-night-940);
     --color-surface-dim: var(--p-black);
     --color-surface-bright: var(--p-night-750);
-    --color-on-surface: var(--p-gray-125);
+    --color-on-surface: var(--p-gray-250);
     --color-on-surface-variant: var(--p-gray-350);
-    /* gray-350 sits only 1.3:1 from typed text here. gray-475 is the darkest
-     * gray that keeps AA on the field (#191919): 4.7:1, and 2.9:1 from the text. */
-    --color-placeholder: var(--p-gray-475);
+    /* gray-350 sits only 1.3:1 from typed text here. gray-450 keeps AA on the
+     * field (#161616): 5.7:1, and on the composer (#252525): 4.8:1, and stays
+     * 2.3:1 from the text. */
+    --color-placeholder: var(--p-gray-450);
     --color-surface-variant: var(--p-night-800);
 
-    --color-surface-container-lowest: var(--p-night-925);
+    --color-surface-container-lowest: var(--p-night-860);
     --color-surface-container-low: var(--p-night-850);
-    --color-canvas: var(--p-night-950);
-    --color-sidebar: var(--p-night-925);
+    --color-canvas: var(--p-night-940);
+    --color-sidebar: var(--p-night-860);
+    /* Hover over the cards and the sidebar (#252525): #3c3c3c. The selected
+     * row is that grey lightly tinted with the highlight colour; a control on
+     * a hovered or selected row (its ⋯) one step lighter again. */
+    --color-hover: var(--p-night-750);
+    --color-hover-raised: var(--p-night-700);
+    --color-surface-floating: var(--p-night-800);
+    --color-field: var(--p-night-940);
+    --color-track: rgb(0 0 0 / 0.4);
+    --color-selected: color-mix(in oklab, var(--color-primary) 10%, var(--p-night-750));
     --color-surface-container: var(--p-night-800);
     --color-surface-container-high: var(--p-night-750);
     --color-surface-container-highest: var(--p-night-750);
@@ -789,6 +831,7 @@
     --elevation-2: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
     --elevation-3: 0 10px 15px -3px rgb(0 0 0 / 0.6), 0 4px 6px -4px rgb(0 0 0 / 0.5);
     --elevation-4: 0 20px 25px -5px rgb(0 0 0 / 0.7), 0 8px 10px -6px rgb(0 0 0 / 0.6);
+    --elevation-seam: 0 -4px 10px -2px rgb(0 0 0 / 0.6);
 }
 
 body {
@@ -1089,6 +1132,12 @@ body {
 [data-contrast="medium"],
 [data-contrast="more"] {
   --field-focus-halo: 3px;
+}
+
+/* Raised surfaces in dark mode at normal contrast: one flat tint, no
+ * hairline (`--color-surface-edge`). `medium` and `more` draw it again. */
+[data-theme="dark"]:not([data-contrast="medium"]):not([data-contrast="more"]) {
+  --color-surface-edge: transparent;
 }
 
 [data-contrast="more"] {

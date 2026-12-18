@@ -39,7 +39,7 @@ const NotchedInput = React.forwardRef<HTMLInputElement, NotchedInputProps>(
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-x-0 top-0 bottom-0 m-0 min-w-0 px-3 transition-all",
-            "rounded-[var(--ui-radius-control,var(--radius-field))] border border-outline-variant bg-surface-container-lowest",
+            "rounded-[var(--ui-radius-control,var(--radius-field))] border border-outline-variant bg-field",
             "peer-focus-visible:ring-(length:--field-focus-halo) peer-focus-visible:ring-primary/10",
             "peer-aria-[invalid=true]:border-error peer-aria-[invalid=true]:peer-focus-visible:ring-error/10",
             "peer-disabled:opacity-60",

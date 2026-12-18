@@ -2,10 +2,10 @@
 import * as React from "react";
 import { Alert, AlertDescription, type AlertProps } from "./alert";
 
-/** @deprecated 0.62.0 — Use Alert's `tone`. Removed in 0.140.0. */
+/** @deprecated 0.62.0 — Use Alert's `tone`. Removed in 0.150.0. */
 export type NoticeTone = "neutral" | "info" | "warning";
 
-/** @deprecated 0.62.0 — Use `AlertProps`. Removed in 0.140.0. */
+/** @deprecated 0.62.0 — Use `AlertProps`. Removed in 0.150.0. */
 export interface NoticeProps extends Omit<AlertProps, "tone" | "live"> {
   /** Default `"neutral"`. */
   tone?: NoticeTone;
@@ -17,7 +17,7 @@ export interface NoticeProps extends Omit<AlertProps, "tone" | "live"> {
  *
  * @deprecated 0.62.0 — Use `Alert`: `<Notice tone icon>text</Notice>` is
  * `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.
- * Removed in 0.140.0.
+ * Removed in 0.150.0.
  */
 const Notice = React.forwardRef<HTMLDivElement, NoticeProps>(
   ({ tone = "neutral", icon, children, ...props }, ref) => (

@@ -326,7 +326,7 @@ Also takes the props of: `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"xs"` |  |
 
 Also takes the props of: `react`.
@@ -437,7 +437,7 @@ A document editor with a toolbar that reads and writes markdown.
 | `readOnly` | `boolean` |  | View only: no formatting controls, the document is not editable. |
 | `toolbarEnd` | `React.ReactNode` |  | Extra controls at the end of the toolbar, before fullscreen (like `PdfViewer`). |
 | `toolbarStart` | `React.ReactNode` |  | Leads the toolbar, pinned before the formatting controls (e.g. a preview's `PreviewBackLink`). |
-| `count` | `"toolbar" \| "none"`: `"none"`, `"toolbar"` |  | Where the word / character count goes: `toolbar` (default) shows it in the toolbar; `none` leaves it to the caller (e.g. a dialog footer), who reads it through `onCountChange`. |
+| `count` | `"toolbar" \| "none"` |  | Where the word / character count goes: `toolbar` (default) shows it in the toolbar; `none` leaves it to the caller (e.g. a dialog footer), who reads it through `onCountChange`. |
 | `onCountChange` | `(count: { words: number; characters: number }) => void` |  | Called with the current word and character count whenever it changes. |
 | `bare` | `boolean` |  | No border or radius of its own — the container frames it (a dialog). |
 | `plain` | `boolean` |  | No grey canvas around the page: the document fills the editor edge to edge on the page colour (a preview window). |

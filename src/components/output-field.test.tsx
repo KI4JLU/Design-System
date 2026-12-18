@@ -14,7 +14,7 @@ describe("OutputField", () => {
   it("wears the field look of the Textarea it answers", () => {
     render(<OutputField aria-label="Ergebnis">x</OutputField>);
     const output = screen.getByRole("status");
-    expect(output).toHaveClass("rounded-field", "border", "border-outline-variant", "bg-surface-container-lowest");
+    expect(output).toHaveClass("rounded-field", "border", "border-outline-variant", "bg-field");
     expect(output).toHaveClass("min-h-24");
   });
 

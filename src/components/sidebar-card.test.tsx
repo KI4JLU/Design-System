@@ -86,7 +86,7 @@ describe("SidebarCard", () => {
     }));
     const li = container.querySelector("[data-slot=sidebar-card]")!;
     expect(li).toHaveClass("bg-error/10");
-    expect(li).not.toHaveClass("bg-primary/10");
+    expect(li).not.toHaveClass("bg-selected");
     expect(screen.getByRole("checkbox", { name: "Auswählen Budget" }).className).toContain("data-[state=checked]:bg-error");
   });
 
@@ -100,7 +100,7 @@ describe("SidebarCard", () => {
     expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveClass("bg-error/10");
     expect(screen.getByRole("checkbox").className).not.toContain("bg-error");
     rerender(card({ selectable: true, selectionMode: true, selected: true, onSelectedChange: () => {} }));
-    expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-primary/10");
+    expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-selected");
     expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveClass("bg-error/10");
   });
 
@@ -114,7 +114,7 @@ describe("SidebarCard", () => {
     expect(screen.getByText("Zeitüberschreitung")).toHaveClass("sr-only");
     expect(screen.getByRole("button", { name: "Budget" })).toHaveAccessibleDescription("Zeitüberschreitung");
     rerender(card({ error: "Zeitüberschreitung", selectable: true, selectionMode: true, selected: true, onSelectedChange: () => {} }));
-    expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-primary/10");
+    expect(container.querySelector("[data-slot=sidebar-card]")).toHaveClass("bg-selected");
   });
 
   // Oracle: the documented status signals — the status glyph in place of
@@ -319,9 +319,9 @@ describe("SidebarCard indicator", () => {
     for (const el of [trigger, slot()!]) expect(el.className).not.toContain("focus-within");
   });
 
-  it("keeps the title clear of the mark: no fade, the column is reserved", () => {
+  it("keeps the title clear of the mark: no fade under the menu, the column is reserved", () => {
     render(card({ indicator: mark, actions, actionsLabel: "Aktionen für" }));
-    expect(screen.getByRole("button", { name: "Budget" }).className).not.toContain("mask-image");
+    expect(screen.getByRole("button", { name: "Budget" }).querySelector("[data-slot=sidebar-card-title-text]")?.className).not.toContain("group-hover/sidebar-card:[mask-image");
     expect(screen.getByRole("listitem")).not.toHaveAttribute("data-menu");
   });
 
@@ -736,7 +736,7 @@ describe("SidebarCardList — keyboard navigation", () => {
     const { container } = render(card({ active: true, activeTone: "neutral" }));
     const li = container.querySelector("[data-slot=sidebar-card]")!;
     expect(li).toHaveClass("bg-hover-raised");
-    expect(li).not.toHaveClass("bg-primary/10");
+    expect(li).not.toHaveClass("bg-selected");
     const title = screen.getByRole("button", { name: "Budget" });
     expect(title).toHaveAttribute("aria-current", "true");
     expect(title).not.toHaveClass("text-primary");
