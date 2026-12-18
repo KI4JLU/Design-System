@@ -20,8 +20,8 @@ page — builds its top the same way:
    prop is deprecated since 0.107.0 and stays only for existing call sites;
    `design-system/no-deprecated` flags it in an app (`no-page-header-actions`
    too; it stays out of `configs.recommended` so it is not reported twice).
-   (`TableLayout` and `SectionedGridLayout` still pass their `actions` to it;
-   they get a toolbar slot before those are deprecated.)
+   (`TableLayout`, `SectionedGridLayout` and `DashboardLayout` still pass
+   their `actions` to it; they get a toolbar slot before those are deprecated.)
 2. **Directly under it, one `PageToolbar` row**: the `FilterChips` strip at
    the start (`filters`), everything else at the end (`actions`, in reading
    order: toggles like „Alle / Ungelesen" or „Karten / Liste" first, icon
