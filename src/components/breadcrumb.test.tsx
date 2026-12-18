@@ -76,7 +76,7 @@ describe("BreadcrumbBack", () => {
 
   it("calls onClick and does not submit an enclosing form", async () => {
     const onClick = vi.fn();
-    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    const onSubmit = vi.fn((e: React.SyntheticEvent) => e.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <BreadcrumbBack trail={["Tetris", "Mitglieder"]} onClick={onClick} />
