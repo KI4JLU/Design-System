@@ -78,6 +78,7 @@ export function RuleIndex() {
               <TableCell className="whitespace-nowrap">{record.enforcement}</TableCell>
               <TableCell>
                 {record.lint ? <code className="whitespace-nowrap font-mono text-sm">{record.lint}</code> : "—"}
+                {record.severity && record.severity !== "error" ? ` (${record.severity})` : null}
               </TableCell>
             </TableRow>
           ))}
@@ -134,7 +135,8 @@ export function RuleRecords() {
                   {record.lint ? (
                     <>
                       {" "}
-                      (<code className="font-mono">{record.lint}</code>)
+                      (<code className="font-mono">{record.lint}</code>
+                      {record.severity && record.severity !== "error" ? `, ${record.severity}` : null})
                     </>
                   ) : null}
                 </span>

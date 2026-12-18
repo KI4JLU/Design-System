@@ -12,9 +12,15 @@
 export const RULE_STATUSES = ["proposed", "accepted", "deprecated"] as const;
 /** The enforcement ladder, strongest first (PATTERN_GOVERNANCE.md §5). */
 export const ENFORCEMENT_LEVELS = ["api", "lint", "runtime", "visual", "review-only"] as const;
+/**
+ * A lint rule's severity in the plugin's `configs.recommended`. `off` keeps a rule out of it
+ * (still exported, for older configs), e.g. when another rule reports the same code.
+ */
+export const LINT_SEVERITIES = ["error", "warn", "off"] as const;
 
 export type RuleStatus = (typeof RULE_STATUSES)[number];
 export type EnforcementLevel = (typeof ENFORCEMENT_LEVELS)[number];
+export type LintSeverity = (typeof LINT_SEVERITIES)[number];
 
 export interface RuleRecord {
   /** `<AREA>-<NN>`, e.g. `DLG-01`; the file is `rules/<id>.md`. Never reused. */
@@ -31,6 +37,8 @@ export interface RuleRecord {
   enforcementNote?: string;
   /** The ESLint rule that enforces it, `design-system/<name>`. */
   lint?: string;
+  /** The lint rule's severity in `configs.recommended`; default `error`. Only with `lint`. */
+  severity?: LintSeverity;
   /** The owner's decision: the date (YYYY-MM-DD) and where it was made (`#185`, a commit). Not on a proposed rule. */
   decided?: string;
   decidedIn?: string;
@@ -51,6 +59,7 @@ const KEYS = new Set([
   "enforcement",
   "enforcementNote",
   "lint",
+  "severity",
   "decided",
   "decidedIn",
   "supersededBy",
@@ -114,6 +123,8 @@ export function checkRule(record: RuleRecord, file: string): string[] {
   }
   if (record.enforcement === "lint" && !record.lint) problems.push("enforcement is lint, but no lint rule is named");
   if (record.lint && !/^design-system\/[a-z-]+$/.test(record.lint)) problems.push(`lint "${record.lint}" is not design-system/<name>`);
+  if (record.severity && !record.lint) problems.push("severity needs a lint rule");
+  if (record.severity && !LINT_SEVERITIES.includes(record.severity)) problems.push(`severity "${record.severity}" is not one of ${LINT_SEVERITIES.join(", ")}`);
   if (record.enforcement === "review-only" && !record.enforcementNote) {
     problems.push("review-only needs an enforcementNote: why nothing stronger fits (PATTERN_GOVERNANCE.md §5)");
   }
@@ -141,7 +152,7 @@ export function serializeIndex(records: RuleRecord[]): string {
       cell(r.title),
       r.status === "accepted" ? `accepted ${r.decided}` : r.status,
       r.enforcement,
-      r.lint ? `\`${r.lint}\`` : "—",
+      r.lint ? `\`${r.lint}\`${r.severity && r.severity !== "error" ? ` (${r.severity})` : ""}` : "—",
       cell(r.rule),
     ].join(" | "),
   );
@@ -152,7 +163,8 @@ export function serializeIndex(records: RuleRecord[]): string {
     "",
     "One record per rule: `<ID>.md` in this folder. Only `accepted` rules are binding; a `proposed`",
     "rule waits for the owner's decision (docs/PATTERN_GOVERNANCE.md). Lint messages cite the ID in",
-    "brackets, e.g. `[PAG-01]`.",
+    "brackets, e.g. `[PAG-01]`. The plugin's `configs.recommended` turns every accepted rule's lint",
+    "rule on as `error`, or with the severity in parentheses; `off` stays out of it.",
     "",
     "| ID | Title | Status | Enforcement | Lint rule | Rule |",
     "|---|---|---|---|---|---|",
@@ -161,8 +173,22 @@ export function serializeIndex(records: RuleRecord[]): string {
   ].join("\n");
 }
 
+/**
+ * `eslint-plugin/recommended.json`, the rules of the plugin's `configs.recommended` with their
+ * severity: every accepted record's lint rule, unless its severity is `off`.
+ */
+export function serializeRecommended(records: RuleRecord[]): string {
+  const rules: Record<string, LintSeverity> = {};
+  for (const r of sortRules(records)) {
+    const severity = r.severity ?? "error";
+    if (r.status === "accepted" && r.lint && severity !== "off") rules[r.lint] = severity;
+  }
+  return `${JSON.stringify(rules, null, 2)}\n`;
+}
+
 export const RULES_DIR = "rules";
 export const RULES_INDEX = "rules/INDEX.md";
+export const RECOMMENDED_FILE = "eslint-plugin/recommended.json";
 /** A record's file name, as opposed to the index. */
 export const isRecordFile = (name: string) => /^[A-Z]{3}-\d{2}\.md$/.test(name);
 

@@ -9,6 +9,7 @@ why: The header is the dialog's name and what it is for, read by a screen reader
   every dialog's top look different and pushes the content down.
 enforcement: lint
 lint: design-system/dialog-header-content
+severity: warn
 enforcementNote: The lint rule flags any other element directly inside a `DialogHeader` of the
   design system; actions there are DLG-01's and reported by its rule. An element produced by a
   variable or a function call is not visible to it.

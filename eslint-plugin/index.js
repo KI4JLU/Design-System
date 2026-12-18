@@ -1,42 +1,16 @@
 /**
- * Local ESLint plugin enforcing the design system (see docs/DESIGN_SYSTEM.md and
- * the rule records in rules/, indexed in rules/INDEX.md). Rules:
+ * The design system's ESLint plugin. Every rule enforces one rule record in
+ * `rules/<ID>.md`; `rules/INDEX.md` lists them with their lint rule and
+ * severity. Its messages end with the record's ID in brackets and
+ * `meta.docs.url` points at the record (`cite` below); `src/docs/rules.test.ts`
+ * checks that both sides agree.
  *
- *   design-system/no-hardcoded-colors  (error)
- *     Flags raw Tailwind palette color utilities (bg-blue-500, text-gray-700,
- *     dark:text-green-400, …) and arbitrary hex color classes (bg-[#1e1e2e]) in
- *     any string / template literal. Colors must go through semantic tokens
- *     (bg-primary, text-on-surface, bg-success, …). Opaque `white`/`black` stay
- *     allowed (common contrast overlays), but a TRANSLUCENT black background
- *     (bg-black/50) is a scrim and must use bg-scrim/<n>.
- *     Genuine exceptions get an eslint-disable line.
- *
- *   design-system/no-page-header-actions  (error)
- *     Flags `<PageHeader actions=…>`: the page's controls go into a
- *     `PageToolbar` under the header.
- *
- *   design-system/no-deprecated  (error)
- *     Flags a deprecated export of @ki4jlu/design-system, imported or used
- *     through a namespace, and a deprecated prop on one of its components. The
- *     list is eslint-plugin/deprecations.json, generated from the @deprecated
- *     notes in the source; the message says what to use instead and the
- *     version the API is removed in.
- *
- *   design-system/no-raw-ui-elements  (warn)
- *     Flags raw <button> / <input> JSX; prefer @ki4jlu/design-system Button / Input.
- *     Warn (not error) because some low-level controls legitimately stay raw
- *     (dropdown internals, range/color inputs, borderless inline fields).
- *
- *   design-system/dialog-actions-in-footer, design-system/dialog-header-content
- *     A dialog's actions go in its DialogFooter; its DialogHeader holds eyebrow,
- *     title and description only. Rules DLG-01 / DLG-02.
- *
- * Every rule enforces one rule record in `rules/<ID>.md`: its messages end with
- * the record's ID in brackets and `meta.docs.url` points at the record
- * (`cite` below). `src/docs/rules.test.ts` checks that both sides agree.
+ * `configs.recommended` turns the rules on with the severities the records
+ * give: `recommended.json` is generated from them (`npm run generate`).
  */
 
 import DEPRECATIONS from "./deprecations.json" with { type: "json" };
+import RECOMMENDED from "./recommended.json" with { type: "json" };
 
 const PALETTE = [
   "slate", "gray", "zinc", "neutral", "stone", "red", "orange", "amber",
@@ -635,7 +609,7 @@ function cite(id, rule) {
   };
 }
 
-export default {
+const plugin = {
   rules: {
     "no-deprecated": cite("API-01", noDeprecated),
     "no-page-header-actions": cite("PAG-01", noPageHeaderActions),
@@ -647,3 +621,10 @@ export default {
     "dialog-header-content": cite("DLG-02", dialogHeaderContent),
   },
 };
+
+/** `{ files: [...], ...designSystem.configs.recommended }` in an app's eslint.config.js. */
+plugin.configs = {
+  recommended: { plugins: { "design-system": plugin }, rules: { ...RECOMMENDED } },
+};
+
+export default plugin;

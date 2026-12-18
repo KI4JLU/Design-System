@@ -89,23 +89,11 @@ import designSystem from "@ki4jlu/design-system/eslint-plugin";
 
 export default [
   // … the app's own configs; one of them sets the TypeScript parser (typescript-eslint)
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    plugins: { "design-system": designSystem },
-    rules: {
-      "design-system/no-hardcoded-colors": "error",
-      // Covers `<PageHeader actions>` too; `no-page-header-actions` stays for older configs.
-      "design-system/no-deprecated": "error",
-      "design-system/no-masked-placeholder": "error",
-      // New rules ship as `warn` for one release, then `error`.
-      "design-system/dialog-actions-in-footer": "warn",
-      "design-system/dialog-header-content": "warn",
-      "design-system/no-raw-ui-elements": "warn",
-      "design-system/layout-only-classname": "warn",
-    },
-  },
+  { files: ["src/**/*.{ts,tsx}"], ...designSystem.configs.recommended },
 ];
 ```
+
+The rules and their severities: [`rules/INDEX.md`](rules/INDEX.md) (generated from the rule records).
 
 ### PDF components: the pdf.js worker
 

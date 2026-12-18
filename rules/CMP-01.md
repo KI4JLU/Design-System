@@ -8,6 +8,7 @@ why: A raw control misses the focus ring, the tokens, the sizes and the states t
   carries, and drifts from Storybook with every change to it.
 enforcement: lint
 lint: design-system/no-raw-ui-elements
+severity: warn
 enforcementNote: The lint rule flags raw `<button>` and `<input>` (warn); an ad-hoc card is
   review-only. A raw control needs a one-line justification in the PR (an `eslint-disable` with
   the reason).

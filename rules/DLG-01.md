@@ -9,6 +9,7 @@ why: Actions beside the title put the primary action somewhere else in every dia
   the header in a hand-built row; nothing stopped it.
 enforcement: lint
 lint: design-system/dialog-actions-in-footer
+severity: warn
 enforcementNote: The lint rule flags a `Button`, `IconAction`, `ActionMenu` or raw `<button>`
   inside a `DialogHeader` or `DialogEyebrow` of the design system, or in a row of its own beside
   the `DialogHeader`. The planned constrained dialog

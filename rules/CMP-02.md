@@ -8,6 +8,7 @@ why: A component re-skinned at the call site diverges from Storybook. If it does
   a variant in the design system fixes it for Storybook and every app at once.
 enforcement: lint
 lint: design-system/layout-only-classname
+severity: warn
 enforcementNote: The lint rule flags symmetric paddings, font sizes and families, line height,
   tracking and wrapping or clipping classes on the controls it knows (warn). It does not see
   composition components such as `Container`.

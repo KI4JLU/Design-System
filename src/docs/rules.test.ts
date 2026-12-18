@@ -3,7 +3,18 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { checkRule, parseRule, parseRules, RULE_ID, ruleExamples, RULES_DIR, RULES_INDEX, serializeIndex } from "./rules";
+import {
+  checkRule,
+  parseRule,
+  parseRules,
+  RECOMMENDED_FILE,
+  RULE_ID,
+  ruleExamples,
+  RULES_DIR,
+  RULES_INDEX,
+  serializeIndex,
+  serializeRecommended,
+} from "./rules";
 
 /*
  * The rule registry (`rules/<ID>.md`, PATTERN_GOVERNANCE.md §4): every record is valid, IDs are
@@ -18,6 +29,7 @@ const byId = new Map(rules.map(({ record }) => [record.id, record]));
 type PluginRule = { meta: { messages: Record<string, string>; docs: { url?: string } } };
 const plugin = (await import(/* @vite-ignore */ pathToFileURL(resolve("eslint-plugin/index.js")).href)).default as {
   rules: Record<string, PluginRule>;
+  configs: { recommended: { plugins: Record<string, unknown>; rules: Record<string, string> } };
 };
 const CITE = / \[([A-Z]{3}-\d{2})\]$/;
 
@@ -46,6 +58,18 @@ describe("rule records", () => {
     expect(readFileSync(RULES_INDEX, "utf8").replace(/\r\n/g, "\n")).toBe(serializeIndex(rules.map(({ record }) => record)));
   });
 
+  it(`${RECOMMENDED_FILE} matches the records (node scripts/rules.mjs)`, () => {
+    expect(readFileSync(RECOMMENDED_FILE, "utf8").replace(/\r\n/g, "\n")).toBe(serializeRecommended(rules.map(({ record }) => record)));
+  });
+
+  it("a severity goes with a lint rule and is error, warn or off", () => {
+    const record = (extra: string) =>
+      parseRule("rules/ABC-01.md", `---\nid: ABC-01\ntitle: T\nstatus: proposed\nrule: R\nwhy: W\nenforcement: api\n${extra}---\n`);
+    expect(checkRule(record("severity: warn\n"), "rules/ABC-01.md")).toEqual(["severity needs a lint rule"]);
+    expect(checkRule(record("lint: design-system/x\nseverity: loud\n"), "rules/ABC-01.md")).toEqual(['severity "loud" is not one of error, warn, off']);
+    expect(checkRule(record("lint: design-system/x\nseverity: off\n"), "rules/ABC-01.md")).toEqual([]);
+  });
+
   it("rejects what is not a record", () => {
     expect(() => parseRule("rules/X.md", "no front matter")).toThrow(/front matter/);
     expect(() => parseRule("rules/X.md", "---\nid: X\nfoo: bar\n---\n")).toThrow(/unknown key/);
@@ -65,6 +89,12 @@ describe("lint rules and records", () => {
     expect(new Set(ids)).toEqual(new Set([id]));
     expect(byId.get(id!)?.lint, `rules/${id}.md names this rule as its lint`).toBe(`design-system/${name}`);
     expect(rule.meta.docs.url).toMatch(new RegExp(`/rules/${id}\\.md$`));
+  });
+
+  it("configs.recommended is the plugin with the generated rules and severities", () => {
+    const { recommended } = plugin.configs;
+    expect(recommended.plugins["design-system"]).toBe(plugin);
+    expect(recommended.rules).toEqual(JSON.parse(readFileSync(RECOMMENDED_FILE, "utf8")));
   });
 
   it("every lint rule a record names exists in the plugin", () => {

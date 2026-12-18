@@ -57,6 +57,8 @@ rule:            one sentence, testable
 why:             one or two sentences, hand-written
 enforcement:     api | lint | runtime | visual | review-only   (strongest that applies)
 lint:            design-system/<rule>                           (when a lint rule carries it)
+severity:        error | warn | off   (with lint; default error — its level in the plugin's
+                 configs.recommended; off keeps it out, e.g. when another rule reports the same)
 enforcementNote: what carries it; for review-only, why nothing stronger fits
 decided:         <date>          (accepted or deprecated only)
 decidedIn:       <PR or commit>  (accepted or deprecated only)
@@ -69,6 +71,8 @@ so they stay out of the sidebar and the component's docs), next to the component
 
 **Generated from the records — never edit these by hand:**
 
+- `eslint-plugin/recommended.json`, the rules and severities of the lint plugin's
+  `configs.recommended`: every accepted record's `lint` at its `severity`. `node scripts/rules.mjs`.
 - `rules/INDEX.md`, the compact index (ID, title, status, enforcement, lint rule, the rule
   sentence) for agents and reviews: `node scripts/rules.mjs`. Consumer repos reference it from
   their CLAUDE.md (`node_modules/@ki4jlu/design-system/rules/INDEX.md`; the records ship in the

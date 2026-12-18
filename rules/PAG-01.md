@@ -6,7 +6,8 @@ rule: "`PageHeader` holds the page's title and description only; the page's filt
 why: With actions beside the title every page put its controls somewhere else, and on a narrow screen a long title ran under the buttons.
 enforcement: lint
 lint: design-system/no-page-header-actions
-enforcementNote: The lint rule flags `<PageHeader actions>` (deprecated since 0.107.0). A hand-built toolbar row (part 4) is review-only.
+severity: off
+enforcementNote: The lint rule flags `<PageHeader actions>` (deprecated since 0.107.0); so does `design-system/no-deprecated`, which is why this one is off in `configs.recommended`. A hand-built toolbar row (part 4) is review-only.
 decided: 2026-12-01
 decidedIn: "#185"
 ---
@@ -17,7 +18,8 @@ page — builds its top the same way:
 1. **`PageHeader` holds the title and its description. Nothing else.** No
    buttons, no menus, no filters beside the title. `PageHeader`'s `actions`
    prop is deprecated since 0.107.0 and stays only for existing call sites;
-   the lint rule `design-system/no-page-header-actions` flags it in an app.
+   `design-system/no-deprecated` flags it in an app (`no-page-header-actions`
+   too; it stays out of `configs.recommended` so it is not reported twice).
    (`TableLayout` and `SectionedGridLayout` still pass their `actions` to it;
    they get a toolbar slot before those are deprecated.)
 2. **Directly under it, one `PageToolbar` row**: the `FilterChips` strip at
