@@ -25,7 +25,7 @@ jobs:
           cache: npm
           registry-url: https://npm.pkg.github.com
       - run: npm ci
-      # Storybook-Story-Tests laufen im Vitest-Browser-Mode (Playwright/Chromium).
+      # Storybook story tests run in Vitest browser mode (Playwright/Chromium).
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run build
