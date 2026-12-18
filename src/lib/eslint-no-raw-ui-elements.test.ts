@@ -40,6 +40,7 @@ describe("no-raw-ui-elements", () => {
   ])("flags %s", async (code) => {
     const messages = await lint(code);
     expect(messages.map((m) => m.ruleId)).toEqual(["design-system/no-raw-ui-elements"]);
+    expect(messages.map((m) => m.message.endsWith(" [CMP-01]"))).toEqual([true]);
   });
 
   it.each([

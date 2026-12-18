@@ -16,15 +16,16 @@ Details: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) (Consumer; Adding a temp
 ## Design patterns and rules
 
 How patterns and design rules are proposed, decided and enforced — and what an agent may and may
-not do with them — is in [docs/PATTERN_GOVERNANCE.md](docs/PATTERN_GOVERNANCE.md). It is a guide;
-the registry it describes is not built yet. Agents propose rules, only the owner accepts them.
+not do with them — is in [docs/PATTERN_GOVERNANCE.md](docs/PATTERN_GOVERNANCE.md). The rules are
+records in `rules/`, indexed in [rules/INDEX.md](rules/INDEX.md) (generated). Agents propose rules,
+only the owner accepts them.
 
 ## Premade components first — always
 
 If a shadcn registry (shadcn/ui, AI Elements, …) already has a component, it is imported with
 `npx shadcn@latest add` and only normalised to JLU tokens and DS primitives. It is never hand-ported
 or redesigned. Upstream bugs are fixed in their own commit after the import. Rule, allowed changes and the
-fidelity diff: [docs/COMPONENT_GUIDELINES.md → „Premade components first"](docs/COMPONENT_GUIDELINES.md#premade-components-first--a-standing-rule).
+fidelity diff: rule record [CMP-04](rules/CMP-04.md).
 
 ## Parallel work runs in a temporary worktree — always
 

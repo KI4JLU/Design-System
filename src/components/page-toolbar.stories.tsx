@@ -313,3 +313,35 @@ export const NarrowWithSearch: Story = {
     await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
   },
 };
+
+/*
+ * Do and don't for the rule PAG-01. Tagged with the rule's ID, they show on the rule's section of
+ * the `Rules` page and stay out of the sidebar and this component's docs.
+ */
+
+/** Title and description in the header, every control in the toolbar under it. */
+export const HeaderAndToolbarDo: Story = {
+  name: "Controls in the toolbar",
+  tags: ["!dev", "!autodocs", "rule:PAG-01", "do"],
+  render: () => <Inbox />,
+};
+
+/** The controls beside the title, in the header's deprecated `actions`. */
+export const HeaderActionsDont: Story = {
+  name: "Controls beside the title",
+  tags: ["!dev", "!autodocs", "rule:PAG-01", "dont"],
+  render: () => (
+    <Container className="flex flex-col gap-stack-lg py-gutter">
+      <PageHeader
+        title="Benachrichtigungen"
+        description="Updates zu deinen Themen, Freigaben und Ankündigungen des KI-Teams."
+        actions={(
+          <>
+            <IconAction variant="outline" label="Alle als gelesen markieren"><CheckCheck /></IconAction>
+            <IconAction variant="outline" label="Einstellungen"><Settings /></IconAction>
+          </>
+        )}
+      />
+    </Container>
+  ),
+};

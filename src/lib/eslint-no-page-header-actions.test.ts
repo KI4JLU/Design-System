@@ -36,6 +36,7 @@ describe("no-page-header-actions", () => {
   ])("flags %s", async (code) => {
     const messages = await lint(code);
     expect(messages.map((m) => m.ruleId)).toEqual(["design-system/no-page-header-actions"]);
+    expect(messages.map((m) => m.message.endsWith(" [PAG-01]"))).toEqual([true]);
   });
 
   it.each([

@@ -483,8 +483,8 @@ Minimum bar for every shared component:
   still appears; only the changelog archive keeps it.
 
 **Adding a pattern or design rule** (how components are combined)
-- Follow [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md): rule record, owner decision,
-  enforcement level. Not yet implemented — the page marks what exists today.
+- Follow [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md): a record in `rules/` with status
+  `proposed`, the owner's decision, the enforcement level; then `node scripts/rules.mjs`.
 
 **Docs language** (developer decision, 2026-09-30; widened 2026-11-24)
 - **All developer-facing prose is English**: MDX pages, `docs/`, the README,

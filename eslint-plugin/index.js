@@ -1,6 +1,6 @@
 /**
  * Local ESLint plugin enforcing the design system (see docs/DESIGN_SYSTEM.md and
- * docs/COMPONENT_GUIDELINES.md). Rules:
+ * the rule records in rules/, indexed in rules/INDEX.md). Rules:
  *
  *   design-system/no-hardcoded-colors  (error)
  *     Flags raw Tailwind palette color utilities (bg-blue-500, text-gray-700,
@@ -26,6 +26,15 @@
  *     Flags raw <button> / <input> JSX; prefer @ki4jlu/design-system Button / Input.
  *     Warn (not error) because some low-level controls legitimately stay raw
  *     (dropdown internals, range/color inputs, borderless inline fields).
+ *
+ *   design-system/dialog-actions-in-footer, design-system/dialog-header-content
+ *     A dialog's actions go in its DialogFooter; its DialogHeader holds eyebrow,
+ *     title and description only. Rules DLG-01 / DLG-02, still `proposed`:
+ *     not switched on here until the owner accepts them.
+ *
+ * Every rule enforces one rule record in `rules/<ID>.md`: its messages end with
+ * the record's ID in brackets and `meta.docs.url` points at the record
+ * (`cite` below). `src/docs/rules.test.ts` checks that both sides agree.
  */
 
 import DEPRECATIONS from "./deprecations.json" with { type: "json" };
@@ -68,7 +77,7 @@ const noHardcodedColors = {
     docs: { description: "Disallow raw Tailwind palette / hex colors; use semantic tokens." },
     messages: {
       hardcoded:
-        "Hardcoded color class. Use a semantic token (e.g. bg-primary, text-on-surface, bg-success) — see docs/COMPONENT_GUIDELINES.md.",
+        "Hardcoded color class. Use a semantic token (e.g. bg-primary, text-on-surface, bg-success) — see docs/TOKENS.md.",
       scrim:
         "Translucent black background. Use the scrim token instead (bg-scrim/50) — see Storybook „Tokens“.",
     },
@@ -135,8 +144,7 @@ const noRawUiElements = {
 /**
  * design-system/layout-only-classname (warn)
  *
- * className on design-system controls is layout-only (COMPONENT_GUIDELINES
- * rule 4). Flags "skin" classes that re-style a control at the call site —
+ * className on design-system controls is layout-only (rules CMP-02, CMP-03). Flags "skin" classes that re-style a control at the call site —
  * positive paddings, font sizes, font families, line-height/tracking, and
  * text wrapping/clipping utilities. These are exactly the hacks that shrink
  * a button until its label no longer fits (the WidgetCard footer bug): if a
@@ -180,7 +188,7 @@ const layoutOnlyClassname = {
     },
     messages: {
       skin:
-        "Skin class '{{cls}}' on <{{component}}> — className on design-system controls is layout-only (COMPONENT_GUIDELINES rule 4). Move the look into a variant/size, or add an eslint-disable with a reason.",
+        "Skin class '{{cls}}' on <{{component}}> — className on design-system controls is layout-only. Move the look into a variant/size, or add an eslint-disable with a reason.",
     },
     schema: [],
   },
@@ -305,7 +313,7 @@ const noMaskedPlaceholder = {
  *
  * `PageHeader` holds the title and its description, nothing else; the page's
  * filters, search field and actions sit in one `PageToolbar` under it
- * (COMPONENT_GUIDELINES „Page header and toolbar"). The `actions` prop is
+ * (rule PAG-01). The `actions` prop is
  * deprecated since 0.107.0. A page that still passes it builds its own row
  * beside the title, which wraps and overflows differently on every page.
  */
@@ -456,13 +464,187 @@ const noDeprecated = {
   },
 };
 
+/**
+ * The design system's export a JSX element name stands for — `<Button>`,
+ * `<B>` imported as `Button`, `<DS.Button>` — through the scope chain, so a
+ * local of the same name shadows the import. Undefined for anything else.
+ */
+function dsExportOf(context) {
+  const sourceCode = context.sourceCode ?? context.getSourceCode();
+  const resolve = (name, node) => {
+    for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+      const variable = scope.set.get(name);
+      if (variable) return variable.defs[0];
+    }
+    return undefined;
+  };
+  const fromPackage = (def, kind) =>
+    def && def.type === "ImportBinding" && PACKAGES.has(def.parent.source.value) && def.node.type === kind;
+  return (name, node) => {
+    if (name.type === "JSXIdentifier") {
+      const def = resolve(name.name, node);
+      return fromPackage(def, "ImportSpecifier") ? (def.node.imported.name ?? def.node.imported.value) : undefined;
+    }
+    if (name.type === "JSXMemberExpression" && name.object.type === "JSXIdentifier") {
+      return fromPackage(resolve(name.object.name, node), "ImportNamespaceSpecifier") ? name.property.name : undefined;
+    }
+    return undefined;
+  };
+}
+
+/** What a dialog's content may act with: these belong in its DialogFooter. */
+const DIALOG_ACTIONS = new Set(["Button", "IconAction", "ActionMenu"]);
+const isRawButton = (name) => name.type === "JSXIdentifier" && name.name === "button";
+
+/**
+ * design-system/dialog-actions-in-footer (DLG-01, proposed)
+ *
+ * A `Button`, `IconAction`, `ActionMenu` or raw `<button>` anywhere inside a
+ * `DialogHeader` or `DialogEyebrow` of the design system, or in an element of
+ * its own that also holds the `DialogHeader` (a hand-built row beside the
+ * title): a dialog's actions go in its `DialogFooter`. A raw `<button>` that is a DS action's own
+ * `asChild` target is reported once, as that action.
+ */
+const dialogActionsInFooter = {
+  meta: {
+    type: "problem",
+    docs: { description: "A dialog's actions go in its DialogFooter, not in its header." },
+    messages: {
+      action: "{{action}} in <{{part}}>: a dialog's actions go in its <DialogFooter>.",
+      beside: "{{action}} in a row with the <DialogHeader>: a dialog's actions go in its <DialogFooter>.",
+    },
+    schema: [],
+  },
+  create(context) {
+    const dsExport = dsExportOf(context);
+    const nearestElement = (node) => {
+      for (let parent = node.parent; parent; parent = parent.parent) if (parent.type === "JSXElement") return parent;
+      return undefined;
+    };
+    return {
+      JSXOpeningElement(node) {
+        const raw = isRawButton(node.name);
+        const exported = raw ? undefined : dsExport(node.name, node);
+        if (!raw && !DIALOG_ACTIONS.has(exported)) return;
+        if (raw) {
+          const host = nearestElement(node.parent);
+          if (host && DIALOG_ACTIONS.has(dsExport(host.openingElement.name, host.openingElement))) return;
+        }
+        const action = raw ? "<button>" : `<${exported}>`;
+        for (let element = nearestElement(node.parent); element; element = nearestElement(element)) {
+          const part = dsExport(element.openingElement.name, element.openingElement);
+          if (part === "DialogHeader" || part === "DialogEyebrow") {
+            context.report({ node, messageId: "action", data: { action, part } });
+            return;
+          }
+          // The footer is where it belongs; the content itself holds the body's own controls.
+          if (part === "DialogFooter" || part === "DialogContent") return;
+          // A row of its own around the header and the action (JustRAG's `MembersModal`).
+          const besideHeader = element.children.some(
+            (child) => child.type === "JSXElement" && dsExport(child.openingElement.name, child.openingElement) === "DialogHeader",
+          );
+          if (besideHeader) {
+            context.report({ node, messageId: "beside", data: { action } });
+            return;
+          }
+        }
+      },
+    };
+  },
+};
+
+/** What a DialogHeader holds, top to bottom. */
+const DIALOG_HEADER_CONTENT = new Set(["DialogEyebrow", "BreadcrumbBack", "DialogTitle", "DialogDescription"]);
+
+/**
+ * design-system/dialog-header-content (DLG-02, proposed)
+ *
+ * A child of a design-system `DialogHeader` that is not a `DialogEyebrow`,
+ * `BreadcrumbBack`, `DialogTitle` or `DialogDescription` — another element or
+ * bare text, also as a string in braces. Looks through fragments and the
+ * branches of `?:` and `&&`; what a
+ * variable or call produces is not visible and left alone. Actions are
+ * DLG-01's and reported by `dialog-actions-in-footer`, not here.
+ */
+const dialogHeaderContent = {
+  meta: {
+    type: "problem",
+    docs: { description: "A DialogHeader holds eyebrow, title and description only." },
+    messages: {
+      element: "{{element}} in <DialogHeader>: it holds a DialogEyebrow or BreadcrumbBack, the DialogTitle and a DialogDescription only.",
+      text: "Bare text in <DialogHeader>: put it in the DialogTitle or a DialogDescription.",
+    },
+    schema: [],
+  },
+  create(context) {
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const dsExport = dsExportOf(context);
+    const check = (child) => {
+      switch (child.type) {
+        case "JSXText":
+          if (child.value.trim() !== "") context.report({ node: child, messageId: "text" });
+          return;
+        case "JSXFragment":
+          child.children.forEach(check);
+          return;
+        case "JSXExpressionContainer":
+          expression(child.expression);
+          return;
+        case "JSXElement": {
+          const name = child.openingElement.name;
+          if (isRawButton(name)) return;
+          const exported = dsExport(name, child.openingElement);
+          if (DIALOG_HEADER_CONTENT.has(exported) || DIALOG_ACTIONS.has(exported)) return;
+          context.report({ node: child.openingElement, messageId: "element", data: { element: `<${sourceCode.getText(name)}>` } });
+          return;
+        }
+      }
+    };
+    const expression = (e) => {
+      if (!e) return;
+      if (e.type === "JSXElement" || e.type === "JSXFragment") check(e);
+      else if ((e.type === "Literal" || e.type === "TemplateLiteral") && staticStrings(e).some((text) => text.trim() !== "")) {
+        context.report({ node: e, messageId: "text" });
+      }
+      else if (e.type === "ConditionalExpression") {
+        expression(e.consequent);
+        expression(e.alternate);
+      } else if (e.type === "LogicalExpression") expression(e.right);
+    };
+    return {
+      JSXElement(node) {
+        if (dsExport(node.openingElement.name, node.openingElement) === "DialogHeader") node.children.forEach(check);
+      },
+    };
+  },
+};
+
+/**
+ * The design-system lint rules, each with the rule record it enforces. The
+ * record's ID ends every message, so a consumer's lint output names the rule to
+ * look up; `meta.docs.url` is the record itself.
+ */
+const RECORDS = "https://github.com/KI4JLU/Design-System/blob/main/rules";
+
+function cite(id, rule) {
+  const messages = Object.fromEntries(
+    Object.entries(rule.meta.messages).map(([key, message]) => [key, `${message} [${id}]`]),
+  );
+  return {
+    ...rule,
+    meta: { ...rule.meta, messages, docs: { ...rule.meta.docs, url: `${RECORDS}/${id}.md` } },
+  };
+}
+
 export default {
   rules: {
-    "no-deprecated": noDeprecated,
-    "no-page-header-actions": noPageHeaderActions,
-    "no-hardcoded-colors": noHardcodedColors,
-    "no-raw-ui-elements": noRawUiElements,
-    "layout-only-classname": layoutOnlyClassname,
-    "no-masked-placeholder": noMaskedPlaceholder,
+    "no-deprecated": cite("API-01", noDeprecated),
+    "no-page-header-actions": cite("PAG-01", noPageHeaderActions),
+    "no-hardcoded-colors": cite("TOK-01", noHardcodedColors),
+    "no-raw-ui-elements": cite("CMP-01", noRawUiElements),
+    "layout-only-classname": cite("CMP-02", layoutOnlyClassname),
+    "no-masked-placeholder": cite("FRM-01", noMaskedPlaceholder),
+    "dialog-actions-in-footer": cite("DLG-01", dialogActionsInFooter),
+    "dialog-header-content": cite("DLG-02", dialogHeaderContent),
   },
 };

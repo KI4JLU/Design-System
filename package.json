@@ -15,7 +15,8 @@
   "files": [
     "dist",
     "eslint-plugin",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "rules"
   ],
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",

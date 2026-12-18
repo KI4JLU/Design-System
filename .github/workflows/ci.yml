@@ -20,6 +20,8 @@ on:
       - "README.md"
       # Generated; a test compares it with src/tokens.css.
       - "docs/TOKENS.md"
+      # The rule records; a test validates them and the generated index.
+      - "rules/**"
       - ".github/workflows/ci.yml"
 
 jobs:

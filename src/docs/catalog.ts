@@ -190,7 +190,7 @@ function shared<T>(load: () => Promise<T>): () => Promise<T> {
 
 // The URLs are relative to the preview iframe, so they hold under any base path
 // (GitHub Pages serves the Storybook from `/Design-System/`).
-const loadIndex = shared(() => json<{ entries: Record<string, IndexEntry> }>("index.json"));
+export const loadIndex = shared(() => json<{ entries: Record<string, IndexEntry> }>("index.json"));
 const loadManifest = shared(() =>
   json<{ components: Record<string, ManifestComponent> }>("manifests/components.json"),
 );
