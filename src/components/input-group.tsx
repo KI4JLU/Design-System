@@ -23,7 +23,7 @@ function InputGroup({ className, size = "default", ...props }: React.ComponentPr
         size === "sm"
           ? [
               // A one-line field only: a textarea keeps its own height and padding.
-              "h-7 rounded-[var(--ui-radius-control)] bg-surface-container-lowest has-[>textarea]:h-auto",
+              "h-7 rounded-[var(--ui-radius-control)] bg-field has-[>textarea]:h-auto",
               "[&>[data-slot=input-group-addon]]:py-0 [&>[data-slot=input-group-addon]]:pl-2 [&>[data-slot=input-group-addon]]:text-xs [&>[data-slot=input-group-addon]]:font-semibold",
               "[&>input[data-slot=input-group-control]]:h-full [&>input[data-slot=input-group-control]]:px-2 [&>input[data-slot=input-group-control]]:text-center [&>input[data-slot=input-group-control]]:text-xs [&>input[data-slot=input-group-control]]:font-bold [&>input[data-slot=input-group-control]]:tabular-nums",
             ]

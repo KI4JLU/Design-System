@@ -28,8 +28,7 @@ export const InADarkPage: Story = {
     // The values written in tokens.css: `--p-blue-700` / `--p-blue-200`.
     await expect(row("primary")).toEqual(["#0056b3", "#adc6ff"]);
     // Tokens that point at another token follow it into each theme.
-    await expect(row("hover")).toEqual(row("surface-container-low"));
-    await expect(row("hover")).toEqual(["#f1f4f6", "#272727"]);
+    await expect(row("hover")).toEqual(["#f1f4f6", "#3c3c3c"]);
     await expect(row("brand")).toEqual(row("primary"));
     // Text on a colour: the pair and its contrast. White on black is 21:1.
     const onPrimary = canvasElement.querySelector('[data-token="--color-on-primary"] span')!;

@@ -21,11 +21,21 @@ export const buttonVariants = cva(
         // A secondary action on a filled background.
         secondary:
           "bg-secondary-container text-on-secondary-container hover:brightness-105",
-        // A neutral secondary action (cancel, filter).
+        // A neutral secondary action (cancel, back, filter): a tonal fill, no
+        // border — an outline beside a filled primary reads smaller than it,
+        // and on a dark surface its hairline does not show. Hover mixes the
+        // fill toward the text colour: darker in light mode, lighter in dark
+        // (a brightness filter fades it into a light surface). `outline`
+        // keeps its name for the call sites; `tonal` is the same look.
         outline: [
-          "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-hover",
-          "aria-[pressed=true]:border-primary aria-[pressed=true]:bg-primary/10 aria-[pressed=true]:text-primary",
-          "data-[state=open]:border-primary data-[state=open]:bg-primary/10 data-[state=open]:text-primary",
+          "bg-surface-container-high text-on-surface hover:bg-[color-mix(in_oklab,var(--color-surface-container-high),var(--color-on-surface)_8%)]",
+          "aria-[pressed=true]:bg-primary/10 aria-[pressed=true]:text-primary",
+          "data-[state=open]:bg-primary/10 data-[state=open]:text-primary",
+        ].join(" "),
+        tonal: [
+          "bg-surface-container-high text-on-surface hover:bg-[color-mix(in_oklab,var(--color-surface-container-high),var(--color-on-surface)_8%)]",
+          "aria-[pressed=true]:bg-primary/10 aria-[pressed=true]:text-primary",
+          "data-[state=open]:bg-primary/10 data-[state=open]:text-primary",
         ].join(" "),
         // A quiet neutral action (icon buttons, menu triggers, close).
         ghost: [
@@ -90,6 +100,9 @@ export const buttonVariants = cva(
         // (outline) is as tall as a filled one, at the 44px touch target, with
         // 14px text.
         control: "h-11 px-5 text-sm font-medium",
+        // A toolbar row's height (filter chips, a page header's actions): 32px,
+        // with the label size of the chips beside it.
+        toolbar: "h-8 px-4",
         // A rounded square on the control radius, like the rows and fields
         // around it — not a circle (the composer's circles are its own).
         icon: "p-2 rounded-[var(--ui-radius-control)]",

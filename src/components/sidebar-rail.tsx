@@ -95,7 +95,7 @@ const SidebarRailItem = React.forwardRef<HTMLButtonElement, SidebarRailItemProps
               ? "rounded-[var(--ui-radius-row)] text-on-surface [&>svg]:size-[18px]"
               : cn(
                   "rounded-[var(--ui-radius-row)]",
-                  active ? "bg-primary/10 text-primary" : "text-on-surface-variant",
+                  active ? "bg-selected text-primary" : "text-on-surface-variant",
                 ),
             muted && "opacity-50",
             className,
@@ -121,7 +121,7 @@ const SidebarRailItem = React.forwardRef<HTMLButtonElement, SidebarRailItemProps
             : cn(
                 "rounded-[var(--ui-radius-row)]",
                 active
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-selected text-primary"
                   : "text-on-surface-variant hover:bg-hover hover:text-on-surface focus-visible:bg-hover",
               ),
           muted && "opacity-50",

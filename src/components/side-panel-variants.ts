@@ -38,8 +38,8 @@ export const sidePanelVariants = cva(
   {
     variants: {
       side: {
-        left: "border-r border-outline-variant",
-        right: "border-l border-outline-variant",
+        left: "border-r border-surface-edge",
+        right: "border-l border-surface-edge",
       },
     },
     defaultVariants: {

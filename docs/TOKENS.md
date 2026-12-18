@@ -81,6 +81,10 @@ The higher the `container` step, the more it stands out from the page.
 | `bg-window` | What the app shell paints behind its columns: the canvas, or nothing in a native window. |
 | `hover:bg-hover` | Hover on a plain surface: a ghost button, a nav row, a list row, a chip. |
 | `hover:bg-hover-raised` | Hover on something that already has the hover tone: a control in a hovered row. |
+| `bg-surface-floating` | What floats over the page — popover, menu, select, hover preview, a floating panel: the card surface; dark mode lifts it one step, so it stands off a sidebar or card of the same grey underneath. |
+| `bg-field` | The fill of a text field and of an empty checkbox or radio mark: the card surface; dark mode sinks it below the card (#161616 on #252525). |
+| `bg-track` | The sunken track a raised chip sits on (a segmented control) and the fill of an empty checkbox or radio mark: a shade over whatever is under it — page, card, hovered row — so it sinks the same step everywhere, in both themes. |
+| `bg-selected` | The fill of the selected row in a list or the navigation (the open chat): the primary tint; dark mode tints the hover fill. |
 | `bg-surface-container` | A neutral fill on a card: a grouped area, a muted block. |
 | `bg-surface-container-high` | A stronger neutral fill: a neutral badge, a skeleton bar. |
 | `bg-surface-container-highest` | The strongest neutral fill: the track of a switch. |
@@ -89,6 +93,7 @@ The higher the `container` step, the more it stands out from the page.
 | `text-inverse-primary` | The primary accent on `inverse-surface`, in both themes. |
 | `border-outline` | A border that has to be seen: a checkbox, an outlined control. |
 | `border-outline-variant` | The standard border and divider. |
+| `border-surface-edge` | The edge of a raised surface — card, popover, menu, dialog, sheet, side bubble, composer — and of the side panels against the content: the standard hairline; dark mode at normal contrast draws none, the change of surface is the edge. |
 | `bg-surface-tint` | Material's tint for raised surfaces. The elevation here is a shadow, not a tint. |
 | `bg-scrim/50` | The dark layer under a dialog. Always with an opacity. |
 
@@ -272,3 +277,4 @@ Four levels. The dark theme raises the opacity, or the shadow would not show.
 | `hover:shadow-card-hover` | A card under the pointer. |
 | `shadow-overlay` | What floats over the page: a menu, a popover, a select. |
 | `shadow-modal` | What blocks the page: a dialog, a drawer. |
+| `shadow-seam` | A surface over the edge of one it overlaps: the composer over its drawer. |

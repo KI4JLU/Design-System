@@ -101,7 +101,7 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
           data-slot="drawer-content"
           data-direction={direction}
           className={cn(
-            "group/drawer-content flex min-h-0 flex-col border-outline-variant bg-surface-container-lowest text-on-surface shadow-modal outline-none",
+            "group/drawer-content flex min-h-0 flex-col border-surface-edge bg-surface-container-lowest text-on-surface shadow-modal outline-none",
             // Released, the drawer eases to rest; while swiped it follows the finger.
             "transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none data-[swiping]:transition-none",
             POPUP_EDGE[direction],

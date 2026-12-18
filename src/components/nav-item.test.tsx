@@ -34,7 +34,7 @@ describe("NavItem", () => {
     render(<NavItem active>Agenten</NavItem>);
     const item = screen.getByRole("button", { name: "Agenten" });
     expect(item).toHaveAttribute("aria-current", "page");
-    expect(item).toHaveClass("bg-primary/10", "text-primary");
+    expect(item).toHaveClass("bg-selected", "text-primary");
   });
 
   it("renders inactive items without aria-current", () => {
@@ -42,7 +42,7 @@ describe("NavItem", () => {
     const item = screen.getByRole("button", { name: "Agenten" });
     expect(item).not.toHaveAttribute("aria-current");
     expect(item).toHaveClass("text-on-surface");
-    expect(item).not.toHaveClass("bg-primary/10");
+    expect(item).not.toHaveClass("bg-selected");
   });
 
   it("renders the child element when asChild is set", () => {
@@ -53,7 +53,7 @@ describe("NavItem", () => {
     );
     const link = screen.getByRole("link", { name: "Statistiken" });
     expect(link).toHaveAttribute("aria-current", "page");
-    expect(link).toHaveClass("bg-primary/10");
+    expect(link).toHaveClass("bg-selected");
   });
 
   it("uses the nested sizing for level=sub", () => {

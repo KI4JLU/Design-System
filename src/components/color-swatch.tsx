@@ -56,9 +56,9 @@ const ColorSwatch = React.forwardRef<HTMLSpanElement, ColorSwatchProps>(
 );
 ColorSwatch.displayName = "ColorSwatch";
 
-/** @deprecated 0.124.0 — Use `ColorSwatch`, the same component under its general name. Removed in 0.140.0. */
+/** @deprecated 0.124.0 — Use `ColorSwatch`, the same component under its general name. Removed in 0.150.0. */
 const SpeakerDot = ColorSwatch;
-/** @deprecated 0.124.0 — Use `ColorSwatchProps`. Removed in 0.140.0. */
+/** @deprecated 0.124.0 — Use `ColorSwatchProps`. Removed in 0.150.0. */
 export type SpeakerDotProps = ColorSwatchProps;
 
 export { ColorSwatch, SpeakerDot };

@@ -322,7 +322,7 @@ function HoverPreviewGroup({
             onPointerEnter={group.cancelClose}
             onPointerLeave={group.cardLeave}
             className={cn(
-              "z-50 w-auto rounded-xl border bg-surface-container-lowest p-2 text-on-surface shadow-overlay outline-none duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+              "z-50 w-auto rounded-xl border border-surface-edge bg-surface-floating p-2 text-on-surface shadow-overlay outline-none duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
               className,
               active?.className,
             )}

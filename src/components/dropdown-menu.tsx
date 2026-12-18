@@ -6,7 +6,7 @@ import { cn } from "../lib/utils";
 import { menuItemVariants } from "./menu-item-variants";
 
 const contentClass =
-  "z-50 min-w-40 overflow-hidden rounded-[var(--ui-radius-box)] border border-outline-variant bg-surface-container-lowest p-1.5 text-on-surface shadow-overlay";
+  "z-50 min-w-40 overflow-hidden rounded-[var(--ui-radius-box)] border border-surface-edge bg-surface-floating p-1.5 text-on-surface shadow-overlay";
 
 const itemClass = [
   "cursor-default rounded-[var(--ui-radius-row)] no-underline select-none [&_svg]:size-[18px]",

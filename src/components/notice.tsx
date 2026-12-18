@@ -14,7 +14,7 @@ export interface NoticeProps extends Omit<AlertProps, "tone" | "live"> {
  *
  * @deprecated 0.62.0 — Use `Alert`: `<Notice tone icon>text</Notice>` is
  * `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.
- * Removed in 0.140.0.
+ * Removed in 0.150.0.
  */
 const Notice = React.forwardRef<HTMLDivElement, NoticeProps>(
   ({ tone = "neutral", icon, children, ...props }, ref) => (

@@ -152,7 +152,7 @@ const FloatingToolbar = React.forwardRef<HTMLDivElement, FloatingToolbarProps>(
             }}
             onKeyDown={onKeyDown}
             className={cn(
-              "z-50 flex w-auto items-center gap-0.5 rounded-xl border border-outline-variant bg-surface-container-lowest p-1 text-on-surface shadow-overlay",
+              "z-50 flex w-auto items-center gap-0.5 rounded-xl border border-surface-edge bg-surface-floating p-1 text-on-surface shadow-overlay",
               "focus:outline-none",
               className,
             )}
