@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { expect, fn, userEvent } from "storybook/test";
 import { PageHeader } from "./page-header";
 import { Logo } from "./logo";
 import { Button } from "./button";
-import { Input } from "./input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "./input-group";
+import { PageToolbar } from "./page-toolbar";
 
 const meta = {
   title: "Primitives/PageHeader",
@@ -19,28 +20,39 @@ export const Playground: Story = {
     title: "Elemente",
     description: "Alle Elemente dieser Organisation.",
   },
+  // The page's actions go into the PageToolbar under the header (PAG-01).
   render: (args) => (
-    <PageHeader
-      {...args}
-      actions={
-        <>
-          <Button variant="outline">Importieren</Button>
-          <Button>
-            <Plus width="1em" height="1em" aria-hidden />
-            Element anlegen
-          </Button>
-        </>
-      }
-    />
+    <div className="flex flex-col gap-stack-lg">
+      <PageHeader {...args} />
+      <PageToolbar
+        actions={
+          <>
+            <Button variant="outline">Importieren</Button>
+            <Button>
+              <Plus width="1em" height="1em" aria-hidden />
+              Element anlegen
+            </Button>
+          </>
+        }
+      />
+    </div>
   ),
 };
 
-/** A subordinate row (children) for toolbars/filters below the title. */
+/** A subordinate row (`children`) below the title — here the page's toolbar, with search and action. */
 export const WithToolbarRow: Story = {
   args: { title: "Team" },
   render: (args) => (
-    <PageHeader {...args} actions={<Button>Neu</Button>}>
-      <Input placeholder="Suchen…" className="max-w-xs" />
+    <PageHeader {...args}>
+      <PageToolbar
+        search={
+          <InputGroup>
+            <InputGroupAddon><Search aria-hidden="true" /></InputGroupAddon>
+            <InputGroupInput type="search" aria-label="Suchen" placeholder="Suchen…" />
+          </InputGroup>
+        }
+        actions={<Button>Neu</Button>}
+      />
     </PageHeader>
   ),
 };

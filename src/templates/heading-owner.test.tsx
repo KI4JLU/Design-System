@@ -54,7 +54,6 @@ const SHELL_PROPS = {
   mobileTabs: [],
   activeMobileTab: "page",
   onMobileTabChange: () => {},
-  mobileTabBarLabel: "Bereichswechsel",
 };
 
 function stubMatchMedia() {

@@ -165,7 +165,6 @@ export const NothingMoves: Story = {
             mobileTabs={[]}
             activeMobileTab="page"
             onMobileTabChange={() => {}}
-            mobileTabBarLabel="Bereichswechsel"
           >
             <span>Inhalt</span>
           </AppShellLayout>

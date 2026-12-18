@@ -177,7 +177,6 @@ function shellElement(props: Partial<React.ComponentProps<typeof AppShell>> = {}
       mobileTabs={TABS}
       activeMobileTab="page"
       onMobileTabChange={() => {}}
-      mobileTabBarLabel="Bereichswechsel"
       {...props}
     >
       <p>Inhalt</p>
@@ -690,7 +689,6 @@ describe("AppShell — notice", () => {
         mobileTabs={TABS}
         activeMobileTab="page"
         onMobileTabChange={() => {}}
-        mobileTabBarLabel="Bereichswechsel"
         notice={<p>Wartung</p>}
       >
         <p>Inhalt</p>
@@ -789,7 +787,6 @@ describe("AppShell — status position", () => {
         mobileTabs={TABS}
         activeMobileTab="nav"
         onMobileTabChange={() => {}}
-        mobileTabBarLabel="Bereichswechsel"
         status={<p>Wartung</p>}
         statusPosition="bottom-end"
       >
@@ -811,7 +808,8 @@ describe("AppShell — narrow-screen arrangement", () => {
   it("has no tab bar, and keeps the page on screen whatever is open", () => {
     stubViewport(false);
     for (const activeMobileTab of ["nav", "page", "sources"]) {
-      const { unmount } = renderShell({ activeMobileTab });
+      // The deprecated label, too, brings no bar back.
+      const { unmount } = renderShell({ activeMobileTab, mobileTabBarLabel: "Bereichswechsel" });
       expect(screen.queryByRole("navigation", { name: "Bereichswechsel" })).toBeNull();
       expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(0);
       expect(screen.getByRole("main", { hidden: true })).toHaveTextContent("Inhalt");
@@ -996,6 +994,7 @@ describe("AppShell — viewport switch", () => {
         mobileTabs={TABS}
         activeMobileTab="page"
         onMobileTabChange={() => {}}
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- the deprecated prop must still render no bar
         mobileTabBarLabel="Bereichswechsel"
       >
         <p>Inhalt</p>
@@ -1231,7 +1230,6 @@ describe("AppShell — native shell", () => {
         mobileTabs={TABS}
         activeMobileTab="page"
         onMobileTabChange={() => {}}
-        mobileTabBarLabel="Bereichswechsel"
       >
         <p>Inhalt</p>
       </AppShell>,
@@ -1441,7 +1439,6 @@ describe("AppShell — side panel", () => {
       mobileTabs={TABS}
       activeMobileTab="page"
       onMobileTabChange={() => {}}
-      mobileTabBarLabel="Bereichswechsel"
       {...props}
     >
       <p>Inhalt</p>

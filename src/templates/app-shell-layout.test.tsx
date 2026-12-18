@@ -85,7 +85,6 @@ function renderLayout(props: Partial<ComponentProps<typeof AppShellLayout>> = {}
       mobileTabs={TABS}
       activeMobileTab="page"
       onMobileTabChange={() => {}}
-      mobileTabBarLabel="Bereichswechsel"
       {...props}
     >
       Inhalt
@@ -114,7 +113,6 @@ function renderWithActions(headerActions?: ReactNode) {
         mobileTabs={TABS}
         activeMobileTab="page"
         onMobileTabChange={() => {}}
-        mobileTabBarLabel="Bereichswechsel"
       >
         Inhalt
       </AppShellLayout>
@@ -287,7 +285,6 @@ function ControlledShell({ start = true }: { start?: boolean }) {
       mobileTabs={TABS}
       activeMobileTab="page"
       onMobileTabChange={() => {}}
-      mobileTabBarLabel="Bereichswechsel"
     >
       Inhalt
     </AppShellLayout>
@@ -438,7 +435,6 @@ describe("AppShellLayout — the collapsible left column (0.30.0)", () => {
         mobileTabs={TABS}
         activeMobileTab="page"
         onMobileTabChange={() => {}}
-        mobileTabBarLabel="Bereichswechsel"
       >
         Inhalt
       </AppShellLayout>,
@@ -720,7 +716,8 @@ describe("AppShellLayout — showRight forwarding (0.37.0)", () => {
 describe("AppShellLayout — below lg", () => {
   it("shows the brand in the bar with the navigation toggle before it, and no tab bar", () => {
     stubViewport(false);
-    renderLayout({ pageLabel: "Dashboard", nav: collapsibleNav });
+    // The deprecated label, too, brings no tab bar back.
+    renderLayout({ pageLabel: "Dashboard", nav: collapsibleNav, mobileTabBarLabel: "Bereichswechsel" });
 
     expect(bar()).toHaveTextContent("Marke");
     expect(screen.queryByRole("navigation", { name: "Bereichswechsel" })).toBeNull();
