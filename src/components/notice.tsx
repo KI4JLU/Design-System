@@ -1,8 +1,10 @@
 import * as React from "react";
 import { Alert, AlertDescription, type AlertProps } from "./alert";
 
+/** @deprecated 0.62.0 — Use Alert's `tone`. Removed in 0.140.0. */
 export type NoticeTone = "neutral" | "info" | "warning";
 
+/** @deprecated 0.62.0 — Use `AlertProps`. Removed in 0.140.0. */
 export interface NoticeProps extends Omit<AlertProps, "tone" | "live"> {
   /** Default `"neutral"`. */
   tone?: NoticeTone;

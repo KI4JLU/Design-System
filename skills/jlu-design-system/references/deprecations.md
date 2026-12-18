@@ -7,6 +7,8 @@ Do not write any of these. The lint rule `design-system/no-deprecated` reports t
 | API | Since | Removed in | Use instead |
 |---|---|---|---|
 | `Notice` | 0.62.0 | 0.140.0 | Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`. |
+| `NoticeProps` | 0.62.0 | 0.140.0 | Use `AlertProps`. |
+| `NoticeTone` | 0.62.0 | 0.140.0 | Use Alert's `tone`. |
 | `SpeakerDot` | 0.124.0 | 0.140.0 | Use `ColorSwatch`, the same component under its general name. |
 | `SpeakerDotProps` | 0.124.0 | 0.140.0 | Use `ColorSwatchProps`. |
 | `<AppShellLayout mobileTabBarLabel>` | 0.83.0 | 0.140.0 | Leave it out: the narrow arrangement has no tab bar. |

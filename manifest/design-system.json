@@ -8329,14 +8329,24 @@
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
-      "source": "src/components/notice.tsx"
+      "source": "src/components/notice.tsx",
+      "deprecated": {
+        "since": "0.62.0",
+        "replacement": "Use `AlertProps`.",
+        "removal": "0.140.0"
+      }
     },
     {
       "name": "NoticeTone",
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
-      "source": "src/components/notice.tsx"
+      "source": "src/components/notice.tsx",
+      "deprecated": {
+        "since": "0.62.0",
+        "replacement": "Use Alert's `tone`.",
+        "removal": "0.140.0"
+      }
     },
     {
       "name": "OutputField",
@@ -18281,6 +18291,16 @@
       "Notice": {
         "since": "0.62.0",
         "replacement": "Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.",
+        "removal": "0.140.0"
+      },
+      "NoticeProps": {
+        "since": "0.62.0",
+        "replacement": "Use `AlertProps`.",
+        "removal": "0.140.0"
+      },
+      "NoticeTone": {
+        "since": "0.62.0",
+        "replacement": "Use Alert's `tone`.",
         "removal": "0.140.0"
       },
       "SpeakerDot": {
