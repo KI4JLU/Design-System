@@ -102,6 +102,9 @@ const inputGroupButtonVariants = cva(
         "icon-xs":
           "size-6 p-0 has-[>svg]:p-0",
         "icon-sm": "size-8 p-0 has-[>svg]:p-0",
+        // A labelled action in the composer's lane ("Next question"): the
+        // height of its 40px icon buttons, a full pill like the frame.
+        pill: "h-10 gap-1 px-4 has-[>svg]:ps-3 font-medium",
       },
     },
     defaultVariants: {

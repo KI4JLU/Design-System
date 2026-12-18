@@ -6586,7 +6586,7 @@
         },
         {
           "name": "size",
-          "type": "\"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
+          "type": "\"pill\" | \"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
           "required": false,
           "description": "",
           "default": "\"xs\""
@@ -9777,7 +9777,7 @@
         },
         {
           "name": "size",
-          "type": "\"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
+          "type": "\"pill\" | \"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
           "required": false,
           "description": ""
         }
@@ -9990,7 +9990,7 @@
         },
         {
           "name": "size",
-          "type": "\"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
+          "type": "\"pill\" | \"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
           "required": false,
           "description": ""
         }
@@ -10049,6 +10049,91 @@
       "kind": "type",
       "description": "",
       "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "PromptInputChoice",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "One option: a toggle button (`aria-pressed`), not a radio — arrow keys do not change the answer, so a single choice can act as soon as it is picked.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [
+        {
+          "name": "indicator",
+          "type": "\"radio\" | \"checkbox\"",
+          "required": true,
+          "description": "A radio for one of several, a checkbox where several can apply.",
+          "values": [
+            "\"checkbox\"",
+            "\"radio\""
+          ]
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "shortcut",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The key that picks it (\"1\", \"⌥1\"), shown at the end of its first line."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputChoiceDescription",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputChoiceGroup",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The options of the question; name it with `aria-labelledby` (the question's text).",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputChoiceLabel",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputChoicePreview",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Text to compare an option by (a short draft), under its button and in line with its label: outside the button, so it can hold links and a click on it picks nothing.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputChoiceProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-drawer.tsx"
     },
     {
       "name": "PromptInputCommand",
@@ -10189,6 +10274,151 @@
       "kind": "type",
       "description": "",
       "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "PromptInputDrawer",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The tray; `open` is whether its body shows (folded: only the header row).",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "storybook": "Components/AI/PromptInputDrawer",
+      "props": [],
+      "inherits": [
+        "@radix-ui/react-collapsible",
+        "@radix-ui/react-primitive",
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerContent",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The body under the header: scrolls past `min(24rem, 40dvh)` and fades its last lines while more is below.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "@radix-ui/react-collapsible",
+        "@radix-ui/react-primitive",
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerCount",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Which of several it is (\"1/3\").",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerDismiss",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Dismisses what the drawer asks without an answer.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The button's accessible name and tooltip (\"Skip the question\")."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerDismissProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-drawer.tsx"
+    },
+    {
+      "name": "PromptInputDrawerHeader",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The header row: the fold toggle across it, the dismiss button at its end.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-drawer.tsx"
+    },
+    {
+      "name": "PromptInputDrawerSummary",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The question in one line, shown only while the body is folded.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerText",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The question itself, under the header.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerTitle",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "What is asked about, in a word (\"Zeitraum\").",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerTrigger",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Folds the body; holds the title, the folded summary and the count, then the chevron.",
+      "source": "src/components/prompt-input-drawer.tsx",
+      "props": [
+        {
+          "name": "expandLabel",
+          "type": "string",
+          "required": true,
+          "description": "The button's tooltip while the body is folded (\"Show the question and its options\")."
+        },
+        {
+          "name": "collapseLabel",
+          "type": "string",
+          "required": true,
+          "description": "Its tooltip while the body shows (\"Hide the question and its options\")."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputDrawerTriggerProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-drawer.tsx"
     },
     {
       "name": "PromptInputFooter",
@@ -10653,7 +10883,7 @@
         },
         {
           "name": "size",
-          "type": "\"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
+          "type": "\"pill\" | \"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
           "required": false,
           "description": ""
         },
@@ -10720,7 +10950,7 @@
         },
         {
           "name": "size",
-          "type": "\"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
+          "type": "\"pill\" | \"xs\" | \"sm\" | \"icon-sm\" | \"icon-xs\"",
           "required": false,
           "description": "",
           "default": "\"icon-sm\""
@@ -10886,6 +11116,50 @@
       "kind": "type",
       "description": "",
       "source": "src/components/prompt-input.tsx"
+    },
+    {
+      "name": "PromptInputTray",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/prompt-input-tray.tsx",
+      "props": [
+        {
+          "name": "floating",
+          "type": "boolean",
+          "required": false,
+          "description": "Positioned over what is above the composer (the menu), instead of taking its room in the flow (the drawer).",
+          "default": "false"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "Render the child (a Radix root) as the tray.",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PromptInputTrayProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/prompt-input-tray.tsx"
+    },
+    {
+      "name": "PromptInputTrayScroll",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The tray's scrolling body: scrolls past `min(20rem, 40dvh)` and fades its last lines while more is below.",
+      "source": "src/components/prompt-input-tray.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
     },
     {
       "name": "PromptSuggestions",

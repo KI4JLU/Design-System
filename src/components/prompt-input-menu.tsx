@@ -1,6 +1,8 @@
 import * as React from "react";
 
 import { cn } from "../lib/utils";
+import { PromptInputTray, PromptInputTrayScroll } from "./prompt-input-tray";
+import { promptInputTrayHeading, promptInputTrayRow } from "./prompt-input-variants";
 import { PromptInputMenuContext, useMenuContext, type MenuContext } from "./prompt-input-menu-context";
 
 /*
@@ -77,18 +79,10 @@ function PromptInputMenuContent({ label, children, className, ...props }: Prompt
   const { open } = useMenuContext("PromptInputMenuContent");
   if (!open) return null;
   return (
-    <div
-      data-slot="prompt-input-menu-content"
-      className={cn(
-        // Inset 2.5rem from the composer's sides; its last 1.5rem run under the frame.
-        "absolute inset-x-10 bottom-[calc(100%-1.5rem)] z-0 overflow-hidden rounded-t-[var(--ui-radius-box)] border border-b-0 border-surface-edge bg-surface-container-lowest pb-6 text-on-surface",
-        "shadow-[0_-2px_8px_rgb(0_0_0/0.04),0_12px_40px_rgb(0_0_0/0.16)]",
-        className,
-      )}
-      {...props}
-    >
+    // The question drawer's tray (`PromptInputTray`), positioned.
+    <PromptInputTray floating data-slot="prompt-input-menu-content" className={className} {...props}>
       <MenuList label={label}>{children}</MenuList>
-    </div>
+    </PromptInputTray>
   );
 }
 
@@ -100,7 +94,6 @@ function PromptInputMenuContent({ label, children, className, ...props }: Prompt
  */
 function MenuList({ label, children }: { label: string; children?: React.ReactNode }) {
   const { value, setValue, listRef, listId, setActiveId } = useMenuContext("PromptInputMenuContent");
-  const [scrollable, setScrollable] = React.useState(false);
   React.useLayoutEffect(() => {
     const options = Array.from(listRef.current?.querySelectorAll<HTMLElement>(OPTION) ?? []);
     // The requested option, else the first: the same fallback the keys use.
@@ -109,32 +102,10 @@ function MenuList({ label, children }: { label: string; children?: React.ReactNo
     setActiveId(current?.id);
   });
   React.useEffect(() => () => setActiveId(undefined), [setActiveId]);
-  React.useLayoutEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    const measure = () => setScrollable(el.scrollHeight > el.clientHeight + 1);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    if (el.firstElementChild) observer.observe(el.firstElementChild);
-    return () => observer.disconnect();
-  }, [listRef]);
   return (
-    <div
-      ref={listRef}
-      id={listId}
-      role="listbox"
-      aria-label={label}
-      data-slot="prompt-input-menu-list"
-      data-scrollable={scrollable || undefined}
-      className={cn(
-        "max-h-80 overflow-y-auto overscroll-contain p-1.5 [scrollbar-color:var(--color-outline-variant)_transparent] [scrollbar-width:thin]",
-        "data-[scrollable]:pb-8 data-[scrollable]:[mask-image:linear-gradient(to_bottom,#000_calc(100%-2.75rem),transparent)]",
-      )}
-    >
-      <div>{children}</div>
-    </div>
+    <PromptInputTrayScroll ref={listRef} id={listId} role="listbox" aria-label={label} data-slot="prompt-input-menu-list">
+      {children}
+    </PromptInputTrayScroll>
   );
 }
 
@@ -150,7 +121,7 @@ function PromptInputMenuGroup({ heading, className, children, ...props }: Prompt
       <div
         id={id}
         data-slot="prompt-input-menu-group-heading"
-        className="px-3 pt-3 pb-1 text-xs leading-4 font-medium text-on-surface-variant group-first/menu-group:pt-1"
+        className={cn(promptInputTrayHeading, "pt-3 pb-1 group-first/menu-group:pt-1")}
       >
         {heading}
       </div>
@@ -181,6 +152,7 @@ function PromptInputMenuItem({ value, onSelect, disabled, className, onPointerMo
       data-slot="prompt-input-menu-item"
       data-value={value}
       data-selected={selected || undefined}
+      data-highlighted={selected || undefined}
       onPointerMove={e => {
         onPointerMove?.(e);
         if (!disabled && !selected) setValue(value);
@@ -195,7 +167,9 @@ function PromptInputMenuItem({ value, onSelect, disabled, className, onPointerMo
         if (!disabled) onSelect?.(value);
       }}
       className={cn(
-        "flex w-full cursor-pointer select-none items-baseline gap-3 rounded-[10px] px-3 py-2 text-sm leading-5 outline-none aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[selected]:bg-surface-container-high",
+        // A row of the tray, as a choice in the drawer.
+        promptInputTrayRow,
+        "items-baseline aria-disabled:pointer-events-none aria-disabled:opacity-50",
         className,
       )}
       {...props}

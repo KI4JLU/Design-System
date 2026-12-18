@@ -422,7 +422,7 @@ Also takes the props of: `@radix-ui/react-menu`, `@radix-ui/react-primitive`, `r
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
-| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
+| `size` | `"pill" \| "xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
 
 Also takes the props of: `react`.
 
@@ -440,7 +440,7 @@ Also takes the props of: `react`.
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
-| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
+| `size` | `"pill" \| "xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
 
 Also takes the props of: `react`.
 
@@ -585,7 +585,7 @@ Also takes the props of: `@radix-ui/react-primitive`, `@radix-ui/react-select`, 
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
-| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
+| `size` | `"pill" \| "xs" \| "sm" \| "icon-sm" \| "icon-xs"` |  |  |
 | `textareaRef` | `RefObject<HTMLTextAreaElement \| null>` |  |  |
 | `onTranscriptionChange` | `(text: string) => void` |  |  |
 
@@ -599,7 +599,7 @@ Also takes the props of: `react`.
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"default"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
-| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"icon-sm"` |  |
+| `size` | `"pill" \| "xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"icon-sm"` |  |
 | `status` | `ChatStatus`: `"error"`, `"submitted"`, `"streaming"`, `"ready"` |  |  |
 | `voice` | `{ onActivate: () => void; label: string; active?: boolean }` |  | Voice input for the idle state. |
 | `idle` | `boolean` |  | The draft is empty — consumer-controlled, the button cannot read an uncontrolled textarea. |
@@ -687,6 +687,129 @@ Also takes the props of: `react`.
 |---|---|---|---|
 | `children` (required) | `(attachment: FileUIPart & { id: string }) => ReactNode` |  |  |
 | `leading` | `ReactNode` |  | Chips before the files, e.g. a chosen skill (`PromptInputChip`); the row shows while it or a file is there. |
+
+Also takes the props of: `react`.
+
+## PromptInputDrawer
+
+The tray; `open` is whether its body shows (folded: only the header row).
+
+`import { PromptInputDrawer } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-promptinputdrawer--docs)
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### PromptInputChoice
+
+One option: a toggle button (`aria-pressed`), not a radio — arrow keys do not change the answer, so a single choice can act as soon as it is picked.
+
+`import { PromptInputChoice } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `indicator` (required) | `"radio" \| "checkbox"`: `"checkbox"`, `"radio"` |  | A radio for one of several, a checkbox where several can apply. |
+| `checked` (required) | `boolean` |  |  |
+| `shortcut` | `React.ReactNode` |  | The key that picks it ("1", "⌥1"), shown at the end of its first line. |
+
+Also takes the props of: `react`.
+
+### PromptInputChoiceDescription
+
+`import { PromptInputChoiceDescription } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputChoiceGroup
+
+The options of the question; name it with `aria-labelledby` (the question's text).
+
+`import { PromptInputChoiceGroup } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputChoiceLabel
+
+`import { PromptInputChoiceLabel } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputChoicePreview
+
+Text to compare an option by (a short draft), under its button and in line with its label: outside the button, so it can hold links and a click on it picks nothing.
+
+`import { PromptInputChoicePreview } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputDrawerContent
+
+The body under the header: scrolls past `min(24rem, 40dvh)` and fades its last lines while more is below.
+
+`import { PromptInputDrawerContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### PromptInputDrawerCount
+
+Which of several it is ("1/3").
+
+`import { PromptInputDrawerCount } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputDrawerDismiss
+
+Dismisses what the drawer asks without an answer.
+
+`import { PromptInputDrawerDismiss } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `label` (required) | `string` |  | The button's accessible name and tooltip ("Skip the question"). |
+
+Also takes the props of: `react`.
+
+### PromptInputDrawerHeader
+
+The header row: the fold toggle across it, the dismiss button at its end.
+
+`import { PromptInputDrawerHeader } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputDrawerSummary
+
+The question in one line, shown only while the body is folded.
+
+`import { PromptInputDrawerSummary } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputDrawerText
+
+The question itself, under the header.
+
+`import { PromptInputDrawerText } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputDrawerTitle
+
+What is asked about, in a word ("Zeitraum").
+
+`import { PromptInputDrawerTitle } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputDrawerTrigger
+
+Folds the body; holds the title, the folded summary and the count, then the chevron.
+
+`import { PromptInputDrawerTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `expandLabel` (required) | `string` |  | The button's tooltip while the body is folded ("Show the question and its options"). |
+| `collapseLabel` (required) | `string` |  | Its tooltip while the body shows ("Hide the question and its options"). |
 
 Also takes the props of: `react`.
 

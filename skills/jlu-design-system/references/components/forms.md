@@ -327,7 +327,7 @@ Also takes the props of: `react`.
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
-| `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"xs"` |  |
+| `size` | `"pill" \| "xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"xs"` |  |
 
 Also takes the props of: `react`.
 
