@@ -99,9 +99,9 @@ Every accepted rule names the strongest level that can carry it:
    visible in the index as such.
 
 **Today:** every rule of the ESLint plugin cites its record. Constrained patterns exist for some
-areas (`SettingsDialog`, `AppShellLayout`, `ChatStage`). `Dialog` itself is fully open; DLG-01 and
-DLG-02 have lint rules (`dialog-actions-in-footer`, `dialog-header-content`) that this repo does not
-switch on while the records are `proposed`.
+areas (`SettingsDialog`, `AppShellLayout`, `ChatStage`). `Dialog` itself is fully open; the accepted DLG-01 and
+DLG-02 have lint rules (`dialog-actions-in-footer`, `dialog-header-content`) that a consumer
+switches on in its own config; JustRAG has not yet.
 
 ## 6. Lifecycle
 
@@ -132,10 +132,11 @@ a consumer.
 
 1. **Done:** the registry (records in `rules/`, the generated index and `Rules` page), with
    `DLG-01` (actions in the footer) and `DLG-02` (header = eyebrow / title / description) as
-   `proposed` records enforced by lint, with do / don't stories.
+   records enforced by lint, with do / don't stories; both accepted on 2026-12-18.
 2. A constrained dialog pattern that renders header and footer itself. Name and API are still open
    — `// TODO: not yet decided`.
-3. Migrate JustRAG `MembersModal`.
+3. Migrate JustRAG. Both lint rules report nothing in it (2026-12-18), but `SourceDetailsModal`
+   puts its actions in the toolbar of a `PreviewHeaderBand`, which lint cannot see: open.
 4. **Done:** the standing guideline rules moved into records with IDs. Where the docs named no
    date, `decided` is the date the rule entered the guidelines on `main` and `decidedIn` that
    commit or PR; the hover rule (`ACT-02`), still marked proposed there, stayed `proposed`.

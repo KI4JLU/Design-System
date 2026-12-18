@@ -29,8 +29,7 @@
  *
  *   design-system/dialog-actions-in-footer, design-system/dialog-header-content
  *     A dialog's actions go in its DialogFooter; its DialogHeader holds eyebrow,
- *     title and description only. Rules DLG-01 / DLG-02, still `proposed`:
- *     not switched on here until the owner accepts them.
+ *     title and description only. Rules DLG-01 / DLG-02.
  *
  * Every rule enforces one rule record in `rules/<ID>.md`: its messages end with
  * the record's ID in brackets and `meta.docs.url` points at the record
@@ -497,7 +496,7 @@ const DIALOG_ACTIONS = new Set(["Button", "IconAction", "ActionMenu"]);
 const isRawButton = (name) => name.type === "JSXIdentifier" && name.name === "button";
 
 /**
- * design-system/dialog-actions-in-footer (DLG-01, proposed)
+ * design-system/dialog-actions-in-footer (DLG-01)
  *
  * A `Button`, `IconAction`, `ActionMenu` or raw `<button>` anywhere inside a
  * `DialogHeader` or `DialogEyebrow` of the design system, or in an element of
@@ -557,7 +556,7 @@ const dialogActionsInFooter = {
 const DIALOG_HEADER_CONTENT = new Set(["DialogEyebrow", "BreadcrumbBack", "DialogTitle", "DialogDescription"]);
 
 /**
- * design-system/dialog-header-content (DLG-02, proposed)
+ * design-system/dialog-header-content (DLG-02)
  *
  * A child of a design-system `DialogHeader` that is not a `DialogEyebrow`,
  * `BreadcrumbBack`, `DialogTitle` or `DialogDescription` — another element or

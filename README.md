@@ -97,6 +97,9 @@ export default [
       // Covers `<PageHeader actions>` too; `no-page-header-actions` stays for older configs.
       "design-system/no-deprecated": "error",
       "design-system/no-masked-placeholder": "error",
+      // New rules ship as `warn` for one release, then `error`.
+      "design-system/dialog-actions-in-footer": "warn",
+      "design-system/dialog-header-content": "warn",
       "design-system/no-raw-ui-elements": "warn",
       "design-system/layout-only-classname": "warn",
     },

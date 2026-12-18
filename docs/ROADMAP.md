@@ -170,8 +170,7 @@ under `Templates/` carries product content.
 
 - 21 records in `rules/`, a generated `rules/INDEX.md` (shipped in the package) and a `Rules`
   page with each rule's do and don't stories. Every lint message names its rule's ID.
-- The pilot rules DLG-01 and DLG-02 have lint rules but stay `proposed` until the owner accepts
-  them. The decision dates of most accepted rules are the date the rule first appeared in the
+- The pilot rules DLG-01 and DLG-02 are enforced by lint and were accepted on 2026-12-18. The decision dates of most accepted rules are the date the rule first appeared in the
   guidelines; the owner checks them.
 
 ### 7. Lifecycle
@@ -215,7 +214,6 @@ Done when: a deprecation scan is a CI result, not a manual task.
 
 - **`text-outline` contrast** at small sizes (see "Also on the list"): a token decision, then the
   accessibility check can become a real failure.
-- **DLG-01, DLG-02:** accept or reject the proposed dialog rules.
 - **Repo-wide rename** of "JustRAG" / "JLU RAG" to "JLU Atlas": not ordered. Proposed to happen
   with the product's major release.
 - **Figma:** still open in PATTERN_GOVERNANCE.md. Code Connect and token sync only matter if Figma

@@ -1,7 +1,7 @@
 ---
 id: DLG-01
 title: Dialog actions live in the footer
-status: proposed
+status: accepted
 rule: Every action of a dialog — a button, an icon action, a menu of actions — sits in its
   `DialogFooter`, never in the `DialogHeader` or its `DialogEyebrow`.
 why: Actions beside the title put the primary action somewhere else in every dialog, and on a
@@ -13,6 +13,8 @@ enforcementNote: The lint rule flags a `Button`, `IconAction`, `ActionMenu` or r
   inside a `DialogHeader` or `DialogEyebrow` of the design system, or in a row of its own beside
   the `DialogHeader`. The planned constrained dialog
   (PATTERN_GOVERNANCE.md §8, name and API not decided) would carry it at the api level.
+decided: 2026-12-18
+decidedIn: "#246"
 ---
 
 The ✕ in the corner is the dialog's own and is not an action of its content. A `DialogPager`
