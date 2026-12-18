@@ -1,6 +1,6 @@
 {
   "name": "@ki4jlu/design-system",
-  "version": "0.136.0",
+  "version": "0.137.0",
   "description": "JLU design system: design tokens, light/dark theming, and shared React UI components for JLU projects — consumed as a dependency for a unified look and feel.",
   "type": "module",
   "license": "MIT",
@@ -35,7 +35,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "vite build && npm run build:tokens && npm run build:licenses",
+    "build": "vite build && node scripts/check-types.mjs && npm run build:tokens && npm run build:licenses",
     "build:tokens": "cp src/tokens.css dist/tokens.css",
     "prepare": "npm run build",
     "test": "node scripts/test.mjs",

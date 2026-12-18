@@ -15,11 +15,20 @@
  *     Flags `<PageHeader actions=…>`: the page's controls go into a
  *     `PageToolbar` under the header.
  *
+ *   design-system/no-deprecated  (error)
+ *     Flags a deprecated export of @ki4jlu/design-system, imported or used
+ *     through a namespace, and a deprecated prop on one of its components. The
+ *     list is eslint-plugin/deprecations.json, generated from the @deprecated
+ *     notes in the source; the message says what to use instead and the
+ *     version the API is removed in.
+ *
  *   design-system/no-raw-ui-elements  (warn)
  *     Flags raw <button> / <input> JSX; prefer @ki4jlu/design-system Button / Input.
  *     Warn (not error) because some low-level controls legitimately stay raw
  *     (dropdown internals, range/color inputs, borderless inline fields).
  */
+
+import DEPRECATIONS from "./deprecations.json" with { type: "json" };
 
 const PALETTE = [
   "slate", "gray", "zinc", "neutral", "stone", "red", "orange", "amber",
@@ -345,8 +354,111 @@ const noPageHeaderActions = {
   },
 };
 
+// Both public entry points; the list holds each name once.
+const PACKAGES = new Set(["@ki4jlu/design-system", "@ki4jlu/design-system/a2ui"]);
+// Own keys only: a prop named `toString` is no deprecation.
+const noteOf = (map, key) => (map && Object.hasOwn(map, key) ? map[key] : undefined);
+const exportNote = (name) => noteOf(DEPRECATIONS.exports, name);
+const propNote = (component, prop) => noteOf(noteOf(DEPRECATIONS.props, component), prop);
+
+const noDeprecated = {
+  meta: {
+    type: "problem",
+    docs: { description: "Disallow deprecated design-system exports and props; the message names the replacement." },
+    messages: {
+      deprecated: "{{name}} is deprecated since {{since}} and removed in {{removal}}. {{replacement}}",
+    },
+    schema: [],
+  },
+  create(context) {
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const report = (node, name, note) => context.report({ node, messageId: "deprecated", data: { name, ...note } });
+    // What a name stands for, through the scope chain: a local of the same name shadows an import.
+    const resolve = (name, node) => {
+      for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+        const variable = scope.set.get(name);
+        if (variable) return variable.defs[0];
+      }
+      return undefined;
+    };
+    const fromPackage = (def, kind) =>
+      def && def.type === "ImportBinding" && PACKAGES.has(def.parent.source.value) && def.node.type === kind;
+    const isNamespace = (node, identifier) =>
+      identifier.type === "Identifier" && fromPackage(resolve(identifier.name, node), "ImportNamespaceSpecifier");
+    const keyName = (key, computed) =>
+      !computed && key.type === "Identifier" ? key.name : key.type === "Literal" && typeof key.value === "string" ? key.value : undefined;
+    const moduleName = (specifier) => specifier.name ?? specifier.value;
+    const checkExport = (node, name) => {
+      const note = exportNote(name);
+      if (note) report(node, `\`${name}\``, note);
+    };
+    /** The package's export a JSX element name stands for, or undefined. */
+    const component = (name, node) => {
+      if (name.type === "JSXIdentifier") {
+        const def = resolve(name.name, node);
+        return fromPackage(def, "ImportSpecifier") ? moduleName(def.node.imported) : undefined;
+      }
+      if (name.type === "JSXMemberExpression" && name.object.type === "JSXIdentifier") {
+        return fromPackage(resolve(name.object.name, node), "ImportNamespaceSpecifier") ? name.property.name : undefined;
+      }
+      return undefined;
+    };
+    return {
+      ImportDeclaration(node) {
+        if (!PACKAGES.has(node.source.value)) return;
+        for (const specifier of node.specifiers) {
+          if (specifier.type === "ImportSpecifier") checkExport(specifier, moduleName(specifier.imported));
+        }
+      },
+      // `export { Notice as Banner } from "@ki4jlu/design-system"`: a barrel passes it on.
+      ExportNamedDeclaration(node) {
+        if (!node.source || !PACKAGES.has(node.source.value)) return;
+        for (const specifier of node.specifiers) checkExport(specifier, moduleName(specifier.local));
+      },
+      // `DS.Notice`, `DS["Notice"]`, and as a type `DS.SpeakerDotProps`.
+      MemberExpression(node) {
+        const name = keyName(node.property, node.computed);
+        if (name !== undefined && isNamespace(node, node.object)) checkExport(node, name);
+      },
+      TSQualifiedName(node) {
+        if (isNamespace(node, node.left)) checkExport(node, node.right.name);
+      },
+      // `const { Notice } = DS`.
+      VariableDeclarator(node) {
+        if (node.id.type !== "ObjectPattern" || !node.init || !isNamespace(node, node.init)) return;
+        for (const property of node.id.properties) {
+          if (property.type !== "Property") continue;
+          const name = keyName(property.key, property.computed);
+          if (name !== undefined) checkExport(property, name);
+        }
+      },
+      JSXOpeningElement(node) {
+        const name = component(node.name, node);
+        if (name === undefined) return;
+        if (node.name.type === "JSXMemberExpression") checkExport(node.name, name);
+        const check = (where, prop) => {
+          const note = propNote(name, prop);
+          if (note) report(where, `\`<${name} ${prop}>\``, note);
+        };
+        for (const attribute of node.attributes) {
+          if (attribute.type === "JSXAttribute" && attribute.name.type === "JSXIdentifier") check(attribute, attribute.name.name);
+          // `{...{ search: field }}`: the keys are written out; a spread of a variable is left alone.
+          if (attribute.type === "JSXSpreadAttribute" && attribute.argument.type === "ObjectExpression") {
+            for (const property of attribute.argument.properties) {
+              if (property.type !== "Property") continue;
+              const prop = keyName(property.key, property.computed);
+              if (prop !== undefined) check(property, prop);
+            }
+          }
+        }
+      },
+    };
+  },
+};
+
 export default {
   rules: {
+    "no-deprecated": noDeprecated,
     "no-page-header-actions": noPageHeaderActions,
     "no-hardcoded-colors": noHardcodedColors,
     "no-raw-ui-elements": noRawUiElements,

@@ -45,6 +45,9 @@ export default defineConfig({
     alias: { "@": path.resolve(dirname, "./src") }
   },
   plugins: [react(), tailwindcss(), dts({
+    // Pinned: a Storybook page that imports a file from outside `src` would
+    // otherwise move every declaration to `dist/src/`.
+    entryRoot: "src",
     include: ["src"],
     exclude: ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx", "src/test", "src/vendor/test"]
   })],

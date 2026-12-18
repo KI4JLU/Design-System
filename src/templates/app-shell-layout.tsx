@@ -142,10 +142,11 @@ export interface AppShellLayoutProps
    * Chrome, like `pageLabel` and `headerActions`: no heading element belongs
    * here.
    *
-   * @deprecated 0.93.0 — no view puts a search in the bar any more: JustRAG's
-   * search is a „Suchen" row of the column that opens a palette. Still
-   * rendered for existing call sites; it will be removed. Its Chromium stories
-   * went with it (0.93.0); `app-shell-layout.test.tsx` still covers the slot.
+   * Still rendered for existing call sites. Its Chromium stories went with
+   * it (0.93.0); `app-shell-layout.test.tsx` still covers the slot.
+   *
+   * @deprecated 0.93.0 — Put search into the left column, as a row that opens
+   * a search palette; the bar has no search. Removed in 0.140.0.
    */
   search?: React.ReactNode;
   /**

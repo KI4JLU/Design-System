@@ -12,7 +12,7 @@ Goal: **one** consistent look and feel, consumed as a dependency
   through semantic tokens.
 - **Theming**: `ThemeProvider` (light / dark / system, `data-theme` on
   `<html>`), `useTheme`, `AppearanceSettings`.
-- **Enforcement**: ESLint plugin (`no-hardcoded-colors`, `no-raw-ui-elements`).
+- **Enforcement**: ESLint plugin (`no-hardcoded-colors`, `no-raw-ui-elements`, `no-deprecated`, …).
 
 Documentation & examples: **Storybook** — <https://ki4jlu.github.io/Design-System/>
 (the state of `main`), or locally with `npm run storybook`
@@ -94,7 +94,8 @@ export default [
     plugins: { "design-system": designSystem },
     rules: {
       "design-system/no-hardcoded-colors": "error",
-      "design-system/no-page-header-actions": "error",
+      // Covers `<PageHeader actions>` too; `no-page-header-actions` stays for older configs.
+      "design-system/no-deprecated": "error",
       "design-system/no-masked-placeholder": "error",
       "design-system/no-raw-ui-elements": "warn",
       "design-system/layout-only-classname": "warn",

@@ -1,0 +1,18 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+import { DeprecatedApis } from "./deprecated-apis";
+
+<Meta title="Deprecated APIs" />
+
+# Deprecated APIs
+
+What still works but goes away, what to use instead, and the version it is
+removed in. Soonest removal first.
+
+This page is generated from the `@deprecated` notes in the source, as is the
+lint rule `design-system/no-deprecated`, which reports the same in a
+consumer's code. A release that reaches a removal version fails its tests until
+the API is gone.
+
+<Unstyled>
+  <DeprecatedApis />
+</Unstyled>
