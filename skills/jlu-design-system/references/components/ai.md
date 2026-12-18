@@ -1,0 +1,543 @@
+<!-- Generated from the source by `node scripts/manifest.mjs`. Do not edit. -->
+
+# AI
+
+Props declared in the design system; see [the index](../components.md).
+
+## A2uiView
+
+Shows an interface an agent describes with A2UI (https://a2ui.org), built from design-system components.
+
+`import { A2uiView } from "@ki4jlu/design-system/a2ui";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-a2uiview--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `messages` (required) | `readonly unknown[]` |  | The agent's A2UI v1.0 messages, complete and in order. |
+| `onAction` (required) | `(message: A2uiActionMessage) => void` |  |  |
+| `disabled` | `boolean` | `false` | Locks every control, e.g. while an action is on its way. |
+| `fallback` | `React.ReactNode` | `null` | Shown when the messages are no surface this catalog can show. |
+
+## ChainOfThought
+
+The steps a model took on the way to its answer — a search, its results, a conclusion — folded under one line.
+
+`import { ChainOfThought } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-chainofthought--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `open` | `boolean` |  |  |
+| `defaultOpen` | `boolean` | `false` |  |
+| `onOpenChange` | `(open: boolean) => void` |  |  |
+
+Also takes the props of: `react`.
+
+### ChainOfThoughtContent
+
+`import { ChainOfThoughtContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### ChainOfThoughtHeader
+
+`import { ChainOfThoughtHeader } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### ChainOfThoughtImage
+
+`import { ChainOfThoughtImage } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `caption` | `string` |  |  |
+
+Also takes the props of: `react`.
+
+### ChainOfThoughtSearchResult
+
+`import { ChainOfThoughtSearchResult } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `dot` | `boolean` |  | Leading status dot in the tone color (e.g. live/online pills). |
+| `asChild` | `boolean` |  | Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge). |
+| `color` | `string` |  | Colour-codes a filled badge outside the status tones — a category, say. |
+| `tone` | `"neutral" \| "info" \| "success" \| "warning" \| "error" \| "primary" \| "secondary" \| "caution"` |  |  |
+| `appearance` | `"filled" \| "text"` |  |  |
+
+Also takes the props of: `react`.
+
+### ChainOfThoughtSearchResults
+
+`import { ChainOfThoughtSearchResults } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### ChainOfThoughtStep
+
+`import { ChainOfThoughtStep } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `icon` | `LucideIcon` | `DotIcon` |  |
+| `label` (required) | `ReactNode` |  |  |
+| `description` | `ReactNode` |  |  |
+| `status` | `ChainOfThoughtStepStatus`: `"active"`, `"pending"`, `"complete"`, `"waiting"`, `"failed"`, `"declined"`, `"stopped"` | `"complete"` | Where the step is in its lifecycle. |
+| `collapsible` | `boolean` | `false` | The step's detail (children) folds under its label: the label becomes a toggle with a chevron. |
+| `open` | `boolean` |  | Controlled open state of a collapsible step's detail. |
+| `defaultOpen` | `boolean` | `false` |  |
+| `onOpenChange` | `(open: boolean) => void` |  |  |
+| `appear` | `boolean` | `true` | Fade and slide in on mount (default). |
+
+Also takes the props of: `react`.
+
+## ChatBubble
+
+Conversation bubble with the messenger-style asymmetric corner.
+
+`import { ChatBubble } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-chatbubble--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `from` | `"user" \| "assistant"` |  |  |
+
+Also takes the props of: `react`.
+
+## ChatStage
+
+The column of a full-page chat: messages (or an empty state), composer and footer.
+
+`import { ChatStage } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-chatstage--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `empty` | `boolean` | `false` | No messages yet: the content (an empty state) and the composer sit together in the vertical centre. |
+| `header` | `React.ReactNode` |  | A centred row above the content, in both states: what the chat was started as (a role badge), a way back. |
+| `composer` | `React.ReactNode` |  | The composer (PromptInput), with anything under it (PromptSuggestions). |
+| `footer` | `React.ReactNode` |  | Pinned to the bottom of the column in both states (an answer disclaimer) — not to the composer, which is centred in an empty chat. |
+| `footerId` | `string` |  | `id` of the footer element. |
+| `width` | `ChatStageWidth`: `"wide"`, `"comfortable"`, `"full"` | `"comfortable"` | The user's chat width: how wide the column may grow on a large screen — `comfortable` up to 60rem, `wide` up to 80rem, `full` all of the stage. |
+| `align` | `"center" \| "start"` | `"center"` | Where an empty chat sits: `center` (default) centres content and composer together; `start` keeps them at the top, so content that grows (an editor opening under a title) grows downwards and the title stays put. |
+
+Also takes the props of: `react`.
+
+### ChatStageColumn
+
+A box on the stage's centre axis: the transcript or the empty state.
+
+`import { ChatStageColumn } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` | `false` | Render the child (e.g. `MessageScrollerContent`) as the column. |
+
+Also takes the props of: `react`.
+
+## InlineCitationCard
+
+A numbered source chip inside an answer's text; a card with the source opens from it.
+
+`import { InlineCitationCard } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-inlinecitation--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `openDelay` | `number` | `300` | Hover intent before the card opens, in ms. |
+| `closeDelay` | `number` | `150` | Grace period for the pointer to travel between chip and card, in ms. |
+| `openOnHover` | `boolean` | `true` | `false`: the card opens only on click or Enter, never on hover. |
+
+Also takes the props of: `@radix-ui/react-popover`.
+
+### InlineCitation
+
+`import { InlineCitation } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### InlineCitationCardBody
+
+`import { InlineCitationCardBody } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `padding` | `"default" \| "none"` |  | `default`: the panel pads its content. |
+| `size` | `"default" \| "md" \| "lg"`: `"default"`, `"lg"`, `"md"` |  | `default` 18rem, `md` 20rem (a compact summary), `lg` 24rem (an inbox list). |
+
+Also takes the props of: `@radix-ui/react-dismissable-layer`, `@radix-ui/react-popover`, `@radix-ui/react-popper`, `@radix-ui/react-primitive`, `react`.
+
+### InlineCitationCardTrigger
+
+`import { InlineCitationCardTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `sources` | `string[]` | `[]` | AI Elements' default content (hostname +N) when no children are given. |
+| `asChild` | `boolean` | `false` | Open the card from the child element (a `Button`, an `IconAction`) instead of the number chip: it keeps its own look and gets the card's hover intent, pin on click or Enter, and ARIA. |
+
+Also takes the props of: `react`.
+
+### InlineCitationQuote
+
+`import { InlineCitationQuote } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### InlineCitationSource
+
+`import { InlineCitationSource } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `title` | `string` |  |  |
+| `url` | `string` |  |  |
+| `description` | `string` |  |  |
+
+Also takes the props of: `react`.
+
+### InlineCitationText
+
+`import { InlineCitationText } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+## Message
+
+One turn of a conversation: the user's message or the assistant's answer, with its actions under it.
+
+`import { Message } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-message--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `from` (required) | `UIMessage["role"]`: `"user"`, `"assistant"`, `"system"` |  |  |
+
+Also takes the props of: `react`.
+
+### MessageAction
+
+`import { MessageAction } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
+| `tooltip` | `string` |  |  |
+| `label` | `string` |  |  |
+
+Also takes the props of: `react`.
+
+### MessageActions
+
+`import { MessageActions } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### MessageBranch
+
+`import { MessageBranch } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `defaultBranch` | `number` | `0` |  |
+| `branch` | `number` |  | Controlled current branch index (pair with `onBranchChange`). |
+| `totalBranches` | `number` |  | The number of branches, for a consumer that renders only the current one (e.g. a server-side message tree). |
+| `onBranchChange` | `(branchIndex: number) => void` |  |  |
+
+Also takes the props of: `react`.
+
+### MessageBranchContent
+
+`import { MessageBranchContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### MessageBranchNext
+
+`import { MessageBranchNext } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` |  |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
+| `formatLabel` | `(target: number, total: number) => string` | `(target, total) => 'Nächste Version (${target} von ${total})'` | The button's name from the version it goes to (1-based) and the total. |
+
+Also takes the props of: `react`.
+
+### MessageBranchPage
+
+`import { MessageBranchPage } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `format` | `(current: number, total: number) => ReactNode` | `defaultFormatPage` | Replaces the default „N von M" (1-based current branch, total). |
+
+Also takes the props of: `react`.
+
+### MessageBranchPrevious
+
+`import { MessageBranchPrevious } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` |  |  |
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` |  |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` |  |  |
+| `formatLabel` | `(target: number, total: number) => string` | `(target, total) => 'Vorherige Version (${target} von ${total})'` | The button's name from the version it goes to (1-based) and the total. |
+
+Also takes the props of: `react`.
+
+### MessageBranchSelector
+
+`import { MessageBranchSelector } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `orientation` | `"horizontal" \| "vertical"` |  |  |
+
+Also takes the props of: `react`.
+
+### MessageContent
+
+`import { MessageContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### MessageResponse
+
+`import { MessageResponse } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### MessageToolbar
+
+`import { MessageToolbar } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+## MessageScroller
+
+The scrolling list of a chat's messages, which follows a streaming answer.
+
+`import { MessageScroller } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-messagescroller--docs)
+
+Also takes the props of: `react`.
+
+### MessageScrollerButton
+
+`import { MessageScrollerButton } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"outline"` |  |
+| `label` | `string` |  | Screen-reader label. |
+
+Also takes the props of: `@shadcn/react`, `react`.
+
+### MessageScrollerContent
+
+`import { MessageScrollerContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@shadcn/react`, `react`.
+
+### MessageScrollerItem
+
+`import { MessageScrollerItem } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@shadcn/react`, `react`.
+
+### MessageScrollerProvider
+
+`import { MessageScrollerProvider } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@shadcn/react`.
+
+### MessageScrollerViewport
+
+`import { MessageScrollerViewport } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@shadcn/react`, `react`.
+
+## PromptInput
+
+The chat composer's form: it owns the draft, the attachments and the submit.
+
+`import { PromptInput } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-promptinput--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `accept` | `string` |  |  |
+| `multiple` | `boolean` |  |  |
+| `globalDrop` | `boolean` |  |  |
+| `dropLabel` | `string` | `"Dateien hier ablegen"` |  |
+| `dropZoneScope` | `"self" \| "page"`: `"page"`, `"self"` | `"self"` |  |
+| `syncHiddenInput` | `boolean` |  |  |
+| `maxFiles` | `number` |  |  |
+| `maxFileSize` | `number` |  |  |
+| `onError` | `(err: { code: "max_files" \| "max_file_size" \| "accept"; message: string; }) => void` |  |  |
+| `onSubmit` (required) | `( message: PromptInputMessage, event: FormEvent<HTMLFormElement>, ) => void \| Promise<void>` |  |  |
+
+Also takes the props of: `react`.
+
+## PromptInputAdaptiveTextarea
+
+The composer's textarea in two layouts, switched by its own content.
+
+`import { PromptInputAdaptiveTextarea } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-promptinputadaptivetextarea--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  |  |
+| `inlineLeft` | `number` | `0` | Space to keep clear on the left in one-line mode (px). |
+| `inlineRight` | `number` | `0` | Space to keep clear on the right in one-line mode (px). |
+| `laneHeight` | `number` | `48` | Height of the control bar below the text in multi-line mode (px). |
+| `maxHeight` | `number` | `240` | Max height of the text box before it scrolls (px). |
+
+Also takes the props of: `react`.
+
+## PromptInputAttachment
+
+A file attached to the message being written: a chip in the composer with a preview on hover, a remove button, and the state of its upload.
+
+`import { PromptInputAttachment } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-promptinputattachment--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `className` | `string` |  |  |
+| `data` (required) | `FileUIPart & { id: string }` |  |  |
+| `status` | `PromptInputAttachmentStatus`: `"error"`, `"uploading"` |  | `uploading`: spinner in place of the file glyph, `aria-busy`. |
+| `statusMessage` | `string` |  | What the status means, in the consumer's language: read out with the chip and shown above the preview in the hover card (e.g. the upload error). |
+
+Also takes the props of: `react`.
+
+## PromptSuggestions
+
+Starter prompts beneath the composer (PromptInput) of an empty chat: a header (icon, headline, previous/next, optional close) over every suggestion in a single row (scrolling sideways, faded at the edges), each handing its text to `onSelect`.
+
+`import { PromptSuggestions } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-promptsuggestions--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `suggestions` (required) | `readonly string[]` |  | The suggested prompts, shown as given. |
+| `onSelect` (required) | `(suggestion: string) => void` |  | Called with the suggestion's text (trimmed). |
+| `title` | `React.ReactNode` |  | Headline above the suggestions ("Vorschläge"); also names the list. |
+| `titleIcon` | `React.ReactNode` |  | Icon before the headline. |
+| `reserveSpace` | `boolean` |  | Keeps the component's space while there are no suggestions, without showing anything: for suggestions that arrive later (loaded, generated) or may not come at all, so the layout around it (a centred composer) is the same either way and does not move. |
+| `loading` | `boolean` |  | The suggestions are still being loaded or generated. |
+| `loadingLabel` | `string` |  | Announced to screen readers while the placeholders stand in ("Vorschläge werden geladen"). |
+| `disabled` | `boolean` |  | Disables every suggestion (e.g. no sources to ask about yet). |
+| `icon` | `React.ReactNode` |  | Leading icon inside each suggestion. |
+| `revealDelay` | `number` | `0` | Milliseconds before the component fades in (0 = shown at once). |
+| `dismissible` | `boolean` |  | Shows a close button in the header. |
+| `onDismiss` | `() => void` |  |  |
+| `previousLabel` | `string` | `"Previous"` |  |
+| `nextLabel` | `string` | `"Next"` |  |
+| `dismissLabel` | `string` | `"Close"` |  |
+
+Also takes the props of: `react`.
+
+## Reasoning
+
+What a model thought before it answered, folded under a line that says how long it took.
+
+`import { Reasoning } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-reasoning--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `defaultOpen` | `boolean` |  |  |
+| `open` | `boolean` |  |  |
+| `onOpenChange` | `(open: boolean) => void` |  |  |
+| `isStreaming` | `boolean` | `false` |  |
+| `duration` | `number` |  |  |
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### ReasoningContent
+
+`import { ReasoningContent } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `children` (required) | `ReactNode` |  | The reasoning text, rendered as given: a string or the consumer's own Markdown output. |
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### ReasoningTrigger
+
+`import { ReasoningTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `getThinkingMessage` | `(isStreaming: boolean, duration?: number) => ReactNode` | `defaultGetThinkingMessage` |  |
+
+Also takes the props of: `react`.
+
+## Sources
+
+The sources an answer was built from, folded under a line with their count.
+
+`import { Sources } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-sources--docs)
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### Source
+
+`import { Source } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `newTabLabel` | `string` | `"(öffnet in neuem Tab)"` | Visually hidden hint while the link opens a new tab. |
+
+Also takes the props of: `react`.
+
+### SourcesContent
+
+`import { SourcesContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### SourcesTrigger
+
+`import { SourcesTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `count` (required) | `number` |  |  |
+
+Also takes the props of: `@radix-ui/react-primitive`, `react`.
+
+## Task
+
+A piece of work an agent is doing: its title over the steps done so far, which fold away.
+
+`import { Task } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-task--docs)
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### TaskContent
+
+`import { TaskContent } from "@ki4jlu/design-system";`
+
+Also takes the props of: `@radix-ui/react-collapsible`, `@radix-ui/react-primitive`, `react`.
+
+### TaskItem
+
+`import { TaskItem } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### TaskItemFile
+
+`import { TaskItemFile } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### TaskTrigger
+
+`import { TaskTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `title` (required) | `string` |  |  |
+
+Also takes the props of: `react`.

@@ -1,5 +1,6 @@
 import { cloneElement, createContext, createElement, Fragment, isValidElement, useContext, type ElementType, type ReactElement, type ReactNode } from "react";
 import { summarize } from "./catalog";
+import { slotKind } from "./slot-kind";
 
 /*
  * What a template's slots are, read from the template itself: Storybook attaches
@@ -30,8 +31,6 @@ export interface TemplateProp {
   slot?: "node" | "structured";
 }
 
-const NODE_TYPE = /^(React\.)?ReactNode(\[\])?$/;
-
 export function templateProps(template: ElementType): TemplateProp[] {
   const docgen = (template as unknown as { __docgenInfo?: { props?: Record<string, DocgenProp> } }).__docgenInfo;
   return Object.entries(docgen?.props ?? {})
@@ -46,7 +45,7 @@ export function templateProps(template: ElementType): TemplateProp[] {
         type,
         purpose: summarize(description.split(/^\s*@\w+/m)[0]),
         defaultValue: prop.defaultValue?.value,
-        slot: NODE_TYPE.test(type) ? "node" : /@slot\b/.test(description) ? "structured" : undefined,
+        slot: slotKind(type, /@slot\b/.test(description)),
       };
     });
 }
