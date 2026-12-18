@@ -114,4 +114,15 @@ describe("SidebarCardGroup and SidebarCardPreview", () => {
     expect(screen.getByText("Meine Themen · Haushalt")).toBeInTheDocument();
     expect(screen.getByText("Letzte Aktivität: heute")).toBeInTheDocument();
   });
+
+  // Oracle: the documented count contract — the number at the heading's end,
+  // primary while above 0, quiet at 0; none while renaming.
+  it("shows its count, primary above 0 and quiet at 0", () => {
+    const { rerender } = render(<ul><SidebarSection label="Ergebnisse" count={3}><li>Row</li></SidebarSection></ul>);
+    expect(screen.getByText("3")).toHaveClass("text-primary");
+    rerender(<ul><SidebarSection label="Ergebnisse" count={0} /></ul>);
+    expect(screen.getByText("0")).toHaveClass("text-outline");
+    rerender(<ul><SidebarSection label="Ergebnisse" count={0} renaming onRename={() => {}} /></ul>);
+    expect(screen.queryByText("0")).toBeNull();
+  });
 });

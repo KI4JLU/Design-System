@@ -23,6 +23,9 @@ export const sidebarCardVariants = cva(
   [
     "group/sidebar-card flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-[var(--ui-radius-row)] py-1 pr-1 pl-2.5 text-left text-on-surface transition-colors",
     "focus-within:outline-none",
+    // A compact panel (SidebarPanel density="compact") ends every trailing mark (an extra's text, the
+    // indicator's glyph) where the section headings end their counts, so they stand in one column.
+    "[[data-density=compact]_&]:pr-2.5",
   ],
   {
     variants: {
