@@ -94,7 +94,8 @@ Every accepted rule names the strongest level that can carry it:
    footer itself). The primary tool. Open primitives stay available as a documented escape hatch.
 2. **lint** — a rule in `@ki4jlu/design-system/eslint-plugin`. Every message of it ends with the
    record's ID (`… [PAG-01]`) and its `meta.docs.url` is the record; the record's `lint` names the
-   rule back. One lint rule enforces one record. Ships as `warn` for one release, then `error`.
+   rule back. One lint rule enforces one record. A new rule's record sets `severity: warn` for its first
+   release; then the owner raises it to `error`.
 3. **runtime** — a development-only `console.warn` with the rule ID, for cases lint cannot see
    (wrapped components, computed children).
 4. **visual** — story/screenshot tests on the canonical do-stories.
