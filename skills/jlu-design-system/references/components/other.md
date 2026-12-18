@@ -164,6 +164,25 @@ One run of a page's content under a small heading — the same heading as a `Gri
 
 Also takes the props of: `react`.
 
+## PromptInputTray
+
+`import { PromptInputTray } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `floating` | `boolean` | `false` | Positioned over what is above the composer (the menu), instead of taking its room in the flow (the drawer). |
+| `asChild` | `boolean` | `false` | Render the child (a Radix root) as the tray. |
+
+Also takes the props of: `react`.
+
+## PromptInputTrayScroll
+
+The tray's scrolling body: scrolls past `min(20rem, 40dvh)` and fades its last lines while more is below.
+
+`import { PromptInputTrayScroll } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
 ## SelectionActionBar
 
 The bar that floats at the bottom of a list or grid while items are selected: how many are selected, the batch actions, and a way to clear the selection.

@@ -850,6 +850,32 @@ export {
   type PromptInputMenuItemProps,
 } from "./components/prompt-input-menu";
 export { usePromptInputMenu } from "./components/prompt-input-menu-context";
+export { PromptInputTray, PromptInputTrayScroll, type PromptInputTrayProps } from "./components/prompt-input-tray";
+/**
+ * A panel attached to the top of the composer that asks something before the
+ * composer is used again — an agent's question, one at a time, with its
+ * options as radio or checkbox rows and key hints.
+ */
+export {
+  PromptInputDrawer,
+  PromptInputDrawerHeader,
+  PromptInputDrawerTrigger,
+  PromptInputDrawerTitle,
+  PromptInputDrawerSummary,
+  PromptInputDrawerCount,
+  PromptInputDrawerDismiss,
+  PromptInputDrawerContent,
+  PromptInputDrawerText,
+  PromptInputChoiceGroup,
+  PromptInputChoice,
+  PromptInputChoiceLabel,
+  PromptInputChoiceDescription,
+  PromptInputChoicePreview,
+  type PromptInputDrawerProps,
+  type PromptInputDrawerTriggerProps,
+  type PromptInputDrawerDismissProps,
+  type PromptInputChoiceProps,
+} from "./components/prompt-input-drawer";
 /** Starter prompts beneath the composer of an empty chat. */
 export { PromptSuggestions, type PromptSuggestionsProps } from "./components/prompt-suggestions";
 export {
