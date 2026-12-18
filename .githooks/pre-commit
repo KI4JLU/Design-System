@@ -6,22 +6,27 @@
 # Wired with `git config core.hooksPath .githooks` (CLAUDE.md); skip once with
 # `git commit --no-verify`.
 
+# Lint the files that exist; typecheck also when a TS file is deleted or renamed
+# away, since that breaks the files that import it.
 files="$(git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' | grep -E '\.(ts|tsx|js|mjs|cjs)$')"
-[ -z "$files" ] && exit 0
+ts_changed="$(git diff --cached --name-only --no-renames -z | tr '\0' '\n' | grep -E '\.tsx?$')"
+[ -z "$files" ] && [ -z "$ts_changed" ] && exit 0
 
 if [ ! -d node_modules ]; then
   echo "pre-commit: node_modules missing, lint and typecheck skipped (npm ci)" >&2
   exit 0
 fi
 
-printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 npx --no-install eslint --no-warn-ignored || {
-  echo "pre-commit: lint failed" >&2
-  exit 1
-}
+if [ -n "$files" ]; then
+  printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 npx --no-install eslint --no-warn-ignored || {
+    echo "pre-commit: lint failed" >&2
+    exit 1
+  }
+fi
 
-if printf '%s\n' "$files" | grep -qE '\.tsx?$'; then
+if [ -n "$ts_changed" ]; then
   npx --no-install tsc --noEmit || { echo "pre-commit: typecheck failed" >&2; exit 1; }
-  if printf '%s\n' "$files" | grep -q '^src/vendor/'; then
+  if printf '%s\n' "$ts_changed" | grep -q '^src/vendor/'; then
     npx --no-install tsc --noEmit -p tsconfig.vendor-tests.json || { echo "pre-commit: typecheck failed" >&2; exit 1; }
   fi
 fi

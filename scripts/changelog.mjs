@@ -15,6 +15,10 @@ import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const ARCHIVE = "docs/CHANGELOG-ARCHIVE.md";
+/** The last release in the archive: its pull requests and those before it are not listed again. */
+const ARCHIVED_UNTIL = "v0.137.0";
+/** The tags the publish workflow runs on (`v*`) that name a version, prereleases included. */
+const RELEASE_TAG = /^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 const REPO = process.env.GITHUB_REPOSITORY ?? "KI4JLU/Design-System";
 
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
@@ -22,7 +26,7 @@ const git = (...args) => run("git", args);
 
 /** The `**Consumers:**` paragraph of a PR body: from that line to the next blank line. */
 export function consumersNote(body) {
-  const lines = (body ?? "").replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, "").split("\n");
+  const lines = (body ?? "").replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->[ \t]*\n?/g, "").split("\n");
   const start = lines.findIndex((line) => /^\s*\*\*Consumers:\*\*/.test(line));
   if (start === -1) return null;
   const paragraph = [];
@@ -46,7 +50,7 @@ function mergedPullRequests() {
 
 function releaseTags() {
   const tags = git("tag", "--list", "v*", "--sort=v:refname").split("\n").filter(Boolean);
-  return tags.filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
+  return tags.filter((tag) => RELEASE_TAG.test(tag));
 }
 
 function sections() {
@@ -65,13 +69,15 @@ function sections() {
     }
     return found.sort((a, b) => b.number - a.number);
   };
-  let previous = null;
-  for (const tag of releaseTags()) {
+  take([ARCHIVED_UNTIL]);
+  let previous = ARCHIVED_UNTIL;
+  const tags = releaseTags();
+  for (const tag of tags.slice(tags.indexOf(ARCHIVED_UNTIL) + 1)) {
     const prsInTag = take(previous ? [`${previous}..${tag}`] : [tag]);
     out.push({ tag, date: git("log", "-1", "--format=%cs", tag), prs: prsInTag });
     previous = tag;
   }
-  const unreleased = previous ? take([`${previous}..HEAD`]) : [];
+  const unreleased = take([`${previous}..HEAD`]);
   return { releases: out.reverse(), unreleased };
 }
 
@@ -102,12 +108,12 @@ function main() {
     "# Changelog",
     "",
     "Generated from merged pull requests by `scripts/changelog.mjs`: each line is a pull request's",
-    "title, the indented text its `**Consumers:**` paragraph. Entries up to 0.137.0 were written by",
-    `hand and are in [${ARCHIVE}](https://github.com/${REPO}/blob/main/${ARCHIVE}).`,
+    `title, the indented text its \`**Consumers:**\` paragraph. Releases up to ${ARCHIVED_UNTIL.slice(1)} were written`,
+    `by hand and are in [${ARCHIVE}](https://github.com/${REPO}/blob/main/${ARCHIVE}).`,
   ];
   if (unreleased.length > 0) parts.push("", renderSection("Unreleased", unreleased));
   for (const r of releases) parts.push("", renderSection(`${r.tag.slice(1)} — ${r.date}`, r.prs));
   writeFileSync("CHANGELOG.md", `${parts.join("\n")}\n`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
