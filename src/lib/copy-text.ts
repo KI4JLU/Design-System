@@ -12,6 +12,7 @@ export async function copyText(text: string): Promise<boolean> {
       // Fall through to the legacy path.
     }
   }
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the fallback where the Clipboard API fails
   if (typeof document === "undefined" || typeof document.execCommand !== "function") return false;
 
   const field = document.createElement("textarea");
@@ -22,6 +23,7 @@ export async function copyText(text: string): Promise<boolean> {
   document.body.appendChild(field);
   field.select();
   try {
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- the fallback where the Clipboard API fails
     return document.execCommand("copy");
   } catch {
     return false;

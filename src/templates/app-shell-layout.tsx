@@ -279,6 +279,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
       sidebarNarrowAction,
       navLabel = "Hauptnavigation",
       pageLabel,
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- still served until removal
       search,
       headerActions,
       leftOpen,
@@ -298,6 +299,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
       mobileTabs,
       activeMobileTab,
       onMobileTabChange,
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- passed on until removal
       mobileTabBarLabel,
       children,
       ...props
@@ -564,6 +566,7 @@ const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
         mobileTabs={mobileTabs}
         activeMobileTab={activeMobileTab}
         onMobileTabChange={onMobileTabChange}
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- passed on until removal
         mobileTabBarLabel={mobileTabBarLabel}
         {...props}
       >

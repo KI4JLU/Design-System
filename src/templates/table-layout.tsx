@@ -68,6 +68,7 @@ const TableLayout = React.forwardRef<HTMLDivElement, TableLayoutProps>(
         title={title}
         headingLevel={headingLevel}
         description={description}
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- no toolbar slot yet (PAG-01)
         actions={actions}
       />
       <Card>

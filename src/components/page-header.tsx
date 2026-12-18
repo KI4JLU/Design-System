@@ -85,6 +85,7 @@ export interface PageHeaderProps
  */
 const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
   (
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- still rendered until removal
     { className, title, description, home, actions, headingLevel = 1, children, ...props },
     ref,
   ) => {

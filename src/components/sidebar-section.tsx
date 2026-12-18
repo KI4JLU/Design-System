@@ -95,6 +95,7 @@ function SectionNameField({
             if (e.key === "Tab") leaving.current = true;
             // Enter that confirms an IME candidate is not „save" (keyCode 229
             // covers Safari, which has reset `isComposing` by then).
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari's IME Enter is only seen by keyCode
             if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault();
           }}
         />

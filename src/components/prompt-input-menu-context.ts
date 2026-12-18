@@ -28,6 +28,7 @@ export function usePromptInputMenu() {
   const { open, setOpen, value, setValue, listRef, activeId, listId } = useMenuContext("usePromptInputMenu");
   const onKeyDown = React.useCallback((e: React.KeyboardEvent<HTMLElement>): boolean => {
     // keyCode 229: a key an input method is still composing (Safari reports isComposing false).
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari's IME Enter is only seen by keyCode
     if (!open || e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return false;
     // Letters go to the field untouched: the options are read only for the keys the menu takes.
     if (!["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) return false;

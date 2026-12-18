@@ -71,6 +71,7 @@ const DashboardLayout = React.forwardRef<HTMLDivElement, DashboardLayoutProps>(
         title={title}
         headingLevel={headingLevel}
         description={description}
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- no toolbar slot yet (PAG-01)
         actions={actions}
       />
       {stats && <Grid cols={4}>{stats}</Grid>}

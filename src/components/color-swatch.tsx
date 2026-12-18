@@ -61,4 +61,5 @@ const SpeakerDot = ColorSwatch;
 /** @deprecated 0.124.0 — Use `ColorSwatchProps`. Removed in 0.140.0. */
 export type SpeakerDotProps = ColorSwatchProps;
 
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- the deprecated alias itself
 export { ColorSwatch, SpeakerDot };

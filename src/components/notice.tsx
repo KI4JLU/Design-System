@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- the deprecated Notice itself */
 import * as React from "react";
 import { Alert, AlertDescription, type AlertProps } from "./alert";
 

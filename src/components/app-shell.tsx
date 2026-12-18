@@ -894,6 +894,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
       mobileTabs,
       activeMobileTab,
       onMobileTabChange,
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- taken out so it does not reach the DOM
       mobileTabBarLabel: _mobileTabBarLabel,
       children,
       ...props

@@ -34,6 +34,17 @@ export default defineConfig([globalIgnores(["dist", "storybook-static", "src/ven
     "design-system/no-masked-placeholder": "error",
   },
 }, {
+  // `design-system/no-deprecated` only sees imports from the package name, so
+  // our own source is checked by TypeScript's @deprecated tags (typed linting).
+  // src/vendor is upstream code and ignored above.
+  files: ["src/**/*.{ts,tsx}"],
+  languageOptions: {
+    parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+  },
+  rules: {
+    "@typescript-eslint/no-deprecated": "error",
+  },
+}, {
   // Stories and Storybook config aren't part of the shipped library —
   // react-refresh constraints don't apply to them.
   // Story files, and story-helper modules shared by several of them

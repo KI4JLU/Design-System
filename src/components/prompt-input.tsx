@@ -63,14 +63,14 @@ import {
   type ClipboardEventHandler,
   type ComponentProps,
   createContext,
-  type FormEvent,
-  type FormEventHandler,
   Fragment,
   type HTMLAttributes,
   type KeyboardEventHandler,
   type PropsWithChildren,
   type ReactNode,
   type RefObject,
+  type SubmitEvent,
+  type SubmitEventHandler,
   useCallback,
   useContext,
   useEffect,
@@ -650,7 +650,7 @@ export type PromptInputProps = Omit<
   }) => void;
   onSubmit: (
     message: PromptInputMessage,
-    event: FormEvent<HTMLFormElement>,
+    event: SubmitEvent<HTMLFormElement>,
   ) => void | Promise<void>;
 };
 
@@ -953,7 +953,7 @@ export const PromptInput = ({
     [files, add, remove, clear, openFileDialog],
   );
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = (event) => {
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -1105,6 +1105,7 @@ export const PromptInputTextarea = ({
     }
     if (e.key === "Enter") {
       // keyCode 229: still composing (Safari reports isComposing false on that Enter).
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari's IME Enter is only seen by keyCode
       if (isComposing || e.nativeEvent.isComposing || e.keyCode === 229) {
         return;
       }
