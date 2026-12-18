@@ -19,6 +19,7 @@ Exports that are not components. Types are in the manifest.
 - `usePersistedWidth` (`@ki4jlu/design-system`) — A pane width that survives a reload, per device.
 - `usePromptInputAttachments` (`@ki4jlu/design-system`)
 - `usePromptInputController` (`@ki4jlu/design-system`)
+- `usePromptInputMenu` (`@ki4jlu/design-system`) — For the composer's text field, inside `PromptInputMenu`: the list attributes (`aria-controls`, `aria-activedescendant`) and `onKeyDown`, which returns true when the menu took the key (then the field must not act on it, e.g. not send on ↵).
 - `useProviderAttachments` (`@ki4jlu/design-system`)
 - `useReasoning` (`@ki4jlu/design-system`)
 - `useScrollFade` (`@ki4jlu/design-system`) — Fades a scroll container's content out at an edge instead of cropping it hard — only where there is more to scroll to: at the very top there is no top fade, at the end no bottom fade.

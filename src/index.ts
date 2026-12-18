@@ -830,6 +830,26 @@ export {
   type ChatStageProps,
   type ChatStageWidth,
 } from "./components/chat-stage";
+/**
+ * A list from behind the composer while its text keeps the focus — a
+ * slash-command or skill picker: a tray under the composer's frame, a
+ * listbox driven from the text field (`usePromptInputMenu`).
+ */
+export {
+  PromptInputMenu,
+  PromptInputMenuAnchor,
+  PromptInputMenuContent,
+  PromptInputMenuGroup,
+  PromptInputMenuItem,
+  PromptInputMenuItemLabel,
+  PromptInputMenuItemDescription,
+  PromptInputMenuEmpty,
+  type PromptInputMenuProps,
+  type PromptInputMenuContentProps,
+  type PromptInputMenuGroupProps,
+  type PromptInputMenuItemProps,
+} from "./components/prompt-input-menu";
+export { usePromptInputMenu } from "./components/prompt-input-menu-context";
 /** Starter prompts beneath the composer of an empty chat. */
 export { PromptSuggestions, type PromptSuggestionsProps } from "./components/prompt-suggestions";
 export {

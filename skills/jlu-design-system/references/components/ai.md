@@ -444,6 +444,21 @@ Also takes the props of: `react`.
 
 Also takes the props of: `react`.
 
+### PromptInputChip
+
+A chip in the composer's attachment row for something that is not a file — a chosen skill: an attachment chip's look (`AttachmentChip`) with its own glyph and no preview.
+
+`import { PromptInputChip } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `icon` (required) | `ReactNode` |  | A 12px glyph before the label (a lucide icon). |
+| `label` (required) | `string` |  |  |
+| `onRemove` | `() => void` |  | Shows the remove button (top right, on hover / focus). |
+| `removeLabel` | `string` | `"Remove"` | The remove button's name, e.g. "Skill deep-research entfernen". |
+
+Also takes the props of: `react`.
+
 ### PromptInputCommand
 
 `import { PromptInputCommand } from "@ki4jlu/design-system";`
@@ -671,6 +686,91 @@ Also takes the props of: `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `children` (required) | `(attachment: FileUIPart & { id: string }) => ReactNode` |  |  |
+| `leading` | `ReactNode` |  | Chips before the files, e.g. a chosen skill (`PromptInputChip`); the row shows while it or a file is there. |
+
+Also takes the props of: `react`.
+
+## PromptInputMenu
+
+A list from behind the composer while its text keeps the focus — a slash-command or skill picker: a tray under the composer's frame, a listbox driven from the text field (`usePromptInputMenu`).
+
+`import { PromptInputMenu } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-ai-promptinputmenu--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `open` (required) | `boolean` |  |  |
+| `onOpenChange` (required) | `(open: boolean) => void` |  | Called with false on a pointer press outside the menu and its composer. |
+| `value` | `string` |  | The highlighted option's `value`; the first option while it names none. |
+| `onValueChange` | `(value: string) => void` |  |  |
+
+Also takes the props of: `react`.
+
+### PromptInputMenuAnchor
+
+Holds the composer, above the tray.
+
+`import { PromptInputMenuAnchor } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputMenuContent
+
+The tray, shown while the menu is open.
+
+`import { PromptInputMenuContent } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `label` (required) | `string` |  | The list's accessible name ("Skills"). |
+| `children` | `React.ReactNode` |  |  |
+
+Also takes the props of: `react`.
+
+### PromptInputMenuEmpty
+
+Shown while the list has no option.
+
+`import { PromptInputMenuEmpty } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputMenuGroup
+
+A section of the list under a heading (the skills' source).
+
+`import { PromptInputMenuGroup } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `heading` (required) | `React.ReactNode` |  |  |
+
+Also takes the props of: `react`.
+
+### PromptInputMenuItem
+
+One option: label and description on a line.
+
+`import { PromptInputMenuItem } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  | Identifies the option; what `value` / `onValueChange` carry. |
+| `onSelect` | `(value: string) => void` |  | Runs on click, ↵ or Tab. |
+| `disabled` | `boolean` |  |  |
+
+Also takes the props of: `react`.
+
+### PromptInputMenuItemDescription
+
+Cut to the line it has.
+
+`import { PromptInputMenuItemDescription } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### PromptInputMenuItemLabel
+
+`import { PromptInputMenuItemLabel } from "@ki4jlu/design-system";`
 
 Also takes the props of: `react`.
 
