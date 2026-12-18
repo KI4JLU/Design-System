@@ -19,11 +19,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Centered page column: page margins `gutter` (mobile) / `margin-page` (from md).
- * `size` names the role of the page — `page` (page maximum, default),
- * `content` (content column), `reading` (reading column).
- */
 export const Playground: Story = {
   args: { size: "page" },
   render: (args) => (
@@ -183,6 +178,8 @@ export const AllSizes: Story = {
 export const AllSizesDark: Story = {
   ...AllSizes,
   globals: { theme: "dark" },
+  // The theme is the document's: inline on the docs page it would darken the page and its other examples.
+  parameters: { docs: { story: { inline: false, height: "900px" } } },
   play: async ({ canvasElement }) => {
     // First proves that the story really runs in the dark theme
     // (`ThemeProvider` is the only writer of `<html data-theme>`).

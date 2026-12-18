@@ -8,6 +8,7 @@ import { Button } from "./button";
 const meta = {
   title: "Components/Overlays/Tooltip",
   component: Tooltip,
+  subcomponents: { TooltipContent },
 } satisfies Meta<typeof Tooltip>;
 
 export default meta;

@@ -14,6 +14,7 @@ import { FormControl, FormDescription, FormItem, FormLabel } from "./form";
 const meta = {
   title: "Components/Forms/Select",
   component: Select,
+  subcomponents: { SelectTrigger },
 } satisfies Meta<typeof Select>;
 
 export default meta;

@@ -89,11 +89,15 @@ const withTheme: Decorator = (Story, context) => (
       {/* Full-page templates (parameters.layout: "fullscreen") render edge-to-edge;
           component stories keep the padded canvas. A component story fills the
           screen on its own page only: on a Docs page every example is inline,
-          and a screen-high canvas each made a page of examples screens long. */}
+          and a screen-high canvas each made a page of examples screens long.
+          The same holds for an edge-to-edge component or primitive (Container):
+          only a template or a screen fills the docs page's height. */}
       <div
         className={
           context.parameters.layout === "fullscreen"
-            ? "bg-surface text-on-surface min-h-screen"
+            ? context.viewMode === "docs" && /^(Components|Primitives)\//.test(context.title)
+              ? "bg-surface text-on-surface"
+              : "bg-surface text-on-surface min-h-screen"
             : context.viewMode === "docs"
               ? "bg-surface text-on-surface p-8"
               : "bg-surface text-on-surface min-h-screen p-8"

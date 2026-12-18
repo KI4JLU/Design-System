@@ -28,6 +28,7 @@ import { PageHeader } from "./page-header";
 const meta = {
   title: "Components/Data Display/Card",
   component: Card,
+  subcomponents: { CardTitle, CardMetaItem },
 } satisfies Meta<typeof Card>;
 
 export default meta;

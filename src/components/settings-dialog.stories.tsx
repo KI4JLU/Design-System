@@ -389,6 +389,9 @@ function SectionEditor({ preselected }: { preselected?: string }) {
 }
 
 const viewportStory = (viewport: keyof typeof editorViewports) => ({
+  // A docs page frames a story at the page's width, not at the viewport's: a
+  // phone or tablet example there would show the desktop layout.
+  tags: viewport === "desktop" ? [] : ["!autodocs"],
   args: { open: true, onOpenChange: () => {}, sections: [] },
   parameters: { viewport: { options: editorViewports }, layout: "fullscreen" },
   globals: { viewport: { value: viewport } },

@@ -26,6 +26,8 @@ import { expect, waitFor, within } from "storybook/test";
 const meta = {
   title: "Components/Overlays/Dialog",
   component: Dialog,
+  // The parts' props, as tabs beside the component's on the docs page.
+  subcomponents: { DialogContent, DialogFooter, DialogPager },
 } satisfies Meta<typeof Dialog>;
 
 export default meta;

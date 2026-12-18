@@ -19,6 +19,7 @@ import { Input } from "./input";
 const meta = {
   title: "Components/Feedback/Alert",
   component: Alert,
+  subcomponents: { AlertTitle },
   parameters: { a11y: { test: "error" } },
   args: {
     tone: "neutral",
