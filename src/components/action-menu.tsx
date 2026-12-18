@@ -16,6 +16,7 @@ import {
 
 export interface ActionMenuItem {
   label: string;
+  /** Decorative — pass it with `aria-hidden="true"`; the label carries the action. */
   icon?: React.ReactNode;
   /** Required unless the item opens a `submenu`. */
   onSelect?: (e: Event) => void;
@@ -26,7 +27,12 @@ export interface ActionMenuItem {
   submenu?: ActionMenuItem[];
   /** The current value among its siblings: primary text and a trailing check. */
   checked?: boolean;
+  /** Delete and remove: red, like every delete action. Put it last, after a separator. */
   destructive?: boolean;
+  /**
+   * For an action that is unavailable for the moment. An action the user may
+   * never do is left out of the list instead.
+   */
   disabled?: boolean;
   /** Draw a separator above this item. */
   separatorBefore?: boolean;
@@ -45,7 +51,11 @@ export interface ActionMenuItem {
 
 export interface ActionMenuProps {
   actions: ActionMenuItem[];
-  /** Accessible name of the ⋮ trigger. */
+  /**
+   * Accessible name of the ⋮ trigger. Include the item („Aktionen:
+   * Prüfungsordnung"): a page with twenty cards otherwise has twenty buttons
+   * all called „Aktionen".
+   */
   label: string;
   /** Classes for the trigger button (size, shape). */
   triggerClassName?: string;
@@ -61,6 +71,7 @@ export interface ActionMenuProps {
 /**
  * The ⋮ overflow menu of a card or list row: a ghost icon trigger and a
  * dropdown of labelled actions. Renders nothing when `actions` is empty.
+ * Built from data, so every such menu in an app looks and behaves the same.
  *
  * Its React events still bubble through the host (the menu is portaled, but
  * React bubbles along the component tree), so a clickable host must ignore

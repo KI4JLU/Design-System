@@ -301,8 +301,20 @@ function groupRuns(sections: SettingsSection[]) {
  * the first match is shown and `onValueChange` is called with it. Inside the
  * open section it finds the `SettingsRow`s whose label or description holds
  * the query: every occurrence in the section is highlighted, and — unless the
- * query names the section itself — everything but the matching rows is hidden. Radix dialog: focus trap, Escape and
- * scroll lock included. Corner radius follows the app-wide Style.
+ * query names the section itself — everything but the matching rows is hidden. A
+ * section with no matching row stays whole instead of appearing empty. Radix
+ * dialog: focus trap, Escape and scroll lock included. Corner radius follows
+ * the app-wide Style.
+ *
+ * Below `md` (768px) it opens on the searchable section list, or on the section
+ * a `value` names (a link such as `?admin=agents`). Choosing a row moves the
+ * focus to the section heading; the breadcrumb above it (the dialog title and
+ * the section's group) returns to the list and focuses that row. Search, drafts
+ * and the selection survive the way back; the footer stays on both levels.
+ *
+ * Known gap: closed on a wide screen, the focus lands on `<body>`, not on the
+ * opener (WCAG 2.4.3) — Radix returns it to its own `DialogTrigger`, which a
+ * controlled dialog does not render. Not fixed yet.
  */
 function SettingsDialog({
   open,

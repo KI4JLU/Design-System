@@ -6,25 +6,10 @@ import {
   bottomTabBarVariants,
 } from "./bottom-tab-bar-variants";
 
-/**
- * Fixed bottom pane switcher for narrow viewports: a `<nav>` landmark with N
- * icon+label tabs, the current one marked `aria-current="page"`.
- *
- * Not a `SegmentedControl`: that is an inline `role="group"` of `aria-pressed`
- * toggle buttons for a *value* inside a page (chart range, …). This is app
- * chrome — a navigation landmark switching which pane the viewport shows, which
- * is what `aria-current="page"` means. Different role, different landmark,
- * different placement; merging them would give one component two ARIA
- * contracts.
- *
- * Controlled: `activeId` + `onChange`. Which pane an id maps to, and any
- * derivation of the active tab from other state, stays with the consumer —
- * this component renders what it is told.
- */
 export interface BottomTabBarItem {
   /** Stable id reported back through `onChange`. */
   id: string;
-  /** Icon node, e.g. a lucide icon; sized by the component. */
+  /** Icon node, e.g. a lucide icon, passed without a size: the bar sizes every icon alike. Decorative. */
   icon: React.ReactNode;
   /** Visible (and accessible) tab label. */
   label: string;
@@ -43,10 +28,27 @@ export interface BottomTabBarProps
   /** Id of the current tab. An id not in `items` marks no tab as current. */
   activeId: string;
   onChange: (id: string) => void;
-  /** Accessible name of the <nav> landmark. */
+  /** Accessible name of the <nav> landmark; translate it with the rest of the UI. */
   label: string;
 }
 
+/**
+ * The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N
+ * icon+label tabs, the current one marked `aria-current="page"`.
+ *
+ * Not a `SegmentedControl`: that is an inline `role="group"` of `aria-pressed`
+ * toggle buttons for a *value* inside a page (chart range, …). This is app
+ * chrome — a navigation landmark switching which pane the viewport shows, which
+ * is what `aria-current="page"` means. Different role, different landmark,
+ * different placement; merging them would give one component two ARIA
+ * contracts. Nor is it a `tablist`: there are no tab panels, only switched
+ * views.
+ *
+ * Controlled: `activeId` + `onChange`. Which pane an id maps to, and any
+ * derivation of the active tab from other state, stays with the consumer —
+ * this component renders what it is told. A consumer that needs the bar in the
+ * flow instead of fixed overrides the position with `className`.
+ */
 const BottomTabBar = React.forwardRef<HTMLElement, BottomTabBarProps>(
   ({ items, activeId, onChange, label, className, ...props }, ref) => (
     <nav

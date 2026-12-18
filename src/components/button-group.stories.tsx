@@ -61,4 +61,7 @@ export const Vertical: Story = {
 export const DefaultDark: Story = {
   ...Default,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
 };

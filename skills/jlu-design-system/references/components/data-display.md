@@ -53,16 +53,14 @@ A surface that holds one item: a topic in a grid, a step in a guide, a row in a 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `interactive` | `boolean` | `false` | Hover highlight for clickable cards — recolors the border, no movement. |
+| `interactive` | `boolean` | `false` | Hover highlight for clickable cards — recolors the border, no movement, so nothing around it shifts. |
 | `accent` | `boolean` | `false` | Left accent border (steps, callouts, list rows) in `accentColor`, else primary. |
-| `accentColor` | `string` |  | The card's colour (any CSS colour) for the band glow, the hairline and `accent`/`tint`. |
+| `accentColor` | `string` |  | The card's colour (any CSS colour, usually a category's) for the band glow, the hairline and `accent`/`tint`. |
 | `tint` | `boolean` | `false` | The accent colour faded in from the left edge. |
 
 Also takes the props of: `react`.
 
 ### CardBand
-
-A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.
 
 `import { CardBand } from "@ki4jlu/design-system";`
 
@@ -78,15 +76,11 @@ Also takes the props of: `react`.
 
 ### CardDescription
 
-A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.
-
 `import { CardDescription } from "@ki4jlu/design-system";`
 
 Also takes the props of: `react`.
 
 ### CardFooter
-
-A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.
 
 `import { CardFooter } from "@ki4jlu/design-system";`
 
@@ -102,8 +96,6 @@ Also takes the props of: `react`.
 
 ### CardHeader
 
-A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.
-
 `import { CardHeader } from "@ki4jlu/design-system";`
 
 Also takes the props of: `react`.
@@ -118,7 +110,7 @@ Also takes the props of: `react`.
 
 ### CardMetaItem
 
-A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.
+One fact: an icon, a muted label and the value in the text colour — `<CardMetaItem><Clock aria-hidden="true" /><CardMetaLabel>Genutzt</CardMetaLabel> <CardMetaValue>vor 2 Stunden</CardMetaValue></CardMetaItem>`.
 
 `import { CardMetaItem } from "@ki4jlu/design-system";`
 
@@ -168,7 +160,7 @@ Also takes the props of: `react`.
 
 ### CardTitle
 
-A surface that holds one item: a topic in a grid, a step in a guide, a row in a list.
+A card title is not a page heading, which is why this renders a `div` and keeps doing so by default: cards appear in grids, and a grid of `<h2>`s that name nothing in the outline is worse than a grid of styled text (see `docs/COMPONENT_GUIDELINES.md` → „Page headings: who owns them").
 
 `import { CardTitle } from "@ki4jlu/design-system";`
 
@@ -229,9 +221,9 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"outline"` |  |
 | `label` | `string` | `"Next slide"` | Screen-reader text of the button. |
 
 Also takes the props of: `react`.
@@ -242,9 +234,9 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"outline"` |  |
 | `label` | `string` | `"Previous slide"` | Screen-reader text of the button. |
 
 Also takes the props of: `react`.
@@ -735,9 +727,9 @@ The grip of a sortable item: its keyboard handle.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `label` (required) | `string` |  | Accessible name ("Verschieben: Biochemie"). |
 | `vertical` | `boolean` | `false` | A vertical grip (beside a list row) instead of the horizontal one (over a card). |
 

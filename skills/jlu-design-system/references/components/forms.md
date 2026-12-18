@@ -325,8 +325,8 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `size` | `"xs" \| "sm" \| "icon-sm" \| "icon-xs"` | `"xs"` |  |
 
 Also takes the props of: `react`.
@@ -468,15 +468,11 @@ Also takes the props of: `@radix-ui/react-select`.
 
 ### SelectContent
 
-Picks one value from a short, fixed list.
-
 `import { SelectContent } from "@ki4jlu/design-system";`
 
 Also takes the props of: `@radix-ui/react-popper`, `@radix-ui/react-primitive`, `@radix-ui/react-select`, `react`.
 
 ### SelectGroup
-
-Picks one value from a short, fixed list.
 
 `import { SelectGroup } from "@ki4jlu/design-system";`
 
@@ -484,15 +480,11 @@ Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
 ### SelectItem
 
-Picks one value from a short, fixed list.
-
 `import { SelectItem } from "@ki4jlu/design-system";`
 
 Also takes the props of: `@radix-ui/react-primitive`, `@radix-ui/react-select`, `react`.
 
 ### SelectLabel
-
-Picks one value from a short, fixed list.
 
 `import { SelectLabel } from "@ki4jlu/design-system";`
 
@@ -500,15 +492,11 @@ Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
 ### SelectSeparator
 
-Picks one value from a short, fixed list.
-
 `import { SelectSeparator } from "@ki4jlu/design-system";`
 
 Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
 ### SelectTrigger
-
-Picks one value from a short, fixed list.
 
 `import { SelectTrigger } from "@ki4jlu/design-system";`
 
@@ -519,8 +507,6 @@ Picks one value from a short, fixed list.
 Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
 ### SelectValue
-
-Picks one value from a short, fixed list.
 
 `import { SelectValue } from "@ki4jlu/design-system";`
 

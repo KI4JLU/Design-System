@@ -20,7 +20,9 @@ import { page, resolvedColor, resolvedStyle } from "../test/fixtures/combobox-pa
 const meta = {
   title: "Components/Overlays/SettingsDialog",
   component: SettingsDialog,
-  parameters: { layout: "fullscreen" },
+  // Some stories open on load: on the docs page each is in a frame of its own,
+  // or its modal would cover the page.
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "760px" } } },
 } satisfies Meta<typeof SettingsDialog>;
 
 export default meta;
@@ -387,6 +389,9 @@ function SectionEditor({ preselected }: { preselected?: string }) {
 }
 
 const viewportStory = (viewport: keyof typeof editorViewports) => ({
+  // A docs page frames a story at the page's width, not at the viewport's: a
+  // phone or tablet example there would show the desktop layout.
+  tags: viewport === "desktop" ? [] : ["!autodocs"],
   args: { open: true, onOpenChange: () => {}, sections: [] },
   parameters: { viewport: { options: editorViewports }, layout: "fullscreen" },
   globals: { viewport: { value: viewport } },

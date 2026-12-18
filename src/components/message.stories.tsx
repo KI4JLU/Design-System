@@ -95,6 +95,9 @@ export const ActionsRow: Story = {
 export const ActionsRowDark: Story = {
   ...ActionsRow,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
   play: async (context) => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     await ActionsRow.play!(context);
@@ -156,6 +159,9 @@ export const ToolbarWithBranches: Story = {
 export const ToolbarWithBranchesDark: Story = {
   ...ToolbarWithBranches,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
   play: async (context) => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     await ToolbarWithBranches.play!(context);
@@ -322,6 +328,9 @@ export const TooltipOnPrimaryBubble: Story = {
 export const TooltipOnPrimaryBubbleDark: Story = {
   ...TooltipOnPrimaryBubble,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
   play: async (context) => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     await TooltipOnPrimaryBubble.play!(context);

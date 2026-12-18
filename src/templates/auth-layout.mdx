@@ -1,4 +1,4 @@
-import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled, Description } from "@storybook/addon-docs/blocks";
 import * as AuthLayoutStories from "./auth-layout.stories";
 import { AuthLayout } from "./auth-layout";
 import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
@@ -7,10 +7,7 @@ import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 # AuthLayout
 
-Login/auth pages: a centered card on the page surface — the logo above it,
-title/description in the card header, the sign-in content as `children`, and
-muted links below. The auth logic (OIDC redirect, submit, validation) stays
-in the app.
+<Description of={AuthLayout} />
 
 **The standard case is single sign-on** (OIDC/Keycloak): `children` is a
 single primary button that redirects to the identity provider — no local

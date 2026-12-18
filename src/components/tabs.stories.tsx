@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 const meta = {
   title: "Components/Navigation/Tabs",
   component: Tabs,
+  subcomponents: { TabsList, TabsTrigger },
   argTypes: {
     value: { control: false },
     onValueChange: { control: false },

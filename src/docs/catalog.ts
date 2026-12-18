@@ -95,27 +95,15 @@ export function summarize(description: string | undefined): string {
 }
 
 /**
- * The first prose sentence of an attached MDX page: the paragraph under its
- * `# Title`. The fallback for a component whose JSDoc says nothing.
- */
-function guideSummary(component: ManifestComponent | undefined): string {
-  const content = Object.values(component?.docs ?? {})[0]?.content ?? "";
-  const body = content.split(/^# .*$/m)[1] ?? "";
-  const paragraph = body.split(/\n\s*\n/).find((block) => /^[A-Za-z`*„"]/.test(block.trim()));
-  return summarize(paragraph);
-}
-
-/**
  * What a card says, in the order Storybook's own docs page uses for its
  * opening text: the JSDoc on the stories file's `meta` (it describes the
  * sidebar entry — needed where one entry is a set of parts, `Sharing`, or one
  * view of a component, `Mobile Shell`), else the JSDoc on the component
- * itself, else the first sentence of the attached guide.
+ * itself. A guide never supplies it: `scripts/check-catalog.mjs` fails the
+ * build for an entry without one.
  */
 function summary(component: ManifestComponent | undefined): string {
-  return (
-    summarize(component?.description) || summarize(component?.reactDocgen?.description) || guideSummary(component)
-  );
+  return summarize(component?.description) || summarize(component?.reactDocgen?.description);
 }
 
 /**

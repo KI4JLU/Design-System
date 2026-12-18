@@ -7,9 +7,20 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdo
 import { sidebarRowInset } from "./sidebar-card-variants";
 import { useSidebarCollapsed } from "./sidebar-context";
 
+export interface SidebarUserMenuProps {
+  /** 1–2 characters for the avatar, e.g. "JL". */
+  initials: string;
+  /** Display name — the emphasized first line. */
+  name: React.ReactNode;
+  /** Secondary line under the name (role, e-mail, tenant …). */
+  role?: React.ReactNode;
+  /** Menu entries — `DropdownMenuItem`s (use `asChild` for links). */
+  children: React.ReactNode;
+}
+
 /**
- * User menu for the sidebar footer: initials avatar, name over role, and a
- * trailing chevron — the whole row is the dropdown trigger. Formalizes the
+ * The user menu in the sidebar footer: an initials avatar, the name above the
+ * role, a chevron — the whole row is the trigger of a `DropdownMenu`. Formalizes the
  * block that was hand-rolled in every app's sidebar footer. Name and role
  * truncate, so long values never widen the 256px column.
  *
@@ -25,17 +36,6 @@ import { useSidebarCollapsed } from "./sidebar-context";
  * `sr-only`, so the trigger's accessible name is the **same string in both
  * states** rather than a second, collapsed-only name that could drift.
  */
-export interface SidebarUserMenuProps {
-  /** 1–2 characters for the avatar, e.g. "JL". */
-  initials: string;
-  /** Display name — the emphasized first line. */
-  name: React.ReactNode;
-  /** Secondary line under the name (role, e-mail, tenant …). */
-  role?: React.ReactNode;
-  /** Menu entries — `DropdownMenuItem`s (use `asChild` for links). */
-  children: React.ReactNode;
-}
-
 function SidebarUserMenu({ initials, name, role, children }: SidebarUserMenuProps) {
   const collapsed = useSidebarCollapsed();
   return (

@@ -1,23 +1,10 @@
-import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { Meta } from "@storybook/addon-docs/blocks";
+import { ComponentPage } from "../docs/component-page";
 import * as BadgeStories from "./badge.stories";
 
 <Meta of={BadgeStories} />
 
-# Badge
-
-A short label for a state or a property: „Öffentlich", „Beta", „Fehler", a
-count. Usually it is only read; with `asChild` on a button or link it becomes
-a clickable badge („Clickable" below).
-
-```tsx
-import { Badge } from "@ki4jlu/design-system";
-
-<Badge tone="success">Aktiv</Badge>
-```
-
-<Canvas of={BadgeStories.Playground} />
-
-<Controls />
+<ComponentPage>
 
 ## When to use it — and when not
 
@@ -31,63 +18,11 @@ import { Badge } from "@ki4jlu/design-system";
 | An entered value that can be removed (an address, a tag) | `TokenInput`'s chips |
 | A message that needs reading | `Alert` |
 
-## Tones
+## Do and don't
 
-`tone` is the status vocabulary of the whole system: `neutral`, `primary`,
-`secondary`, `success`, `warning`, `error`, `info`.
+- The text says the state; never colour alone.
+- A badge that is only an icon and a number needs the full phrase for screen
+  readers (`<span className="sr-only">36 Dateien</span>`) and, for sighted
+  users, in a tooltip. The icon is `aria-hidden="true"`.
 
-<Canvas of={BadgeStories.Filled} />
-
-## Category colour
-
-`color` tints a filled badge in a colour outside the status vocabulary — a
-category from the category palette (`var(--color-category-8)`,
-`categoryColor(id)`). It overrides `tone`; the text is the colour at 45 % over
-`on-surface`, so a 12px label keeps 4.5:1 in both themes.
-
-<Canvas of={BadgeStories.CategoryColor} />
-
-## Status dot
-
-`dot` adds a leading dot in the tone's text colour — the live/online pattern.
-The dot is decoration; the text carries the meaning.
-
-<Canvas of={BadgeStories.WithDot} />
-
-## Text appearance
-
-`appearance="text"` drops the pill: icon and text inline, for a status in
-running text or a health check list.
-
-<Canvas of={BadgeStories.TextAppearance} />
-
-## Clickable
-
-`asChild` puts the badge's look on its one child, as shadcn's badge does. On a
-`<button>` or `<a>` it adds the pointer, a hover layer (the text colour at 10 %
-over the fill, so every tone reacts the same in light and dark) and the focus
-ring of a button; a disabled button dims and has no hover. The text appearance
-underlines on hover instead. Unlike a status badge, a clickable one wraps a long
-label inside the pill rather than widening its container.
-
-```tsx
-<Badge asChild tone="primary">
-  <button type="button" onClick={() => ask(keyword)}>{keyword}</button>
-</Badge>
-```
-
-A clickable badge does one thing that its text names or its `aria-label`
-spells out („Mehr über „RAG“ fragen"). For a toggle, use `FilterChips`.
-
-<Canvas of={BadgeStories.Clickable} />
-
-## Accessibility
-
-- The text must say the state; never colour alone. A badge that is only an
-  icon and a number needs the full phrase for screen readers
-  (`<span className="sr-only">36 Dateien</span>`) and, for sighted users,
-  in a tooltip.
-- Icons inside a badge are decorative: `aria-hidden="true"`.
-- A plain badge is not focusable and has no role. If it has to do something,
-  render it on a button or link with `asChild`, never put `onClick` on the
-  span.
+</ComponentPage>

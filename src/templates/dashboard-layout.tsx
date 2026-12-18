@@ -37,6 +37,13 @@ export interface DashboardLayoutProps
   stats?: React.ReactNode;
 }
 
+/**
+ * Overview pages: an optional toolbar row (search/filter) first, then the
+ * `PageHeader` (title, description, actions), an optional KPI row in a
+ * responsive grid, and free content below. Usually sits as `children` in
+ * `AppShellLayout`. Fetching and aggregating data stays in the app — the
+ * template owns only the skeleton.
+ */
 const DashboardLayout = React.forwardRef<HTMLDivElement, DashboardLayoutProps>(
   (
     {

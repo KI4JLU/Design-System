@@ -6,7 +6,7 @@ Props declared in the design system; see [the index](../components.md).
 
 ## BottomTabBar
 
-The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N tabs of icon + label; the active one carries `aria-current="page"`.
+The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N icon+label tabs, the current one marked `aria-current="page"`.
 
 `import { BottomTabBar } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-navigation-bottomtabbar--docs)
 
@@ -15,7 +15,7 @@ The mobile area switch: a `<nav>` landmark fixed to the bottom edge with N tabs 
 | `items` (required) | `BottomTabBarItem[]` |  |  |
 | `activeId` (required) | `string` |  | Id of the current tab. |
 | `onChange` (required) | `(id: string) => void` |  |  |
-| `label` (required) | `string` |  | Accessible name of the <nav> landmark. |
+| `label` (required) | `string` |  | Accessible name of the <nav> landmark; translate it with the rest of the UI. |
 
 Also takes the props of: `react`.
 
@@ -169,9 +169,9 @@ A side panel's primary action row ("Neuer Chat"): a flat, full-width 38px row �
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "icon-sm"` |  |  |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "ghost-primary" \| "destructive" \| "destructive-outline" \| "success-outline" \| "primary-outline" \| "ghost-destructive" \| "dashed" \| "chip" \| "bare" \| "link"` | `"ghost"` |  |
 | `icon` (required) | `React.ReactNode` |  | Leading icon, 18px, on the same axis as the rows' icons below it. |
 | `trailing` | `React.ReactNode` |  | Shown at the row's end, right-aligned — a shortcut hint (`Kbd`), a count. |
 
@@ -368,7 +368,7 @@ An icon control beside a section heading — see `sidebarSectionButtonClasses`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `asChild` | `boolean` |  |  |
+| `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `reveal` | `boolean` |  | Hidden until the heading is hovered or focused (default true). |
 | `active` | `boolean` |  | Primary colour, always visible: the control shows a state. |
 
@@ -405,7 +405,7 @@ Also takes the props of: `@radix-ui/react-primitive`, `@radix-ui/react-tabs`, `r
 
 ### TabsList
 
-A tab bar plus panels: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`.
+The `role="tablist"`.
 
 `import { TabsList } from "@ki4jlu/design-system";`
 

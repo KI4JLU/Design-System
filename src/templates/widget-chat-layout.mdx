@@ -1,4 +1,4 @@
-import { Meta, Canvas, Unstyled } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas, Unstyled, Description } from "@storybook/addon-docs/blocks";
 import * as WidgetChatLayoutStories from "./widget-chat-layout.stories";
 import { WidgetChatLayout } from "./widget-chat-layout";
 import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
@@ -7,9 +7,7 @@ import { OptionsTable, SlotsTable } from "../docs/template-anatomy";
 
 # WidgetChatLayout
 
-The chat widget scaffold: a card-framed column with an optional header
-(avatar, name, status), a scrollable message area and a composer pinned at the
-bottom. Message state, auto-scroll and sending stay in the app/widget.
+<Description of={WidgetChatLayout} />
 
 <Canvas of={WidgetChatLayoutStories.Example} />
 

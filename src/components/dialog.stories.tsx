@@ -22,12 +22,18 @@ import { Input } from "./input";
 import { Label } from "./label";
 import { expect, waitFor, within } from "storybook/test";
 
+/** A modal window over the page for a short, self-contained task: create, rename, confirm. */
 const meta = {
   title: "Components/Overlays/Dialog",
   component: Dialog,
+  // The parts' props, as tabs beside the component's on the docs page.
+  subcomponents: { DialogContent, DialogFooter, DialogPager },
 } satisfies Meta<typeof Dialog>;
 
 export default meta;
+
+/** A story that opens on load: on the docs page in a frame of its own, or its modal covers the page. */
+const openOnLoad = { story: { inline: false, height: "720px" } };
 type Story = StoryObj<typeof meta>;
 
 /**
@@ -192,6 +198,7 @@ export const FillFooterSingleAction: Story = {
  * (42rem, a form with lists). Never set the width with a `max-w-*` class at the call site.
  */
 export const WideForm: Story = {
+  parameters: { docs: openOnLoad },
   render: () => (
     <Dialog defaultOpen>
       <DialogContent size="xl" aria-describedby={undefined}>
@@ -218,7 +225,7 @@ export const WideForm: Story = {
  * long name) does not widen the dialog.
  */
 export const ScrollableForm: Story = {
-  parameters: { viewport: { defaultViewport: "mobile1" } },
+  parameters: { viewport: { defaultViewport: "mobile1" }, docs: openOnLoad },
   render: () => (
     <Dialog defaultOpen>
       <DialogContent scrollable size="lg" aria-describedby={undefined}>
@@ -259,6 +266,7 @@ const RELEASES = [
  * fades at its edges.
  */
 export const Reading: Story = {
+  parameters: { docs: openOnLoad },
   render: function Render() {
     const [index, setIndex] = React.useState(0);
     const release = RELEASES[index];

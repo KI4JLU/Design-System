@@ -67,6 +67,9 @@ export const Done: Story = {
 export const DoneDark: Story = {
   ...Done,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
   play: async (context) => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     await Done.play!(context);

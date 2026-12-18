@@ -5,42 +5,41 @@ import { cn } from "../lib/utils";
 import { type VariantProps } from "class-variance-authority";
 import { cardAccentStyle, cardStripVariants, cardSurfaceClassName } from "./card-variants";
 
-/**
- * Shared card surface. Replaces the repeated
- * `bg-surface-container-lowest border border-outline-variant rounded-xl` blocks.
- *
- * `interactive` — hover highlight for clickable cards in grids: the existing
- * border takes the primary color, so the card stays put (no translate) and
- * nothing around it shifts. Combine with a focusable child (link/button) for
- * keyboard users.
- * `accent` — left accent border (step/callout cards, list rows): the
- * `accentColor`, primary without one.
- * `accentColor` — the card's own colour (a category's, a role's), any CSS
- * colour; the parts below draw with it. Unset, they stay neutral.
- * `tint` — the accent colour faded in from the left edge over the card's
- * surface (a list row's quiet colour cue). No tint without an `accentColor`.
- *
- * The hairline card (developer mockup „Hairline", 30.10.2026; glow
- * 05.11.2026): a `CardBand` on top — title and the card's own controls on the
- * card's own surface, lit by a soft glow of the accent colour rising from the
- * rule — closed by a `CardHairline`, a 2px rule in the accent colour that
- * can carry one item (a category badge, an icon tile) centred on it; then
- * `CardContent` and a `CardFooter` pinned to the bottom. Without an
- * `accentColor` the band takes a fainter glow in the primary colour and the
- * rule is a 1px line in the card's border colour. Never a grey band. The
- * parts carry their own sizes, so a call site writes none.
- */
 export interface CardProps extends React.ComponentProps<"div"> {
-  /** Hover highlight for clickable cards — recolors the border, no movement. */
+  /**
+   * Hover highlight for clickable cards — recolors the border, no movement, so
+   * nothing around it shifts. The hover is for the pointer only: put a real link
+   * or button in the card (the title is the usual place) and let a click on the
+   * card do the same; the card itself is not a button.
+   */
   interactive?: boolean;
   /** Left accent border (steps, callouts, list rows) in `accentColor`, else primary. */
   accent?: boolean;
-  /** The card's colour (any CSS colour) for the band glow, the hairline and `accent`/`tint`. */
+  /**
+   * The card's colour (any CSS colour, usually a category's) for the band glow,
+   * the hairline and `accent`/`tint`. Decoration: a category is also written
+   * (the badge on the rule), never only shown as a colour.
+   */
   accentColor?: string;
   /** The accent colour faded in from the left edge. Needs `accentColor`. */
   tint?: boolean;
 }
 
+/**
+ * A surface that holds one item: a topic in a grid, a step in a guide, a row in
+ * a list. `Card` is the frame — the rounded box, the border, the shadow; its
+ * parts give the inside its shape. It has no padding of its own: the parts
+ * bring theirs, or the call site sets it.
+ *
+ * The hairline card (developer mockup „Hairline", 30.10.2026; glow
+ * 05.11.2026), the card of an overview page: a `CardBand` on top — title and
+ * the card's own controls on the card's own surface, lit by a soft glow of the
+ * accent colour rising from the rule — closed by a `CardHairline`, a 2px rule
+ * in the accent colour that can carry one item (a category badge, an icon
+ * tile) centred on it; then `CardContent` and a `CardFooter` pinned to the
+ * bottom, so every card of a row has its footer on the same line. Never a grey
+ * band. The parts carry their own sizes, so a call site writes none.
+ */
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, interactive = false, accent = false, accentColor, tint = false, style, onPointerEnter, ...props }, ref) => (
     <div

@@ -4,24 +4,16 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { badgeVariants } from "./badge-variants";
 
-/**
- * Status badge/chip. `tone` speaks the semantic status vocabulary
- * (success/warning/error/info/…), `appearance` picks the shape:
- * `filled` pill (status labels, KPI deltas) or `text` inline icon+text
- * (health checks). Icons are passed as children (lucide, width/height 1em);
- * add `animate-spin` on a loader icon at the call site.
- * `dot` renders a leading status dot in the tone's text color (the
- * "online"/live-status pill pattern) — decorative, the text carries the
- * meaning.
- * `asChild` renders the badge's look on its one child, as shadcn's badge: a
- * `<button>` or `<a>` child gets a hover layer, a focus ring and the pointer.
- */
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {
-  /** Leading status dot in the tone color (e.g. live/online pills). */
+  /** Leading status dot in the tone color (live/online pills). Decorative: the text carries the meaning. */
   dot?: boolean;
-  /** Merge the badge onto its child (a `<button>` or `<a>` for a clickable badge). */
+  /**
+   * Merge the badge onto its child (a `<button>` or `<a>` for a clickable
+   * badge) — never `onClick` on the plain badge. A clickable badge does the one
+   * thing its text or `aria-label` names; a toggle is `FilterChips`.
+   */
   asChild?: boolean;
   /**
    * Colour-codes a filled badge outside the status tones — a category, say. Any
@@ -33,6 +25,15 @@ export interface BadgeProps
   color?: string;
 }
 
+/**
+ * A short label for a state or a property: „Öffentlich", „Beta", „Fehler", a
+ * count. Usually it is only read.
+ *
+ * `tone` speaks the system's status vocabulary; `appearance` picks the shape:
+ * a `filled` pill (status labels, KPI deltas) or `text`, icon and text inline
+ * (health checks). Icons are passed as children (lucide, width/height 1em);
+ * add `animate-spin` on a loader icon at the call site.
+ */
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className, appearance, tone, dot = false, asChild = false, color, style, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "span";

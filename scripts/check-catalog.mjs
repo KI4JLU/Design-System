@@ -1,8 +1,8 @@
 // Fails when a building block has no sentence that says what it is for: its card
-// on `Components overview` would be empty. The sentence may come from JSDoc or
-// from the attached guide's opening; asking for JSDoc as well would have it
-// written twice. Runs at the end of `npm run build-storybook`, on the two files
-// the page itself reads.
+// on `Components overview` and the top of its docs page would be empty. The
+// sentence is JSDoc on the component or its stories `meta`, for templates too;
+// a guide holds only guidance and is never its source. Runs
+// at the end of `npm run build-storybook`, on the two files the page reads.
 //
 //   node scripts/check-catalog.mjs [storybook-static]
 import { readFileSync } from "node:fs";

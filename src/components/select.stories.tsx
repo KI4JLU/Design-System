@@ -10,9 +10,11 @@ import {
 } from "./select";
 import { FormControl, FormDescription, FormItem, FormLabel } from "./form";
 
+/** Picks one value from a short, fixed list, with the keys of a native select and the look of the system. */
 const meta = {
   title: "Components/Forms/Select",
   component: Select,
+  subcomponents: { SelectTrigger },
 } satisfies Meta<typeof Select>;
 
 export default meta;

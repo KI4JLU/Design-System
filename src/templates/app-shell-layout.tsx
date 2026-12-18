@@ -263,6 +263,12 @@ export interface AppShellLayoutProps
   statusPosition?: AppShellProps["statusPosition"];
 }
 
+/**
+ * The complete app chrome: a collapsible, branded **left column** (logo,
+ * navigation, pinned footer), a three-region chrome bar above the page
+ * content, and optionally a **second column on the right**. Apps import this
+ * template and fill its slots — the frame is **never** rebuilt in the app.
+ */
 const AppShellLayout = React.forwardRef<HTMLDivElement, AppShellLayoutProps>(
   (
     {

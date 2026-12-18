@@ -114,6 +114,12 @@ function AuthLayoutLinks({ links, label }: { links: AuthLayoutLink[]; label: str
   );
 }
 
+/**
+ * Login/auth pages: a centered card on the page surface — the logo above it,
+ * title/description in the card header, the sign-in content as `children`, and
+ * muted links below. The auth logic (OIDC redirect, submit, validation) stays
+ * in the app.
+ */
 const AuthLayout = React.forwardRef<HTMLDivElement, AuthLayoutProps>(
   (
     {

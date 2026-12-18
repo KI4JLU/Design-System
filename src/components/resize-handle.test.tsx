@@ -147,9 +147,8 @@ describe("ResizeHandle", () => {
   });
 
   it("answers to both key axes: ↑/↓ are aliases of →/←", async () => {
-    // Oracle: the documented alias contract (resize-handle.tsx +
-    // resize-handle.mdx). The splitter pattern assigns ←/→ to a vertical
-    // separator; ↑/↓ carry no other meaning on it, so this handle also accepts
+    // Oracle: the documented alias contract (the JSDoc in resize-handle.tsx).
+    // The splitter pattern assigns ←/→ to a vertical separator; ↑/↓ carry no other meaning on it, so this handle also accepts
     // them and both axes must move the value by one `step`. Numbers are
     // arithmetic on the props (300 + 10), never read back out of the component.
     const onValueChange = vi.fn();
@@ -303,7 +302,7 @@ describe("ResizeHandle", () => {
       // which pane the separator is moving into. So a key lowering
       // `aria-valuenow` on a right pane is the pattern, not a deviation from it
       // (it was one under `slider`, where ↑ is conventionally „increase"; the
-      // role decision settled that — see resize-handle.mdx).
+      // role decision settled that — see resize-handle.tsx).
       const onValueChange = vi.fn();
       render(
         <ResizeHandle

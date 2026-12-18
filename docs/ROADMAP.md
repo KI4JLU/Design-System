@@ -1,8 +1,9 @@
 # Roadmap — one source, everything generated
 
-Status: **in progress**; phases 2 and 3 are built, parts of 1 and 4 too
-(2026-12-16). This page says where the design system is going and in which order. Each phase lists what counts as done. Do not
-describe a phase as existing until it does.
+Status: **built** (2026-12-18): all eight phases. Open: the decisions listed below.
+
+This page says where the design system is going and in which order. Each phase lists what counts
+as done. Do not describe a phase as existing until it does.
 
 ## Ground rule
 
@@ -41,13 +42,13 @@ site or a shadcn registry.
 | Fact | Single source | Copies to remove |
 |---|---|---|
 | Tokens: names, values, purpose | `src/tokens.css`, with a purpose comment per token | none left |
-| Component: description, props, variants | JSDoc and types in the component file | the inventory table in `DESIGN_SYSTEM.md` §4, parts of the MDX pages |
+| Component: description, props, variants | JSDoc and types in the component file | none left |
 | Template slots | the template's props typed `ReactNode` or marked `@slot` | none left |
-| Examples and usage | stories | code snippets in MDX |
-| Since-version, deprecated, replacement, removal | `@deprecated` notes in source | changelog prose, the inventory table |
-| Changelog | pull requests (source still to decide, see below) | the changelog in `DESIGN_SYSTEM.md` §7 |
-| Rules and patterns | one record per rule, in the format of [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md) §4 | prose spread over three docs |
-| Install and setup | one file | `README.md` and `src/docs/Introduction.mdx`, which contradict each other today |
+| Examples and usage | stories | none left |
+| Since-version, deprecated, replacement, removal | `@deprecated` notes in source | none left |
+| Changelog | merged pull requests: title and `**Consumers:**` paragraph | none left (the old one is `docs/CHANGELOG-ARCHIVE.md`, history) |
+| Rules and patterns | one record per rule in `rules/`, format of [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md) §4 | none left |
+| Install and setup | `README.md` | none left: `Introduction` and `Installation` render its sections |
 
 ## What gets generated
 
@@ -89,16 +90,16 @@ scan: a do/don't story is code, so it stops compiling or fails its test when the
 
 ### 1. Manifest and drift gate
 
-- **The manifest is Storybook's own** (found 2026-12-14): `features.componentsManifest` in
-  `.storybook/main.ts` makes Storybook 10.6 write `manifests/components.json` — per component its
-  JSDoc description, props, stories with their code and the attached MDX page — next to
-  `index.json`, in dev and in the build. No generator of ours. `src/docs/catalog.ts` reads both.
-- Still to build: the manifest for what Storybook does not know (tokens, rule records, lifecycle
-  tags), and a CI check that fails when a generated file that is committed is out of date. Pages
-  that read Storybook's data at render time need no such check: there is no file to go stale.
-- Still to do: ship the manifest inside the npm package for agents.
+**Built** (2026-12-18).
 
-Done when: the check runs in CI and fails on a deliberately stale file.
+- Storybook writes its own manifest (`features.componentsManifest`); the pages read it at render
+  time, so there is no file to go stale.
+- For agents, `manifest/design-system.json` is generated from the source (both entry points: every
+  export, component props, template slots, tokens, deprecations) and ships in the package as
+  `@ki4jlu/design-system/manifest.json`.
+- Every committed generated file has a test that fails when it is stale: `docs/TOKENS.md`,
+  `eslint-plugin/deprecations.json`, `manifest/`, the consumer skill's references, `rules/INDEX.md`.
+  `npm run build` fails when a declaration path in `package.json` is missing.
 
 ### 2. Tokens
 
@@ -144,44 +145,40 @@ under `Templates/` carries product content.
 
 ### 4. Component pages
 
-- One page skeleton: description, usage, examples, when to use, props, accessibility.
-- A JSDoc sentence that says what the component is for, **on the component itself** or on the
-  stories file's `meta`. Storybook does not read the comment on a `…Props` interface or at the top
-  of a file, where many of ours sat. All 134 cards on `Components overview` have a sentence
-  (2026-12-15), and `npm run build-storybook` (CI) fails when one has none
-  (`scripts/check-catalog.mjs`). Still open: 24 of them take it from their MDX guide's opening.
-  It moves into JSDoc when the guides are reduced (next point), not before, so it is never
-  written twice.
-- The 19 MDX pages are reduced to their guidance; everything derivable comes from the manifest.
-- A generated components overview page — **built** (`Components overview`), with `Introduction`
-  and `Installation` (the README's sections, rendered from the file).
+**Built** (2026-12-18).
 
-Done when: every component has a page with the same skeleton and no page repeats a fact that is in
-the source.
+- One page skeleton for every component (`src/docs/component-page.tsx`): description, primary
+  example, props (the parts' too, through `subcomponents`), guidance where a guide exists, then
+  the other examples.
+- The MDX guides keep only guidance (2,010 lines removed, 8 guides deleted). The sentence that says
+  what a component or template is for is JSDoc; `npm run build-storybook` fails without it.
+- Stories forced to the dark theme are checks, not examples: they stay off the docs pages.
 
 ### 5. Delete the duplicates
 
-- The inventory table in `DESIGN_SYSTEM.md` §4, the hand-written changelog in §7 and the second
-  install guide are replaced by their generated versions.
-- A CI check for retired terms, such as old consumer names.
+**Built** (2026-12-18).
 
-Done when: each fact in the table under "Sources of truth" exists once.
+- `CHANGELOG.md` is generated from merged pull requests when a release is published (owner
+  decision 2026-12-18: title plus the body's `**Consumers:**` paragraph) and goes on the GitHub
+  Release. The hand-written changelog is `docs/CHANGELOG-ARCHIVE.md`.
+- The inventory tables in `DESIGN_SYSTEM.md` §4 are gone; their links lead to the generated pages.
+- A CI check fails on retired terms (`src/docs/retired-terms.json`).
 
 ### 6. Rules as records
 
-- The pattern registry from [PATTERN_GOVERNANCE.md](./PATTERN_GOVERNANCE.md): one record per rule,
-  a generated index, rule IDs in lint messages.
-- Do and don't as tagged stories, collected onto the rule's page.
-- The existing guideline rules move into records.
+**Built** (2026-12-18).
 
-Done when: the pilot rules of PATTERN_GOVERNANCE.md §8 are records with enforcement, and the index
-is generated.
+- 21 records in `rules/`, a generated `rules/INDEX.md` (shipped in the package) and a `Rules`
+  page with each rule's do and don't stories. Every lint message names its rule's ID.
+- The pilot rules DLG-01 and DLG-02 have lint rules but stay `proposed` until the owner accepts
+  them. The decision dates of most accepted rules are the date the rule first appeared in the
+  guidelines; the owner checks them.
 
 ### 7. Lifecycle
 
 Moved ahead of phase 4 (owner decision, 2026-12-18): the deprecation scans are the main pain.
 
-**Built** (2026-12-18), but consumers still have to switch the rule on.
+**Built** (2026-12-18). JustRAG has the rule on since its PR #387.
 
 - Every `@deprecated` note reads `<since> — <what to use instead>. Removed in <version>.` The owner
   sets the removal version by hand for each deprecation (decided 2026-12-18).
@@ -194,29 +191,31 @@ Moved ahead of phase 4 (owner decision, 2026-12-18): the deprecation scans are t
 - Not built: a scan of what a consumer no longer uses. That JustRAG does not use a component is
   no reason to remove it; other consumers may need it.
 
-Done when: a deprecation scan is a CI result, not a manual task — once JustRAG updates and turns on
-`design-system/no-deprecated`.
+Done when: a deprecation scan is a CI result, not a manual task.
 
 ### 8. Agent layer
 
-- A consumer skill for building product UI with the design system: which template, which
-  component, which token.
-- `AGENTS.md` with a task-to-skill routing table; maintainer skills for importing a shadcn
-  component and for adding a template.
-- A small set of evals for the consumer skill.
+**Built** (2026-12-18).
 
-Done when: the skill's reference files are generated from the manifest and the evals run.
+- The consumer skill `skills/jlu-design-system/` ships in the package; its references are generated
+  from the manifest, its rules come from `rules/INDEX.md`.
+- `AGENTS.md` routes tasks to skills; maintainer skills `import-shadcn-component` and
+  `add-template`.
+- Seven eval cases (`npm run eval:skill`, Claude CLI, not part of `npm test`): 7/7 on 2026-12-18.
 
 ## Also on the list
 
-- **Visual regression** and the **accessibility check** (`a11y.test` is `todo` in
-  `.storybook/preview.tsx`) are switched on as real failures, or stay out. No gate that cannot fail.
-- A pre-commit hook for lint and typecheck.
+- **Pre-commit hook** for lint and typecheck: built (`.githooks/pre-commit`).
+- **Accessibility check:** stays `todo` (no gate that cannot fail). Switched on it fails 59 of 602
+  stories; most are `color-contrast` on 13px `text-outline` headings at 4.37–4.49:1, which needs a
+  token decision from the owner. The rest come from upstream cmdk and Radix markup.
+- **Visual regression:** stays out.
 
 ## Open decisions
 
-- **Changelog source:** pull-request titles only, or one release-note line per pull request.
-  `// TODO: not yet decided`
+- **`text-outline` contrast** at small sizes (see "Also on the list"): a token decision, then the
+  accessibility check can become a real failure.
+- **DLG-01, DLG-02:** accept or reject the proposed dialog rules.
 - **Repo-wide rename** of "JustRAG" / "JLU RAG" to "JLU Atlas": not ordered. Proposed to happen
   with the product's major release.
 - **Figma:** still open in PATTERN_GOVERNANCE.md. Code Connect and token sync only matter if Figma

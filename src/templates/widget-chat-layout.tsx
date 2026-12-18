@@ -19,6 +19,11 @@ export interface WidgetChatLayoutProps extends React.HTMLAttributes<HTMLDivEleme
   composer?: React.ReactNode;
 }
 
+/**
+ * The chat widget scaffold: a card-framed column with an optional header
+ * (avatar, name, status), a scrollable message area and a composer pinned at
+ * the bottom. Message state, auto-scroll and sending stay in the app/widget.
+ */
 const WidgetChatLayout = React.forwardRef<HTMLDivElement, WidgetChatLayoutProps>(
   ({ className, header, composer, children, ...props }, ref) => (
     <Card

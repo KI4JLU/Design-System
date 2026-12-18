@@ -3,15 +3,21 @@ import { clampPercentage } from "../lib/percentage";
 import { Meter, MeterLegend, MeterTrack, type MeterSegmentData } from "./meter";
 
 export interface SegmentedMeterShare {
+  /** Distinct per category: the bar announces every share by it. */
   label: string;
   description?: string;
+  /** Percentage points. A negative share counts as zero; a share is capped at the capacity still free. */
   value: number;
+  /** One of four theme-aware chart colours. */
   tone: "chart-1" | "chart-2" | "chart-3" | "chart-4";
 }
 
 export interface SegmentedMeterProps extends ComponentProps<"div"> {
+  /** The shares, in display order. */
   segments: readonly SegmentedMeterShare[];
+  /** A marker that stays at its percentage as the shares change; its visible label says what happens there. */
   threshold?: { value: number; label: string };
+  /** The name of the unassigned share — translate it. It stays listed at zero when the meter is full. */
   freeLabel?: string;
   /** Formats the values of the bar's text alternative; pass the same function to the legend. */
   format?: (value: number) => string;
@@ -26,6 +32,12 @@ export function SegmentedMeterLegend({ format = percentText, ...props }: Segment
   return <MeterLegend format={format} {...props} />;
 }
 
+/**
+ * Shows how several categories share a fixed capacity. The bar announces every
+ * share as text, the free capacity included. Leave out the legend for a compact
+ * readout. The track, the stacked segments and the legend come from
+ * [Hirael Meter](https://hirael.com/r/meter.json).
+ */
 export function SegmentedMeter({ segments, threshold, freeLabel = "Frei", format = percentText, children, ...props }: SegmentedMeterProps) {
   let remaining = 100;
   const shares: MeterSegmentData[] = [];

@@ -94,6 +94,9 @@ export const MessageActions: Story = {
 export const MessageActionsDark: Story = {
   ...MessageActions,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
   play: async (context) => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     await MessageActions.play!(context);
@@ -205,6 +208,9 @@ export const StyleParityPill: Story = { ...StyleParity, globals: { shape: "pill"
 export const StyleParityDark: Story = {
   ...StyleParity,
   globals: { theme: "dark" },
+  // A check in the dark theme, not an example: inline, the forced theme would darken
+  // the whole docs page, which shows every example in dark through the toolbar anyway.
+  tags: ["!autodocs"],
   play: async (context) => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     await StyleParity.play!(context);

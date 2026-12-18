@@ -12,6 +12,7 @@ import {
 import { create } from 'storybook/theming';
 import { ToolbarGlobals, useToolbarGlobals } from './toolbar-globals';
 import { SlotOverlay } from '../src/docs/slot-overlay';
+import { ComponentPage } from '../src/docs/component-page';
 import { markStory, StorySlots, templateSlots } from '../src/docs/template-slots';
 // tokens.css names Inter and Manrope and leaves loading them to the app (README);
 // Storybook is the app here. The weights are the ones the DS sets.
@@ -88,11 +89,15 @@ const withTheme: Decorator = (Story, context) => (
       {/* Full-page templates (parameters.layout: "fullscreen") render edge-to-edge;
           component stories keep the padded canvas. A component story fills the
           screen on its own page only: on a Docs page every example is inline,
-          and a screen-high canvas each made a page of examples screens long. */}
+          and a screen-high canvas each made a page of examples screens long.
+          The same holds for an edge-to-edge component or primitive (Container):
+          only a template or a screen fills the docs page's height. */}
       <div
         className={
           context.parameters.layout === "fullscreen"
-            ? "bg-surface text-on-surface min-h-screen"
+            ? context.viewMode === "docs" && /^(Components|Primitives)\//.test(context.title)
+              ? "bg-surface text-on-surface"
+              : "bg-surface text-on-surface min-h-screen"
             : context.viewMode === "docs"
               ? "bg-surface text-on-surface p-8"
               : "bg-surface text-on-surface min-h-screen p-8"
@@ -253,6 +258,9 @@ const preview: Preview = {
     // that mixes prose and components (`Components overview`) shows two fonts.
     docs: {
       container: ToolbarDocsContainer,
+      // Every component page has the same skeleton; a written guide adds its
+      // guidance to it (src/docs/component-page.tsx).
+      page: ComponentPage,
       theme: create({
         base: 'light',
         fontBase: '"Inter", sans-serif',

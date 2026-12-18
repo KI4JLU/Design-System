@@ -210,7 +210,9 @@ export interface DialogFooterProps
     VariantProps<typeof dialogFooterVariants> {}
 
 /**
- * The dialog's actions. `layout="end"` (default): right-aligned, at their own
+ * The dialog's actions: Abbrechen (`outline`) first, the primary action last;
+ * a confirm step that deletes uses `variant="destructive"`.
+ * `layout="end"` (default): right-aligned, at their own
  * width. `layout="fill"`: two actions as equal halves of the row, the primary
  * one last (right); a single action takes the right half. On narrow screens
  * both stack, the primary on top.
@@ -226,6 +228,11 @@ function DialogFooter({ className, layout = "end", ...props }: DialogFooterProps
   );
 }
 
+/**
+ * The dialog's accessible name — always there. Where the design has no visible
+ * title, hide it with `sr-only`; without one Radix warns and screen readers
+ * announce an unnamed dialog.
+ */
 const DialogTitle = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>

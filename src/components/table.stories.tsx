@@ -19,6 +19,7 @@ import {
 const meta = {
   title: "Components/Lists & Filters/Table",
   component: Table,
+  subcomponents: { TableRow, TableHead, TableCell },
 } satisfies Meta<typeof Table>;
 
 export default meta;
