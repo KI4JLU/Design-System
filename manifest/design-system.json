@@ -690,7 +690,7 @@
           "deprecated": {
             "since": "0.93.0",
             "replacement": "Put search into the left column, as a row that opens a search palette; the bar has no search.",
-            "removal": "0.140.0"
+            "removal": "0.150.0"
           }
         },
         {
@@ -804,7 +804,7 @@
           "deprecated": {
             "since": "0.83.0",
             "replacement": "Leave it out: the narrow arrangement has no tab bar.",
-            "removal": "0.140.0"
+            "removal": "0.150.0"
           }
         }
       ],
@@ -8154,7 +8154,7 @@
       "deprecated": {
         "since": "0.62.0",
         "replacement": "Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.",
-        "removal": "0.140.0"
+        "removal": "0.150.0"
       },
       "props": [
         {
@@ -14180,7 +14180,7 @@
       "deprecated": {
         "since": "0.124.0",
         "replacement": "Use `ColorSwatch`, the same component under its general name.",
-        "removal": "0.140.0"
+        "removal": "0.150.0"
       },
       "props": [
         {
@@ -14220,7 +14220,7 @@
       "deprecated": {
         "since": "0.124.0",
         "replacement": "Use `ColorSwatchProps`.",
-        "removal": "0.140.0"
+        "removal": "0.150.0"
       }
     },
     {
@@ -18350,17 +18350,17 @@
       "Notice": {
         "since": "0.62.0",
         "replacement": "Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.",
-        "removal": "0.140.0"
+        "removal": "0.150.0"
       },
       "SpeakerDot": {
         "since": "0.124.0",
         "replacement": "Use `ColorSwatch`, the same component under its general name.",
-        "removal": "0.140.0"
+        "removal": "0.150.0"
       },
       "SpeakerDotProps": {
         "since": "0.124.0",
         "replacement": "Use `ColorSwatchProps`.",
-        "removal": "0.140.0"
+        "removal": "0.150.0"
       }
     },
     "props": {
@@ -18368,12 +18368,12 @@
         "mobileTabBarLabel": {
           "since": "0.83.0",
           "replacement": "Leave it out: the narrow arrangement has no tab bar.",
-          "removal": "0.140.0"
+          "removal": "0.150.0"
         },
         "search": {
           "since": "0.93.0",
           "replacement": "Put search into the left column, as a row that opens a search palette; the bar has no search.",
-          "removal": "0.140.0"
+          "removal": "0.150.0"
         }
       },
       "PageHeader": {

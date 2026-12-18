@@ -37,7 +37,7 @@ The complete app chrome: a collapsible, branded left column (logo, navigation, p
 | `activeMobileTab` (required) | `AppShellProps["activeMobileTab"]` |  | The area open on a narrow screen: the id of one of `mobileTabs`. |
 | `onMobileTabChange` (required) | `AppShellProps["onMobileTabChange"]` |  | A drawer or the sheet was opened or closed on a narrow screen; carries the area to show. |
 | `navLabel` | `string` | `"Hauptnavigation"` | Accessible name of the navigation landmark, and of the column around it. |
-| `search` | `React.ReactNode` |  | **Deprecated** since 0.93.0, removed in 0.140.0. Put search into the left column, as a row that opens a search palette; the bar has no search. |
+| `search` | `React.ReactNode` |  | **Deprecated** since 0.93.0, removed in 0.150.0. Put search into the left column, as a row that opens a search palette; the bar has no search. |
 | `leftOpen` (required) | `boolean` |  | The left column is expanded (`true`) or collapsed to the rail (`false`). |
 | `onLeftOpenChange` (required) | `(isOpen: boolean) => void` |  | The toggle was pressed; carries the REQUESTED state, never the old one. |
 | `collapseLabel` | `string` | `"Navigation einklappen"` | Accessible name of the toggle while expanded. |
@@ -48,7 +48,7 @@ The complete app chrome: a collapsible, branded left column (logo, navigation, p
 | `bar` | `boolean` | `true` | `false`: this view has no chrome bar — not on a wide screen, not on a narrow one. |
 | `noticeLabel` | `AppShellProps["noticeLabel"]` |  | Accessible name of the region around `notice`. |
 | `statusPosition` | `AppShellProps["statusPosition"]`: `"top"`, `"top-end"`, `"bottom-end"` |  | Where `status` floats. |
-| `mobileTabBarLabel` | `string` |  | **Deprecated** since 0.83.0, removed in 0.140.0. Leave it out: the narrow arrangement has no tab bar. |
+| `mobileTabBarLabel` | `string` |  | **Deprecated** since 0.83.0, removed in 0.150.0. Leave it out: the narrow arrangement has no tab bar. |
 
 Also takes the props of: `react`.
 

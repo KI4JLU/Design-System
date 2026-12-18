@@ -146,7 +146,7 @@ export interface AppShellLayoutProps
    * it (0.93.0); `app-shell-layout.test.tsx` still covers the slot.
    *
    * @deprecated 0.93.0 — Put search into the left column, as a row that opens
-   * a search palette; the bar has no search. Removed in 0.140.0.
+   * a search palette; the bar has no search. Removed in 0.150.0.
    */
   search?: React.ReactNode;
   /**

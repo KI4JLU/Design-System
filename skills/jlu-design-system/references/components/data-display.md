@@ -297,7 +297,7 @@ Also takes the props of: `react`.
 
 ### SpeakerDot
 
-**Deprecated** since 0.124.0, removed in 0.140.0. Use `ColorSwatch`, the same component under its general name.
+**Deprecated** since 0.124.0, removed in 0.150.0. Use `ColorSwatch`, the same component under its general name.
 
 `import { SpeakerDot } from "@ki4jlu/design-system";`
 

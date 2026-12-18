@@ -135,7 +135,7 @@ Also takes the props of: `react`.
 
 ## Notice
 
-**Deprecated** since 0.62.0, removed in 0.140.0. Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.
+**Deprecated** since 0.62.0, removed in 0.150.0. Use `Alert`: `<Notice tone icon>text</Notice>` is `<Alert tone icon={icon ?? null}><AlertDescription>text</AlertDescription></Alert>`.
 
 A thin wrapper over `Alert`.
 
