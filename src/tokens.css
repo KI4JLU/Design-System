@@ -73,6 +73,7 @@
   --p-night-800: #353535;
   --p-night-750: #3c3c3c;
   --p-night-700: #4a4a4a;
+  --p-night-650: #5a5a5a;
   /* Akzente je als Paar: hell (Text, Akzent) und tief (Container). */
   --p-night-pink: #ff5b8a;
   --p-night-pink-deep: #e84077;
@@ -345,11 +346,26 @@
   /** The standard border and divider. @use border-outline-variant */
   --color-outline-variant: var(--p-gray-100);
   /** The edge of a raised surface — card, popover, menu, dialog, sheet, side
-   * bubble, composer — and of the side panels against the content: the
+   * bubble, composer: the
    * standard hairline; dark mode at normal contrast draws none, the change of
    * surface is the edge.
    * @use border-surface-edge */
   --color-surface-edge: var(--color-outline-variant);
+  /** A divider inside a raised surface (popover, floating card): the standard
+   * hairline, one step lighter in dark mode, where `outline-variant` is the
+   * floating surface's own grey.
+   * @use border-hairline-raised */
+  --color-hairline-raised: var(--color-outline-variant);
+  /** A small quiet fill on any surface — a key hint (`Kbd`), a neutral badge.
+   * In dark mode a light step above every surface it sits on: the hover row,
+   * the selected row and the floating menu are the container greys it would
+   * otherwise share and vanish into. Text on it: `on-fill` (12px, 4.5:1).
+   * @use bg-fill */
+  --color-fill: var(--color-surface-container-high);
+  /** Text on `fill` (a key hint, a neutral badge): the muted text colour,
+   * full strength in dark mode, where the lighter fill needs it for 4.5:1.
+   * @use text-on-fill */
+  --color-on-fill: var(--color-on-surface-variant);
   /** Material's tint for raised surfaces. The elevation here is a shadow, not a tint. */
   --color-surface-tint: var(--p-blue-700);
 
@@ -745,6 +761,9 @@
     --color-hover: var(--p-night-750);
     --color-hover-raised: var(--p-night-700);
     --color-surface-floating: var(--p-night-800);
+    --color-hairline-raised: var(--p-night-700);
+    --color-fill: var(--p-night-650);
+    --color-on-fill: var(--color-on-surface);
     --color-field: var(--p-night-940);
     --color-track: rgb(0 0 0 / 0.4);
     --color-selected: color-mix(in oklab, var(--color-primary) 10%, var(--p-night-750));
@@ -1142,6 +1161,8 @@ body {
 
 [data-contrast="more"] {
   --color-outline-variant: var(--color-outline);
+  /* Dark mode sets its own raised hairline; high contrast draws it as strong as the rest. */
+  --color-hairline-raised: var(--color-outline);
   --color-on-surface-variant: var(--color-on-surface);
   /* --color-placeholder is deliberately not aliased: placeholder and typed
    * text must stay apart. */

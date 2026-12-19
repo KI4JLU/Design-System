@@ -228,11 +228,12 @@ const SidebarSection = React.forwardRef<HTMLLIElement, SidebarSectionProps>(
         className={cn(
           "list-none rounded-[var(--ui-radius-row)] [[data-slot=sidebar-section]+&]:mt-3",
           // In a compact panel the sections stand 14px apart, a hairline in the middle of the gap
-          // at the rows' inset (Claude's and ChatGPT's details card).
+          // at the rows' inset (Claude's and ChatGPT's details card). It fades in and out over
+          // 3rem at its ends, as the composer's (`PromptInputAttachments separated`).
           "[[data-density=compact]_[data-slot=sidebar-section]+&]:mt-3.5",
           "[[data-density=compact]_[data-slot=sidebar-section]+&]:before:pointer-events-none [[data-density=compact]_[data-slot=sidebar-section]+&]:before:absolute",
           "[[data-density=compact]_[data-slot=sidebar-section]+&]:before:inset-x-2.5 [[data-density=compact]_[data-slot=sidebar-section]+&]:before:-top-[7.5px]",
-          "[[data-density=compact]_[data-slot=sidebar-section]+&]:before:h-px [[data-density=compact]_[data-slot=sidebar-section]+&]:before:bg-outline-variant/50",
+          "[[data-density=compact]_[data-slot=sidebar-section]+&]:before:h-px [[data-density=compact]_[data-slot=sidebar-section]+&]:before:bg-[linear-gradient(to_right,transparent,var(--color-hairline-raised)_3rem,var(--color-hairline-raised)_calc(100%-3rem),transparent)]",
           // The target's tint and hairline, on a layer of their own: it reaches
           // down over the room the rows make (`--sortable-room`), which the
           // section's own box does not grow by.

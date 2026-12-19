@@ -479,4 +479,28 @@ describe("ComboboxItem ref", () => {
     expect(itemRef.current).toBe(visible);
     expect(itemRef.current?.isConnected).toBe(true);
   });
+
+  // Oracle: the handler call counts. Enter on the focused × must close (onDismiss), never select
+  // the row cmdk highlights — the review's repro: open list, Tab to ×, Enter.
+  it("presses the dismiss button on Enter instead of selecting the highlighted row", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <Combobox>
+        <ComboboxInput aria-label="Suchen" onDismiss={onDismiss} dismissLabel="Schließen" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem onSelect={onSelect}>Semesterplanung</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Suchen" }), "Sem");
+    await screen.findByRole("option", { name: "Semesterplanung" });
+    screen.getByRole("button", { name: "Schließen" }).focus();
+    await user.keyboard("{Enter}");
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
 });

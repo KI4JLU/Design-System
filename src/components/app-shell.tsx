@@ -725,7 +725,9 @@ function AppShellSidePanel({
         data-slot="app-shell-side-panel"
         data-maximized={maximized ? "" : undefined}
         className={cn(
-          "flex min-h-0 min-w-0 flex-col border-l border-surface-edge bg-canvas text-on-surface",
+          // A divider on the same canvas, not a raised surface: the hairline stays in dark
+          // mode too (`surface-edge` is transparent there), as the strip's below it.
+          "flex min-h-0 min-w-0 flex-col border-l border-outline-variant bg-canvas text-on-surface",
           maximized && "absolute inset-y-0 right-0 z-10",
           narrow && "z-30 border-l-0",
         )}

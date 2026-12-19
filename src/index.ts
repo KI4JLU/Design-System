@@ -928,6 +928,7 @@ export {
   type ComboboxItemProps,
   type ComboboxFooterProps,
   type ComboboxFooterLabels,
+  type ComboboxFooterHint,
 } from "./components/combobox";
 /**
  * Several values in one field: removable chips plus a text input that wraps

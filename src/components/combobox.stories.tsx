@@ -476,15 +476,15 @@ export const Default: Story = {
       await expect(
         Math.abs((shortcut as HTMLElement).getBoundingClientRect().right - (rowBox.right - rowPaddingRight)),
       ).toBeLessThan(0.5);
-      // A Kbd on the highlighted row steps up one surface, and back down.
+      // A Kbd keeps its own fill on the highlighted row: `fill` stands off every row tint.
       const kbd = action.querySelector('[data-slot="kbd"]') as HTMLElement;
       await expect(getComputedStyle(kbd).backgroundColor).toBe(
-        resolvedStyle(canvasElement, "backgroundColor", "var(--color-surface-container-highest)"),
+        resolvedStyle(canvasElement, "backgroundColor", "var(--color-fill)"),
       );
       await userEvent.keyboard("{ArrowUp}");
       await expect(activeOption(input)).not.toBe(action);
       await expect(getComputedStyle(kbd).backgroundColor).toBe(
-        resolvedStyle(canvasElement, "backgroundColor", "var(--color-surface-container-high)"),
+        resolvedStyle(canvasElement, "backgroundColor", "var(--color-fill)"),
       );
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(body.queryByRole("listbox")).toBeNull());

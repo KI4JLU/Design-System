@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority";
  * `warning` / `error` tones) so the mapping exists once.
  */
 export const badgeFilledTones = {
-  neutral: "bg-surface-container-high text-on-surface-variant",
+  neutral: "bg-fill text-on-fill",
   // The accent's light tint (as a nav row's active state), not the solid
   // accent: a badge is a status, and a solid pill reads as a button.
   primary: "bg-primary/10 text-primary",

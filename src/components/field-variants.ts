@@ -49,6 +49,9 @@ export const fieldVariants = cva(
   [
     `${fieldBox} outline-none transition-all`,
     "placeholder:text-placeholder",
+    // The browser's autofill keeps the field's own surface and text colour: Chrome paints a
+    // filled field light blue with dark text, a light box in the dark theme.
+    "autofill:[-webkit-text-fill-color:var(--color-on-surface)] autofill:[caret-color:var(--color-on-surface)] autofill:[transition:background-color_100000s_0s,color_100000s_0s]",
     "disabled:cursor-not-allowed disabled:opacity-60",
     "aria-[invalid=true]:border-error aria-[invalid=true]:focus-visible:ring-error/10",
   ],

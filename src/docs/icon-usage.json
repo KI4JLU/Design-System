@@ -301,6 +301,7 @@
     "X": [
       "alert",
       "app-shell",
+      "combobox",
       "dialog",
       "inline-confirm",
       "prompt-input",

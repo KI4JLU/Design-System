@@ -120,7 +120,7 @@ function PopoverBody({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="popover-body"
       className={cn(
         "flex flex-col",
-        "group-data-[padding=none]/popover:min-h-0 group-data-[padding=none]/popover:flex-1 group-data-[padding=none]/popover:overflow-y-auto group-data-[padding=none]/popover:border-t group-data-[padding=none]/popover:border-outline-variant group-data-[padding=none]/popover:p-1",
+        "group-data-[padding=none]/popover:min-h-0 group-data-[padding=none]/popover:flex-1 group-data-[padding=none]/popover:overflow-y-auto group-data-[padding=none]/popover:border-t group-data-[padding=none]/popover:border-solid group-data-[padding=none]/popover:[border-image:linear-gradient(to_right,transparent,var(--color-hairline-raised)_3rem,var(--color-hairline-raised)_calc(100%-3rem),transparent)_1] group-data-[padding=none]/popover:p-1",
         className,
       )}
       {...props}
@@ -140,7 +140,7 @@ function PopoverFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="popover-footer"
       className={cn(
         "flex items-center gap-2",
-        "group-data-[padding=none]/popover:border-t group-data-[padding=none]/popover:border-outline-variant group-data-[padding=none]/popover:gap-0",
+        "group-data-[padding=none]/popover:border-t group-data-[padding=none]/popover:border-solid group-data-[padding=none]/popover:[border-image:linear-gradient(to_right,transparent,var(--color-hairline-raised)_3rem,var(--color-hairline-raised)_calc(100%-3rem),transparent)_1] group-data-[padding=none]/popover:gap-0",
         // Sectioned: the footer is one bar and its actions fill it, flat and
         // square, focus ring inside the edge.
         "group-data-[padding=none]/popover:*:h-10 group-data-[padding=none]/popover:*:flex-1 group-data-[padding=none]/popover:*:rounded-none",
