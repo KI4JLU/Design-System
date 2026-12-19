@@ -22,7 +22,7 @@ describe("Badge", () => {
 
   it("defaults to the neutral filled variant", () => {
     render(<Badge>Entwurf</Badge>);
-    expect(screen.getByText("Entwurf")).toHaveClass("bg-surface-container-high");
+    expect(screen.getByText("Entwurf")).toHaveClass("bg-fill");
   });
 
   it("renders a decorative status dot when dot is set", () => {

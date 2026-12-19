@@ -424,7 +424,7 @@ export function AttachmentChip({
         <div
           data-slot="attachment-chip"
           className={cn(
-            "group relative flex h-8 cursor-pointer select-none items-center gap-1.5 border border-outline-variant px-1.5 font-medium text-sm transition-all hover:bg-hover hover:text-on-surface",
+            "group relative flex h-8 cursor-pointer select-none items-center gap-1.5 border border-hairline-raised px-1.5 font-medium text-sm transition-all hover:bg-hover hover:text-on-surface",
             status === "uploading" && "text-on-surface-variant",
             status === "error" && "border-error text-error hover:text-error",
             promptInputControlShape,
@@ -506,7 +506,7 @@ export function PromptInputChip({ icon, label, onRemove, removeLabel = "Remove",
     <div
       data-slot="prompt-input-chip"
       className={cn(
-        "group relative flex h-8 select-none items-center gap-1.5 border border-outline-variant px-1.5 font-medium text-sm transition-all hover:bg-hover hover:text-on-surface",
+        "group relative flex h-8 select-none items-center gap-1.5 border border-hairline-raised px-1.5 font-medium text-sm transition-all hover:bg-hover hover:text-on-surface",
         promptInputControlShape,
         className,
       )}
@@ -560,11 +560,15 @@ export type PromptInputAttachmentsProps = Omit<
   /** Chips before the files, e.g. a chosen skill (`PromptInputChip`); the
    *  row shows while it or a file is there. */
   leading?: ReactNode;
+  /** A hairline under the row, between the chips and the text, fading in and
+   *  out from the composer's corner radius on both sides. */
+  separated?: boolean;
 };
 
 export function PromptInputAttachments({
   children,
   leading,
+  separated = false,
   className,
   ...props
 }: PromptInputAttachmentsProps) {
@@ -577,7 +581,15 @@ export function PromptInputAttachments({
   return (
     <div
       data-slot="prompt-input-attachments"
-      className={cn("flex flex-wrap items-center gap-2 p-3 w-full", className)}
+      className={cn(
+        "flex flex-wrap items-center gap-2 p-3 w-full",
+        // A border image, not a pseudo-element: it stays put while the row scrolls sideways.
+        // From the composer's corner radius (1.5rem, where the corners' curve ends and the
+        // round buttons below are centred) it fades in over 3rem, and out the same way.
+        separated &&
+          "border-b border-solid pb-2 [border-image:linear-gradient(to_right,transparent_1.5rem,var(--color-outline-variant)_4.5rem,var(--color-outline-variant)_calc(100%-4.5rem),transparent_calc(100%-1.5rem))_1]",
+        className,
+      )}
       {...props}
     >
       {leading}

@@ -88,7 +88,10 @@ no arbitrary value (`p-[13px]`). Colours switch with light and dark on their own
 | `text-inverse-primary` | The primary accent on `inverse-surface`, in both themes. |  |
 | `border-outline` | A border that has to be seen: a checkbox, an outlined control. |  |
 | `border-outline-variant` | The standard border and divider. |  |
-| `border-surface-edge` | The edge of a raised surface — card, popover, menu, dialog, sheet, side bubble, composer — and of the side panels against the content: the standard hairline; dark mode at normal contrast draws none, the change of surface is the edge. |  |
+| `border-surface-edge` | The edge of a raised surface — card, popover, menu, dialog, sheet, side bubble, composer: the standard hairline; dark mode at normal contrast draws none, the change of surface is the edge. |  |
+| `border-hairline-raised` | A divider inside a raised surface (popover, floating card): the standard hairline, one step lighter in dark mode, where `outline-variant` is the floating surface's own grey. |  |
+| `bg-fill` | A small quiet fill on any surface — a key hint (`Kbd`), a neutral badge. In dark mode a light step above every surface it sits on: the hover row, the selected row and the floating menu are the container greys it would otherwise share and vanish into. Text on it: `on-fill` (12px, 4.5:1). |  |
+| `text-on-fill` | Text on `fill` (a key hint, a neutral badge): the muted text colour, full strength in dark mode, where the lighter fill needs it for 4.5:1. |  |
 | `bg-surface-tint` | Material's tint for raised surfaces. The elevation here is a shadow, not a tint. |  |
 | `bg-scrim/50` | The dark layer under a dialog. Always with an opacity. |  |
 

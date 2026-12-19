@@ -687,6 +687,7 @@ Also takes the props of: `react`.
 |---|---|---|---|
 | `children` (required) | `(attachment: FileUIPart & { id: string }) => ReactNode` |  |  |
 | `leading` | `ReactNode` |  | Chips before the files, e.g. a chosen skill (`PromptInputChip`); the row shows while it or a file is there. |
+| `separated` | `boolean` | `false` | A hairline under the row, between the chips and the text, fading in and out from the composer's corner radius on both sides. |
 
 Also takes the props of: `react`.
 

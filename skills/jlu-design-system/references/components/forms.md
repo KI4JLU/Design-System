@@ -45,6 +45,7 @@ A text field with a filterable, grouped listbox anchored under it: the WAI-ARIA 
 | `open` | `boolean` |  | Controlled open state of the list. |
 | `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled. |
 | `onOpenChange` | `(open: boolean) => void` |  | Called whenever the combobox asks to open or close the list. |
+| `size` | `"default" \| "palette"` | `"default"` | `palette`: the search palette of a dialog (⌘K) — the one-line chat composer's field, a larger panel radius and more room around groups, rows and footer; group headings a step quieter than the rows. |
 
 Also takes the props of: `cmdk`, `react`.
 
@@ -79,6 +80,7 @@ The palette's footer row: the context on the left, three key hints on the right 
 |---|---|---|---|
 | `children` | `React.ReactNode` |  | The context at the leading edge — what the list searches, e.g. the scope and „Alle Seiten". |
 | `labels` | `Partial<ComboboxFooterLabels>` |  | The words next to the three key hints. |
+| `hints` | `ComboboxFooterHint[]` |  | Replaces the three default hints with your own, in order — e.g. a `Tab` hint for a second mode of the palette. |
 
 Also takes the props of: `react`.
 
@@ -98,6 +100,8 @@ The field: the design system's `Input` (same `fieldVariants` look, same `leading
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
+| `onDismiss` | `() => void` |  | A close button (×) at the field's end, e.g. to close the search palette the field is in. |
+| `dismissLabel` | `string` | `"Schließen"` | The close button's accessible name and tooltip. |
 | `defaultValue` | `string` |  | Initial text when uncontrolled. |
 | `value` | `string` |  | Controlled text of the field. |
 | `variant` | `"title" \| "default" \| "inline" \| "editable"` |  |  |

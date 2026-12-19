@@ -31,6 +31,8 @@ export interface ComboboxContextValue {
   /** What `ComboboxContent` needs to know about the field it draws around. */
   field: PanelField;
   setField: (patch: Partial<PanelField>) => void;
+  /** The root's `size`: `palette` sets every part roomier (see `ComboboxProps.size`). */
+  size: "default" | "palette";
 }
 
 /**

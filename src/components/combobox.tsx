@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import {
@@ -9,6 +9,7 @@ import {
   useComboboxField,
   type PanelField,
 } from "./combobox-context";
+import { Button } from "./button";
 import { ComboboxFieldId } from "./combobox-field-id";
 import { Input, type InputProps } from "./input";
 import { Kbd, KbdGroup } from "./kbd";
@@ -40,6 +41,12 @@ export interface ComboboxProps
   defaultOpen?: boolean;
   /** Called whenever the combobox asks to open or close the list. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * `palette`: the search palette of a dialog (⌘K) — the one-line chat
+   * composer's field, a larger panel radius and more room around groups, rows
+   * and footer; group headings a step quieter than the rows. Default `default`.
+   */
+  size?: "default" | "palette";
 }
 
 /**
@@ -131,6 +138,7 @@ const Combobox = React.forwardRef<React.ComponentRef<typeof CommandPrimitive>, C
       onOpenChange,
       loop = true,
       vimBindings = false,
+      size = "default",
       className,
       children,
       ...props
@@ -181,8 +189,9 @@ const Combobox = React.forwardRef<React.ComponentRef<typeof CommandPrimitive>, C
         afterSelectRef,
         field,
         setField,
+        size,
       }),
-      [open, setOpen, activeId, field, setField],
+      [open, setOpen, activeId, field, setField, size],
     );
 
     return (
@@ -214,6 +223,13 @@ export interface ComboboxInputProps
   defaultValue?: string;
   /** Called with the new text on every edit. */
   onValueChange?: (value: string) => void;
+  /**
+   * A close button (×) at the field's end, e.g. to close the search palette
+   * the field is in. Not rendered without it.
+   */
+  onDismiss?: () => void;
+  /** The close button's accessible name and tooltip. Default "Schließen". */
+  dismissLabel?: string;
 }
 
 /**
@@ -263,6 +279,19 @@ const fieldGrowClassName =
   "data-[panel=open]:relative data-[panel=open]:z-10 data-[panel=open]:mx-[min(0px,calc((100%_-_min(var(--combobox-open-width,0px),100cqw,100vw_-_2*var(--spacing-gutter)))/2))]";
 
 /**
+ * `size="palette"`: the field has the one-line chat composer's geometry, so a
+ * palette that swaps between search and composer (the agent's „ask" mode)
+ * keeps its text in place: 50px high (the composer's 48px lane and border),
+ * a pill's radius, the text 60px in where the composer's text starts. The
+ * search icon and the × stay on the rows' content edge below (24px in: body
+ * `p-3` + row `px-3`), not on the composer's + and send buttons.
+ */
+const paletteFieldClassName =
+  "[&_[aria-hidden=true]:first-child]:left-6 [&_[data-slot=input-shortcut-hint]]:right-6";
+const paletteInputClassName =
+  "h-[3.125rem] rounded-full pl-15 pr-20 data-[panel=open]:rounded-t-[1.5625rem] data-[panel=open]:rounded-b-none";
+
+/**
  * The field: the design system's `Input` (same `fieldVariants` look, same
  * `leadingIcon` slot, so a combobox search field is pixel-identical to a plain
  * search `Input`), carrying cmdk's combobox semantics.
@@ -302,6 +331,8 @@ const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>(
       value,
       defaultValue,
       onValueChange,
+      onDismiss,
+      dismissLabel = "Schließen",
       onKeyDown,
       onFocus,
       onBlur,
@@ -313,7 +344,7 @@ const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>(
     ref,
   ) => {
     const {
-      context: { anchorRef },
+      context: { anchorRef, size },
       text,
       handleValueChange,
       handleClosedListKeys,
@@ -340,7 +371,11 @@ const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>(
     return (
       <div data-slot="combobox-field" className={fieldSlotClassName}>
         <PopoverAnchor asChild>
-          <div ref={anchorRef} data-panel={panelState} className={fieldGrowClassName}>
+          <div
+            ref={anchorRef}
+            data-panel={panelState}
+            className={cn(fieldGrowClassName, size === "palette" && paletteFieldClassName, onDismiss && "relative [&_[data-slot=input-shortcut-hint]]:hidden")}
+          >
             <CommandPrimitive.Input asChild value={text} onValueChange={handleValueChange}>
               <ComboboxFieldId fieldId={id}>
                 <Input
@@ -349,11 +384,36 @@ const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>(
                   {...ariaOverrides}
                   {...focusHandlers}
                   data-panel={panelState}
-                  className={cn(panelInputClassName, className)}
+                  className={cn(
+                    panelInputClassName,
+                    size === "palette" && paletteInputClassName,
+                    onDismiss && "pr-12",
+                    className,
+                  )}
                   onKeyDown={handleKeyDown}
                 />
               </ComboboxFieldId>
             </CommandPrimitive.Input>
+            {onDismiss && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                data-slot="combobox-dismiss"
+                aria-label={dismissLabel}
+                title={dismissLabel}
+                // At the field's end, where the shortcut hint would be (the button replaces it).
+                className={cn("absolute top-1/2 right-2 z-10 -translate-y-1/2", size === "palette" && "right-3.5")}
+                // Enter and Space press the button: cmdk listens for Enter on the whole combobox
+                // and would select the highlighted row instead (and cancel the button's click).
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+                }}
+                onClick={onDismiss}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            )}
           </div>
         </PopoverAnchor>
       </div>
@@ -442,7 +502,7 @@ const ComboboxContent = React.forwardRef<
     },
     ref,
   ) => {
-    const { anchorRef, field } = useComboboxContext("ComboboxContent");
+    const { anchorRef, field, size } = useComboboxContext("ComboboxContent");
     return (
       <PopoverContent
         ref={ref}
@@ -456,7 +516,7 @@ const ComboboxContent = React.forwardRef<
           // (sideOffset 0); the panel reaches up by the field's height.
           // `max-w-none`: the panel is exactly the field's width, past the popovers' viewport cap.
           "pointer-events-none -mt-[var(--radix-popper-anchor-height)] w-[var(--radix-popper-anchor-width)] max-w-none bg-transparent p-0",
-          panelRadius[field.shape],
+          size === "palette" ? "rounded-[1.5625rem]" : panelRadius[field.shape],
           panelFrameState(field),
         )}
         onOpenAutoFocus={(event) => {
@@ -509,7 +569,8 @@ const ComboboxContent = React.forwardRef<
             i.e. an open, elevated field with no list. */}
         <div
           data-slot="combobox-panel-body"
-          className="pointer-events-auto border-t border-outline-variant bg-surface-container-lowest p-1 not-has-[>:not([hidden],[data-slot=combobox-footer])]:hidden"
+          data-size={size}
+          className="pointer-events-auto border-t border-outline-variant bg-surface-container-lowest p-1 data-[size=palette]:p-3 not-has-[>:not([hidden],[data-slot=combobox-footer])]:hidden"
         >
           {children}
         </div>
@@ -587,7 +648,7 @@ const ComboboxList = React.forwardRef<
       ref={listRef}
       label={label}
       hidden={!hasOptions}
-      className={cn("max-h-80 overflow-x-hidden overflow-y-auto", className)}
+      className={cn("max-h-80 overflow-x-hidden overflow-y-auto in-data-[size=palette]:max-h-[min(30rem,60dvh)]", className)}
       {...props}
     />
   );
@@ -603,16 +664,22 @@ ComboboxList.displayName = "ComboboxList";
 const ComboboxGroup = React.forwardRef<
   React.ComponentRef<typeof CommandPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
->(({ className, ...props }, ref) => (
-  <CommandPrimitive.Group
-    ref={ref}
-    className={cn(
-      "overflow-hidden text-on-surface [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-on-surface-variant",
-      className,
-    )}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const { size } = useComboboxContext("ComboboxGroup");
+  return (
+    <CommandPrimitive.Group
+      ref={ref}
+      className={cn(
+        "overflow-hidden text-on-surface [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-on-surface-variant",
+        // A palette's groups stand apart (room above each heading but the first), their
+        // headings a step quieter than the rows (`outline`, as a sidebar section's).
+        size === "palette" && "[&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&:first-child_[cmdk-group-heading]]:pt-1 [&_[cmdk-group-heading]]:text-on-surface-variant",
+        className,
+      )}
+      {...props}
+    />
+  );
+});
 ComboboxGroup.displayName = "ComboboxGroup";
 
 export interface ComboboxItemProps
@@ -678,7 +745,7 @@ const ComboboxItem = React.forwardRef<
   React.ComponentRef<typeof CommandPrimitive.Item>,
   ComboboxItemProps
 >(({ className, onSelect, description, shortcutHint, value, children, ...props }, ref) => {
-  const { setOpen, afterSelectRef } = useComboboxContext("ComboboxItem");
+  const { setOpen, afterSelectRef, size } = useComboboxContext("ComboboxItem");
   const palette = description != null || shortcutHint != null;
   const label = textOf(children).trim();
   return (
@@ -688,11 +755,11 @@ const ComboboxItem = React.forwardRef<
       className={cn(
         menuItemVariants(),
         "cursor-default rounded-lg select-none",
+        size === "palette" && "min-h-10 rounded-xl px-3",
         "data-[selected=true]:bg-surface-container-high",
         // A Kbd is `surface-container-high` too: one step up on the
         // highlight. Only on rows with a shortcut hint, so plain rows keep
         // their class list unchanged.
-        shortcutHint != null && "data-[selected=true]:[&_[data-slot=kbd]]:bg-surface-container-highest",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60",
         "[&_svg]:size-4",
         className,
@@ -825,6 +892,22 @@ export interface ComboboxFooterProps
   children?: React.ReactNode;
   /** The words next to the three key hints. */
   labels?: Partial<ComboboxFooterLabels>;
+  /**
+   * Replaces the three default hints with your own, in order — e.g. a
+   * `Tab` hint for a second mode of the palette. Each hint is one or more
+   * keys (`Kbd`, grouped) and a word; `labels` is then ignored. The hints
+   * stay hidden from assistive tech: a key the combobox role does not imply
+   * (such a `Tab`) must also be named on the field, e.g. with
+   * `aria-describedby` or `aria-keyshortcuts`.
+   */
+  hints?: ComboboxFooterHint[];
+}
+
+export interface ComboboxFooterHint {
+  /** The keys, each drawn as a `Kbd` (e.g. `["↵"]`, `["↑", "↓"]`, `["Tab"]`). */
+  keys: string[];
+  /** The word next to the keys; dropped in a footer narrower than 28rem. */
+  label: string;
 }
 
 /**
@@ -848,7 +931,7 @@ export interface ComboboxFooterProps
  * the scope in the field's own label if it matters to the user.
  */
 const ComboboxFooter = React.forwardRef<HTMLDivElement, ComboboxFooterProps>(
-  ({ className, children, labels, ...props }, ref) => {
+  ({ className, children, labels, hints, ...props }, ref) => {
     const words = { ...DEFAULT_FOOTER_LABELS, ...labels };
     return (
       <div
@@ -859,6 +942,8 @@ const ComboboxFooter = React.forwardRef<HTMLDivElement, ComboboxFooterProps>(
           // An inline-size container: the hints' compact form below keys on
           // the footer's own width, not the viewport's.
           "@container -mx-1 mt-1 -mb-1 border-t border-outline-variant px-3 py-2 text-xs text-on-surface-variant",
+          // Under a palette's `p-3` body, with its 24px content edge.
+          "in-data-[size=palette]:-mx-3 in-data-[size=palette]:mt-3 in-data-[size=palette]:-mb-3 in-data-[size=palette]:px-6 in-data-[size=palette]:py-3.5",
           className,
         )}
         {...props}
@@ -876,21 +961,20 @@ const ComboboxFooter = React.forwardRef<HTMLDivElement, ComboboxFooterProps>(
             data-slot="combobox-footer-hints"
             className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1"
           >
-            <span data-slot="combobox-footer-hint" className="inline-flex shrink-0 items-center gap-1.5">
-              <Kbd>↵</Kbd>
-              <span className="@max-[28rem]:hidden">{words.open}</span>
-            </span>
-            <span data-slot="combobox-footer-hint" className="inline-flex shrink-0 items-center gap-1.5">
-              <KbdGroup>
-                <Kbd>↑</Kbd>
-                <Kbd>↓</Kbd>
-              </KbdGroup>
-              <span className="@max-[28rem]:hidden">{words.navigate}</span>
-            </span>
-            <span data-slot="combobox-footer-hint" className="inline-flex shrink-0 items-center gap-1.5">
-              <Kbd>esc</Kbd>
-              <span className="@max-[28rem]:hidden">{words.close}</span>
-            </span>
+            {(hints ?? [
+              { keys: ["↵"], label: words.open },
+              { keys: ["↑", "↓"], label: words.navigate },
+              { keys: ["esc"], label: words.close },
+            ]).map((hint) => (
+              <span key={hint.keys.join("+") + hint.label} data-slot="combobox-footer-hint" className="inline-flex shrink-0 items-center gap-1.5">
+                {hint.keys.length > 1 ? (
+                  <KbdGroup>{hint.keys.map((key) => <Kbd key={key}>{key}</Kbd>)}</KbdGroup>
+                ) : (
+                  <Kbd>{hint.keys[0]}</Kbd>
+                )}
+                <span className="@max-[28rem]:hidden">{hint.label}</span>
+              </span>
+            ))}
           </div>
         </div>
       </div>
