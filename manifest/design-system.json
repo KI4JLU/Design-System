@@ -1178,6 +1178,25 @@
             "\"left\""
           ],
           "default": "\"top\""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The glyph of something that is no file (e.g. a knowledge base attached to the message), in place of the paperclip."
+        },
+        {
+          "name": "preview",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The hover card's content in place of the file preview, for something that is no file."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "description": "The remove button's accessible name, in the consumer's language.",
+          "default": "\"Remove attachment\""
         }
       ],
       "inherits": [
@@ -9962,7 +9981,7 @@
           "name": "leading",
           "type": "ReactNode",
           "required": false,
-          "description": "Chips before the files, e.g. a chosen skill (`PromptInputChip`); the row shows while it or a file is there."
+          "description": "Chips before the files: a chosen skill (`PromptInputChip`) or something that is no file (`AttachmentChip` with an `icon`, e.g. a knowledge base attached to the message)."
         },
         {
           "name": "separated",

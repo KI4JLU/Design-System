@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AttachmentChip } from "./prompt-input";
 import { FilePreview } from "./file-preview";
 import { HoverPreviewGroup } from "./hover-preview";
+import { LibraryIcon } from "lucide-react";
 
 const meta = {
   title: "Components/Files/AttachmentChip",
@@ -47,6 +48,34 @@ export const PreviewBodies: Story = {
         <p className="m-0 text-on-surface-variant">13 Einträge · aktiv</p>
         <p className="m-0 text-on-surface-variant">Täglich</p>
       </FilePreview>
+    </div>
+  ),
+};
+
+/**
+ * Something that is no file, e.g. a knowledge base attached to the message:
+ * its own glyph (`icon`), its own hover card (`preview`) and a remove label in
+ * the consumer's language (`removeLabel`). It shares the files' preview card.
+ */
+export const NoFile: Story = {
+  args: { filename: "Prüfungsordnung" },
+  render: () => (
+    <div className="flex flex-wrap gap-2 pt-40">
+      <HoverPreviewGroup>
+        <AttachmentChip
+          filename="Prüfungsordnung"
+          icon={<LibraryIcon aria-hidden="true" />}
+          preview={
+            <>
+              <p className="m-0 font-medium">Prüfungsordnung</p>
+              <p className="m-0 text-on-surface-variant">Thema · 12 Quellen</p>
+            </>
+          }
+          removeLabel="„Prüfungsordnung“ nicht mehr verwenden"
+          onRemove={() => {}}
+        />
+        <AttachmentChip filename="Notizen.md" mediaType="text/markdown" onRemove={() => {}} />
+      </HoverPreviewGroup>
     </div>
   ),
 };
