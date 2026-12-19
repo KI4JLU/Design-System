@@ -72,6 +72,51 @@ describe("AttachmentChip preview", () => {
   });
 });
 
+describe("AttachmentChip for something that is no file", () => {
+  afterEach(() => vi.useRealTimers());
+
+  // Oracle: with `icon` the chip shows that glyph and no file thumbnail; with
+  // `preview` the hover card shows that content instead of a FilePreview and
+  // the full-name line; `removeLabel` names the remove button.
+  it("shows its own glyph, preview and remove label", () => {
+    vi.useFakeTimers();
+    const onRemove = vi.fn();
+    render(
+      <AttachmentChip
+        filename="Prüfungsordnung"
+        icon={<svg data-testid="kb-glyph" />}
+        preview={<p>Thema mit 12 Quellen</p>}
+        removeLabel="„Prüfungsordnung“ nicht mehr verwenden"
+        onRemove={onRemove}
+      />,
+    );
+    expect(screen.getByTestId("kb-glyph")).toBeInTheDocument();
+    const chip = screen.getByText("Prüfungsordnung").closest<HTMLElement>('[data-slot="attachment-chip"]')!;
+    fireEvent.pointerEnter(chip, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(400));
+    expect(document.querySelector('[data-slot="attachment-chip-preview"]')).toHaveTextContent("Thema mit 12 Quellen");
+    expect(document.querySelector('[data-slot="file-preview"]')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="attachment-chip-full-name"]')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "„Prüfungsordnung“ nicht mehr verwenden" }));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the file preview when preview is empty content", () => {
+    vi.useFakeTimers();
+    render(<AttachmentChip filename="notiz.txt" mediaType="text/plain" preview={false} />);
+    const chip = screen.getByText("notiz.txt").closest<HTMLElement>('[data-slot="attachment-chip"]')!;
+    fireEvent.pointerEnter(chip, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(400));
+    expect(document.querySelector('[data-slot="file-preview"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="attachment-chip-preview"]')).not.toBeInTheDocument();
+  });
+
+  it("keeps the status glyph over its own glyph", () => {
+    render(<AttachmentChip filename="Thema" icon={<svg data-testid="kb-glyph" />} status="uploading" />);
+    expect(screen.queryByTestId("kb-glyph")).not.toBeInTheDocument();
+  });
+});
+
 describe("FilePreview", () => {
   it("shows text as a miniature page and an overridden badge", () => {
     render(<FilePreview filename="notiz.md" text="# Titel\nErste Zeile" badge="MD" />);

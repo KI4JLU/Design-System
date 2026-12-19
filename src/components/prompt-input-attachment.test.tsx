@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import {
+  AttachmentChip,
   PromptInput,
   PromptInputAttachment,
   PromptInputAttachments,
@@ -60,5 +61,53 @@ describe("PromptInputAttachment status", () => {
     expect(el).toHaveAttribute("data-status", "error");
     expect(el?.className).toContain("border-error");
     expect(screen.getByText(": Datei zu groß")).toHaveClass("sr-only");
+  });
+});
+
+describe("PromptInputAttachments leading", () => {
+  // Oracle: the row renders for leading chips alone, and they sit before the
+  // files inside the row's one preview group.
+  it("shows the row for leading chips alone, before the files", () => {
+    const { container } = render(
+      <PromptInput onSubmit={() => {}}>
+        <PromptInputAttachments leading={<AttachmentChip filename="Thema A" icon={<svg />} />}>
+          {(file) => <PromptInputAttachment data={file} />}
+        </PromptInputAttachments>
+      </PromptInput>,
+    );
+    expect(screen.getByText("Thema A")).toBeInTheDocument();
+    attach(container);
+    const names = [...container.querySelectorAll('[data-slot="attachment-chip"]')].map((el) => el.textContent);
+    expect(names[0]).toContain("Thema A");
+    expect(names[1]).toContain("ordnung.txt");
+  });
+
+  // Oracle: chips in one HoverPreviewGroup share a warm card — once the
+  // leading chip's preview is open, moving to the file shows the file's
+  // preview at once, without a new rest delay.
+  it("shares the files' preview card", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <PromptInput onSubmit={() => {}}>
+          <PromptInputAttachments
+            leading={<AttachmentChip filename="Thema A" icon={<svg />} preview={<p>Thema-Karte</p>} />}
+          >
+            {(file) => <PromptInputAttachment data={file} />}
+          </PromptInputAttachments>
+        </PromptInput>,
+      );
+      attach(container);
+      const [topic, file] = [...container.querySelectorAll<HTMLElement>('[data-slot="attachment-chip"]')];
+      fireEvent.pointerEnter(topic, { pointerType: "mouse" });
+      act(() => vi.advanceTimersByTime(400));
+      expect(document.querySelector('[data-slot="attachment-chip-preview"]')).toHaveTextContent("Thema-Karte");
+      fireEvent.pointerLeave(topic, { pointerType: "mouse" });
+      fireEvent.pointerEnter(file, { pointerType: "mouse" });
+      act(() => vi.advanceTimersByTime(0));
+      expect(document.querySelector('[data-slot="file-preview"]')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

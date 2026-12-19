@@ -351,6 +351,15 @@ export type AttachmentChipProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> 
   onRemove?: () => void;
   /** Where the preview opens. Default `top`, clear of a composer below. */
   previewSide?: "top" | "bottom" | "left" | "right";
+  /** The glyph of something that is no file (e.g. a knowledge base attached
+   *  to the message), in place of the paperclip. */
+  icon?: ReactNode;
+  /** The hover card's content in place of the file preview, for something
+   *  that is no file. */
+  preview?: ReactNode;
+  /** The remove button's accessible name, in the consumer's language.
+   *  Default "Remove attachment". */
+  removeLabel?: string;
 };
 
 /**
@@ -375,8 +384,14 @@ export function AttachmentChip({
   statusMessage,
   onRemove,
   previewSide = "top",
+  icon,
+  preview,
+  removeLabel = "Remove attachment",
   ...rest
 }: AttachmentChipProps) {
+  // `preview={isTopic && <Details />}` passes false for a file: only real
+  // content replaces the file preview.
+  const ownPreview = preview !== undefined && preview !== null && preview !== false && preview !== "";
   // Dropped at runtime too (the type already refuses it): a title's tooltip
   // would show together with the preview.
   const { title: _title, ...props } = rest as typeof rest & { title?: string };
@@ -412,12 +427,14 @@ export function AttachmentChip({
           )}
           {/* Fixed-size card regardless of filename (FilePreview): the picture,
               first PDF page, or a file glyph with a filetype badge. */}
-          {pdfImage !== undefined ? (
+          {ownPreview ? (
+            <div data-slot="attachment-chip-preview" className="w-56 text-sm">{preview}</div>
+          ) : pdfImage !== undefined ? (
             <FilePreview filename={filename} loading={pdfImage === null} mediaType={pdfImage ? "image/png" : undefined} url={pdfImage ?? undefined} />
           ) : (
             <FilePreview filename={filename} mediaType={fileType} url={url} />
           )}
-          <AttachmentChipFullName labelRef={labelRef} name={filename} />
+          {!ownPreview && <AttachmentChipFullName labelRef={labelRef} name={filename} />}
         </>
       }
     >
@@ -447,6 +464,10 @@ export function AttachmentChip({
                 <Loader2Icon aria-hidden="true" className="size-3 animate-spin text-on-surface-variant" />
               ) : status === "error" ? (
                 <AlertCircleIcon aria-hidden="true" className="size-3 text-error" />
+              ) : icon ? (
+                <div className="flex size-5 items-center justify-center text-on-surface-variant [&>svg]:size-3.5">
+                  {icon}
+                </div>
               ) : isImage ? (
                 <img
                   alt={filename || "attachment"}
@@ -467,7 +488,7 @@ export function AttachmentChip({
           {statusText && <span className="sr-only">{`: ${statusText}`}</span>}
           {onRemove && (
             <Button
-              aria-label="Remove attachment"
+              aria-label={removeLabel}
               className="absolute -top-2 -right-2 z-10 size-5 cursor-pointer rounded-full border border-outline-variant bg-surface-container-lowest p-0 shadow-card opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [&>svg]:size-3"
               onClick={(e) => {
                 e.stopPropagation();
@@ -557,8 +578,10 @@ export type PromptInputAttachmentsProps = Omit<
   "children"
 > & {
   children: (attachment: FileUIPart & { id: string }) => ReactNode;
-  /** Chips before the files, e.g. a chosen skill (`PromptInputChip`); the
-   *  row shows while it or a file is there. */
+  /** Chips before the files: a chosen skill (`PromptInputChip`) or something
+   *  that is no file (`AttachmentChip` with an `icon`, e.g. a knowledge base
+   *  attached to the message). The row shows while it or a file is there;
+   *  attachment chips here share the files' preview card. */
   leading?: ReactNode;
   /** A hairline under the row, between the chips and the text, fading in and
    *  out from the composer's corner radius on both sides. */
@@ -592,9 +615,9 @@ export function PromptInputAttachments({
       )}
       {...props}
     >
-      {leading}
       {/* One preview card for the row: it moves from chip to chip. */}
       <HoverPreviewGroup>
+        {leading}
         {attachments.files.map((file) => (
           <Fragment key={file.id}>{children(file)}</Fragment>
         ))}

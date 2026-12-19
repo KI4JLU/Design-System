@@ -19,6 +19,9 @@ A file chip: the type glyph or image thumbnail, the file name and a preview (`Fi
 | `statusMessage` | `string` |  |  |
 | `onRemove` | `() => void` |  | Shows the remove button (top right, on hover / focus). |
 | `previewSide` | `"top" \| "bottom" \| "left" \| "right"`: `"top"`, `"right"`, `"bottom"`, `"left"` | `"top"` | Where the preview opens. |
+| `icon` | `ReactNode` |  | The glyph of something that is no file (e.g. a knowledge base attached to the message), in place of the paperclip. |
+| `preview` | `ReactNode` |  | The hover card's content in place of the file preview, for something that is no file. |
+| `removeLabel` | `string` | `"Remove attachment"` | The remove button's accessible name, in the consumer's language. |
 
 Also takes the props of: `react`.
 
