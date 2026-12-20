@@ -124,6 +124,19 @@ One option (`role="option"`, `aria-selected` on the highlighted one — cmdk).
 
 Also takes the props of: `cmdk`, `react`.
 
+### ComboboxItemLabel
+
+A two-line option label — name on top, a muted line under it — after the row's icon in a `ComboboxItem`.
+
+`import { ComboboxItemLabel } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `title` (required) | `React.ReactNode` |  | The option's name, one truncated line. |
+| `description` | `React.ReactNode` |  | One muted, smaller line under it (a topic, a snippet); omitted when empty. |
+
+Also takes the props of: `react`.
+
 ### ComboboxList
 
 The `role="listbox"` (cmdk).
@@ -155,6 +168,14 @@ A rule between groups.
 `import { ComboboxSeparator } from "@ki4jlu/design-system";`
 
 Also takes the props of: `cmdk`, `react`.
+
+### ComboboxStatus
+
+A message in the list's place that is not „nothing matches": the search failed, was rate-limited, or found nothing while an option is still shown (a „search everywhere" row) so `ComboboxEmpty` cannot say it.
+
+`import { ComboboxStatus } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
 
 ## Editable
 

@@ -12,7 +12,7 @@ import {
 import { Button } from "./button";
 import { ComboboxFieldId } from "./combobox-field-id";
 import { Input, type InputProps } from "./input";
-import { Kbd, KbdGroup } from "./kbd";
+import { KbdHints, type KbdHint } from "./kbd";
 import { menuItemVariants } from "./menu-item-variants";
 import { Popover, PopoverAnchor, PopoverContent } from "./popover";
 
@@ -497,12 +497,22 @@ const ComboboxContent = React.forwardRef<
       onCloseAutoFocus,
       onInteractOutside,
       onMouseDown,
+      style,
       children,
       ...props
     },
     ref,
   ) => {
     const { anchorRef, field, size } = useComboboxContext("ComboboxContent");
+    // A modal dialog around the field (a search palette) locks scrolling with
+    // `wheel`/`touchmove` listeners on `document` (react-remove-scroll) that
+    // cancel every scroll outside the dialog — and this panel is portalled
+    // outside it, so its list would not scroll. The panel's own scroll events
+    // stop here; the list's `overscroll-contain` keeps them from chaining.
+    // React handlers, not native listeners: they run at React's root listener,
+    // after consumers' own onWheel/onTouchMove, and stop the native event
+    // there, before it reaches `document`.
+    const stopScrollLock = (event: React.SyntheticEvent) => event.nativeEvent.stopPropagation();
     return (
       <PopoverContent
         ref={ref}
@@ -539,6 +549,13 @@ const ComboboxContent = React.forwardRef<
           event.preventDefault();
         }}
         {...props}
+        // Inside a modal dialog (body `pointer-events: none`) Radix writes an
+        // inline `pointer-events: auto` onto the panel, which beats the
+        // `pointer-events-none` class: the transparent window over the field
+        // then caught every click, and the caret could not be placed in the
+        // field's text. Only the list part (inline `auto`) takes
+        // pointer input.
+        style={{ ...style, pointerEvents: "none" }}
         side="bottom"
         sideOffset={0}
         avoidCollisions={false}
@@ -568,9 +585,22 @@ const ComboboxContent = React.forwardRef<
             still the panel's `shadow-overlay` (and focus ring) around it,
             i.e. an open, elevated field with no list. */}
         <div
+          onWheel={stopScrollLock}
+          onTouchMove={stopScrollLock}
           data-slot="combobox-panel-body"
           data-size={size}
-          className="pointer-events-auto border-t border-outline-variant bg-surface-container-lowest p-1 data-[size=palette]:p-3 not-has-[>:not([hidden],[data-slot=combobox-footer])]:hidden"
+          // Inline, like the panel's `none` it overrides.
+          style={{ pointerEvents: "auto" }}
+          className={cn(
+            "border-t border-outline-variant bg-surface-container-lowest p-1 not-has-[>:not([hidden],[data-slot=combobox-footer])]:hidden!",
+            // A palette is at most 26.25rem tall (field included) and ends
+            // above the bottom gutter `size="palette"` dialogs keep (10% of
+            // the viewport from `sm`, else 4%, at least 1rem) — T3 Code's
+            // palette. A column, so the list shrinks and the footer stays.
+            "data-[size=palette]:flex data-[size=palette]:flex-col data-[size=palette]:p-3",
+            "data-[size=palette]:max-h-[min(calc(26.25rem-var(--radix-popper-anchor-height)),calc(var(--radix-popper-available-height)-max(1rem,4dvh)))]",
+            "sm:data-[size=palette]:max-h-[min(calc(26.25rem-var(--radix-popper-anchor-height)),calc(var(--radix-popper-available-height)-10dvh))]",
+          )}
         >
           {children}
         </div>
@@ -587,8 +617,11 @@ export interface ComboboxListProps
 }
 
 /**
- * The `role="listbox"` (cmdk). Scrolls past 20rem; cmdk scrolls the
- * highlighted option into view.
+ * The `role="listbox"` (cmdk). Scrolls past 20rem — also inside a modal
+ * dialog, see `ComboboxContent` — and cmdk scrolls the highlighted option
+ * into view. In a palette it reaches over the panel body's `p-3` and takes
+ * that padding itself, so its scrollbar runs along the panel's edge (from
+ * divider to footer) instead of over the highlighted rows.
  *
  * It watches its options (a `MutationObserver` on `aria-selected`, the
  * attribute cmdk renders) for two corrections to cmdk 1.1.1, both observed in
@@ -648,7 +681,7 @@ const ComboboxList = React.forwardRef<
       ref={listRef}
       label={label}
       hidden={!hasOptions}
-      className={cn("max-h-80 overflow-x-hidden overflow-y-auto in-data-[size=palette]:max-h-[min(30rem,60dvh)]", className)}
+      className={cn("max-h-80 overflow-x-hidden overflow-y-auto overscroll-contain in-data-[size=palette]:max-h-none in-data-[size=palette]:min-h-0 in-data-[size=palette]:flex-1 in-data-[size=palette]:-m-3 in-data-[size=palette]:p-3", className)}
       {...props}
     />
   );
@@ -820,6 +853,56 @@ const ComboboxEmpty = React.forwardRef<
 ));
 ComboboxEmpty.displayName = "ComboboxEmpty";
 
+/**
+ * A message in the list's place that is not „nothing matches": the search
+ * failed, was rate-limited, or found nothing while an option is still shown
+ * (a „search everywhere" row) so `ComboboxEmpty` cannot say it.
+ * `role="status"`, `ComboboxEmpty`'s look; place it in `ComboboxContent`
+ * next to `ComboboxList`.
+ */
+const ComboboxStatus = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+  ({ className, ...props }, ref) => (
+    <p
+      ref={ref}
+      role="status"
+      data-slot="combobox-status"
+      className={cn("m-0 px-3 py-6 text-center text-sm text-on-surface-variant", className)}
+      {...props}
+    />
+  ),
+);
+ComboboxStatus.displayName = "ComboboxStatus";
+
+export interface ComboboxItemLabelProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "title"> {
+  /** The option's name, one truncated line. */
+  title: React.ReactNode;
+  /** One muted, smaller line under it (a topic, a snippet); omitted when empty. */
+  description?: React.ReactNode;
+}
+
+/**
+ * A two-line option label — name on top, a muted line under it — after the
+ * row's icon in a `ComboboxItem`. (`ComboboxItem`'s own `description` sits
+ * next to the label, on the same line.) A label rendered by a component, so
+ * the `ComboboxItem` needs a `value`.
+ */
+function ComboboxItemLabel({ title, description, className, ...props }: ComboboxItemLabelProps) {
+  return (
+    <span data-slot="combobox-item-label" className={cn("flex min-w-0 flex-1 flex-col", className)} {...props}>
+      <span className="truncate">{title}</span>
+      {description != null && description !== "" ? (
+        <>
+          {/* Collapsed in the flex column; keeps the two lines two words in the option's name. */}
+          {" "}
+          <span data-slot="combobox-item-label-description" className="truncate text-xs text-on-surface-variant">
+          {description}
+          </span>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
 export interface ComboboxLoadingProps
   extends React.ComponentPropsWithoutRef<typeof CommandPrimitive.Loading> {
   /** Accessible name of the progress indicator. Default "Wird geladen …". */
@@ -903,12 +986,8 @@ export interface ComboboxFooterProps
   hints?: ComboboxFooterHint[];
 }
 
-export interface ComboboxFooterHint {
-  /** The keys, each drawn as a `Kbd` (e.g. `["↵"]`, `["↑", "↓"]`, `["Tab"]`). */
-  keys: string[];
-  /** The word next to the keys; dropped in a footer narrower than 28rem. */
-  label: string;
-}
+/** One key hint of a `ComboboxFooter` — a `KbdHint`. */
+export type ComboboxFooterHint = KbdHint;
 
 /**
  * The palette's footer row: the context on the left, three key hints on the
@@ -941,7 +1020,7 @@ const ComboboxFooter = React.forwardRef<HTMLDivElement, ComboboxFooterProps>(
           // Edge to edge under the body's `p-1`: the divider spans the panel.
           // An inline-size container: the hints' compact form below keys on
           // the footer's own width, not the viewport's.
-          "@container -mx-1 mt-1 -mb-1 border-t border-outline-variant px-3 py-2 text-xs text-on-surface-variant",
+          "@container -mx-1 mt-1 -mb-1 shrink-0 border-t border-outline-variant px-3 py-2 text-xs text-on-surface-variant",
           // Under a palette's `p-3` body, with its 24px content edge.
           "in-data-[size=palette]:-mx-3 in-data-[size=palette]:mt-3 in-data-[size=palette]:-mb-3 in-data-[size=palette]:px-6 in-data-[size=palette]:py-3.5",
           className,
@@ -956,26 +1035,14 @@ const ComboboxFooter = React.forwardRef<HTMLDivElement, ComboboxFooterProps>(
               words go, the keys stay. The keys alone are ~120px, and should
               even that not fit, the hints wrap onto a second line rather
               than run under the panel's `overflow-hidden`. */}
-          <div
-            aria-hidden="true"
+          <KbdHints
             data-slot="combobox-footer-hints"
-            className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1"
-          >
-            {(hints ?? [
+            hints={hints ?? [
               { keys: ["↵"], label: words.open },
               { keys: ["↑", "↓"], label: words.navigate },
               { keys: ["esc"], label: words.close },
-            ]).map((hint) => (
-              <span key={hint.keys.join("+") + hint.label} data-slot="combobox-footer-hint" className="inline-flex shrink-0 items-center gap-1.5">
-                {hint.keys.length > 1 ? (
-                  <KbdGroup>{hint.keys.map((key) => <Kbd key={key}>{key}</Kbd>)}</KbdGroup>
-                ) : (
-                  <Kbd>{hint.keys[0]}</Kbd>
-                )}
-                <span className="@max-[28rem]:hidden">{hint.label}</span>
-              </span>
-            ))}
-          </div>
+            ]}
+          />
         </div>
       </div>
     );
@@ -991,6 +1058,8 @@ export {
   ComboboxGroup,
   ComboboxItem,
   ComboboxEmpty,
+  ComboboxStatus,
+  ComboboxItemLabel,
   ComboboxLoading,
   ComboboxSeparator,
   ComboboxFooter,

@@ -3133,7 +3133,7 @@
       "name": "ComboboxFooterHint",
       "from": "@ki4jlu/design-system",
       "kind": "type",
-      "description": "",
+      "description": "One key hint of a `ComboboxFooter` — a `KbdHint`.",
       "source": "src/components/combobox.tsx"
     },
     {
@@ -3256,6 +3256,37 @@
       ]
     },
     {
+      "name": "ComboboxItemLabel",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A two-line option label — name on top, a muted line under it — after the row's icon in a `ComboboxItem`.",
+      "source": "src/components/combobox.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": "The option's name, one truncated line."
+        },
+        {
+          "name": "description",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "One muted, smaller line under it (a topic, a snippet); omitted when empty."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "ComboboxItemLabelProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/combobox.tsx"
+    },
+    {
       "name": "ComboboxItemProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -3332,6 +3363,17 @@
       "props": [],
       "inherits": [
         "cmdk",
+        "react"
+      ]
+    },
+    {
+      "name": "ComboboxStatus",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A message in the list's place that is not „nothing matches\": the search failed, was rate-limited, or found nothing while an option is still shown (a „search everywhere\" row) so `ComboboxEmpty` cannot say it.",
+      "source": "src/components/combobox.tsx",
+      "props": [],
+      "inherits": [
         "react"
       ]
     },
@@ -3993,12 +4035,11 @@
           "name": "showClose",
           "type": "boolean",
           "required": false,
-          "description": "Render the built-in close (\"X\") button.",
-          "default": "true"
+          "description": "Render the built-in close (\"X\") button."
         },
         {
           "name": "size",
-          "type": "\"lg\" | \"reading\" | \"md\" | \"xl\"",
+          "type": "\"lg\" | \"palette\" | \"reading\" | \"md\" | \"xl\"",
           "required": false,
           "description": ""
         },
@@ -4145,6 +4186,31 @@
     },
     {
       "name": "DialogPagerProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/dialog.tsx"
+    },
+    {
+      "name": "DialogPaletteHints",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Key hints under a `size=\"palette\"` dialog's field when the field is not a combobox (a second mode, e.g. a chat composer the palette switches to): end-aligned on the 24px edge a `ComboboxFooter`'s hints use, 12px under the field.",
+      "source": "src/components/dialog.tsx",
+      "props": [
+        {
+          "name": "hints",
+          "type": "KbdHint[]",
+          "required": true,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "DialogPaletteHintsProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
       "description": "",
@@ -6930,6 +6996,38 @@
       "inherits": [
         "react"
       ]
+    },
+    {
+      "name": "KbdHint",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kbd.tsx"
+    },
+    {
+      "name": "KbdHints",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A row of key hints („↵ Öffnen\", „Tab Suchen\"), end-aligned, wrapping rather than overflowing.",
+      "source": "src/components/kbd.tsx",
+      "props": [
+        {
+          "name": "hints",
+          "type": "KbdHint[]",
+          "required": true,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KbdHintsProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kbd.tsx"
     },
     {
       "name": "Label",

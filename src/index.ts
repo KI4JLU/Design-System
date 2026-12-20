@@ -142,6 +142,8 @@ export {
   DialogFooter,
   DialogTitle,
   DialogDescription,
+  DialogPaletteHints,
+  type DialogPaletteHintsProps,
   type DialogContentProps,
   type DialogFooterProps,
   type DialogPagerProps,
@@ -226,7 +228,7 @@ export {
 export { Highlight, type HighlightProps } from "./components/highlight";
 export { highlightVariants } from "./components/highlight-variants";
 export { Input, type InputProps } from "./components/input";
-export { Kbd, KbdGroup } from "./components/kbd";
+export { Kbd, KbdGroup, KbdHints, type KbdHint, type KbdHintsProps } from "./components/kbd";
 export { InlineHint, type InlineHintProps } from "./components/inline-hint";
 export { Label } from "./components/label";
 export { NotchedInput, type NotchedInputProps } from "./components/notched-input";
@@ -917,10 +919,13 @@ export {
   ComboboxGroup,
   ComboboxItem,
   ComboboxEmpty,
+  ComboboxStatus,
+  ComboboxItemLabel,
   ComboboxLoading,
   ComboboxSeparator,
   ComboboxFooter,
   type ComboboxProps,
+  type ComboboxItemLabelProps,
   type ComboboxInputProps,
   type ComboboxContentProps,
   type ComboboxListProps,

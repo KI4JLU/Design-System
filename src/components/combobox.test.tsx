@@ -9,10 +9,13 @@ import {
   ComboboxGroup,
   ComboboxInput,
   ComboboxItem,
+  ComboboxItemLabel,
   ComboboxList,
   ComboboxLoading,
+  ComboboxStatus,
   type ComboboxProps,
 } from "./combobox";
+import { Dialog, DialogContent, DialogTitle } from "./dialog";
 
 /*
  * Oracle for every test in this file: the DOM as assistive technology and the
@@ -327,6 +330,68 @@ describe("Combobox panel", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("lets the list scroll inside a modal dialog, whose scroll lock cancels wheel events outside it", async () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Suche</DialogTitle>
+          <Fixture />
+        </DialogContent>
+      </Dialog>,
+    );
+    await userEvent.type(field(), "{ArrowDown}");
+    const option = within(await screen.findByRole("listbox")).getAllByRole("option")[0]!;
+    const wheel = () => new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true });
+    const overList = wheel();
+    option.dispatchEvent(overList);
+    expect(overList.defaultPrevented).toBe(false);
+    // The lock itself still holds outside dialog and panel.
+    const outside = wheel();
+    document.body.dispatchEvent(outside);
+    expect(outside.defaultPrevented).toBe(true);
+  });
+
+  // Oracle: a consumer's React wheel/touch handlers inside the panel still
+  // run — the scroll-lock escape must not stop the event before React sees it.
+  it("still calls a consumer's onWheel and onTouchMove inside the panel", async () => {
+    const onWheel = vi.fn();
+    const onTouchMove = vi.fn();
+    render(
+      <Combobox>
+        <ComboboxInput aria-label="Suchen" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem onWheel={onWheel} onTouchMove={onTouchMove}>Semesterplanung</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await userEvent.type(field(), "{ArrowDown}");
+    const item = await screen.findByRole("option", { name: "Semesterplanung" });
+    fireEvent.wheel(item, { deltaY: 100 });
+    fireEvent.touchMove(item);
+    expect(onWheel).toHaveBeenCalledTimes(1);
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the panel's window over the field click-through inside a modal dialog", async () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Suche</DialogTitle>
+          <Fixture />
+        </DialogContent>
+      </Dialog>,
+    );
+    await userEvent.type(field(), "{ArrowDown}");
+    const panel = panelOf(await screen.findByRole("listbox"));
+    // The dialog disables pointer events on <body>; Radix then sets an inline
+    // `pointer-events: auto` on a layer above it, which would make the
+    // transparent window catch the clicks meant for the field's text.
+    expect(document.body.style.pointerEvents).toBe("none");
+    expect((panel as HTMLElement).style.pointerEvents).toBe("none");
+  });
+
   it("still calls the consumer's onFocus and onBlur", async () => {
     const onFocus = vi.fn();
     const onBlur = vi.fn();
@@ -502,5 +567,31 @@ describe("ComboboxItem ref", () => {
     await user.keyboard("{Enter}");
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
+  });
+});
+
+describe("ComboboxStatus and ComboboxItemLabel", () => {
+  it("announces a status next to the list and names an option by both label lines", async () => {
+    render(
+      <Combobox>
+        <ComboboxInput aria-label="Suchen" />
+        <ComboboxContent>
+          <ComboboxStatus>Zu viele Anfragen</ComboboxStatus>
+          <ComboboxList>
+            <ComboboxItem value="chat:1">
+              <ComboboxItemLabel title="Semesterplanung" description="Rollen-Test" />
+            </ComboboxItem>
+            <ComboboxItem value="chat:2">
+              <ComboboxItemLabel title="Ohne Zweitzeile" description="" />
+            </ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await userEvent.type(field(), "{ArrowDown}");
+    expect(await screen.findByRole("status")).toHaveTextContent("Zu viele Anfragen");
+    expect(screen.getByRole("option", { name: "Semesterplanung Rollen-Test" })).toBeInTheDocument();
+    const bare = screen.getByRole("option", { name: "Ohne Zweitzeile" });
+    expect(bare.querySelector('[data-slot="combobox-item-label-description"]')).toBeNull();
   });
 });

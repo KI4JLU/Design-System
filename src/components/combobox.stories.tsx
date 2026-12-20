@@ -423,7 +423,7 @@ export const Default: Story = {
           const inner = contentBox(footer);
           const footerBox = footer.getBoundingClientRect();
           const panelBox = panel.getBoundingClientRect();
-          const hints = Array.from(footer.querySelectorAll<HTMLElement>('[data-slot="combobox-footer-hint"]'));
+          const hints = Array.from(footer.querySelectorAll<HTMLElement>('[data-slot="kbd-hint"]'));
           await expect(hints).toHaveLength(3);
           for (const hint of hints) {
             const box = hint.getBoundingClientRect();
