@@ -482,6 +482,18 @@ Groups several `Kbd` into one chord ("⌘" "K").
 
 Also takes the props of: `react`.
 
+### KbdHints
+
+A row of key hints („↵ Öffnen", „Tab Suchen"), end-aligned, wrapping rather than overflowing.
+
+`import { KbdHints } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `hints` (required) | `KbdHint[]` |  |  |
+
+Also takes the props of: `react`.
+
 ## Logo
 
 Platform wordmark: prefix ("JLU") + product name in a brand badge — „JLU [RAG]", „JLU [API]".

@@ -34,4 +34,45 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"kbd">) {
   );
 }
 
-export { Kbd, KbdGroup };
+export interface KbdHint {
+  /** The keys, each drawn as a `Kbd` (e.g. `["↵"]`, `["↑", "↓"]`, `["Tab"]`). */
+  keys: string[];
+  /** The word next to the keys; dropped inside an `@container` narrower than 28rem. */
+  label: string;
+}
+
+export interface KbdHintsProps extends Omit<React.ComponentProps<"div">, "children"> {
+  hints: KbdHint[];
+}
+
+/**
+ * A row of key hints („↵ Öffnen", „Tab Suchen"), end-aligned, wrapping
+ * rather than overflowing. Inside an `@container` narrower than 28rem the
+ * words go and the keys stay. Decorative (`aria-hidden`): name a key the
+ * control's role does not imply on the control itself
+ * (`aria-keyshortcuts`, `aria-describedby`). `ComboboxFooter` and
+ * `DialogPaletteHints` draw their hints with it.
+ */
+function KbdHints({ hints, className, ...props }: KbdHintsProps) {
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="kbd-hints"
+      className={cn("flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1", className)}
+      {...props}
+    >
+      {hints.map((hint) => (
+        <span key={hint.keys.join("+") + hint.label} data-slot="kbd-hint" className="inline-flex shrink-0 items-center gap-1.5">
+          {hint.keys.length > 1 ? (
+            <KbdGroup>{hint.keys.map((key) => <Kbd key={key}>{key}</Kbd>)}</KbdGroup>
+          ) : (
+            <Kbd>{hint.keys[0]}</Kbd>
+          )}
+          <span className="@max-[28rem]:hidden">{hint.label}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export { Kbd, KbdGroup, KbdHints };

@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import { buttonVariants } from "./button-variants";
 import { dialogContentVariants, dialogFooterVariants } from "./dialog-variants";
 import { IconAction } from "./icon-action";
+import { KbdHints, type KbdHint } from "./kbd";
 import type { VariantProps } from "class-variance-authority";
 
 /**
@@ -57,6 +58,19 @@ export interface DialogContentProps
   showClose?: boolean;
 }
 
+/**
+ * `size="palette"`: a dialog that is one field and its results (a command or
+ * search palette, `Combobox size="palette"`). The box paints nothing — the
+ * field and its panel are the surface — and is placed like T3 Code's palette:
+ * 44rem wide at most with 1rem gutters, its top at 25% of the viewport, moved
+ * up on a short window so a full 26.25rem palette still ends 10% above the
+ * bottom, never above 10% (from `sm`; below it 4%, at least 1rem). The
+ * combobox panel caps the palette at 26.25rem and at the room left above that
+ * bottom gutter; its list is the part that shrinks.
+ */
+const paletteClassName =
+  "top-[max(1rem,4dvh)] sm:top-[max(min(25dvh,calc(90dvh-26.25rem)),10dvh)] block w-[calc(100vw-2rem)] max-w-[44rem] translate-y-0 rounded-none border-0 bg-transparent p-0 shadow-none";
+
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   DialogContentProps
@@ -83,6 +97,7 @@ const DialogContent = React.forwardRef<
         // directions (18px at the default inset), so it stays on the title's
         // line and over the content's right edge.
         "[--dialog-close-inset:calc(var(--dialog-inset)_-_1.5rem_+_18px)] [--dialog-close-size:2.25rem] [--dialog-close-reserve:calc(var(--dialog-close-inset)_+_var(--dialog-close-size))]",
+        size === "palette" && paletteClassName,
         className,
       )}
       {...props}
@@ -263,8 +278,27 @@ const DialogDescription = React.forwardRef<
 ));
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
+export interface DialogPaletteHintsProps extends Omit<React.ComponentProps<"div">, "children"> {
+  hints: KbdHint[];
+}
+
+/**
+ * Key hints under a `size="palette"` dialog's field when the field is not a
+ * combobox (a second mode, e.g. a chat composer the palette switches to):
+ * end-aligned on the 24px edge a `ComboboxFooter`'s hints use, 12px under
+ * the field. Decorative, as `KbdHints`.
+ */
+function DialogPaletteHints({ className, ...props }: DialogPaletteHintsProps) {
+  return (
+    <div data-slot="dialog-palette-hints" className={cn("@container mt-3 px-6 text-xs text-on-surface-variant", className)}>
+      <KbdHints {...props} />
+    </div>
+  );
+}
+
 export {
   Dialog,
+  DialogPaletteHints,
   DialogPortal,
   DialogOverlay,
   DialogTrigger,

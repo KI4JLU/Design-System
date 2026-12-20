@@ -139,7 +139,7 @@ Also takes the props of: `@radix-ui/react-primitive`, `react`.
 |---|---|---|---|
 | `closeLabel` | `string` | `"Schließen"` | Accessible name of the built-in close ("X") button. |
 | `showClose` | `boolean` | `true` | Render the built-in close ("X") button. |
-| `size` | `"lg" \| "reading" \| "md" \| "xl"` |  |  |
+| `size` | `"lg" \| "palette" \| "reading" \| "md" \| "xl"` |  |  |
 | `scrollable` | `boolean \| "body"`: `false`, `true`, `"body"` |  |  |
 
 Also takes the props of: `@radix-ui/react-dialog`, `@radix-ui/react-dismissable-layer`, `@radix-ui/react-primitive`, `react`.
@@ -195,6 +195,18 @@ Previous / next through a series in one dialog (release notes, search results), 
 | `nextLabel` (required) | `string` |  |  |
 | `onPrevious` | `() => void` |  | Leave out at the first / last item: the button is then disabled. |
 | `onNext` | `() => void` |  |  |
+
+Also takes the props of: `react`.
+
+### DialogPaletteHints
+
+Key hints under a `size="palette"` dialog's field when the field is not a combobox (a second mode, e.g. a chat composer the palette switches to): end-aligned on the 24px edge a `ComboboxFooter`'s hints use, 12px under the field.
+
+`import { DialogPaletteHints } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `hints` (required) | `KbdHint[]` |  |  |
 
 Also takes the props of: `react`.
 

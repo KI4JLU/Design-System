@@ -60,7 +60,7 @@ Props: [components/data-display.md](./components/data-display.md)
 - `FileTile` — A file as a portrait tile in a grid (the „Raster" of a file browser): a 5:6 preview, then the name and one meta line.
 - `IconTile` — A square field around one icon, tinted in a tone: a role's icon, the media of an `Item` (`<ItemMedia><IconTile tone="warning"><Star /></IconTile></ItemMedia>`), a card's emblem on its hairline.
 - `Item` — One entry of a list or a menu as a row: media at the start (an icon, an avatar), a title and a description, actions at the end. Parts: `ItemActions`, `ItemContent`, `ItemDescription`, `ItemFooter`, `ItemGroup`, `ItemHeader`, `ItemMedia`, `ItemSeparator`, `ItemSkeleton`, `ItemTitle`, `ItemTrigger`.
-- `Kbd` — Keyboard key hint ("⌘ K", "Esc"). Parts: `KbdGroup`.
+- `Kbd` — Keyboard key hint ("⌘ K", "Esc"). Parts: `KbdGroup`, `KbdHints`.
 - `Logo` — Platform wordmark: prefix ("JLU") + product name in a brand badge — „JLU [RAG]", „JLU [API]".
 - `PersonList` — A framed list of people: members of a team or a topic, the users of an app. Parts: `PersonRow`.
 - `ScrollingText` — One line of text that never wraps: cut with an ellipsis at rest, and shown in full by scrolling to its end while the pointer rests on it — or anywhere on the `Card` it is in — or while it holds the keyboard focus.
@@ -108,7 +108,7 @@ Props: [components/forms.md](./components/forms.md)
 
 - `Checkbox` — A checkbox, with a third state for a group that is only partly checked.
 - `ColorField` — A colour as a pill: a round swatch and the hex value.
-- `Combobox` — A text field with a filterable, grouped listbox anchored under it: the WAI-ARIA APG combobox pattern ("list autocomplete"). Parts: `ComboboxContent`, `ComboboxEmpty`, `ComboboxFooter`, `ComboboxGroup`, `ComboboxInput`, `ComboboxItem`, `ComboboxList`, `ComboboxLoading`, `ComboboxSeparator`.
+- `Combobox` — A text field with a filterable, grouped listbox anchored under it: the WAI-ARIA APG combobox pattern ("list autocomplete"). Parts: `ComboboxContent`, `ComboboxEmpty`, `ComboboxFooter`, `ComboboxGroup`, `ComboboxInput`, `ComboboxItem`, `ComboboxItemLabel`, `ComboboxList`, `ComboboxLoading`, `ComboboxSeparator`, `ComboboxStatus`.
 - `Editable` — Edit a short text in place (imported from the Dice UI registry). Parts: `EditableArea`, `EditableCancel`, `EditableInput`, `EditableLabel`, `EditablePreview`, `EditableSubmit`, `EditableToolbar`, `EditableTrigger`.
 - `FormItem` — One field of a form: its label, the control, a description and the error message, tied together for assistive technology (`htmlFor`, `aria-invalid`, `aria-describedby`). Parts: `FormControl`, `FormDescription`, `FormLabel`, `FormMessage`.
 - `Input` — The single-line text field.
@@ -169,7 +169,7 @@ Props: [components/overlays.md](./components/overlays.md)
 
 - `AlertDialog` — A modal that interrupts and needs an answer — shadcn/ui `alert-dialog` (Radix AlertDialog, `role="alertdialog"`). Parts: `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogMedia`, `AlertDialogOverlay`, `AlertDialogPortal`, `AlertDialogTitle`, `AlertDialogTrigger`.
 - `BottomSheet` — A sheet from the bottom edge that is as tall as its content, and no taller than half the screen — the height a phone's own half-height sheets have.
-- `Dialog` — Accessible modal dialog built on Radix. Parts: `DialogBody`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogEyebrow`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPager`, `DialogPortal`, `DialogTitle`, `DialogTrigger`.
+- `Dialog` — Accessible modal dialog built on Radix. Parts: `DialogBody`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogEyebrow`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPager`, `DialogPaletteHints`, `DialogPortal`, `DialogTitle`, `DialogTrigger`.
 - `Drawer` — A panel that slides in from a screen edge and is dismissed by swiping it back. Parts: `DrawerBody`, `DrawerClose`, `DrawerContent`, `DrawerDescription`, `DrawerFooter`, `DrawerHeader`, `DrawerOverlay`, `DrawerPortal`, `DrawerTitle`, `DrawerTrigger`.
 - `FloatingToolbar` — A small toolbar floating over something on the page (a clicked sentence, a selected word). Parts: `FloatingToolbarSeparator`.
 - `HoverCard` — A card that opens while the pointer rests on its trigger — for a short explanation the reader may want and may skip. Parts: `HoverCardContent`, `HoverCardTrigger`.

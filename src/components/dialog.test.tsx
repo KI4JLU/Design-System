@@ -1,7 +1,7 @@
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Dialog, DialogBody, DialogContent, DialogEyebrow, DialogFooter, DialogHeader, DialogPager, DialogTitle } from "./dialog";
+import { Dialog, DialogBody, DialogContent, DialogEyebrow, DialogFooter, DialogHeader, DialogPager, DialogPaletteHints, DialogTitle } from "./dialog";
 
 function renderSized(props: React.ComponentProps<typeof DialogContent>) {
   return render(
@@ -179,5 +179,24 @@ describe("DialogPager", () => {
     expect(onPrevious).toHaveBeenCalledOnce();
     // The eyebrow keeps the close button's room; the title in it does not keep its own.
     expect(screen.getByRole("heading", { name: "Neuigkeiten" }).parentElement).toHaveClass("[&>[data-slot=dialog-title]]:pr-0");
+  });
+});
+
+describe("DialogContent size=palette", () => {
+  it("is a box that paints nothing, placed by the palette rule, with its hints row", () => {
+    render(
+      <Dialog open>
+        <DialogContent size="palette" showClose={false} aria-describedby={undefined}>
+          <DialogTitle>Suche</DialogTitle>
+          <DialogPaletteHints hints={[{ keys: ["Tab"], label: "Suchen" }]} />
+        </DialogContent>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("data-size", "palette");
+    // The centred box's classes are replaced, not stacked under the palette's.
+    expect(dialog).toHaveClass("translate-y-0", "bg-transparent", "p-0", "shadow-none", "max-w-[44rem]");
+    expect(dialog).not.toHaveClass("top-1/2", "-translate-y-1/2", "bg-surface-container-lowest", "max-w-lg");
+    expect(dialog.querySelector('[data-slot="dialog-palette-hints"] [data-slot="kbd-hints"]')).toHaveAttribute("aria-hidden", "true");
   });
 });
