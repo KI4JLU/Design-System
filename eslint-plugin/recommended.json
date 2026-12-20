@@ -2,6 +2,7 @@
   "design-system/no-deprecated": "error",
   "design-system/no-raw-ui-elements": "warn",
   "design-system/layout-only-classname": "warn",
+  "design-system/no-geometry-on-ds-parts": "warn",
   "design-system/dialog-actions-in-footer": "warn",
   "design-system/dialog-header-content": "warn",
   "design-system/no-masked-placeholder": "error",

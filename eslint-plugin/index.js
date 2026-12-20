@@ -465,6 +465,78 @@ function dsExportOf(context) {
   };
 }
 
+/**
+ * design-system/no-geometry-on-ds-parts (warn)
+ *
+ * Positioning and sizing set from outside on any design-system part (rule
+ * CMP-07): `absolute`/`fixed`/`sticky`, offsets (`top-*`, `inset-*`,
+ * `start-*`, …), `translate-*`, `size-*` and fixed heights. Where a part
+ * sits and how big it is belongs to the part (a variant, a size, a slot) or
+ * to a layout of the design system. Widths, margins, flex/grid placement
+ * stay allowed: they are layout (CMP-02).
+ */
+const GEOMETRY_KEEP = /^(?:h|min-h|max-h)-(?:0|auto|full|fit|min|max|none)$/;
+// Parts whose size the call site sets by design: a skeleton stands in for
+// content at that content's final size.
+const SIZED_BY_CALLER = new Set(["Skeleton"]);
+const geometryRe =
+  /^(?:absolute|fixed|sticky|-?(?:top|right|bottom|left|inset|inset-x|inset-y|start|end)-.+|-?translate-[xy]-.+|size-.+|(?:h|min-h|max-h)-.+)$/;
+
+const noGeometryOnDsParts = {
+  meta: {
+    type: "suggestion",
+    docs: { description: "No positioning or sizing classes on design-system parts; build it in the design system." },
+    messages: {
+      geometry:
+        "Geometry class '{{cls}}' on <{{component}}> — where a design-system part sits and how big it is belongs in the design system (a variant, size, slot or layout). Build it there, or add an eslint-disable with a reason.",
+    },
+    schema: [],
+  },
+  create(context) {
+    const dsExport = dsExportOf(context);
+    const check = (text, component, node) => {
+      for (const raw of staticStrings(text).flatMap((t) => t.split(/\s+/))) {
+        if (!raw) continue;
+        const cls = raw.split(":").pop().replace(/^!|!$/g, "");
+        if (geometryRe.test(cls) && !GEOMETRY_KEEP.test(cls)) {
+          context.report({ node, messageId: "geometry", data: { cls: raw, component } });
+        }
+      }
+    };
+    const visit = (v, component, node) => {
+      if (!v) return;
+      switch (v.type) {
+        case "JSXExpressionContainer":
+          return visit(v.expression, component, node);
+        case "CallExpression":
+          // cn(…) / clsx(…): every argument.
+          return v.arguments.forEach((a) => visit(a, component, node));
+        case "ArrayExpression":
+          return v.elements.forEach((e) => visit(e, component, node));
+        case "TemplateLiteral":
+          v.quasis.forEach((q) => check({ type: "Literal", value: q.value.cooked }, component, node));
+          return v.expressions.forEach((e) => visit(e, component, node));
+        case "ConditionalExpression":
+          visit(v.consequent, component, node);
+          return visit(v.alternate, component, node);
+        case "LogicalExpression":
+          visit(v.left, component, node);
+          return visit(v.right, component, node);
+        default:
+          return check(v, component, node);
+      }
+    };
+    return {
+      JSXOpeningElement(node) {
+        const component = dsExport(node.name, node);
+        if (!component || SIZED_BY_CALLER.has(component)) return;
+        const attr = node.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === "className");
+        if (attr) visit(attr.value, component, attr);
+      },
+    };
+  },
+};
+
 /** What a dialog's content may act with: these belong in its DialogFooter. */
 const DIALOG_ACTIONS = new Set(["Button", "IconAction", "ActionMenu"]);
 const isRawButton = (name) => name.type === "JSXIdentifier" && name.name === "button";
@@ -619,6 +691,7 @@ const plugin = {
     "no-masked-placeholder": cite("FRM-01", noMaskedPlaceholder),
     "dialog-actions-in-footer": cite("DLG-01", dialogActionsInFooter),
     "dialog-header-content": cite("DLG-02", dialogHeaderContent),
+    "no-geometry-on-ds-parts": cite("CMP-07", noGeometryOnDsParts),
   },
 };
 
