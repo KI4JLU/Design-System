@@ -138,7 +138,7 @@ Also takes the props of: `@radix-ui/react-primitive`, `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `closeLabel` | `string` | `"Schließen"` | Accessible name of the built-in close ("X") button. |
-| `showClose` | `boolean` | `true` | Render the built-in close ("X") button. |
+| `showClose` | `boolean` |  | Render the built-in close ("X") button. |
 | `size` | `"lg" \| "palette" \| "reading" \| "md" \| "xl"` |  |  |
 | `scrollable` | `boolean \| "body"`: `false`, `true`, `"body"` |  |  |
 

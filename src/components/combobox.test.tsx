@@ -351,6 +351,29 @@ describe("Combobox panel", () => {
     expect(outside.defaultPrevented).toBe(true);
   });
 
+  // Oracle: a consumer's React wheel/touch handlers inside the panel still
+  // run — the scroll-lock escape must not stop the event before React sees it.
+  it("still calls a consumer's onWheel and onTouchMove inside the panel", async () => {
+    const onWheel = vi.fn();
+    const onTouchMove = vi.fn();
+    render(
+      <Combobox>
+        <ComboboxInput aria-label="Suchen" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem onWheel={onWheel} onTouchMove={onTouchMove}>Semesterplanung</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await userEvent.type(field(), "{ArrowDown}");
+    const item = await screen.findByRole("option", { name: "Semesterplanung" });
+    fireEvent.wheel(item, { deltaY: 100 });
+    fireEvent.touchMove(item);
+    expect(onWheel).toHaveBeenCalledTimes(1);
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps the panel's window over the field click-through inside a modal dialog", async () => {
     render(
       <Dialog open>

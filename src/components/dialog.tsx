@@ -50,7 +50,8 @@ export interface DialogContentProps
   /** Accessible name of the built-in close ("X") button. Default "Schließen". */
   closeLabel?: string;
   /**
-   * Render the built-in close ("X") button. Default `true`. `false` only for
+   * Render the built-in close ("X") button. Default `true`, `false` for
+   * `size="palette"`. `false` only for
    * a dialog that is one field and its results — a command palette — where
    * Escape and a click outside are the way out and a button would sit on the
    * field. A dialog with content to read keeps its button.
@@ -74,7 +75,7 @@ const paletteClassName =
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, closeLabel = "Schließen", showClose = true, size, scrollable, onInteractOutside, ...props }, ref) => (
+>(({ className, children, closeLabel = "Schließen", showClose, size, scrollable, onInteractOutside, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -104,7 +105,7 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {/* 36px, its centre half the title's 24px line below the inset — on the title's line. */}
-      {showClose && <DialogPrimitive.Close
+      {(showClose ?? size !== "palette") && <DialogPrimitive.Close
         className={cn(
           buttonVariants({ variant: "ghost", size: "icon" }),
           "absolute top-[var(--dialog-close-inset)] right-[var(--dialog-close-inset)] size-[var(--dialog-close-size)] p-0 text-on-surface-variant [&_svg]:size-5",

@@ -186,7 +186,7 @@ describe("DialogContent size=palette", () => {
   it("is a box that paints nothing, placed by the palette rule, with its hints row", () => {
     render(
       <Dialog open>
-        <DialogContent size="palette" showClose={false} aria-describedby={undefined}>
+        <DialogContent size="palette" aria-describedby={undefined}>
           <DialogTitle>Suche</DialogTitle>
           <DialogPaletteHints hints={[{ keys: ["Tab"], label: "Suchen" }]} />
         </DialogContent>
@@ -198,5 +198,7 @@ describe("DialogContent size=palette", () => {
     expect(dialog).toHaveClass("translate-y-0", "bg-transparent", "p-0", "shadow-none", "max-w-[44rem]");
     expect(dialog).not.toHaveClass("top-1/2", "-translate-y-1/2", "bg-surface-container-lowest", "max-w-lg");
     expect(dialog.querySelector('[data-slot="dialog-palette-hints"] [data-slot="kbd-hints"]')).toHaveAttribute("aria-hidden", "true");
+    // No close button by default: the open field would cover it.
+    expect(screen.queryByRole("button", { name: "Schließen" })).not.toBeInTheDocument();
   });
 });

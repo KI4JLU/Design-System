@@ -4035,8 +4035,7 @@
           "name": "showClose",
           "type": "boolean",
           "required": false,
-          "description": "Render the built-in close (\"X\") button.",
-          "default": "true"
+          "description": "Render the built-in close (\"X\") button."
         },
         {
           "name": "size",

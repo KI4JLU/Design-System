@@ -509,18 +509,10 @@ const ComboboxContent = React.forwardRef<
     // cancel every scroll outside the dialog — and this panel is portalled
     // outside it, so its list would not scroll. The panel's own scroll events
     // stop here; the list's `overscroll-contain` keeps them from chaining.
-    // A callback ref: the portal mounts the panel a render after this
-    // component, so an effect would find no element.
-    const bodyRef = React.useCallback((body: HTMLDivElement | null) => {
-      if (!body) return;
-      const stop = (event: Event) => event.stopPropagation();
-      body.addEventListener("wheel", stop, { passive: true });
-      body.addEventListener("touchmove", stop, { passive: true });
-      return () => {
-        body.removeEventListener("wheel", stop);
-        body.removeEventListener("touchmove", stop);
-      };
-    }, []);
+    // React handlers, not native listeners: they run at React's root listener,
+    // after consumers' own onWheel/onTouchMove, and stop the native event
+    // there, before it reaches `document`.
+    const stopScrollLock = (event: React.SyntheticEvent) => event.nativeEvent.stopPropagation();
     return (
       <PopoverContent
         ref={ref}
@@ -593,7 +585,8 @@ const ComboboxContent = React.forwardRef<
             still the panel's `shadow-overlay` (and focus ring) around it,
             i.e. an open, elevated field with no list. */}
         <div
-          ref={bodyRef}
+          onWheel={stopScrollLock}
+          onTouchMove={stopScrollLock}
           data-slot="combobox-panel-body"
           data-size={size}
           // Inline, like the panel's `none` it overrides.
