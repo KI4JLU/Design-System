@@ -480,7 +480,24 @@ const GEOMETRY_KEEP = /^(?:h|min-h|max-h)-(?:0|auto|full|fit|min|max|none)$/;
 // content at that content's final size.
 const SIZED_BY_CALLER = new Set(["Skeleton"]);
 const geometryRe =
-  /^(?:absolute|fixed|sticky|-?(?:top|right|bottom|left|inset|inset-x|inset-y|start|end)-.+|-?translate-[xy]-.+|size-.+|(?:h|min-h|max-h)-.+)$/;
+  /^(?:absolute|fixed|sticky|-?(?:top|right|bottom|left|inset|inset-x|inset-y|start|end)-.+|-?translate(?:-[xyz])?-.+|size-.+|(?:h|min-h|max-h)-.+)$/;
+// `inset-shadow-*` / `inset-ring-*` are effects, not offsets.
+const NOT_GEOMETRY = /^inset-(?:shadow|ring)(?:-|$)/;
+// The class joiners whose arguments are class strings; any other call's
+// arguments (a predicate like `isMode("fixed")`) are not classes.
+const CLASS_JOINERS = new Set(["cn", "clsx", "cx", "classnames", "classNames", "twMerge", "twJoin"]);
+/** The utility of a class: variants (`sm:`, `hover:`) stripped at the top level only — `[length:24px]` keeps its colon — and the `!` modifier. */
+function utilityOf(raw) {
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (c === "[" || c === "(") depth++;
+    else if (c === "]" || c === ")") depth--;
+    else if (c === ":" && depth === 0) start = i + 1;
+  }
+  return raw.slice(start).replace(/^!|!$/g, "");
+}
 
 const noGeometryOnDsParts = {
   meta: {
@@ -497,8 +514,8 @@ const noGeometryOnDsParts = {
     const check = (text, component, node) => {
       for (const raw of staticStrings(text).flatMap((t) => t.split(/\s+/))) {
         if (!raw) continue;
-        const cls = raw.split(":").pop().replace(/^!|!$/g, "");
-        if (geometryRe.test(cls) && !GEOMETRY_KEEP.test(cls)) {
+        const cls = utilityOf(raw);
+        if (geometryRe.test(cls) && !GEOMETRY_KEEP.test(cls) && !NOT_GEOMETRY.test(cls)) {
           context.report({ node, messageId: "geometry", data: { cls: raw, component } });
         }
       }
@@ -508,11 +525,25 @@ const noGeometryOnDsParts = {
       switch (v.type) {
         case "JSXExpressionContainer":
           return visit(v.expression, component, node);
-        case "CallExpression":
-          // cn(…) / clsx(…): every argument.
-          return v.arguments.forEach((a) => visit(a, component, node));
+        case "CallExpression": {
+          // cn(…) / clsx(…): every argument; any other call is opaque.
+          const callee = v.callee.type === "Identifier" ? v.callee.name : undefined;
+          if (!callee || !CLASS_JOINERS.has(callee)) return;
+          return v.arguments.forEach((a) => visit(a.type === "SpreadElement" ? a.argument : a, component, node));
+        }
         case "ArrayExpression":
-          return v.elements.forEach((e) => visit(e, component, node));
+          return v.elements.forEach((e) => e && visit(e.type === "SpreadElement" ? e.argument : e, component, node));
+        case "ObjectExpression":
+          // clsx({ absolute: open, "top-2": pinned }): the keys are the classes.
+          return v.properties.forEach((p) => {
+            if (p.type !== "Property" || p.computed) return;
+            const key = p.key.type === "Identifier" ? p.key.name : p.key.value;
+            if (typeof key === "string") check({ type: "Literal", value: key }, component, node);
+          });
+        case "TSAsExpression":
+        case "TSNonNullExpression":
+        case "TSSatisfiesExpression":
+          return visit(v.expression, component, node);
         case "TemplateLiteral":
           v.quasis.forEach((q) => check({ type: "Literal", value: q.value.cooked }, component, node));
           return v.expressions.forEach((e) => visit(e, component, node));
@@ -520,7 +551,8 @@ const noGeometryOnDsParts = {
           visit(v.consequent, component, node);
           return visit(v.alternate, component, node);
         case "LogicalExpression":
-          visit(v.left, component, node);
+          // `cond && "x"`: the left side is a condition, not a class.
+          if (v.operator !== "&&") visit(v.left, component, node);
           return visit(v.right, component, node);
         default:
           return check(v, component, node);
