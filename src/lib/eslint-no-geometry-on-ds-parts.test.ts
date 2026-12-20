@@ -29,7 +29,7 @@ async function lint(code: string) {
 }
 
 const IMPORTS =
-  'import { DialogContent, InputGroupAddon, PromptInputSubmit, Button, Skeleton } from "@ki4jlu/design-system";\nimport * as DS from "@ki4jlu/design-system";\nimport { cn } from "./cn";\nimport clsx from "clsx";\n';
+  'import { DialogContent, InputGroupAddon, PromptInputSubmit, Button, Skeleton, cn as join } from "@ki4jlu/design-system";\nimport * as DS from "@ki4jlu/design-system";\nimport { cn } from "./cn";\nimport clsx from "clsx";\n';
 
 const msg = (cls: string, component: string) =>
   `Geometry class '${cls}' on <${component}> — where a design-system part sits and how big it is belongs in the design system (a variant, size, slot or layout). Build it there, or add an eslint-disable with a reason. [CMP-07]`;
@@ -50,6 +50,9 @@ describe("no-geometry-on-ds-parts", () => {
     ['<Button className="sm:h-[length:24px]! top-[length:12px]" />', ["sm:h-[length:24px]!", "top-[length:12px]"], "Button"],
     // Spread arguments and TypeScript wrappers.
     ['<Button className={cn(...["absolute"])} />', ["absolute"], "Button"],
+    // A joiner under another name, or through a namespace.
+    ['<Button className={join("absolute")} />', ["absolute"], "Button"],
+    ['<Button className={DS.cn("top-2")} />', ["top-2"], "Button"],
   ])("flags %s", async (jsx, classes, component) => {
     expect(await lint(IMPORTS + jsx)).toEqual(classes.map((c) => msg(c, component)));
   });
@@ -59,6 +62,8 @@ describe("no-geometry-on-ds-parts", () => {
     '<Button className="w-full ml-auto shrink-0 col-span-2 relative min-w-0 h-full min-h-0 max-h-none" />',
     // Not a design-system part: an app element or a local of the same name.
     '<div className="absolute top-0 size-10" />',
+    // A class switched off for good never applies.
+    '<Button className={clsx({ absolute: false })} />',
     // Effects named inset-*, not offsets.
     '<Button className="inset-shadow-sm inset-ring-2" />',
     // A predicate's argument is not a class; the left side of && is a condition.

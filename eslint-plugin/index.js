@@ -511,6 +511,23 @@ const noGeometryOnDsParts = {
   },
   create(context) {
     const dsExport = dsExportOf(context);
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    /** A call's function by its imported name: `join` from `cn as join` is `cn`; `DS.cn` and `cn!` are `cn`. */
+    const joinerName = (callee, node) => {
+      while (callee.type === "TSNonNullExpression" || callee.type === "TSAsExpression") callee = callee.expression;
+      if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier") return callee.property.name;
+      if (callee.type !== "Identifier") return undefined;
+      for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+        const variable = scope.set.get(callee.name);
+        if (!variable) continue;
+        const def = variable.defs[0];
+        if (def && def.type === "ImportBinding" && def.node.type === "ImportSpecifier") {
+          return def.node.imported.name ?? def.node.imported.value;
+        }
+        return callee.name;
+      }
+      return callee.name;
+    };
     const check = (text, component, node) => {
       for (const raw of staticStrings(text).flatMap((t) => t.split(/\s+/))) {
         if (!raw) continue;
@@ -527,7 +544,7 @@ const noGeometryOnDsParts = {
           return visit(v.expression, component, node);
         case "CallExpression": {
           // cn(…) / clsx(…): every argument; any other call is opaque.
-          const callee = v.callee.type === "Identifier" ? v.callee.name : undefined;
+          const callee = joinerName(v.callee, v);
           if (!callee || !CLASS_JOINERS.has(callee)) return;
           return v.arguments.forEach((a) => visit(a.type === "SpreadElement" ? a.argument : a, component, node));
         }
@@ -538,6 +555,8 @@ const noGeometryOnDsParts = {
           return v.properties.forEach((p) => {
             if (p.type !== "Property" || p.computed) return;
             const key = p.key.type === "Identifier" ? p.key.name : p.key.value;
+            // `{ absolute: false }` never applies the class.
+            if (p.value.type === "Literal" && p.value.value === false) return;
             if (typeof key === "string") check({ type: "Literal", value: key }, component, node);
           });
         case "TSAsExpression":
