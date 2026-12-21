@@ -828,7 +828,7 @@ export const PaletteShortWindow: Story = {
       <Combobox size="palette" shouldFilter={false} defaultOpen>
         <ComboboxInput aria-label="Im Thema suchen" defaultValue="Rollentest" />
         <ComboboxContent>
-          <ComboboxStatus>Keine Treffer für „Rollentest“ in diesem Thema.</ComboboxStatus>
+          <ComboboxStatus>Keine Treffer für <strong>Rollentest</strong>.</ComboboxStatus>
           <ComboboxList>
             <ComboboxItem value="widen">In allen Themen suchen</ComboboxItem>
           </ComboboxList>
@@ -842,6 +842,12 @@ export const PaletteShortWindow: Story = {
     await userEvent.click(canvas.getByRole("combobox", { name: "Im Thema suchen" }));
     const option = await body.findByRole("option", { name: "In allen Themen suchen" });
     await settled(option);
+    // A status that fits: one line (inline markup stays in it), no fade.
+    const status = body.getByRole("status");
+    const text = status.querySelector('[data-slot="combobox-status-text"]')!.getBoundingClientRect();
+    await expect(Math.abs(status.querySelector("strong")!.getBoundingClientRect().top - text.top)).toBeLessThan(2);
+    await expect(text.height).toBeLessThan(30);
+    await waitFor(() => expect(status).not.toHaveAttribute("data-cut"));
     const panelBody = option.closest<HTMLElement>('[data-slot="combobox-content"] > *')!;
     await waitFor(() => {
       const box = option.getBoundingClientRect();
@@ -897,6 +903,7 @@ export const PaletteShortWindowLongStatus: Story = {
     const option = await body.findByRole("option", { name: "In allen Themen suchen" });
     await settled(option);
     await waitFor(() => expect(fullyShown(option)).toBe(true));
+    await waitFor(() => expect(body.getByRole("status")).toHaveAttribute("data-cut"));
   },
 };
 
@@ -907,7 +914,9 @@ export const PaletteShortWindowLongStatus: Story = {
  * option is fully in view and its centre hits it — the list scrolls to the
  * new highlight, not to the one before it. Then the pointer rests on the
  * half-shown option at the list's bottom edge: it is highlighted, and the
- * list does not scroll under the pointer (`scrollTop` unchanged).
+ * list does not scroll under the pointer (`scrollTop` unchanged). A pasted
+ * query (no key) then moves the highlight to the first option: revealed,
+ * though the pointer still rests on the list.
  */
 export const PaletteShortWindowArrowKeys: Story = {
   render: () => (
@@ -953,13 +962,20 @@ export const PaletteShortWindowArrowKeys: Story = {
     await waitFor(() => expect(under).toHaveAttribute("aria-selected", "true"));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await expect(list.scrollTop).toBe(before);
+    canvas.getByRole("combobox", { name: "Suchen" }).focus();
+    await userEvent.paste(" neu");
+    await waitFor(() => {
+      expect(highlighted()).toHaveTextContent("Treffer 1");
+      expect(fullyShown(highlighted())).toBe(true);
+    });
   },
 };
 
 /**
  * **Palette in a short window, groups**: three groups of three in a panel
- * body of 115px. `play` oracles [layout boxes; `elementFromPoint`]: after
- * each of five ArrowDown presses the highlighted option is fully in view —
+ * body of 115px. `play` oracles [layout boxes; `elementFromPoint`]: the first
+ * highlight on opening and the one after each of six ArrowDown presses are
+ * fully in view —
  * a group's heading comes along only when it fits with the option.
  */
 export const PaletteShortWindowGroups: Story = {
@@ -987,6 +1003,10 @@ export const PaletteShortWindowGroups: Story = {
     await userEvent.click(canvas.getByRole("combobox", { name: "Suchen" }));
     await settled(await body.findByRole("option", { name: "Themen 1" }));
     const highlighted = () => body.getAllByRole("option").find((o) => o.getAttribute("aria-selected") === "true")!;
+    await waitFor(() => {
+      expect(highlighted()).toHaveTextContent("Themen 1");
+      expect(fullyShown(highlighted())).toBe(true);
+    });
     for (const name of ["Themen 2", "Themen 3", "Chats 1", "Chats 2", "Chats 3", "Dateien 1"]) {
       await userEvent.keyboard("{ArrowDown}");
       await waitFor(() => {

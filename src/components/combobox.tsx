@@ -686,18 +686,28 @@ const ComboboxList = React.forwardRef<
     let shown: Element | null = null;
     // cmdk highlights the option under the pointer too, and does not scroll
     // then: scrolling would move another option under a pointer about to click.
-    let byPointer = false;
-    const onPointerMove = () => { byPointer = true; };
-    const onKeyDown = () => { byPointer = false; };
+    // Only that option is spared — a highlight from a key, a new query or new
+    // results is revealed, wherever the pointer rests.
+    let pointed: Element | null = null;
+    const onPointerMove = (event: PointerEvent) => {
+      pointed = event.target instanceof Element ? event.target.closest("[cmdk-item]") : null;
+    };
+    const onKeyDown = () => { pointed = null; };
     list.addEventListener("pointermove", onPointerMove);
     list.ownerDocument.addEventListener("keydown", onKeyDown, true);
+    // The list is measured before the panel has its final height (Radix
+    // positions it a frame later): reveal the highlight again once it has.
+    const resize = new ResizeObserver(() => {
+      if (shown instanceof HTMLElement && shown !== pointed && shown.isConnected) revealOption(list, shown);
+    });
+    resize.observe(list);
     const sync = () => {
       setHasOptions(list.querySelector("[cmdk-item]") !== null);
       const active = list.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
       setActiveId(active?.id);
       if (active !== shown) {
         shown = active;
-        if (active && !byPointer) revealOption(list, active);
+        if (active && active !== pointed) revealOption(list, active);
       }
       if (active) return;
       const first = list.querySelector<HTMLElement>('[cmdk-item]:not([aria-disabled="true"])');
@@ -714,6 +724,7 @@ const ComboboxList = React.forwardRef<
     });
     return () => {
       observer.disconnect();
+      resize.disconnect();
       list.removeEventListener("pointermove", onPointerMove);
       list.ownerDocument.removeEventListener("keydown", onKeyDown, true);
       setActiveId(undefined);
@@ -907,30 +918,49 @@ ComboboxEmpty.displayName = "ComboboxEmpty";
  * the panel.
  */
 const ComboboxStatus = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => (
-    <p
-      ref={ref}
-      role="status"
-      data-slot="combobox-status"
-      className={cn(
-        "m-0 px-3 py-6 text-center text-sm text-on-surface-variant",
-        // In a short palette the status gives way, not the option under it:
-        // it shrinks below its text and is cut off, fading out over its last
-        // 1.5rem — its bottom spacer, so the fade shows only when text is cut.
-        // Not a scroll area: one no key can reach (axe scrollable-region-focusable).
-        // The whole text stays its announcement.
-        "in-data-[size=palette]:min-h-0 in-data-[size=palette]:shrink in-data-[size=palette]:overflow-hidden",
-        // Its padding as two spacers that shrink to nothing first — padding
-        // itself cannot shrink and kept 3rem even in the shortest panel.
-        "in-data-[size=palette]:flex in-data-[size=palette]:flex-col in-data-[size=palette]:py-0",
-        "in-data-[size=palette]:before:h-6 in-data-[size=palette]:before:min-h-0 in-data-[size=palette]:before:shrink-[1000] in-data-[size=palette]:before:content-['']",
-        "in-data-[size=palette]:after:h-6 in-data-[size=palette]:after:min-h-0 in-data-[size=palette]:after:shrink-[1000] in-data-[size=palette]:after:content-['']",
-        "in-data-[size=palette]:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]",
-        className,
-      )}
-      {...props}
-    />
-  ),
+  ({ className, children, ...props }, ref) => {
+    const own = React.useRef<HTMLParagraphElement>(null);
+    React.useImperativeHandle(ref, () => own.current as HTMLParagraphElement, []);
+    // Whether the text is cut off (only a short palette cuts it): the fade
+    // shows only then, never over text that fits.
+    const [cut, setCut] = React.useState(false);
+    React.useLayoutEffect(() => {
+      const status = own.current;
+      if (!status) return;
+      const measure = () => setCut(status.scrollHeight > status.clientHeight + 1);
+      measure();
+      const resize = new ResizeObserver(measure);
+      resize.observe(status);
+      return () => resize.disconnect();
+    }, [children]);
+    return (
+      <p
+        ref={own}
+        role="status"
+        data-slot="combobox-status"
+        data-cut={cut || undefined}
+        className={cn(
+          "m-0 px-3 py-6 text-center text-sm text-on-surface-variant",
+          // In a short palette the status gives way, not the option under it:
+          // it shrinks below its text and is cut off, its end fading out
+          // (`data-cut`). Not a scroll area: one no key can reach (axe
+          // scrollable-region-focusable). The whole text stays its announcement.
+          "in-data-[size=palette]:min-h-0 in-data-[size=palette]:shrink in-data-[size=palette]:overflow-hidden",
+          // Its padding as two spacers that shrink to nothing first — padding
+          // itself cannot shrink and kept 3rem even in the shortest panel.
+          "in-data-[size=palette]:flex in-data-[size=palette]:flex-col in-data-[size=palette]:py-0",
+          "in-data-[size=palette]:before:h-6 in-data-[size=palette]:before:min-h-0 in-data-[size=palette]:before:shrink-[1000] in-data-[size=palette]:before:content-['']",
+          "in-data-[size=palette]:after:h-6 in-data-[size=palette]:after:min-h-0 in-data-[size=palette]:after:shrink-[1000] in-data-[size=palette]:after:content-['']",
+          "data-cut:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]",
+          className,
+        )}
+        {...props}
+      >
+        {/* One flex item, so inline markup (`<strong>`) stays in the line. */}
+        <span data-slot="combobox-status-text">{children}</span>
+      </p>
+    );
+  },
 );
 ComboboxStatus.displayName = "ComboboxStatus";
 
