@@ -597,8 +597,8 @@ const ComboboxContent = React.forwardRef<
             // above the bottom gutter `size="palette"` dialogs keep (10% of
             // the viewport from `sm`, else 4%, at least 1rem) — T3 Code's
             // palette. A column, so the list shrinks and the footer stays —
-            // down to one row (cmdk's `--cmdk-list-height` keeps a shorter
-            // list's own height); below that the footer's key hints are
+            // down to one row (4rem: an option and the list's padding; an
+            // empty list is hidden); below that the footer's key hints are
             // cut off, not the option.
             "data-[size=palette]:flex data-[size=palette]:flex-col data-[size=palette]:p-3",
             "data-[size=palette]:max-h-[min(calc(26.25rem-var(--radix-popper-anchor-height)),calc(var(--radix-popper-available-height)-max(1rem,4dvh)))]",
@@ -684,7 +684,7 @@ const ComboboxList = React.forwardRef<
       ref={listRef}
       label={label}
       hidden={!hasOptions}
-      className={cn("max-h-80 overflow-x-hidden overflow-y-auto overscroll-contain in-data-[size=palette]:max-h-none in-data-[size=palette]:min-h-[min(4rem,calc(var(--cmdk-list-height,0px)+1.5rem))] in-data-[size=palette]:flex-1 in-data-[size=palette]:-m-3 in-data-[size=palette]:p-3", className)}
+      className={cn("max-h-80 overflow-x-hidden overflow-y-auto overscroll-contain in-data-[size=palette]:max-h-none in-data-[size=palette]:min-h-16 in-data-[size=palette]:flex-1 in-data-[size=palette]:-m-3 in-data-[size=palette]:p-3", className)}
       {...props}
     />
   );

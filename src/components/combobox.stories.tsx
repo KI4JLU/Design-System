@@ -821,9 +821,10 @@ export const ServerMode: Story = {
  */
 export const PaletteShortWindow: Story = {
   render: () => (
-    // The field sits 150px (plus the palette's bottom gap) above the window's
-    // bottom edge, so the panel's height cap leaves about 150px for its body.
-    <div className="fixed inset-x-4" style={{ bottom: "calc(150px + max(10dvh, 1rem))" }}>
+    // The field sits 150px plus the palette's bottom gap (10dvh from `sm`,
+    // else max(1rem, 4dvh)) above the window's bottom edge, so the panel's
+    // height cap leaves 150px for its body.
+    <div className="fixed inset-x-4 bottom-[calc(150px+max(1rem,4dvh))] sm:bottom-[calc(150px+10dvh)]">
       <Combobox size="palette" shouldFilter={false} defaultOpen>
         <ComboboxInput aria-label="Im Thema suchen" defaultValue="Rollentest" />
         <ComboboxContent>
@@ -848,6 +849,9 @@ export const PaletteShortWindow: Story = {
       expect(box.height).toBeGreaterThan(0);
       expect(box.top).toBeGreaterThanOrEqual(frame.top - 0.5);
       expect(box.bottom).toBeLessThanOrEqual(frame.bottom + 0.5);
+      const list = option.closest<HTMLElement>('[role="listbox"]')!.getBoundingClientRect();
+      expect(box.top).toBeGreaterThanOrEqual(list.top - 0.5);
+      expect(box.bottom).toBeLessThanOrEqual(list.bottom + 0.5);
       const hit = option.ownerDocument.elementFromPoint(centre(box), (box.top + box.bottom) / 2);
       expect(option.contains(hit)).toBe(true);
     });
