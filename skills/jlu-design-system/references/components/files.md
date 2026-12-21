@@ -177,7 +177,7 @@ The frame of a document preview: one dialog, one header band, the viewer below i
 | `titleTooltip` | `string` |  | A tooltip on the title (e.g. the raw file name behind a cleaned title). |
 | `titleField` | `React.ReactNode` |  | An input in the title's place (a new document being named); `title` then names the dialog for assistive tech only. |
 | `subtitle` (required) | `React.ReactNode` |  | One line under the title: format, size, "nur Lesen". |
-| `actions` | `React.ReactNode` |  | Header actions on the close button's line (e.g. "In Confluence öffnen"). |
+| `actions` | `React.ReactNode` |  | **Deprecated** since 0.145.0, removed in 0.150.0. Put them in a `DialogToolbar` as the band's `toolbar` (rule DLG-01). |
 | `labels` | `Partial<PreviewLabels>` |  | The close button's label (read by `PreviewDialog`). |
 
 ### PreviewBackLink
@@ -203,7 +203,7 @@ The back link of a preview opened from a list, at the start of the subheader (a 
 | `titleTooltip` | `string` |  | A tooltip on the title (e.g. the raw file name behind a cleaned title). |
 | `titleField` | `React.ReactNode` |  | An input in the title's place (a new document being named); `title` then names the dialog for assistive tech only. |
 | `subtitle` (required) | `React.ReactNode` |  | One line under the title: format, size, "nur Lesen". |
-| `actions` | `React.ReactNode` |  | Header actions on the close button's line (e.g. "In Confluence öffnen"). |
+| `actions` | `React.ReactNode` |  | **Deprecated** since 0.145.0, removed in 0.150.0. Put them in a `DialogToolbar` as the band's `toolbar` (rule DLG-01). |
 | `labels` | `Partial<PreviewLabels>` |  | The close button's label (read by `PreviewDialog`). |
 
 ### PreviewHeaderBand
@@ -218,7 +218,7 @@ The back link of a preview opened from a list, at the start of the subheader (a 
 | `titleTooltip` | `string` |  | A tooltip on the title (e.g. the raw file name behind a cleaned title). |
 | `titleField` | `React.ReactNode` |  | An input in the title's place (a new document being named); `title` then names the dialog for assistive tech only. |
 | `subtitle` (required) | `React.ReactNode` |  | One line under the title: format, size, "nur Lesen". |
-| `actions` | `React.ReactNode` |  | Header actions on the close button's line (e.g. "In Confluence öffnen"). |
+| `actions` | `React.ReactNode` |  | **Deprecated** since 0.145.0, removed in 0.150.0. Put them in a `DialogToolbar` as the band's `toolbar` (rule DLG-01). |
 | `labels` | `Partial<PreviewLabels>` |  | The close button's label (read by `PreviewDialog`). |
 
 ## WaveformPlayer

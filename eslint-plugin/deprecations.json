@@ -43,7 +43,28 @@
       "actions": {
         "since": "0.107.0",
         "replacement": "Put a page's actions into the `PageToolbar` under the header: filters at the start, actions at the end.",
-        "removal": "0.145.0"
+        "removal": "0.150.0"
+      }
+    },
+    "PreviewDialog": {
+      "actions": {
+        "since": "0.145.0",
+        "replacement": "Put them in a `DialogToolbar` as the band's `toolbar` (rule DLG-01).",
+        "removal": "0.150.0"
+      }
+    },
+    "PreviewHeader": {
+      "actions": {
+        "since": "0.145.0",
+        "replacement": "Put them in a `DialogToolbar` as the band's `toolbar` (rule DLG-01).",
+        "removal": "0.150.0"
+      }
+    },
+    "PreviewHeaderBand": {
+      "actions": {
+        "since": "0.145.0",
+        "replacement": "Put them in a `DialogToolbar` as the band's `toolbar` (rule DLG-01).",
+        "removal": "0.150.0"
       }
     }
   }

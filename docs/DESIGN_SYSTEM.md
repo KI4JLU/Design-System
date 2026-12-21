@@ -410,11 +410,14 @@ Minimum bar for every shared component:
 
 **Deprecating an API** (an export, or a prop of an exported component)
 1. Write the note as `@deprecated <since> — <what to use instead>. Removed in <version>.`
-   The owner sets the removal version, by hand, for each deprecation.
-2. Run `node scripts/deprecations.mjs`: it writes `eslint-plugin/deprecations.json`,
+   with any version after "Removed in": nobody chooses it. Removals are batched in every 10th
+   minor (0.150.0, 0.160.0, …), at least five minors after `since` (`removalFor` in
+   `src/docs/deprecations.ts`; owner decision, 2026-12-21).
+2. Run `npm run generate`: it writes the computed removal version into the note and
+   `eslint-plugin/deprecations.json`,
    which the lint rule `design-system/no-deprecated` and the Storybook page
    „Deprecated APIs" read. A test fails when the file is stale, when a note
-   does not follow the form, and once the package version reaches a removal
+   does not follow the form or names another removal version, and once the package version reaches a removal
    version while the API is still there.
 3. Whether a consumer still uses the API decides nothing: JustRAG is not the
    only possible user of a component.
