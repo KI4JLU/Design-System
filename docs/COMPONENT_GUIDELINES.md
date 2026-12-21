@@ -252,7 +252,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 </Dialog>
 ```
 - Every dialog has a `DialogTitle`, and is never hand-rolled: [DLG-03](../rules/DLG-03.md).
-- Actions go in the `DialogFooter`: [DLG-01](../rules/DLG-01.md).
+- Actions go in the `DialogFooter`, or in a `DialogToolbar` under the header when they act on what the dialog shows: [DLG-01](../rules/DLG-01.md).
 - The header holds eyebrow, title and description only: [DLG-02](../rules/DLG-02.md).
 
 ## Back navigation

@@ -31,7 +31,7 @@ async function lint(code: string) {
 }
 
 const IMPORTS =
-  'import { Button, IconAction, ActionMenu, DialogContent, Badge, DialogHeader, DialogEyebrow, DialogTitle, DialogDescription, DialogFooter, DialogClose, BreadcrumbBack } from "@ki4jlu/design-system";\n';
+  'import { Button, IconAction, ActionMenu, DialogContent, Badge, DialogHeader, DialogEyebrow, DialogTitle, DialogDescription, DialogFooter, DialogToolbar, DialogClose, BreadcrumbBack } from "@ki4jlu/design-system";\n';
 
 describe("dialog-actions-in-footer", () => {
   it.each([
@@ -39,13 +39,14 @@ describe("dialog-actions-in-footer", () => {
     ['<DialogHeader><div className="flex"><DialogTitle>T</DialogTitle><Button>Hinzufügen</Button></div></DialogHeader>', "<Button>", "DialogHeader"],
     ["<DialogHeader><DialogClose asChild><Button>Fertig</Button></DialogClose></DialogHeader>", "<Button>", "DialogHeader"],
     ['<DialogEyebrow><Badge>Neu</Badge><IconAction label="Teilen" /></DialogEyebrow>', "<IconAction>", "DialogEyebrow"],
+    ["<DialogEyebrow><DialogToolbar actions={<Button>Sync</Button>} /></DialogEyebrow>", "<Button>", "DialogEyebrow"],
     ["<DialogHeader>{open && <ActionMenu actions={[]} />}</DialogHeader>", "<ActionMenu>", "DialogHeader"],
     ["<DialogHeader><button>x</button></DialogHeader>", "<button>", "DialogHeader"],
     ['<DialogHeader><Button asChild><button>x</button></Button></DialogHeader>', "<Button>", "DialogHeader"],
   ])("flags %s", async (jsx, action, part) => {
     const messages = (await lint(IMPORTS + jsx)).filter((m) => m.ruleId === "design-system/dialog-actions-in-footer");
     expect(messages.map((m) => m.message)).toEqual([
-      `${action} in <${part}>: a dialog's actions go in its <DialogFooter>. [DLG-01]`,
+      `${action} in <${part}>: a dialog's actions go in its <DialogFooter>, or in a <DialogToolbar> under the header when they act on what it shows. [DLG-01]`,
     ]);
   });
 
@@ -55,7 +56,7 @@ describe("dialog-actions-in-footer", () => {
   ])("flags an action beside the header: %s", async (jsx, action) => {
     const messages = (await lint(IMPORTS + jsx)).filter((m) => m.ruleId === "design-system/dialog-actions-in-footer");
     expect(messages.map((m) => m.message)).toEqual([
-      `${action} in a row with the <DialogHeader>: a dialog's actions go in its <DialogFooter>. [DLG-01]`,
+      `${action} in a row with the <DialogHeader>: a dialog's actions go in its <DialogFooter>, or in a <DialogToolbar> under the header when they act on what it shows. [DLG-01]`,
     ]);
   });
 
@@ -63,6 +64,7 @@ describe("dialog-actions-in-footer", () => {
     "<DialogContent><DialogHeader><DialogTitle>T</DialogTitle></DialogHeader><Button>Im Inhalt</Button><DialogFooter><Button>OK</Button></DialogFooter></DialogContent>",
     "<DialogFooter><DialogClose asChild><Button>Abbrechen</Button></DialogClose><Button>Speichern</Button></DialogFooter>",
     "<DialogHeader><DialogTitle>T</DialogTitle></DialogHeader>",
+    '<div><DialogHeader><DialogTitle>T</DialogTitle></DialogHeader><DialogToolbar actions={<Button>Sync now</Button>} iconActions={<IconAction label="Rename" />}>Last synced</DialogToolbar></div>',
     // Not the design system's: a local DialogHeader, or a name that shadows the import.
     'import { DialogHeader as Head } from "./local";\n<Head><Button>x</Button></Head>',
     "function Panel({ DialogHeader }) { return <DialogHeader><Button>x</Button></DialogHeader>; }",

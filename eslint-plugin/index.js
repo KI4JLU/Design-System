@@ -598,16 +598,17 @@ const isRawButton = (name) => name.type === "JSXIdentifier" && name.name === "bu
  * A `Button`, `IconAction`, `ActionMenu` or raw `<button>` anywhere inside a
  * `DialogHeader` or `DialogEyebrow` of the design system, or in an element of
  * its own that also holds the `DialogHeader` (a hand-built row beside the
- * title): a dialog's actions go in its `DialogFooter`. A raw `<button>` that is a DS action's own
+ * title): a dialog's actions go in its `DialogFooter`, or in a `DialogToolbar` when they act on
+ * what the dialog shows. A raw `<button>` that is a DS action's own
  * `asChild` target is reported once, as that action.
  */
 const dialogActionsInFooter = {
   meta: {
     type: "problem",
-    docs: { description: "A dialog's actions go in its DialogFooter, not in its header." },
+    docs: { description: "A dialog's actions go in its DialogFooter or DialogToolbar, not in its header." },
     messages: {
-      action: "{{action}} in <{{part}}>: a dialog's actions go in its <DialogFooter>.",
-      beside: "{{action}} in a row with the <DialogHeader>: a dialog's actions go in its <DialogFooter>.",
+      action: "{{action}} in <{{part}}>: a dialog's actions go in its <DialogFooter>, or in a <DialogToolbar> under the header when they act on what it shows.",
+      beside: "{{action}} in a row with the <DialogHeader>: a dialog's actions go in its <DialogFooter>, or in a <DialogToolbar> under the header when they act on what it shows.",
     },
     schema: [],
   },
@@ -627,19 +628,25 @@ const dialogActionsInFooter = {
           if (host && DIALOG_ACTIONS.has(dsExport(host.openingElement.name, host.openingElement))) return;
         }
         const action = raw ? "<button>" : `<${exported}>`;
+        // A toolbar is a place for actions, but only under the header, not inside it: keep walking.
+        let inToolbar = false;
         for (let element = nearestElement(node.parent); element; element = nearestElement(element)) {
           const part = dsExport(element.openingElement.name, element.openingElement);
           if (part === "DialogHeader" || part === "DialogEyebrow") {
             context.report({ node, messageId: "action", data: { action, part } });
             return;
           }
-          // The footer is where it belongs; the content itself holds the body's own controls.
+          // The footer and the toolbar are where they belong; the content itself holds the body's own controls.
           if (part === "DialogFooter" || part === "DialogContent") return;
+          if (part === "DialogToolbar") {
+            inToolbar = true;
+            continue;
+          }
           // A row of its own around the header and the action (JustRAG's `MembersModal`).
           const besideHeader = element.children.some(
             (child) => child.type === "JSXElement" && dsExport(child.openingElement.name, child.openingElement) === "DialogHeader",
           );
-          if (besideHeader) {
+          if (besideHeader && !inToolbar) {
             context.report({ node, messageId: "beside", data: { action } });
             return;
           }

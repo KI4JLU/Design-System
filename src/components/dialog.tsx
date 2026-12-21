@@ -19,7 +19,8 @@ import type { VariantProps } from "class-variance-authority";
  * dialog), the box radius (16px), a 17px
  * semibold title whose line sits on the centre of the close button — a 36px
  * ghost icon button in the top-right corner, the same control as every other
- * icon button. Actions go in `DialogFooter`.
+ * icon button. Actions go in `DialogFooter`; actions on what the dialog shows
+ * may go in a `DialogToolbar` under the header instead (rule DLG-01).
  *
  * Optional parts: `DialogEyebrow` puts a status badge on the close button's
  * line, top left — or the title with a `DialogPager`; `DialogFooter layout="fill"` gives a dialog's two actions
@@ -225,6 +226,65 @@ export interface DialogFooterProps
   extends React.ComponentProps<"div">,
     VariantProps<typeof dialogFooterVariants> {}
 
+export interface DialogToolbarProps extends Omit<React.ComponentProps<"div">, "children"> {
+  /** Start: what can be done with the thing the dialog shows ("Sync now"), as buttons with a label. */
+  actions?: React.ReactNode;
+  /** Facts about it ("Last synced …", "Next …"), one per child; a hairline separates them, and they wrap among themselves. */
+  children?: React.ReactNode;
+  /** End: icon actions (rename) and the window's own controls (enlarge); the last one ends under the close button. */
+  iconActions?: React.ReactNode;
+}
+
+/**
+ * The row under a dialog's header that acts on what the dialog shows — a
+ * synced source, a document, a record: „Synchronisieren" at the start, facts
+ * about it in the middle, icon actions at the end. A dialog that only shows
+ * something has nothing to confirm or cancel, so these are not footer
+ * actions; they belong to the object, like a page's `PageToolbar`.
+ *
+ * **The rule it carries:** a dialog's actions go in its `DialogFooter`, or —
+ * when they act on what the dialog shows — in this toolbar, never in the
+ * header (rule DLG-01, `rules/DLG-01.md`). It goes right after the
+ * `DialogHeader` (or in `PreviewHeaderBand`'s `toolbar`), spans the dialog's
+ * full width between two hairlines, and its last icon action ends on the
+ * close button's right edge (`--dialog-close-inset`).
+ *
+ * Renders nothing without `actions`, `children` and `iconActions`.
+ */
+function DialogToolbar({ className, actions, children, iconActions, ...props }: DialogToolbarProps) {
+  const facts = React.Children.toArray(children);
+  if (!actions && facts.length === 0 && !iconActions) return null;
+  // Every item but the first of a line has a hairline in the middle of the
+  // 24px gap before it. The row is shifted left by one gap and clipped, so
+  // the hairline of an item that starts a line falls outside and is not seen;
+  // the clip keeps 4px around the items for their focus rings.
+  const item = cn(
+    "relative ml-6",
+    "before:absolute before:top-1/2 before:-left-3 before:h-5 before:w-px before:-translate-y-1/2 before:bg-outline-variant",
+  );
+  return (
+    <div
+      data-slot="dialog-toolbar"
+      className={cn(
+        "-mx-[var(--dialog-inset)] flex min-h-12 items-center gap-x-3 border-y border-outline-variant py-1.5 pr-[var(--dialog-close-inset)] pl-[var(--dialog-inset)] text-sm",
+        className,
+      )}
+      {...props}
+    >
+      {/* The facts wrap among themselves; the icon actions keep the right edge. */}
+      <div className="-m-1 min-w-0 flex-1 overflow-hidden p-1">
+        <div data-slot="dialog-toolbar-main" className="-ml-6 flex flex-wrap items-center">
+          {actions && <div data-slot="dialog-toolbar-actions" className={cn(item, "flex max-w-full min-w-0 flex-wrap items-center gap-2")}>{actions}</div>}
+          {facts.map((fact, i) => (
+            <span key={i} data-slot="dialog-toolbar-fact" className={cn(item, "py-1 text-on-surface-variant")}>{fact}</span>
+          ))}
+        </div>
+      </div>
+      {iconActions && <div data-slot="dialog-toolbar-icon-actions" className="flex shrink-0 items-center gap-1">{iconActions}</div>}
+    </div>
+  );
+}
+
 /**
  * The dialog's actions: Abbrechen (`outline`) first, the primary action last;
  * a confirm step that deletes uses `variant="destructive"`.
@@ -309,6 +369,7 @@ export {
   DialogEyebrow,
   DialogPager,
   DialogBody,
+  DialogToolbar,
   DialogFooter,
   DialogTitle,
   DialogDescription,
