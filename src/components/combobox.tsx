@@ -620,6 +620,28 @@ export interface ComboboxListProps
 }
 
 /**
+ * Scrolls `list` (only it — not the page or a dialog around it) so `option`
+ * lies inside its padding box; the first option of a group brings its heading
+ * along when both fit, as cmdk does.
+ */
+function revealOption(list: HTMLElement, option: HTMLElement) {
+  const frame = list.getBoundingClientRect();
+  const style = getComputedStyle(list);
+  const top = frame.top + list.clientTop + parseFloat(style.paddingTop);
+  const bottom = frame.top + list.clientTop + list.clientHeight - parseFloat(style.paddingBottom);
+  const heading =
+    option.parentElement?.firstElementChild === option
+      ? option.closest("[cmdk-group]")?.querySelector("[cmdk-group-heading]")
+      : null;
+  const box = option.getBoundingClientRect();
+  // The heading comes along only when it fits with the option; the option first.
+  const withHeading = heading ? Math.min(heading.getBoundingClientRect().top, box.top) : box.top;
+  const start = box.bottom - withHeading <= bottom - top ? withHeading : box.top;
+  if (start < top) list.scrollTop -= top - start;
+  else if (box.bottom > bottom) list.scrollTop += Math.min(box.bottom - bottom, start - top);
+}
+
+/**
  * The `role="listbox"` (cmdk). Scrolls past 20rem — also inside a modal
  * dialog, see `ComboboxContent` — and cmdk scrolls the highlighted option
  * into view. In a palette it reaches over the panel body's `p-3` and takes
@@ -636,7 +658,8 @@ export interface ComboboxListProps
  *   skips when the first keystroke opens the list and mounts the options in
  *   the same update. Without it Enter did nothing right after the first
  *   character.
- * - it scrolls a newly highlighted option into view itself. `Combobox`
+ * - it scrolls an option highlighted by a key into view itself (not one
+ *   highlighted by the pointer, as cmdk). `Combobox`
  *   controls cmdk's `value`, and cmdk scrolls in the same commit that asks
  *   for the new value — before the controlled value arrives — so it scrolled
  *   the option highlighted before (one row behind in a list two rows tall).
@@ -648,26 +671,6 @@ export interface ComboboxListProps
  * why `ComboboxEmpty` and `ComboboxLoading` go **next to** the list inside
  * `ComboboxContent`, not into it — inside, they would be hidden with it.
  */
-/**
- * Scrolls `list` (only it — not the page or a dialog around it) so `option`
- * lies inside its padding box; the first option of a group brings its heading
- * along, as cmdk does.
- */
-function revealOption(list: HTMLElement, option: HTMLElement) {
-  const frame = list.getBoundingClientRect();
-  const style = getComputedStyle(list);
-  const top = frame.top + list.clientTop + parseFloat(style.paddingTop);
-  const bottom = frame.top + list.clientTop + list.clientHeight - parseFloat(style.paddingBottom);
-  const heading =
-    option.parentElement?.firstElementChild === option
-      ? option.closest("[cmdk-group]")?.querySelector("[cmdk-group-heading]")
-      : null;
-  const box = option.getBoundingClientRect();
-  const start = heading ? Math.min(heading.getBoundingClientRect().top, box.top) : box.top;
-  if (start < top) list.scrollTop -= top - start;
-  else if (box.bottom > bottom) list.scrollTop += Math.min(box.bottom - bottom, start - top);
-}
-
 const ComboboxList = React.forwardRef<
   React.ComponentRef<typeof CommandPrimitive.List>,
   ComboboxListProps
@@ -681,13 +684,20 @@ const ComboboxList = React.forwardRef<
     const list = listRef.current;
     if (!list) return;
     let shown: Element | null = null;
+    // cmdk highlights the option under the pointer too, and does not scroll
+    // then: scrolling would move another option under a pointer about to click.
+    let byPointer = false;
+    const onPointerMove = () => { byPointer = true; };
+    const onKeyDown = () => { byPointer = false; };
+    list.addEventListener("pointermove", onPointerMove);
+    list.ownerDocument.addEventListener("keydown", onKeyDown, true);
     const sync = () => {
       setHasOptions(list.querySelector("[cmdk-item]") !== null);
       const active = list.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
       setActiveId(active?.id);
       if (active !== shown) {
         shown = active;
-        if (active) revealOption(list, active);
+        if (active && !byPointer) revealOption(list, active);
       }
       if (active) return;
       const first = list.querySelector<HTMLElement>('[cmdk-item]:not([aria-disabled="true"])');
@@ -704,6 +714,8 @@ const ComboboxList = React.forwardRef<
     });
     return () => {
       observer.disconnect();
+      list.removeEventListener("pointermove", onPointerMove);
+      list.ownerDocument.removeEventListener("keydown", onKeyDown, true);
       setActiveId(undefined);
     };
   }, [setActiveId, setHighlighted]);
@@ -904,10 +916,15 @@ const ComboboxStatus = React.forwardRef<HTMLParagraphElement, React.HTMLAttribut
         "m-0 px-3 py-6 text-center text-sm text-on-surface-variant",
         // In a short palette the status gives way, not the option under it:
         // it shrinks below its text and is cut off, fading out over its last
-        // 1.5rem — its bottom padding, so the fade shows only when text is cut.
+        // 1.5rem — its bottom spacer, so the fade shows only when text is cut.
         // Not a scroll area: one no key can reach (axe scrollable-region-focusable).
         // The whole text stays its announcement.
         "in-data-[size=palette]:min-h-0 in-data-[size=palette]:shrink in-data-[size=palette]:overflow-hidden",
+        // Its padding as two spacers that shrink to nothing first — padding
+        // itself cannot shrink and kept 3rem even in the shortest panel.
+        "in-data-[size=palette]:flex in-data-[size=palette]:flex-col in-data-[size=palette]:py-0",
+        "in-data-[size=palette]:before:h-6 in-data-[size=palette]:before:min-h-0 in-data-[size=palette]:before:shrink-[1000] in-data-[size=palette]:before:content-['']",
+        "in-data-[size=palette]:after:h-6 in-data-[size=palette]:after:min-h-0 in-data-[size=palette]:after:shrink-[1000] in-data-[size=palette]:after:content-['']",
         "in-data-[size=palette]:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]",
         className,
       )}

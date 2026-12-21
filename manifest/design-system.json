@@ -3297,7 +3297,7 @@
       "name": "ComboboxList",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "",
+      "description": "The `role=\"listbox\"` (cmdk).",
       "source": "src/components/combobox.tsx",
       "props": [
         {

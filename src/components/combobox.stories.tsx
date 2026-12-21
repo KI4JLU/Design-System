@@ -905,7 +905,9 @@ export const PaletteShortWindowLongStatus: Story = {
  * `play` oracles [layout boxes; `elementFromPoint`; `aria-selected`]: after
  * each of six ArrowDown presses and two ArrowUp presses the highlighted
  * option is fully in view and its centre hits it — the list scrolls to the
- * new highlight, not to the one before it.
+ * new highlight, not to the one before it. Then the pointer rests on the
+ * half-shown option at the list's bottom edge: it is highlighted, and the
+ * list does not scroll under the pointer (`scrollTop` unchanged).
  */
 export const PaletteShortWindowArrowKeys: Story = {
   render: () => (
@@ -940,5 +942,86 @@ export const PaletteShortWindowArrowKeys: Story = {
         expect(fullyShown(highlighted())).toBe(true);
       });
     }
+    const list = body.getByRole("listbox");
+    const edge = list.getBoundingClientRect().bottom - 4;
+    const under = body.getAllByRole("option").find((o) => {
+      const box = o.getBoundingClientRect();
+      return box.top < edge && box.bottom > edge;
+    })!;
+    const before = list.scrollTop;
+    await userEvent.pointer({ target: under, coords: { clientX: centre(under.getBoundingClientRect()), clientY: edge } });
+    await waitFor(() => expect(under).toHaveAttribute("aria-selected", "true"));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await expect(list.scrollTop).toBe(before);
+  },
+};
+
+/**
+ * **Palette in a short window, groups**: three groups of three in a panel
+ * body of 115px. `play` oracles [layout boxes; `elementFromPoint`]: after
+ * each of five ArrowDown presses the highlighted option is fully in view —
+ * a group's heading comes along only when it fits with the option.
+ */
+export const PaletteShortWindowGroups: Story = {
+  render: () => (
+    <div className="fixed inset-x-4 bottom-[calc(115px+max(1rem,4dvh))] sm:bottom-[calc(115px+10dvh)]">
+      <Combobox size="palette" shouldFilter={false} defaultOpen>
+        <ComboboxInput aria-label="Suchen" defaultValue="test" />
+        <ComboboxContent>
+          <ComboboxList>
+            {["Themen", "Chats", "Dateien"].map((group) => (
+              <ComboboxGroup key={group} heading={group}>
+                {[1, 2, 3].map((n) => (
+                  <ComboboxItem key={n} value={`${group}-${n}`}>{`${group} ${n}`}</ComboboxItem>
+                ))}
+              </ComboboxGroup>
+            ))}
+          </ComboboxList>
+          <ComboboxFooter />
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const body = page(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Suchen" }));
+    await settled(await body.findByRole("option", { name: "Themen 1" }));
+    const highlighted = () => body.getAllByRole("option").find((o) => o.getAttribute("aria-selected") === "true")!;
+    for (const name of ["Themen 2", "Themen 3", "Chats 1", "Chats 2", "Chats 3", "Dateien 1"]) {
+      await userEvent.keyboard("{ArrowDown}");
+      await waitFor(() => {
+        expect(highlighted()).toHaveTextContent(name);
+        expect(fullyShown(highlighted())).toBe(true);
+      });
+    }
+  },
+};
+
+/**
+ * **Palette in a very short window, a status**: a panel body of 75px — the
+ * status's own spacing gives way too. `play` oracles [layout boxes;
+ * `elementFromPoint`]: the option is fully in view and its centre hits it.
+ */
+export const PaletteTinyWindowStatus: Story = {
+  render: () => (
+    <div className="fixed start-4 w-[288px] bottom-[calc(75px+max(1rem,4dvh))] sm:bottom-[calc(75px+10dvh)]">
+      <Combobox size="palette" shouldFilter={false} defaultOpen>
+        <ComboboxInput aria-label="Im Thema suchen" defaultValue="Rollentest" />
+        <ComboboxContent>
+          <ComboboxStatus>Keine Treffer für „Rollentest“ in diesem Thema.</ComboboxStatus>
+          <ComboboxList>
+            <ComboboxItem value="widen">In allen Themen suchen</ComboboxItem>
+          </ComboboxList>
+          <ComboboxFooter />
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const body = page(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Im Thema suchen" }));
+    const option = await body.findByRole("option", { name: "In allen Themen suchen" });
+    await settled(option);
+    await waitFor(() => expect(fullyShown(option)).toBe(true));
   },
 };

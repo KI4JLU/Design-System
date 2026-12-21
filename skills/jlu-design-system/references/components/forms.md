@@ -139,6 +139,8 @@ Also takes the props of: `react`.
 
 ### ComboboxList
 
+The `role="listbox"` (cmdk).
+
 `import { ComboboxList } from "@ki4jlu/design-system";`
 
 | Prop | Type | Default | What it is |
