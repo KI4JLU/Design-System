@@ -224,6 +224,20 @@ The dialog's accessible name — always there.
 
 Also takes the props of: `@radix-ui/react-primitive`, `react`.
 
+### DialogToolbar
+
+The row under a dialog's header that acts on what the dialog shows — a synced source, a document, a record: „Synchronisieren" at the start, facts about it in the middle, icon actions at the end.
+
+`import { DialogToolbar } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `actions` | `React.ReactNode` |  | Start: what can be done with the thing the dialog shows ("Sync now"), as buttons with a label. |
+| `children` | `React.ReactNode` |  | Facts about it ("Last synced …", "Next …"), one per child; a hairline separates them, and they wrap among themselves. |
+| `iconActions` | `React.ReactNode` |  | End: icon actions (rename) and the window's own controls (enlarge); the last one ends under the close button. |
+
+Also takes the props of: `react`.
+
 ### DialogTrigger
 
 `import { DialogTrigger } from "@ki4jlu/design-system";`

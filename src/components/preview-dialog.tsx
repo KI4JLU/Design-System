@@ -97,13 +97,15 @@ function PreviewHeader({ icon: Icon, title, titleTooltip, titleField, subtitle, 
 }
 
 export interface PreviewHeaderBandProps extends PreviewHeaderProps {
-  /** Rows under the title that belong to the header band (sheet tabs, a search strip). */
+  /** Rows under the title that belong to the header band (sheet tabs, a search strip, a `DialogToolbar`). */
   toolbar?: React.ReactNode;
 }
 
 function PreviewHeaderBand({ toolbar, ...header }: PreviewHeaderBandProps) {
   return (
-    <div data-slot="preview-header-band" className="shrink-0 bg-surface">
+    // A `DialogToolbar` in the band: the dialog has no inset here (p-0), so no
+    // bleed, and it starts on the header's 20px.
+    <div data-slot="preview-header-band" className="shrink-0 bg-surface [&>[data-slot=dialog-toolbar]]:mx-0 [&>[data-slot=dialog-toolbar]]:pl-5">
       <PreviewHeader {...header} />
       {toolbar}
     </div>

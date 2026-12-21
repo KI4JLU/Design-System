@@ -171,7 +171,7 @@ The frame of a document preview: one dialog, one header band, the viewer below i
 | `onEscapeKeyDown` | `(e: KeyboardEvent) => void` |  |  |
 | `children` (required) | `React.ReactNode` |  | The viewer, on the page colour below the header band. |
 | `footer` | `React.ReactNode` |  | The dialog's actions (a `DialogFooter`), below the body. |
-| `toolbar` | `React.ReactNode` |  | Rows under the title that belong to the header band (sheet tabs, a search strip). |
+| `toolbar` | `React.ReactNode` |  | Rows under the title that belong to the header band (sheet tabs, a search strip, a `DialogToolbar`). |
 | `icon` (required) | `LucideIcon` |  | The type glyph on the tile. |
 | `title` (required) | `React.ReactNode` |  | The title, and the dialog's accessible name. |
 | `titleTooltip` | `string` |  | A tooltip on the title (e.g. the raw file name behind a cleaned title). |
@@ -212,7 +212,7 @@ The back link of a preview opened from a list, at the start of the subheader (a 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `toolbar` | `React.ReactNode` |  | Rows under the title that belong to the header band (sheet tabs, a search strip). |
+| `toolbar` | `React.ReactNode` |  | Rows under the title that belong to the header band (sheet tabs, a search strip, a `DialogToolbar`). |
 | `icon` (required) | `LucideIcon` |  | The type glyph on the tile. |
 | `title` (required) | `React.ReactNode` |  | The title, and the dialog's accessible name. |
 | `titleTooltip` | `string` |  | A tooltip on the title (e.g. the raw file name behind a cleaned title). |

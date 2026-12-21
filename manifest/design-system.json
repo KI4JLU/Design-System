@@ -4240,6 +4240,43 @@
       ]
     },
     {
+      "name": "DialogToolbar",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The row under a dialog's header that acts on what the dialog shows — a synced source, a document, a record: „Synchronisieren\" at the start, facts about it in the middle, icon actions at the end.",
+      "source": "src/components/dialog.tsx",
+      "props": [
+        {
+          "name": "actions",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Start: what can be done with the thing the dialog shows (\"Sync now\"), as buttons with a label."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Facts about it (\"Last synced …\", \"Next …\"), one per child; a hairline separates them, and they wrap among themselves."
+        },
+        {
+          "name": "iconActions",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "End: icon actions (rename) and the window's own controls (enlarge); the last one ends under the close button."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "DialogToolbarProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/dialog.tsx"
+    },
+    {
       "name": "DialogTrigger",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -9443,7 +9480,7 @@
           "name": "toolbar",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Rows under the title that belong to the header band (sheet tabs, a search strip)."
+          "description": "Rows under the title that belong to the header band (sheet tabs, a search strip, a `DialogToolbar`)."
         },
         {
           "name": "icon",
@@ -9558,7 +9595,7 @@
           "name": "toolbar",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Rows under the title that belong to the header band (sheet tabs, a search strip)."
+          "description": "Rows under the title that belong to the header band (sheet tabs, a search strip, a `DialogToolbar`)."
         },
         {
           "name": "icon",

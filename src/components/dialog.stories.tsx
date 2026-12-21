@@ -12,12 +12,14 @@ import {
   DialogEyebrow,
   DialogPager,
   DialogBody,
+  DialogToolbar,
 } from "./dialog";
 import { Button } from "./button";
 import { Badge } from "./badge";
 import { IconTile } from "./icon-tile";
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "./item";
-import { Eye, Link2Off, Mail, TriangleAlert } from "lucide-react";
+import { Eye, Link2Off, Mail, Maximize2, Pencil, RefreshCw, Rss, TriangleAlert } from "lucide-react";
+import { IconAction } from "./icon-action";
 import { Input } from "./input";
 import { Label } from "./label";
 import { expect, waitFor, within } from "storybook/test";
@@ -317,6 +319,64 @@ export const Reading: Story = {
   },
 };
 
+/**
+ * A dialog that shows something — here a synced feed — has nothing to confirm
+ * or cancel. What can be done with the feed goes in a `DialogToolbar` under
+ * the header: the action at the start, facts in the middle, icon actions and
+ * the window's own controls at the end, the last one under the close button.
+ */
+export const Toolbar: Story = {
+  parameters: { docs: openOnLoad },
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogTrigger asChild>
+        <Button variant="outline">Quelle öffnen</Button>
+      </DialogTrigger>
+      <DialogContent size="xl">
+        <DialogHeader className="text-left">
+          <DialogTitle>Pressemitteilungen</DialogTitle>
+          <DialogDescription>RSS-Feed · 3 Einträge · Aktiv</DialogDescription>
+        </DialogHeader>
+        <DialogToolbar
+          actions={(
+            <Button variant="ghost" size="sm">
+              <RefreshCw aria-hidden="true" />
+              Synchronisieren
+            </Button>
+          )}
+          iconActions={(
+            <>
+              <IconAction label="Umbenennen"><Pencil aria-hidden="true" /></IconAction>
+              <IconAction label="Vergrößern"><Maximize2 aria-hidden="true" /></IconAction>
+            </>
+          )}
+        >
+          <>Zuletzt <span className="text-on-surface">21.12., 09:26</span></>
+          <>Nächste <span className="text-on-surface">22.12., 03:00</span></>
+        </DialogToolbar>
+        {["Neuer Sonderforschungsbereich", "Einschreibung verlängert", "Geänderte Öffnungszeiten"].map((title) => (
+          <Item key={title} size="sm">
+            <ItemMedia variant="icon"><Rss aria-hidden="true" /></ItemMedia>
+            <ItemContent><ItemTitle>{title}</ItemTitle></ItemContent>
+          </Item>
+        ))}
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = await body.findByRole("dialog", { name: "Pressemitteilungen" });
+    const toolbar = dialog.querySelector<HTMLElement>("[data-slot=dialog-toolbar]")!;
+    // Right after the header, across the dialog's full width.
+    await expect(toolbar.previousElementSibling).toHaveTextContent("Pressemitteilungen");
+    await expect(toolbar.getBoundingClientRect().width).toBeCloseTo(dialog.clientWidth, 0);
+    // The last icon action ends on the close button's right edge.
+    const last = within(toolbar).getByRole("button", { name: "Vergrößern" }).getBoundingClientRect();
+    const close = within(dialog).getByRole("button", { name: "Schließen" }).getBoundingClientRect();
+    await expect(last.right).toBeCloseTo(close.right, 0);
+  },
+};
+
 /*
  * Do and don't for the rules DLG-01 and DLG-02. Tagged with the rule's ID, they show on the
  * rule's section of the `Rules` page and stay out of the sidebar and this component's docs.
@@ -364,6 +424,13 @@ export const ActionsInFooterDo: Story = {
       )}
     />
   ),
+};
+
+/** Actions on what the dialog shows, in a `DialogToolbar` under the header. */
+export const ActionsInToolbarDo: Story = {
+  ...Toolbar,
+  name: "Actions on what it shows in the toolbar",
+  tags: ["!dev", "!autodocs", "rule:DLG-01", "do"],
 };
 
 /** The primary action beside the header, in a hand-built row (JustRAG's `MembersModal`). */

@@ -169,7 +169,7 @@ Props: [components/overlays.md](./components/overlays.md)
 
 - `AlertDialog` — A modal that interrupts and needs an answer — shadcn/ui `alert-dialog` (Radix AlertDialog, `role="alertdialog"`). Parts: `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogMedia`, `AlertDialogOverlay`, `AlertDialogPortal`, `AlertDialogTitle`, `AlertDialogTrigger`.
 - `BottomSheet` — A sheet from the bottom edge that is as tall as its content, and no taller than half the screen — the height a phone's own half-height sheets have.
-- `Dialog` — Accessible modal dialog built on Radix. Parts: `DialogBody`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogEyebrow`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPager`, `DialogPaletteHints`, `DialogPortal`, `DialogTitle`, `DialogTrigger`.
+- `Dialog` — Accessible modal dialog built on Radix. Parts: `DialogBody`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogEyebrow`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPager`, `DialogPaletteHints`, `DialogPortal`, `DialogTitle`, `DialogToolbar`, `DialogTrigger`.
 - `Drawer` — A panel that slides in from a screen edge and is dismissed by swiping it back. Parts: `DrawerBody`, `DrawerClose`, `DrawerContent`, `DrawerDescription`, `DrawerFooter`, `DrawerHeader`, `DrawerOverlay`, `DrawerPortal`, `DrawerTitle`, `DrawerTrigger`.
 - `FloatingToolbar` — A small toolbar floating over something on the page (a clicked sentence, a selected word). Parts: `FloatingToolbarSeparator`.
 - `HoverCard` — A card that opens while the pointer rests on its trigger — for a short explanation the reader may want and may skip. Parts: `HoverCardContent`, `HoverCardTrigger`.

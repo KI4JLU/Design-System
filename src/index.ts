@@ -140,12 +140,14 @@ export {
   DialogPager,
   DialogBody,
   DialogFooter,
+  DialogToolbar,
   DialogTitle,
   DialogDescription,
   DialogPaletteHints,
   type DialogPaletteHintsProps,
   type DialogContentProps,
   type DialogFooterProps,
+  type DialogToolbarProps,
   type DialogPagerProps,
 } from "./components/dialog";
 export { dialogFooterVariants } from "./components/dialog-variants";
