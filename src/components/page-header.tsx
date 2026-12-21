@@ -38,7 +38,7 @@ export interface PageHeaderProps
    * `DashboardLayout`, `TableLayout` and `SectionedGridLayout` still pass their `actions` here and move first.
    *
    * @deprecated 0.107.0 — Put a page's actions into the `PageToolbar` under the
-   * header: filters at the start, actions at the end. Removed in 0.145.0.
+   * header: filters at the start, actions at the end. Removed in 0.150.0.
    */
   actions?: React.ReactNode;
   /**

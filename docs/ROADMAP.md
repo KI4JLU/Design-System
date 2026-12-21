@@ -180,8 +180,10 @@ Moved ahead of phase 4 (owner decision, 2026-12-18): the deprecation scans are t
 
 **Built** (2026-12-18). JustRAG has the rule on since its PR #387.
 
-- Every `@deprecated` note reads `<since> — <what to use instead>. Removed in <version>.` The owner
-  sets the removal version by hand for each deprecation (decided 2026-12-18).
+- Every `@deprecated` note reads `<since> — <what to use instead>. Removed in <version>.` The
+  removal version is computed, not chosen: the first 10th minor at least five minors after
+  `since`, written into the note by `npm run generate` (owner decision, 2026-12-21; it replaced
+  setting it by hand, decided 2026-12-18).
 - `eslint-plugin/deprecations.json` is generated from the notes (`scripts/deprecations.mjs`) and
   checked by a test, which also fails once the package reaches a removal version while the API
   is still there.

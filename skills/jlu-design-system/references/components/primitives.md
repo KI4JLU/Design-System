@@ -42,7 +42,7 @@ The top of a page: its title and an optional description.
 | `title` (required) | `React.ReactNode` |  | Page title. |
 | `description` | `React.ReactNode` |  | Muted line under the title. |
 | `home` | `PageHeaderHome` |  | A page outside the app shell (no sidebar, no logo of its own): the app's logo as a link home, above the title. |
-| `actions` | `React.ReactNode` |  | **Deprecated** since 0.107.0, removed in 0.145.0. Put a page's actions into the `PageToolbar` under the header: filters at the start, actions at the end. |
+| `actions` | `React.ReactNode` |  | **Deprecated** since 0.107.0, removed in 0.150.0. Put a page's actions into the `PageToolbar` under the header: filters at the start, actions at the end. |
 | `headingLevel` | `HeadingLevel`: `1`, `4`, `3`, `2`, `6`, `5` | `1` | Level of the title in the document outline, `1`–`6`. |
 
 Also takes the props of: `react`.

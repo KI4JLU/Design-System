@@ -32,7 +32,10 @@ export interface PreviewHeaderProps {
   titleField?: React.ReactNode;
   /** One line under the title: format, size, "nur Lesen". */
   subtitle: React.ReactNode;
-  /** Header actions on the close button's line (e.g. "In Confluence öffnen"). */
+  /**
+   * Header actions on the close button's line (e.g. "In Confluence öffnen").
+   * @deprecated 0.145.0 — Put them in a `DialogToolbar` as the band's `toolbar` (rule DLG-01). Removed in 0.150.0.
+   */
   actions?: React.ReactNode;
   /** The close button's label (read by `PreviewDialog`). */
   labels?: Partial<PreviewLabels>;
@@ -63,6 +66,7 @@ function PreviewBackLink({ back, labels, className }: PreviewBackLinkProps) {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- renders the deprecated `actions` until 0.150.0
 function PreviewHeader({ icon: Icon, title, titleTooltip, titleField, subtitle, actions }: PreviewHeaderProps) {
   return (
     // The right edge keeps the dialog's close button clear, through its custom
@@ -137,8 +141,8 @@ export interface PreviewDialogProps extends PreviewHeaderBandProps {
  * source's entries — uses it, so their headers cannot drift apart.
  *
  *  - `PreviewHeader` — the type icon on the `primary-fixed` tile, the title
- *    (or an input in its place), a one-line subtitle and header actions on
- *    the close button's line. The right edge keeps the dialog's close button
+ *    (or an input in its place) and a one-line subtitle. Actions on what the
+ *    preview shows go in a `DialogToolbar` as the band's `toolbar` (DLG-01). The right edge keeps the dialog's close button
  *    clear (`--dialog-close-*`).
  *  - `PreviewBackLink` — the way back to the list a preview was opened from
  *    ("‹ Aktuelles (HRZ)"). It leads the subheader: the viewer's toolbar
