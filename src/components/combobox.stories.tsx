@@ -13,6 +13,7 @@ import {
   ComboboxList,
   ComboboxLoading,
   ComboboxSeparator,
+  ComboboxStatus,
 } from "./combobox";
 import { Button } from "./button";
 import { Input } from "./input";
@@ -808,5 +809,47 @@ export const ServerMode: Story = {
     await waitFor(() => expect(body.queryByRole("progressbar")).toBeNull(), { timeout: 3000 });
     await expect(await body.findByText("Keine Treffer")).toBeVisible();
     await expect(body.queryAllByRole("option")).toHaveLength(0);
+  },
+};
+
+/**
+ * **Palette in a short window**: a status line, one option and the footer
+ * with little room below the field. `play` oracles [layout boxes;
+ * `elementFromPoint`]: the highlighted option is fully inside the panel body
+ * and its centre hits the option — the status line and footer do not squeeze
+ * the list to nothing.
+ */
+export const PaletteShortWindow: Story = {
+  render: () => (
+    // The field sits 150px (plus the palette's bottom gap) above the window's
+    // bottom edge, so the panel's height cap leaves about 150px for its body.
+    <div className="fixed inset-x-4" style={{ bottom: "calc(150px + max(10dvh, 1rem))" }}>
+      <Combobox size="palette" shouldFilter={false} defaultOpen>
+        <ComboboxInput aria-label="Im Thema suchen" defaultValue="Rollentest" />
+        <ComboboxContent>
+          <ComboboxStatus>Keine Treffer für „Rollentest“ in diesem Thema.</ComboboxStatus>
+          <ComboboxList>
+            <ComboboxItem value="widen">In allen Themen suchen</ComboboxItem>
+          </ComboboxList>
+          <ComboboxFooter />
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const body = page(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Im Thema suchen" }));
+    const option = await body.findByRole("option", { name: "In allen Themen suchen" });
+    await settled(option);
+    const panelBody = option.closest<HTMLElement>('[data-slot="combobox-content"] > *')!;
+    await waitFor(() => {
+      const box = option.getBoundingClientRect();
+      const frame = panelBody.getBoundingClientRect();
+      expect(box.height).toBeGreaterThan(0);
+      expect(box.top).toBeGreaterThanOrEqual(frame.top - 0.5);
+      expect(box.bottom).toBeLessThanOrEqual(frame.bottom + 0.5);
+      const hit = option.ownerDocument.elementFromPoint(centre(box), (box.top + box.bottom) / 2);
+      expect(option.contains(hit)).toBe(true);
+    });
   },
 };
