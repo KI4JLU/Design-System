@@ -857,3 +857,88 @@ export const PaletteShortWindow: Story = {
     });
   },
 };
+
+/** Visible part of an option: inside its list's box and the panel body's. */
+const fullyShown = (option: HTMLElement) => {
+  const box = option.getBoundingClientRect();
+  const list = option.closest<HTMLElement>('[role="listbox"]')!.getBoundingClientRect();
+  const frame = option.closest<HTMLElement>('[data-slot="combobox-panel-body"]')!.getBoundingClientRect();
+  const top = Math.max(list.top, frame.top);
+  const bottom = Math.min(list.bottom, frame.bottom);
+  const hit = option.ownerDocument.elementFromPoint(centre(box), (box.top + box.bottom) / 2);
+  return box.height > 0 && box.top >= top - 0.5 && box.bottom <= bottom + 0.5 && option.contains(hit);
+};
+
+/**
+ * **Palette in a short, narrow window, a long status**: a phone-wide
+ * palette (288px) whose status wraps to four lines above the one option.
+ * `play` oracles [layout boxes; `elementFromPoint`]: the option is fully
+ * inside the list and the panel body and its centre hits the option — the
+ * status gives way (its end is cut off and fades), not the option.
+ */
+export const PaletteShortWindowLongStatus: Story = {
+  render: () => (
+    <div className="fixed start-4 w-[288px] bottom-[calc(150px+max(1rem,4dvh))] sm:bottom-[calc(150px+10dvh)]">
+      <Combobox size="palette" shouldFilter={false} defaultOpen>
+        <ComboboxInput aria-label="Im Thema suchen" defaultValue="qxz Rahmenvereinbarung Datenschutz Hochschule Gießen" />
+        <ComboboxContent>
+          <ComboboxStatus>Keine Treffer für „qxz Rahmenvereinbarung Datenschutz Hochschule Gießen“ in diesem Thema.</ComboboxStatus>
+          <ComboboxList>
+            <ComboboxItem value="widen">In allen Themen suchen</ComboboxItem>
+          </ComboboxList>
+          <ComboboxFooter />
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const body = page(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Im Thema suchen" }));
+    const option = await body.findByRole("option", { name: "In allen Themen suchen" });
+    await settled(option);
+    await waitFor(() => expect(fullyShown(option)).toBe(true));
+  },
+};
+
+/**
+ * **Palette in a short window, arrow keys**: 21 options, room for about two.
+ * `play` oracles [layout boxes; `elementFromPoint`; `aria-selected`]: after
+ * each of six ArrowDown presses and two ArrowUp presses the highlighted
+ * option is fully in view and its centre hits it — the list scrolls to the
+ * new highlight, not to the one before it.
+ */
+export const PaletteShortWindowArrowKeys: Story = {
+  render: () => (
+    <div className="fixed inset-x-4 bottom-[calc(150px+max(1rem,4dvh))] sm:bottom-[calc(150px+10dvh)]">
+      <Combobox size="palette" shouldFilter={false} defaultOpen>
+        <ComboboxInput aria-label="Suchen" defaultValue="test" />
+        <ComboboxContent>
+          <ComboboxList>
+            {Array.from({ length: 21 }, (_, n) => (
+              <ComboboxItem key={n} value={`hit-${n + 1}`}>{`Treffer ${n + 1}`}</ComboboxItem>
+            ))}
+          </ComboboxList>
+          <ComboboxFooter />
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const body = page(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Suchen" }));
+    await settled(await body.findByRole("option", { name: "Treffer 1" }));
+    const highlighted = () => body.getAllByRole("option").find((o) => o.getAttribute("aria-selected") === "true")!;
+    const steps: [string, string][] = [
+      ["{ArrowDown}", "Treffer 2"], ["{ArrowDown}", "Treffer 3"], ["{ArrowDown}", "Treffer 4"],
+      ["{ArrowDown}", "Treffer 5"], ["{ArrowDown}", "Treffer 6"], ["{ArrowDown}", "Treffer 7"],
+      ["{ArrowUp}", "Treffer 6"], ["{ArrowUp}", "Treffer 5"],
+    ];
+    for (const [key, name] of steps) {
+      await userEvent.keyboard(key);
+      await waitFor(() => {
+        expect(highlighted()).toHaveTextContent(name);
+        expect(fullyShown(highlighted())).toBe(true);
+      });
+    }
+  },
+};

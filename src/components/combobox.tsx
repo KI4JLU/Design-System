@@ -636,14 +636,38 @@ export interface ComboboxListProps
  *   skips when the first keystroke opens the list and mounts the options in
  *   the same update. Without it Enter did nothing right after the first
  *   character.
+ * - it scrolls a newly highlighted option into view itself. `Combobox`
+ *   controls cmdk's `value`, and cmdk scrolls in the same commit that asks
+ *   for the new value — before the controlled value arrives — so it scrolled
+ *   the option highlighted before (one row behind in a list two rows tall).
  * TODO: the root cause inside cmdk's internal update scheduler is not yet
- * confirmed; drop both corrections if a cmdk release fixes it.
+ * confirmed; drop these corrections if a cmdk release fixes it.
  *
  * While it renders no option at all it is `hidden`: an empty `listbox` is an
  * ARIA error (axe `aria-required-children`) and says nothing useful. That is
  * why `ComboboxEmpty` and `ComboboxLoading` go **next to** the list inside
  * `ComboboxContent`, not into it — inside, they would be hidden with it.
  */
+/**
+ * Scrolls `list` (only it — not the page or a dialog around it) so `option`
+ * lies inside its padding box; the first option of a group brings its heading
+ * along, as cmdk does.
+ */
+function revealOption(list: HTMLElement, option: HTMLElement) {
+  const frame = list.getBoundingClientRect();
+  const style = getComputedStyle(list);
+  const top = frame.top + list.clientTop + parseFloat(style.paddingTop);
+  const bottom = frame.top + list.clientTop + list.clientHeight - parseFloat(style.paddingBottom);
+  const heading =
+    option.parentElement?.firstElementChild === option
+      ? option.closest("[cmdk-group]")?.querySelector("[cmdk-group-heading]")
+      : null;
+  const box = option.getBoundingClientRect();
+  const start = heading ? Math.min(heading.getBoundingClientRect().top, box.top) : box.top;
+  if (start < top) list.scrollTop -= top - start;
+  else if (box.bottom > bottom) list.scrollTop += Math.min(box.bottom - bottom, start - top);
+}
+
 const ComboboxList = React.forwardRef<
   React.ComponentRef<typeof CommandPrimitive.List>,
   ComboboxListProps
@@ -656,10 +680,15 @@ const ComboboxList = React.forwardRef<
   React.useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
+    let shown: Element | null = null;
     const sync = () => {
       setHasOptions(list.querySelector("[cmdk-item]") !== null);
       const active = list.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
       setActiveId(active?.id);
+      if (active !== shown) {
+        shown = active;
+        if (active) revealOption(list, active);
+      }
       if (active) return;
       const first = list.querySelector<HTMLElement>('[cmdk-item]:not([aria-disabled="true"])');
       const value = first?.getAttribute("data-value");
@@ -861,7 +890,9 @@ ComboboxEmpty.displayName = "ComboboxEmpty";
  * failed, was rate-limited, or found nothing while an option is still shown
  * (a „search everywhere" row) so `ComboboxEmpty` cannot say it.
  * `role="status"`, `ComboboxEmpty`'s look; place it in `ComboboxContent`
- * next to `ComboboxList`.
+ * next to `ComboboxList`. In a palette too short for both, the status
+ * shrinks and its end fades out: it never pushes the list's one row out of
+ * the panel.
  */
 const ComboboxStatus = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, ...props }, ref) => (
@@ -869,7 +900,17 @@ const ComboboxStatus = React.forwardRef<HTMLParagraphElement, React.HTMLAttribut
       ref={ref}
       role="status"
       data-slot="combobox-status"
-      className={cn("m-0 px-3 py-6 text-center text-sm text-on-surface-variant", className)}
+      className={cn(
+        "m-0 px-3 py-6 text-center text-sm text-on-surface-variant",
+        // In a short palette the status gives way, not the option under it:
+        // it shrinks below its text and is cut off, fading out over its last
+        // 1.5rem — its bottom padding, so the fade shows only when text is cut.
+        // Not a scroll area: one no key can reach (axe scrollable-region-focusable).
+        // The whole text stays its announcement.
+        "in-data-[size=palette]:min-h-0 in-data-[size=palette]:shrink in-data-[size=palette]:overflow-hidden",
+        "in-data-[size=palette]:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]",
+        className,
+      )}
       {...props}
     />
   ),
