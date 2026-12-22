@@ -18,10 +18,15 @@ export interface StepperContextValue {
   setActiveStep: (step: number) => void
   stepsCount: number
   orientation: StepperOrientation
-  registerTrigger: (node: HTMLButtonElement | null) => void
+  /** Prefix of this stepper's tab and panel ids, unique on the page. */
+  baseId: string
+  /** Counts a step while its item is mounted; returns the call that removes it. */
+  registerStep: (step: number) => () => void
+  /** Keeps a trigger for the arrow keys while it is mounted; returns the call that removes it. */
+  registerTrigger: (node: HTMLButtonElement) => () => void
   triggerNodes: HTMLButtonElement[]
-  focusNext: (currentIdx: number) => void
-  focusPrev: (currentIdx: number) => void
+  focusNext: (from: HTMLButtonElement) => void
+  focusPrev: (from: HTMLButtonElement) => void
   focusFirst: () => void
   focusLast: () => void
   indicators: StepIndicators

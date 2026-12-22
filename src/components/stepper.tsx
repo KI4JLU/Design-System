@@ -1,11 +1,10 @@
 // Imported with shadcn from ReUI (MIT): https://reui.io/r/styles/radix-vega/stepper.json
-/* eslint-disable react-hooks/exhaustive-deps, react-hooks/refs */
-import type { HTMLAttributes, ReactElement } from "react"
+/* eslint-disable react-hooks/exhaustive-deps */
+import type { HTMLAttributes } from "react"
 import {
-  Children,
-  isValidElement,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -45,18 +44,22 @@ function Stepper({
 }: StepperProps) {
   const [activeStep, setActiveStep] = useState(defaultValue)
   const [triggerNodes, setTriggerNodes] = useState<HTMLButtonElement[]>([])
+  const [steps, setSteps] = useState<number[]>([])
+  const baseId = useId()
 
-  // Register/unregister triggers
-  const registerTrigger = useCallback((node: HTMLButtonElement | null) => {
-    setTriggerNodes((prev) => {
-      if (node && !prev.includes(node)) {
-        return [...prev, node]
-      } else if (!node && prev.includes(node!)) {
-        return prev.filter((n) => n !== node)
-      } else {
-        return prev
-      }
-    })
+  // Triggers and steps register while mounted and leave when unmounted (fix: upstream kept a
+  // removed trigger, and counted steps among Stepper's direct children, which are StepperNav).
+  const registerTrigger = useCallback((node: HTMLButtonElement) => {
+    setTriggerNodes((prev) => (prev.includes(node) ? prev : [...prev, node]))
+    return () => setTriggerNodes((prev) => prev.filter((n) => n !== node))
+  }, [])
+  const registerStep = useCallback((step: number) => {
+    setSteps((prev) => [...prev, step])
+    return () =>
+      setSteps((prev) => {
+        const i = prev.indexOf(step)
+        return i === -1 ? prev : [...prev.slice(0, i), ...prev.slice(i + 1)]
+      })
   }, [])
 
   const handleSetActiveStep = useCallback(
@@ -71,28 +74,34 @@ function Stepper({
 
   const currentStep = value ?? activeStep
 
-  // Keyboard navigation logic
-  const focusTrigger = (idx: number) => {
-    if (triggerNodes[idx]) triggerNodes[idx].focus()
+  // Keyboard navigation over the enabled triggers, in document order (fix: upstream moved by
+  // registration order and stopped on a disabled step).
+  const enabledTriggers = () =>
+    triggerNodes
+      .filter((n) => n.isConnected && !n.disabled)
+      .sort((a, b) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+      )
+  const focusBy = (from: HTMLButtonElement, delta: number) => {
+    const nodes = enabledTriggers()
+    const idx = nodes.indexOf(from)
+    if (idx === -1) return nodes[0]?.focus()
+    nodes[(idx + delta + nodes.length) % nodes.length]!.focus()
   }
-  const focusNext = (currentIdx: number) =>
-    focusTrigger((currentIdx + 1) % triggerNodes.length)
-  const focusPrev = (currentIdx: number) =>
-    focusTrigger((currentIdx - 1 + triggerNodes.length) % triggerNodes.length)
-  const focusFirst = () => focusTrigger(0)
-  const focusLast = () => focusTrigger(triggerNodes.length - 1)
+  const focusNext = (from: HTMLButtonElement) => focusBy(from, 1)
+  const focusPrev = (from: HTMLButtonElement) => focusBy(from, -1)
+  const focusFirst = () => enabledTriggers()[0]?.focus()
+  const focusLast = () => enabledTriggers().at(-1)?.focus()
 
   // Context value
   const contextValue = useMemo<StepperContextValue>(
     () => ({
       activeStep: currentStep,
       setActiveStep: handleSetActiveStep,
-      stepsCount: Children.toArray(children).filter(
-        (child): child is ReactElement =>
-          isValidElement(child) &&
-          (child.type as { displayName?: string }).displayName === "StepperItem"
-      ).length,
+      stepsCount: new Set(steps).size,
       orientation,
+      baseId,
+      registerStep,
       registerTrigger,
       focusNext,
       focusPrev,
@@ -104,8 +113,10 @@ function Stepper({
     [
       currentStep,
       handleSetActiveStep,
-      children,
+      steps,
       orientation,
+      baseId,
+      registerStep,
       registerTrigger,
       triggerNodes,
     ]
@@ -143,7 +154,8 @@ function StepperItem({
   children,
   ...props
 }: StepperItemProps) {
-  const { activeStep } = useStepper()
+  const { activeStep, registerStep } = useStepper()
+  useEffect(() => registerStep(step), [registerStep, step])
 
   const state: StepState =
     completed || step < activeStep
@@ -190,8 +202,8 @@ function StepperTrigger({
   const {
     setActiveStep,
     activeStep,
+    baseId,
     registerTrigger,
-    triggerNodes,
     focusNext,
     focusPrev,
     focusFirst,
@@ -199,43 +211,36 @@ function StepperTrigger({
   } = stepperCtx
   const { step, isDisabled } = useStepItem()
   const isSelected = activeStep === step
-  const id = `stepper-tab-${step}`
-  const panelId = `stepper-panel-${step}`
+  // Scoped to this stepper (fix: upstream's ids collided between two steppers on a page).
+  const id = `${baseId}-tab-${step}`
+  const panelId = `${baseId}-panel-${step}`
 
-  // Register this trigger for keyboard navigation
+  // Register this trigger for keyboard navigation while it is mounted.
   const btnRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    if (btnRef.current) {
-      registerTrigger(btnRef.current)
-    }
-  }, [btnRef.current])
-
-  // Find our index among triggers for navigation
-  const myIdx = useMemo(
-    () =>
-      triggerNodes.findIndex((n: HTMLButtonElement) => n === btnRef.current),
-    [triggerNodes, btnRef.current]
-  )
+    const node = btnRef.current
+    return node ? registerTrigger(node) : undefined
+  }, [registerTrigger])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     switch (e.key) {
       case "ArrowRight":
       case "ArrowDown":
         e.preventDefault()
-        if (myIdx !== -1 && focusNext) focusNext(myIdx)
+        focusNext(e.currentTarget)
         break
       case "ArrowLeft":
       case "ArrowUp":
         e.preventDefault()
-        if (myIdx !== -1 && focusPrev) focusPrev(myIdx)
+        focusPrev(e.currentTarget)
         break
       case "Home":
         e.preventDefault()
-        if (focusFirst) focusFirst()
+        focusFirst()
         break
       case "End":
         e.preventDefault()
-        if (focusLast) focusLast()
+        focusLast()
         break
       case "Enter":
       case " ":
@@ -252,6 +257,8 @@ function StepperTrigger({
   return (
     <Comp
       ref={btnRef}
+      // A step is not a submit button (fix: upstream's submitted a form it sat in).
+      {...(asChild ? {} : { type: "button" as const })}
       role="tab"
       id={id}
       aria-selected={isSelected}
@@ -399,7 +406,7 @@ function StepperContent({
   children,
   className,
 }: StepperContentProps) {
-  const { activeStep } = useStepper()
+  const { activeStep, baseId } = useStepper()
   const isActive = value === activeStep
 
   if (!forceMount && !isActive) {
@@ -408,6 +415,10 @@ function StepperContent({
 
   return (
     <div
+      // The panel its step's tab controls (fix: upstream's aria-controls named no element).
+      id={`${baseId}-panel-${value}`}
+      role="tabpanel"
+      aria-labelledby={`${baseId}-tab-${value}`}
       data-slot="stepper-content"
       data-state={activeStep}
       className={cn("w-full", className, !isActive && forceMount && "hidden")}
