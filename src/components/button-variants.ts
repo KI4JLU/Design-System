@@ -64,6 +64,11 @@ export const buttonVariants = cva(
         // Delete or remove in dialog footers, toolbars and rows, icon buttons too.
         "ghost-destructive":
           "text-error hover:bg-error-container hover:text-on-error-container",
+        // A danger beside tonal actions, where a ghost would float without a fill („Stop now" next to
+        // „Stop after card"): `tonal` in the error container, its text the container's own (AA);
+        // hover mixes the fill toward the text, as `tonal` does (0.147.0).
+        "destructive-tonal":
+          "bg-error-container text-on-error-container hover:bg-[color-mix(in_oklab,var(--color-error-container),var(--color-on-error-container)_10%)]",
         // An empty slot to fill: „+ Stimme hinzufügen“. A dashed frame on a quiet fill, its label bold and
         // muted; the frame and the label take the accent colour on hover. Give it the width and the height it needs.
         dashed: [

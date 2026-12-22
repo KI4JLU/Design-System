@@ -61,6 +61,11 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass("text-error");
   });
 
+  it("renders destructive-tonal with a fill at rest, not only on hover", () => {
+    render(<Button variant="destructive-tonal">Stop now</Button>);
+    expect(screen.getByRole("button")).toHaveClass("bg-error-container", "text-on-error-container");
+  });
+
   // Oracle: the developer's screenshot (3.12.2026) of ki-chat's „+ Stimme hinzufügen“: a dashed frame, a quiet fill, a bold label.
   it("renders the dashed slot: a dashed frame on a quiet fill, taking the accent on hover", () => {
     render(<Button variant="dashed">Stimme hinzufügen</Button>);
