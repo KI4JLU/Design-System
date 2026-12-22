@@ -721,7 +721,8 @@ function KanbanColumn({
 
   const style = {
     transition,
-    transform: CSS.Transform.toString(transform),
+    // Translate only: a scale (rectSortingStrategy between columns of different heights) squashes a column and its text.
+    transform: CSS.Translate.toString(transform),
   } as CSSProperties
 
   const Comp = asChild ? Slot.Root : "div"
@@ -846,7 +847,8 @@ function KanbanItem({
 
   const style = {
     transition,
-    transform: CSS.Transform.toString(transform),
+    // Translate only: a scale (rectSortingStrategy between columns of different heights) squashes a column and its text.
+    transform: CSS.Translate.toString(transform),
   } as CSSProperties
 
   const Comp = asChild ? Slot.Root : "div"
