@@ -723,6 +723,98 @@ const dialogHeaderContent = {
 };
 
 /**
+ * design-system/state-keeps-type (CMP-08)
+ *
+ * A state changes colour, fill, border or opacity, never letter spacing, font
+ * size or weight. The one exception: the chosen entry (checked, selected,
+ * current, active, pressed, on) may be `font-medium`. Flags such a class behind
+ * a state variant in any string — `data-[state=open]:tracking-wide`,
+ * `hover:text-sm`, `group-aria-disabled:font-semibold`. A size variant
+ * (`data-[size=sm]:`) is not a state; a class chosen by a prop in a ternary is
+ * not visible here.
+ */
+// The DS's own type scale (`--text-*` in tokens.css; a test keeps them equal).
+const TYPE_SCALE = ["body-base", "display-lg", "headline-md", "headline-md-mobile", "label-sm", "stat-lg"];
+const WEIGHTS = ["thin", "extralight", "light", "normal", "medium", "semibold", "bold", "extrabold", "black"];
+const SIZE_NAMES = ["xs", "sm", "base", "lg", "xl", "[2-9]xl", ...TYPE_SCALE].join("|");
+// `text-sm`, `text-sm/6`, `text-[13px]`, `text-[length:var(--x)]`, `text-(length:--x)`,
+// `text-[calc(…)]` — not a colour (`text-primary`, `text-[color:…]`, `text-[#fff]`).
+const sizeRe = new RegExp(
+  `^text-(?:(?:${SIZE_NAMES})|\\[[\\d.]+(?:px|r?em|%|ch|vw|vh|pt)\\]|\\[(?:calc|clamp|min|max)\\(.*\\)\\]|\\[length:.+\\]|\\(length:.+\\))(?:/\\S+)?$`,
+);
+// Named weights, `font-[600]`, and typed values (`font-[number:…]`, `font-(weight:--x)`).
+const weightRe = new RegExp(`^font-(?:${WEIGHTS.join("|")}|\\[\\d+\\]|[[(](?:number|weight):.+[\\])])$`);
+const trackingRe = /^-?tracking-/;
+
+const STATES = [
+  "hover", "focus", "focus-visible", "focus-within", "active", "disabled", "enabled", "checked",
+  "indeterminate", "open", "invalid", "visited", "read-only", "placeholder-shown",
+];
+// The attributes that carry a state, in both spellings: `data-[selected]` /
+// `data-[selected=true]` / `data-selected`, `aria-[current=page]` / `aria-current`.
+const STATE_NAMES = "state|active|selected|current|checked|disabled|highlighted|muted|pressed|open|expanded|busy|invalid";
+const STATE_ATTRS = new RegExp(`^(?:data|aria)-(?:\\[(?:${STATE_NAMES})(?:=[^\\]]*)?\\]|(?:${STATE_NAMES})$)`);
+// An arbitrary selector that names a state: `[&>a:hover]`, `[&[aria-selected=true]]`.
+const SELECTOR_STATE = new RegExp(`^\\[.*(?::(?:${STATES.join("|")})\\b|\\[(?:data|aria)-(?:${STATE_NAMES})\\b)`);
+// The chosen entry, a positive value only: here `font-medium` is allowed.
+const CHOSEN = /^(?:checked|data-\[state=(?:checked|active|on|selected)\]|(?:data|aria)-\[(?:active|selected|checked|pressed)(?:=true)?\]|(?:data|aria)-\[current(?:=(?:true|page|step|location|date|time))?\]|(?:data|aria)-(?:active|selected|current|checked|pressed))$/;
+
+/** A class split into its variants and utility; colons inside brackets are not separators. */
+function splitClass(raw) {
+  const parts = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (c === "[" || c === "(") depth++;
+    else if (c === "]" || c === ")") depth--;
+    else if (c === ":" && depth === 0) { parts.push(raw.slice(start, i)); start = i + 1; }
+  }
+  return { variants: parts, utility: raw.slice(start).replace(/^!/, "").replace(/!$/, "") };
+}
+
+/** `group-hover/row` → `hover`, `peer-data-[state=open]` → `data-[state=open]`. */
+const bareVariant = (v) => v.replace(/^(?:group|peer|in)-/, "").replace(/\/[\w-]+$/, "");
+
+function typeOnState(text) {
+  if (typeof text !== "string" || !text.includes(":")) return [];
+  const found = [];
+  for (const raw of text.split(/\s+/)) {
+    if (!raw.includes(":")) continue;
+    const { variants, utility } = splitClass(raw);
+    const kind = trackingRe.test(utility) ? "tracking" : sizeRe.test(utility) ? "size" : weightRe.test(utility) ? "weight" : null;
+    if (!kind) continue;
+    const states = variants.map(bareVariant).filter((v) => STATES.includes(v) || STATE_ATTRS.test(v) || SELECTOR_STATE.test(v));
+    if (states.length === 0) continue;
+    if (kind === "weight" && utility === "font-medium" && states.every((v) => CHOSEN.test(v))) continue;
+    found.push({ cls: raw, kind });
+  }
+  return found;
+}
+
+const stateKeepsType = {
+  meta: {
+    type: "problem",
+    docs: { description: "A state changes colour, never letter spacing, size or weight (chosen entry: font-medium allowed)." },
+    messages: {
+      tracking: "'{{cls}}' changes letter spacing with a state. A state changes colour, fill, border or opacity only.",
+      size: "'{{cls}}' changes the font size with a state. A state changes colour, fill, border or opacity only.",
+      weight: "'{{cls}}' changes the weight with a state. Only the chosen entry (checked, selected, current, active) may be font-medium.",
+    },
+    schema: [],
+  },
+  create(context) {
+    const check = (node, text) => {
+      for (const { cls, kind } of typeOnState(text)) context.report({ node, messageId: kind, data: { cls } });
+    };
+    return {
+      Literal(node) { check(node, node.value); },
+      TemplateElement(node) { check(node, node.value && node.value.cooked); },
+    };
+  },
+};
+
+
+/**
  * The design-system lint rules, each with the rule record it enforces. The
  * record's ID ends every message, so a consumer's lint output names the rule to
  * look up; `meta.docs.url` is the record itself.
@@ -750,6 +842,7 @@ const plugin = {
     "dialog-actions-in-footer": cite("DLG-01", dialogActionsInFooter),
     "dialog-header-content": cite("DLG-02", dialogHeaderContent),
     "no-geometry-on-ds-parts": cite("CMP-07", noGeometryOnDsParts),
+    "state-keeps-type": cite("CMP-08", stateKeepsType),
   },
 };
 
@@ -758,4 +851,5 @@ plugin.configs = {
   recommended: { plugins: { "design-system": plugin }, rules: { ...RECOMMENDED } },
 };
 
+export { TYPE_SCALE };
 export default plugin;
