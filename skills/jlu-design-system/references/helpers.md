@@ -26,6 +26,8 @@ Exports that are not components. Types are in the manifest.
 - `useScrollbarGutter` (`@ki4jlu/design-system`) — Keeps a scroll container's content at full width when a classic scrollbar appears: the scrollbar is moved into the right gutter instead of being taken out of the content box.
 - `useSettingsSearch` (`@ki4jlu/design-system`) — The SettingsDialog's search, for a section's content.
 - `useSidebarCollapsed` (`@ki4jlu/design-system`)
+- `useStepItem` (`@ki4jlu/design-system`)
+- `useStepper` (`@ki4jlu/design-system`)
 - `useTheme` (`@ki4jlu/design-system`) — Access the theme context.
 - `useWindowFileDrag` (`@ki4jlu/design-system`) — True while files from the OS are dragged anywhere over the window — so a drop target elsewhere (a side panel's dropzone) can appear before the pointer reaches it.
 

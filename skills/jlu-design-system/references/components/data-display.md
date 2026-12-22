@@ -635,6 +635,51 @@ The avatar, the name over the
 
 Also takes the props of: `react`.
 
+## Pipeline
+
+The pipeline: a row of `PipelineStage`s, one column each, as many as the workflow has.
+
+`import { Pipeline } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-data-display-pipeline--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `current` | `string` |  | The `value` of the stage the workflow is at. |
+| `working` | `boolean` | `true` | Whether the current stage is working (a spinner) or waits (its number). |
+| `workingLabel` | `string` | `"Working"` | The spinner's name for screen readers. |
+| `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): the dotted canvas. |
+| `children` (required) | `ReactNode` |  | `PipelineStage`s, in order. |
+
+Also takes the props of: `react`.
+
+### PipelineCard
+
+A card in a stage: a muted `Item` tile on the canvas colour, so the dots stop at its edge and its tone is the board's (the muted tile is see-through, made for a column).
+
+`import { PipelineCard } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `code` | `ReactNode` |  | The card's key (`APP-301`), above its title. |
+| `title` (required) | `ReactNode` |  |  |
+| `time` | `ReactNode` |  | How long the card has been in the workflow, with a clock, in its footer. |
+| `children` | `ReactNode` |  | More in the footer, before the time: a label `Badge`, an `Avatar`. |
+
+Also takes the props of: `react`.
+
+### PipelineStage
+
+A stage: its step on the track, its label, and the cards it holds, stacked.
+
+`import { PipelineStage } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  | The stage's id, as `Pipeline current` names it. |
+| `label` (required) | `ReactNode` |  | The stage's name, under its step (an h3). |
+| `children` | `ReactNode` |  | The `PipelineCard`s in the stage, the first to arrive first; they stack. |
+
+Also takes the props of: `react`.
+
 ## ScrollingText
 
 One line of text that never wraps: cut with an ellipsis at rest, and shown in full by scrolling to its end while the pointer rests on it — or anywhere on the `Card` it is in — or while it holds the keyboard focus.

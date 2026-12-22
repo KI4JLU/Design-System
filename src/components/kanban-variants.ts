@@ -16,16 +16,18 @@ import { cva } from "class-variance-authority";
 export const kanbanColumnSurface =
   "*:data-[slot=kanban-column]:bg-[color-mix(in_oklab,var(--color-surface-container-lowest),var(--color-surface)_50%)]";
 
+/**
+ * The dotted canvas: the page's surface (`surface`: #161616 dark, as on Atlas's topic page),
+ * rounded and inset by 16px, the outline colour at 45 % in a dot every 20px, decoration only.
+ * Shared by `KanbanBoard` and `Pipeline`, whose cards stand on it flat, without a shadow.
+ */
+export const dotCanvas =
+  "rounded-xl bg-surface p-4 bg-[radial-gradient(circle,color-mix(in_oklab,var(--color-outline)_45%,transparent)_1px,transparent_1.5px)] bg-size-[20px_20px]";
+
 export const kanbanBoardVariants = cva("", {
   variants: {
     background: {
-      dots: [
-        // The canvas is the page's surface (`surface`: #161616 dark), as on Atlas's topic page: the
-        // columns stand out flat, without a shadow.
-        "rounded-xl bg-surface p-4",
-        kanbanColumnSurface,
-        "bg-[radial-gradient(circle,color-mix(in_oklab,var(--color-outline)_45%,transparent)_1px,transparent_1.5px)] bg-size-[20px_20px]",
-      ].join(" "),
+      dots: `${dotCanvas} ${kanbanColumnSurface}`,
       none: "",
     },
   },

@@ -9572,6 +9572,143 @@
       "source": "src/components/person-list.tsx"
     },
     {
+      "name": "Pipeline",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "The pipeline: a row of `PipelineStage`s, one column each, as many as the workflow has.",
+      "source": "src/components/pipeline.tsx",
+      "storybook": "Components/Data Display/Pipeline",
+      "props": [
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "description": "The `value` of the stage the workflow is at."
+        },
+        {
+          "name": "working",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the current stage is working (a spinner) or waits (its number).",
+          "default": "true"
+        },
+        {
+          "name": "workingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The spinner's name for screen readers.",
+          "default": "\"Working\""
+        },
+        {
+          "name": "background",
+          "type": "\"dots\" | \"none\"",
+          "required": false,
+          "description": "`dots` (default): the dotted canvas.",
+          "values": [
+            "\"none\"",
+            "\"dots\""
+          ],
+          "default": "\"dots\""
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "`PipelineStage`s, in order."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PipelineCard",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A card in a stage: a muted `Item` tile on the canvas colour, so the dots stop at its edge and its tone is the board's (the muted tile is see-through, made for a column).",
+      "source": "src/components/pipeline.tsx",
+      "props": [
+        {
+          "name": "code",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The card's key (`APP-301`), above its title."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "time",
+          "type": "ReactNode",
+          "required": false,
+          "description": "How long the card has been in the workflow, with a clock, in its footer."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "More in the footer, before the time: a label `Badge`, an `Avatar`."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PipelineCardProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/pipeline.tsx"
+    },
+    {
+      "name": "PipelineProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/pipeline.tsx"
+    },
+    {
+      "name": "PipelineStage",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A stage: its step on the track, its label, and the cards it holds, stacked.",
+      "source": "src/components/pipeline.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The stage's id, as `Pipeline current` names it."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The stage's name, under its step (an h3)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The `PipelineCard`s in the stage, the first to arrive first; they stack."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PipelineStageProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/pipeline.tsx"
+    },
+    {
       "name": "PlayingIndicator",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -15340,6 +15477,253 @@
       "source": "src/components/status-indicator.tsx"
     },
     {
+      "name": "StepIndicators",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stepper-context.ts"
+    },
+    {
+      "name": "StepState",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stepper-context.ts"
+    },
+    {
+      "name": "Stepper",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Steps in order, horizontal or vertical, each active, completed, inactive or loading (ReUI `stepper`): a wizard's steps, or the stages of a pipeline.",
+      "source": "src/components/stepper.tsx",
+      "storybook": "Components/Navigation/Stepper",
+      "props": [
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "required": false,
+          "description": "",
+          "default": "1"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "orientation",
+          "type": "StepperOrientation",
+          "required": false,
+          "description": "",
+          "values": [
+            "\"horizontal\"",
+            "\"vertical\""
+          ],
+          "default": "\"horizontal\""
+        },
+        {
+          "name": "indicators",
+          "type": "StepIndicators",
+          "required": false,
+          "description": "",
+          "default": "{}"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperContent",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "forceMount",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperContentProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stepper.tsx"
+    },
+    {
+      "name": "StepperDescription",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperIndicator",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperItem",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [
+        {
+          "name": "step",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "completed",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperItemProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stepper.tsx"
+    },
+    {
+      "name": "StepperNav",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperOrientation",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stepper-context.ts"
+    },
+    {
+      "name": "StepperPanel",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stepper.tsx"
+    },
+    {
+      "name": "StepperSeparator",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperTitle",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperTrigger",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/stepper.tsx",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StepperTriggerProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stepper.tsx"
+    },
+    {
       "name": "SubViewHeader",
       "from": "@ki4jlu/design-system",
       "kind": "component",
@@ -17868,6 +18252,20 @@
       "kind": "hook",
       "description": "",
       "source": "src/components/sidebar-context.ts"
+    },
+    {
+      "name": "useStepItem",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "src/components/stepper-context.ts"
+    },
+    {
+      "name": "useStepper",
+      "from": "@ki4jlu/design-system",
+      "kind": "hook",
+      "description": "",
+      "source": "src/components/stepper-context.ts"
     },
     {
       "name": "useTheme",

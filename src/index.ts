@@ -685,6 +685,45 @@ export {
   type KanbanMoveEvent,
   type KanbanCommitMeta,
 } from "./components/kanban";
+/**
+ * Steps in order, horizontal or vertical, each active, completed, inactive or loading (ReUI
+ * `stepper`): a wizard's steps, or the stages of a pipeline.
+ */
+export {
+  Stepper,
+  StepperItem,
+  StepperTrigger,
+  StepperIndicator,
+  StepperSeparator,
+  StepperTitle,
+  StepperDescription,
+  StepperPanel,
+  StepperContent,
+  StepperNav,
+  type StepperProps,
+  type StepperItemProps,
+  type StepperTriggerProps,
+  type StepperContentProps,
+} from "./components/stepper";
+export {
+  useStepper,
+  useStepItem,
+  type StepState,
+  type StepperOrientation,
+  type StepIndicators,
+} from "./components/stepper-context";
+/**
+ * Pipeline (DS composition on Stepper and Item): a workflow's stages, as many as it has, each with
+ * its label and the cards it holds, stacked; on the dotted canvas.
+ */
+export {
+  Pipeline,
+  PipelineStage,
+  PipelineCard,
+  type PipelineProps,
+  type PipelineStageProps,
+  type PipelineCardProps,
+} from "./components/pipeline";
 /** Edit a short text in place (imported from the Dice UI registry). */
 export {
   Editable,
