@@ -31,4 +31,11 @@ describe("Avatar", () => {
     render(<Avatar initials="SK" aria-label="Steffen Karcher" />);
     expect(screen.getByLabelText("Steffen Karcher")).toBeInTheDocument();
   });
+
+  it("is grey with tone neutral, the primary container by default", () => {
+    const { container, rerender } = render(<Avatar initials="SS" />);
+    expect(container.querySelector("[aria-hidden=true]")).toHaveClass("bg-primary-container");
+    rerender(<Avatar initials="SS" tone="neutral" />);
+    expect(container.querySelector("[aria-hidden=true]")).toHaveClass("bg-surface-container-highest", "text-on-surface");
+  });
 });
