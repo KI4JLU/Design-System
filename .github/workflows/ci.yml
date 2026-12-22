@@ -13,7 +13,6 @@ on:
       - "!**/*.md"
       - "!docs/**"
       - "!.claude/**"
-      - "!.repoboard/**"
       - "!.githooks/**"
       - "!.github/**"
       # Storybook's `Installation` page renders sections of it.
