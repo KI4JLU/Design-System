@@ -1,7 +1,7 @@
 import * as React from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Card, CardBand, CardContent, CardFooter, CardHairline, CardStrip, CardMetaItem, CardMetaLabel, CardMetaList, CardMetaValue, CardTitle } from "./card";
+import { Card, CardBand, CardContent, CardFooter, CardHairline, CardHeader, CardStrip, CardMetaItem, CardMetaLabel, CardMetaList, CardMetaValue, CardTitle } from "./card";
 import { legibleColor, onColor } from "../lib/legible-color";
 import { cardGlowColor } from "./card-variants";
 
@@ -234,6 +234,22 @@ describe("Card size", () => {
     expect(card).toHaveAttribute("data-size", "sm");
   });
 
+  it("keeps the head at 24px in an xs card (a column of tiles), the content at 8px", () => {
+    render(<Card data-testid="card" size="xs" />);
+    expect(screen.getByTestId("card")).toHaveClass(
+      "[--card-head-inset:var(--card-inset)]",
+      "data-[size=xs]:[--card-inset:--spacing(2)]",
+      "data-[size=xs]:[--card-head-inset:--spacing(6)]",
+    );
+  });
+
+  it("lets a header with px-0 stay flush (CMP-02's flush pattern)", () => {
+    render(<CardHeader data-testid="head" className="px-0" />);
+    const head = screen.getByTestId("head");
+    expect(head).toHaveClass("px-0");
+    expect(head.className).not.toMatch(/(^|\s)(ps|pe)-\[/);
+  });
+
   it("is read by the strip, the content and the footer", () => {
     render(
       <Card size="sm">
@@ -242,7 +258,7 @@ describe("Card size", () => {
         <CardFooter data-testid="footer" />
       </Card>,
     );
-    expect(screen.getByTestId("strip")).toHaveClass("px-[var(--card-inset,--spacing(6))]");
+    expect(screen.getByTestId("strip")).toHaveClass("px-[var(--card-head-inset,--spacing(6))]");
     expect(screen.getByTestId("content")).toHaveClass("p-[var(--card-inset,--spacing(6))]");
     expect(screen.getByTestId("footer")).toHaveClass("p-[var(--card-inset,--spacing(6))]");
   });
@@ -253,7 +269,7 @@ describe("CardStrip", () => {
     render(<CardStrip data-testid="strip">Vorschau</CardStrip>);
     const strip = screen.getByTestId("strip");
     expect(strip).toHaveAttribute("data-slot", "card-strip");
-    expect(strip).toHaveClass("px-[var(--card-inset,--spacing(6))]", "py-4", "border-b");
+    expect(strip).toHaveClass("px-[var(--card-head-inset,--spacing(6))]", "py-4", "border-b");
     expect(strip.className).not.toMatch(/\bbg-/);
   });
 
