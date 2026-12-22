@@ -7023,6 +7023,345 @@
       ]
     },
     {
+      "name": "Kanban",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A board of columns whose cards move within and between columns, and whose columns reorder, by pointer and keyboard (ReUI `kanban`).",
+      "source": "src/components/kanban.tsx",
+      "storybook": "Components/Data Display/Kanban",
+      "props": [
+        {
+          "name": "value",
+          "type": "Record<string, T[]>",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: Record<string, T[]>) => void",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "getItemValue",
+          "type": "(item: T) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "onMove",
+          "type": "(event: KanbanMoveEvent) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onValueCommit",
+          "type": "( value: Record<string, T[]>, meta: KanbanCommitMeta<T> ) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "restoreOnCancel",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        },
+        {
+          "name": "onDragStart",
+          "type": "(event: DragStartEvent) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onDragEnd",
+          "type": "(event: DragEndEvent) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onDragCancel",
+          "type": "(event: DragCancelEvent) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "accessibility",
+          "type": "React.ComponentProps<typeof DndContext>[\"accessibility\"]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        },
+        {
+          "name": "modifiers",
+          "type": "Modifiers",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KanbanBoard",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/kanban.tsx",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KanbanBoardProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanColumn",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/kanban.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KanbanColumnContent",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/kanban.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KanbanColumnContentProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanColumnHandle",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/kanban.tsx",
+      "props": [
+        {
+          "name": "cursor",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "true"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KanbanColumnHandleProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanColumnProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanCommitMeta",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanItem",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/kanban.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KanbanItemHandle",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/kanban.tsx",
+      "props": [
+        {
+          "name": "cursor",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "true"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "default": "false"
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "KanbanItemHandleProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanItemProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanMoveEvent",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanOverlay",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "",
+      "source": "src/components/kanban.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "| ReactNode | ((params: { value: UniqueIdentifier variant: \"column\" | \"item\" }) => ReactNode)",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": [
+        "@dnd-kit/core"
+      ]
+    },
+    {
+      "name": "KanbanOverlayProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
+      "name": "KanbanRootProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/kanban.tsx"
+    },
+    {
       "name": "Kbd",
       "from": "@ki4jlu/design-system",
       "kind": "component",

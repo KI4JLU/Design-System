@@ -661,6 +661,30 @@ export {
   type SortableDropZoneProps,
   type SortableOverlayProps,
 } from "./components/sortable";
+/**
+ * A board of columns whose cards move within and between columns, and whose columns reorder, by
+ * pointer and keyboard (ReUI `kanban`). Columns are `Card size="sm"`, cards `Item`.
+ */
+export {
+  Kanban,
+  KanbanBoard,
+  KanbanColumn,
+  KanbanColumnHandle,
+  KanbanColumnContent,
+  KanbanItem,
+  KanbanItemHandle,
+  KanbanOverlay,
+  type KanbanRootProps,
+  type KanbanBoardProps,
+  type KanbanColumnProps,
+  type KanbanColumnHandleProps,
+  type KanbanColumnContentProps,
+  type KanbanItemProps,
+  type KanbanItemHandleProps,
+  type KanbanOverlayProps,
+  type KanbanMoveEvent,
+  type KanbanCommitMeta,
+} from "./components/kanban";
 /** Edit a short text in place (imported from the Dice UI registry). */
 export {
   Editable,

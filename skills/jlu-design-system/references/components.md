@@ -60,6 +60,7 @@ Props: [components/data-display.md](./components/data-display.md)
 - `FileTile` — A file as a portrait tile in a grid (the „Raster" of a file browser): a 5:6 preview, then the name and one meta line.
 - `IconTile` — A square field around one icon, tinted in a tone: a role's icon, the media of an `Item` (`<ItemMedia><IconTile tone="warning"><Star /></IconTile></ItemMedia>`), a card's emblem on its hairline.
 - `Item` — One entry of a list or a menu as a row: media at the start (an icon, an avatar), a title and a description, actions at the end. Parts: `ItemActions`, `ItemContent`, `ItemDescription`, `ItemFooter`, `ItemGroup`, `ItemHeader`, `ItemMedia`, `ItemSeparator`, `ItemSkeleton`, `ItemTitle`, `ItemTrigger`.
+- `Kanban` — A board of columns whose cards move within and between columns, and whose columns reorder, by pointer and keyboard (ReUI `kanban`). Parts: `KanbanBoard`, `KanbanColumn`, `KanbanColumnContent`, `KanbanColumnHandle`, `KanbanItem`, `KanbanItemHandle`, `KanbanOverlay`.
 - `Kbd` — Keyboard key hint ("⌘ K", "Esc"). Parts: `KbdGroup`, `KbdHints`.
 - `Logo` — Platform wordmark: prefix ("JLU") + product name in a brand badge — „JLU [RAG]", „JLU [API]".
 - `PersonList` — A framed list of people: members of a team or a topic, the users of an app. Parts: `PersonRow`.

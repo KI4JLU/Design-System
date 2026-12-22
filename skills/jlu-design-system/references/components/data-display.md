@@ -467,6 +467,107 @@ DS addition: the row's main action, as its title text (inside `ItemTitle`).
 
 Also takes the props of: `react`.
 
+## Kanban
+
+A board of columns whose cards move within and between columns, and whose columns reorder, by pointer and keyboard (ReUI `kanban`).
+
+`import { Kanban } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-data-display-kanban--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `Record<string, T[]>` |  |  |
+| `onValueChange` (required) | `(value: Record<string, T[]>) => void` |  |  |
+| `getItemValue` (required) | `(item: T) => string` |  |  |
+| `children` (required) | `ReactNode` |  |  |
+| `onMove` | `(event: KanbanMoveEvent) => void` |  |  |
+| `onValueCommit` | `( value: Record<string, T[]>, meta: KanbanCommitMeta<T> ) => void` |  |  |
+| `restoreOnCancel` | `boolean` | `false` |  |
+| `onDragStart` | `(event: DragStartEvent) => void` |  |  |
+| `onDragEnd` | `(event: DragEndEvent) => void` |  |  |
+| `onDragCancel` | `(event: DragCancelEvent) => void` |  |  |
+| `accessibility` | `React.ComponentProps<typeof DndContext>["accessibility"]` |  |  |
+| `asChild` | `boolean` | `false` |  |
+| `modifiers` | `Modifiers` |  |  |
+
+Also takes the props of: `react`.
+
+### KanbanBoard
+
+`import { KanbanBoard } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanColumn
+
+`import { KanbanColumn } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  |  |
+| `disabled` | `boolean` |  |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanColumnContent
+
+`import { KanbanColumnContent } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanColumnHandle
+
+`import { KanbanColumnHandle } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `cursor` | `boolean` | `true` |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanItem
+
+`import { KanbanItem } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  |  |
+| `disabled` | `boolean` |  |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanItemHandle
+
+`import { KanbanItemHandle } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `cursor` | `boolean` | `true` |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanOverlay
+
+`import { KanbanOverlay } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `children` | `\| ReactNode \| ((params: { value: UniqueIdentifier variant: "column" \| "item" }) => ReactNode)` |  |  |
+
+Also takes the props of: `@dnd-kit/core`.
+
 ## Kbd
 
 Keyboard key hint ("⌘ K", "Esc").
