@@ -26,7 +26,8 @@ export const cardSurfaceClassName =
 /**
  * `CardStrip`: a row across the whole card, flush with its edges, a hairline on one side.
  * `divider`: `bottom` for a strip at the head of what follows (a title, a player), `top` for one at
- * the foot (the actions). `tone`: `plain` (the card's surface), `muted` (a quiet band: a group's
+ * the foot (the actions), `none` for a head that a surface of its own follows (a pipeline's dotted
+ * canvas: its edge divides already; 0.147.0). `tone`: `plain` (the card's surface), `muted` (a quiet band: a group's
  * row, the foot), `raised` (a band that holds a control: a player). `size`: `default` (16px top
  * and bottom inset) or `sm` (12px). The side inset is the card's head inset (`--card-head-inset`:
  * 24px, 12px in a `size="sm"` card).
@@ -43,10 +44,11 @@ export const cardStripVariants = cva(
   "shrink-0 px-[var(--card-head-inset,--spacing(6))] border-outline-variant first:rounded-t-[inherit] last:rounded-b-[inherit]",
   {
     variants: {
-      divider: { bottom: "border-b", top: "border-t" },
+      divider: { bottom: "border-b", top: "border-t", none: "" },
       tone: {
         plain: "",
-        muted: "bg-surface-container-low [--color-hover:var(--color-hover-raised)]",
+        muted:
+          "bg-surface-container-low [--color-hover:var(--color-hover-raised)]",
         raised: "bg-surface-container",
       },
       size: { default: "py-4", sm: "py-3" },
@@ -92,4 +94,5 @@ export const cardAccentStyle = (
  * `accent` edge. (A hairline card without a colour draws its rule in the
  * card's border colour instead, see `CardHairline`.)
  */
-export const cardNeutralAccent = "color-mix(in oklab, var(--color-outline) 35%, transparent)";
+export const cardNeutralAccent =
+  "color-mix(in oklab, var(--color-outline) 35%, transparent)";
