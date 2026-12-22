@@ -155,7 +155,7 @@ interface PipelineStageProps extends Omit<ComponentProps<"div">, "children"> {
   /** The stage's name, under its step (an h3). */
   label: ReactNode;
   /**
-   * The time in the stage, under its label: how long a done stage took, how long the current one
+   * The time in the stage, on its label's line: how long a done stage took, how long the current one
    * has run ("1 min 46 s"). Shown in a single-card lane only; with several cards their own times
    * tell it.
    */
@@ -194,10 +194,13 @@ function PipelineStage({
         <StepperIndicator>{step}</StepperIndicator>
         {!last && <StepperSeparator />}
       </div>
-      <div className="flex flex-col gap-0.5">
-        <StepperTitle className="leading-5">{label}</StepperTitle>
+      {/* One line: the stage's name, then its time (a long name gives way; the time stays whole). */}
+      <div className="flex min-w-0 items-baseline gap-2">
+        <StepperTitle className="min-w-0 truncate leading-5">
+          {label}
+        </StepperTitle>
         {single && time != null && (
-          <StepperDescription>{time}</StepperDescription>
+          <StepperDescription className="shrink-0">{time}</StepperDescription>
         )}
       </div>
       {cards.length > 0 && (

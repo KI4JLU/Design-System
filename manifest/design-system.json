@@ -9713,7 +9713,7 @@
           "name": "time",
           "type": "ReactNode",
           "required": false,
-          "description": "The time in the stage, under its label: how long a done stage took, how long the current one has run (\"1 min 46 s\")."
+          "description": "The time in the stage, on its label's line: how long a done stage took, how long the current one has run (\"1 min 46 s\")."
         },
         {
           "name": "children",
