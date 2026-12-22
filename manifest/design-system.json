@@ -9710,6 +9710,12 @@
           "description": "The stage's name, under its step (an h3)."
         },
         {
+          "name": "time",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The time in the stage, under its label: how long a done stage took, how long the current one has run (\"1 min 46 s\")."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": false,

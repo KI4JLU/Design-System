@@ -1,6 +1,7 @@
 import {
   Children,
   Fragment,
+  cloneElement,
   createContext,
   isValidElement,
   useContext,
@@ -27,6 +28,7 @@ import {
   StepperNav,
   StepperSeparator,
   StepperTitle,
+  StepperDescription,
 } from "./stepper";
 
 /*
@@ -46,18 +48,27 @@ interface StageContextValue {
   last: boolean;
   /** The stage the workflow is at (`aria-current`). */
   current: boolean;
+  /** One card in the whole pipeline: the steps tell their times. */
+  single: boolean;
 }
 
 const StageContext = createContext<StageContextValue | null>(null);
 
-/** The stages, in order, also out of fragments a caller grouped them in. */
-function stagesOf(children: ReactNode): ReactElement<PipelineStageProps>[] {
+/**
+ * The elements among `children`, in order, also out of fragments a caller grouped them in. Each
+ * keeps its key path through the fragments, so cards in two fragments never share a key.
+ */
+function elementsOf(children: ReactNode, path = ""): ReactElement[] {
   return Children.toArray(children).flatMap((child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return [];
-    if (child.type === Fragment) return stagesOf(child.props.children);
-    return [child as ReactElement<PipelineStageProps>];
+    if (child.type === Fragment)
+      return elementsOf(child.props.children, `${path}${child.key}/`);
+    return [path ? cloneElement(child, { key: `${path}${child.key}` }) : child];
   });
 }
+
+const stagesOf = (children: ReactNode) =>
+  elementsOf(children) as ReactElement<PipelineStageProps>[];
 
 function useStage(part: string) {
   const ctx = useContext(StageContext);
@@ -96,7 +107,7 @@ function Pipeline({
   const stages = stagesOf(children);
   // Only a single-card lane has a place in the workflow; with several cards, none is current.
   const cards = stages.reduce(
-    (n, stage) => n + Children.toArray(stage.props.children).length,
+    (n, stage) => n + elementsOf(stage.props.children).length,
     0,
   );
   const index =
@@ -127,6 +138,7 @@ function Pipeline({
               step: i + 1,
               last: i === stages.length - 1,
               current: i === index,
+              single: cards <= 1,
             }}
           >
             {stage}
@@ -142,6 +154,12 @@ interface PipelineStageProps extends Omit<ComponentProps<"div">, "children"> {
   value: string;
   /** The stage's name, under its step (an h3). */
   label: ReactNode;
+  /**
+   * The time in the stage, under its label: how long a done stage took, how long the current one
+   * has run ("1 min 46 s"). Shown in a single-card lane only; with several cards their own times
+   * tell it.
+   */
+  time?: ReactNode;
   /** The `PipelineCard`s in the stage, the first to arrive first; they stack. None: the column stays empty. */
   children?: ReactNode;
 }
@@ -150,12 +168,14 @@ interface PipelineStageProps extends Omit<ComponentProps<"div">, "children"> {
 function PipelineStage({
   value,
   label,
+  time,
   className,
   children,
   ...props
 }: PipelineStageProps) {
-  const { step, last, current } = useStage("PipelineStage");
-  const cards = Children.toArray(children);
+  const { step, last, current, single } = useStage("PipelineStage");
+  // One list item per card, also for cards a caller grouped in a fragment.
+  const cards = elementsOf(children);
 
   return (
     <StepperItem
@@ -174,7 +194,12 @@ function PipelineStage({
         <StepperIndicator>{step}</StepperIndicator>
         {!last && <StepperSeparator />}
       </div>
-      <StepperTitle className="leading-5">{label}</StepperTitle>
+      <div className="flex flex-col gap-0.5">
+        <StepperTitle className="leading-5">{label}</StepperTitle>
+        {single && time != null && (
+          <StepperDescription>{time}</StepperDescription>
+        )}
+      </div>
       {cards.length > 0 && (
         <ul
           aria-label={typeof label === "string" ? label : undefined}
@@ -192,7 +217,8 @@ function PipelineStage({
 }
 
 /**
- * The arc: a conic gradient on a square three times the card's width, turned about the card's
+ * The arc: a conic gradient on a square as wide as the card's width and height together (more
+ * than its diagonal, so it covers a tall card too, at any angle), turned about the card's
  * centre once a minute (standing still with reduced motion), seen only through a ring at the card's
  * edge — `width` is the ring's padding, cut out of the middle by a mask. Its head is the time's
  * colour, the rest of the ring a quarter of it, so the whole card reads as working; at raised
@@ -204,13 +230,13 @@ function ArcRing({ width, slot }: { width: "p-px" | "p-1"; slot?: string }) {
       aria-hidden
       data-slot={slot}
       className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]",
+        "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [container-type:size] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]",
         width,
       )}
     >
       <span
         data-slot={slot && `${slot}-spin`}
-        className="absolute top-1/2 left-1/2 aspect-square w-[300%] -translate-x-1/2 -translate-y-1/2 animate-[spin_60s_linear_infinite] [--arc-rest:25%] in-data-[contrast=medium]:[--arc-rest:70%] in-data-[contrast=more]:[--arc-rest:70%] bg-[conic-gradient(color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0turn,color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0.5turn,var(--pipeline-time)_0.85turn,var(--pipeline-time)_1turn)] motion-reduce:animate-none"
+        className="absolute top-1/2 left-1/2 aspect-square w-[calc(100cqw+100cqh)] -translate-x-1/2 -translate-y-1/2 animate-[spin_60s_linear_infinite] [--arc-rest:25%] in-data-[contrast=medium]:[--arc-rest:70%] in-data-[contrast=more]:[--arc-rest:70%] bg-[conic-gradient(color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0turn,color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0.5turn,var(--pipeline-time)_0.85turn,var(--pipeline-time)_1turn)] motion-reduce:animate-none"
       />
     </span>
   );

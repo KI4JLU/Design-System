@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Pipeline, PipelineCard, PipelineStage } from "./pipeline";
@@ -77,6 +78,81 @@ describe("Pipeline", () => {
       "inactive",
     ]);
     expect(container.querySelector("[aria-current]")).toBeNull();
+  });
+
+  it("counts cards grouped in a fragment one by one, and lists each", () => {
+    const { container } = render(
+      <Pipeline current="a">
+        <PipelineStage value="a" label="Qualify">
+          <>
+            <PipelineCard title="One" />
+            <PipelineCard title="Two" />
+          </>
+        </PipelineStage>
+      </Pipeline>,
+    );
+    expect(container.querySelector("[aria-current]")).toBeNull();
+    expect(
+      screen.getByRole("list", { name: "Qualify" }).querySelectorAll("li"),
+    ).toHaveLength(2);
+  });
+
+  it("keeps cards from two fragments apart, by their key paths", () => {
+    render(
+      <Pipeline>
+        <PipelineStage value="a" label="Qualify">
+          <Fragment key="x">
+            <PipelineCard title="One" />
+          </Fragment>
+          <Fragment key="y">
+            <PipelineCard title="Two" />
+          </Fragment>
+        </PipelineStage>
+      </Pipeline>,
+    );
+    expect(
+      screen.getByRole("list", { name: "Qualify" }).querySelectorAll("li"),
+    ).toHaveLength(2);
+  });
+
+  it("hides the stages' times once more than one card is in the pipeline", () => {
+    render(
+      <Pipeline>
+        <PipelineStage value="a" label="A" time="1 min 46 s">
+          <PipelineCard title="One" />
+          <PipelineCard title="Two" />
+        </PipelineStage>
+      </Pipeline>,
+    );
+    expect(screen.queryByText("1 min 46 s")).toBeNull();
+  });
+
+  it("tells a stage's time under its label", () => {
+    render(
+      <Pipeline current="a">
+        <PipelineStage value="a" label="A" time="1 min 46 s" />
+      </Pipeline>,
+    );
+    expect(screen.getByText("1 min 46 s")).toHaveAttribute(
+      "data-slot",
+      "stepper-description",
+    );
+  });
+
+  it("sizes the arc by the card's width and height together, so a tall card has no gap", () => {
+    const { container } = render(
+      <Pipeline>
+        <PipelineStage value="a" label="A">
+          <PipelineCard title="One" working />
+        </PipelineStage>
+      </Pipeline>,
+    );
+    expect(
+      container.querySelector("[data-slot=pipeline-card-arc-spin]"),
+    ).toHaveClass("w-[calc(100cqw+100cqh)]");
+    expect(
+      container.querySelector("[data-slot=pipeline-card-arc]"),
+    ).toHaveClass("[container-type:size]");
   });
 
   it("frames a working card in a system colour under forced colours", () => {

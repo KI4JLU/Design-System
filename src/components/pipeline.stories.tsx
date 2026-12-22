@@ -133,13 +133,26 @@ async function expectStepsInLine(canvasElement: HTMLElement) {
   ).toEqual(stageEls.map((el) => Math.round(el.getBoundingClientRect().left)));
 }
 
-/** The pipeline view: one card, in Build, at work for 6 minutes; Qualify is done. */
+/** How long each stage took, or has run, in the single-card Track. */
+const trackTimes: Record<string, string> = {
+  qualify: "1 min 46 s",
+  build: "4 min 14 s",
+};
+
+/**
+ * The pipeline view: one card, in Build, at work for 6 minutes; Qualify is done. In a single-card
+ * lane each step tells its time: how long a done stage took, how long the current one has run.
+ */
 export const Track: Story = {
   render: () => (
     <Lane>
       <Pipeline className={pipelineInLane} current="build">
         {stages.map((stage) => (
-          <PipelineStage key={stage.value} {...stage}>
+          <PipelineStage
+            key={stage.value}
+            {...stage}
+            time={trackTimes[stage.value]}
+          >
             {stage.value === "build" && (
               <PipelineCard
                 code="APP-301"
@@ -173,6 +186,11 @@ export const Track: Story = {
     await expect(
       canvasElement.querySelector("[data-value=qualify]"),
     ).toHaveAttribute("data-state", "completed");
+    // Each step tells its time in the stage.
+    await expect(
+      canvasElement.querySelector("[data-value=qualify]"),
+    ).toHaveTextContent("1 min 46 s");
+    await expect(current).toHaveTextContent("4 min 14 s");
     await expectStepsInLine(canvasElement);
   },
 };
@@ -359,13 +377,13 @@ export const SixStages: Story = {
   render: () => (
     <Lane name="Content review">
       <Pipeline className={pipelineInLane} current="facts">
-        <PipelineStage value="intake" label="Intake" />
-        <PipelineStage value="draft" label="Draft" />
-        <PipelineStage value="facts" label="Fact check">
+        <PipelineStage value="intake" label="Intake" time="40 s" />
+        <PipelineStage value="draft" label="Draft" time="8 min" />
+        <PipelineStage value="facts" label="Fact check" time="12 min">
           <PipelineCard
             code="DOC-14"
             title="Update the exam regulations summary for winter term"
-            time="12 min"
+            time="21 min"
           />
         </PipelineStage>
         <PipelineStage value="legal" label="Legal" />

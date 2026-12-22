@@ -677,6 +677,7 @@ A stage: its step on the track, its label, and the cards it holds, stacked.
 |---|---|---|---|
 | `value` (required) | `string` |  | The stage's id, as `Pipeline current` names it. |
 | `label` (required) | `ReactNode` |  | The stage's name, under its step (an h3). |
+| `time` | `ReactNode` |  | The time in the stage, under its label: how long a done stage took, how long the current one has run ("1 min 46 s"). |
 | `children` | `ReactNode` |  | The `PipelineCard`s in the stage, the first to arrive first; they stack. |
 
 Also takes the props of: `react`.
