@@ -323,3 +323,33 @@ export const PlainList: Story = {
     await expect(getComputedStyle(open).fontWeight).toBe("400");
   },
 };
+
+/** Muted and normal rows of one list: the same size and letter spacing, only the colour differs. */
+export const StateKeepsTypeDo: Story = {
+  name: "Muted by colour only",
+  tags: ["!dev", "!autodocs", "rule:CMP-08", "do"],
+  args: { title: "" },
+  render: () => (
+    <ul className="flex w-80 flex-col gap-1">
+      <SidebarCard title="Studienordnung 2026.pdf" iconText="PDF" onOpen={() => {}} />
+      <SidebarCard title="Haushalt 2027.xlsx" iconText="XLSX" onOpen={() => {}} muted />
+      <SidebarCard title="Protokoll.docx" iconText="DOCX" onOpen={() => {}} />
+    </ul>
+  ),
+};
+
+/** A muted row that also changes its type: it reads as a different kind of element. */
+export const StateKeepsTypeDont: Story = {
+  name: "Muted with its own size and spacing",
+  tags: ["!dev", "!autodocs", "rule:CMP-08", "dont"],
+  args: { title: "" },
+  render: () => (
+    <ul className="flex w-80 flex-col gap-1 pl-2.5">
+      {[["Studienordnung 2026.pdf", false], ["Haushalt 2027.xlsx", true], ["Protokoll.docx", false]].map(([title, muted]) => (
+        <li key={String(title)} className="flex min-h-9 items-center">
+          <span className={muted ? "text-xs tracking-wide text-outline" : "text-sm text-on-surface"}>{title}</span>
+        </li>
+      ))}
+    </ul>
+  ),
+};
