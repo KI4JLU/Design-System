@@ -22,7 +22,7 @@ import {
  * pointer, and by keyboard (focus a card, Space to pick it up, the arrow keys, Space to drop). The
  * board is controlled (`value`, `onValueChange`); `onValueCommit` reports the order after a drop.
  * Built from the DS parts: each column is a `Card size="sm"` with a `CardStrip` as its head, the
- * cards are `Item`s.
+ * cards are `Item`s. The board is a canvas with a dot grid (`background="dots"`, the default).
  */
 const meta = {
   title: "Components/Data Display/Kanban",
@@ -115,7 +115,7 @@ function Board() {
     // restoreOnCancel: Escape puts a card back where it was picked up.
     <Kanban value={value} onValueChange={setValue} getItemValue={(task) => task.id} restoreOnCancel>
       {/* Five columns side by side at any width (scrolling when narrow), so a card moves right by arrow key. */}
-      <KanbanBoard className="auto-rows-auto grid-cols-[repeat(5,minmax(11rem,1fr))] items-start overflow-x-auto">
+      <KanbanBoard className="auto-rows-auto grid-cols-[repeat(5,minmax(11rem,1fr))] items-start overflow-x-auto sm:grid-cols-[repeat(5,minmax(11rem,1fr))]">
         {Object.entries(value).map(([id, tasks]) => (
           <Column key={id} id={id} tasks={tasks} />
         ))}
@@ -145,8 +145,16 @@ export const Board5: Story = {
       "Erledigt · 2",
       "Archiv · 0",
     ]);
+    // The board is a canvas: the quiet container tone with a dot grid (DS addition).
+    const board = canvasElement.querySelector<HTMLElement>("[data-slot=kanban-board]")!;
+    await expect(board).toHaveAttribute("data-background", "dots");
+    await expect(getComputedStyle(board).backgroundImage).toContain("radial-gradient");
+    await expect(getComputedStyle(board).backgroundSize).toBe("20px 20px");
     const columns = canvasElement.querySelectorAll<HTMLElement>("[data-slot=kanban-column]");
     await expect(columns).toHaveLength(5);
+    // One row: every column starts at the same height.
+    const tops = new Set(Array.from(columns, (c) => Math.round(c.getBoundingClientRect().top)));
+    await expect(tops.size).toBe(1);
     await expect(columns[0]).toHaveAttribute("data-slot", "kanban-column");
     // The column is the DS card at its small inset.
     await expect(columns[0]!.querySelector("[data-slot=card-content]")).not.toBeNull();

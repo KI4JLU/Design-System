@@ -498,6 +498,7 @@ Also takes the props of: `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `asChild` | `boolean` | `false` |  |
+| `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): a canvas with a dot grid under the columns. |
 
 Also takes the props of: `react`.
 

@@ -54,6 +54,7 @@ import * as Slot from "@radix-ui/react-slot"
 import { createPortal } from "react-dom"
 
 import { cn } from "../lib/utils"
+import { kanbanBoardVariants } from "./kanban-variants"
 
 interface KanbanContextProps<T> {
   columns: Record<string, T[]>
@@ -658,11 +659,14 @@ function Kanban<T>({
 
 export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   asChild?: boolean
+  /** `dots` (default): a canvas with a dot grid under the columns. `none`: the bare grid. (DS) */
+  background?: "dots" | "none"
 }
 
 function KanbanBoard({
   className,
   asChild = false,
+  background = "dots",
   children,
   ...props
 }: KanbanBoardProps) {
@@ -673,7 +677,8 @@ function KanbanBoard({
     <SortableContext items={columnIds} strategy={rectSortingStrategy}>
       <Comp
         data-slot="kanban-board"
-        className={cn("grid auto-rows-fr gap-4 sm:grid-cols-3", className)}
+        data-background={background}
+        className={cn("grid auto-rows-fr gap-4 sm:grid-cols-3", kanbanBoardVariants({ background }), className)}
         {...props}
       >
         {children}

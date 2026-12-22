@@ -7128,6 +7128,17 @@
           "required": false,
           "description": "",
           "default": "false"
+        },
+        {
+          "name": "background",
+          "type": "\"dots\" | \"none\"",
+          "required": false,
+          "description": "`dots` (default): a canvas with a dot grid under the columns.",
+          "values": [
+            "\"none\"",
+            "\"dots\""
+          ],
+          "default": "\"dots\""
         }
       ],
       "inherits": [
