@@ -1345,6 +1345,17 @@
           "default": "\"default\""
         },
         {
+          "name": "tone",
+          "type": "\"primary\" | \"neutral\"",
+          "required": false,
+          "description": "`primary` (default): the primary container.",
+          "values": [
+            "\"neutral\"",
+            "\"primary\""
+          ],
+          "default": "\"primary\""
+        },
+        {
           "name": "online",
           "type": "boolean",
           "required": false,
@@ -1806,10 +1817,11 @@
       "props": [
         {
           "name": "size",
-          "type": "\"default\" | \"sm\"",
+          "type": "\"default\" | \"sm\" | \"xs\"",
           "required": false,
           "description": "The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside.",
           "values": [
+            "\"xs\"",
             "\"sm\"",
             "\"default\""
           ],
@@ -7109,6 +7121,17 @@
           "type": "Modifiers",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "background",
+          "type": "\"dots\" | \"none\"",
+          "required": false,
+          "description": "`dots` (default): the board is a canvas with a dot grid under the columns, and the columns (also the one being dragged) take a calmer surface.",
+          "values": [
+            "\"none\"",
+            "\"dots\""
+          ],
+          "default": "\"dots\""
         }
       ],
       "inherits": [
@@ -7128,17 +7151,6 @@
           "required": false,
           "description": "",
           "default": "false"
-        },
-        {
-          "name": "background",
-          "type": "\"dots\" | \"none\"",
-          "required": false,
-          "description": "`dots` (default): a canvas with a dot grid under the columns.",
-          "values": [
-            "\"none\"",
-            "\"dots\""
-          ],
-          "default": "\"dots\""
         }
       ],
       "inherits": [

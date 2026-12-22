@@ -40,6 +40,7 @@ A person as a circle with their initials.
 |---|---|---|---|
 | `initials` (required) | `string` |  | 1–2 characters, e.g. "SK". |
 | `size` | `keyof typeof avatarSizes`: `"xs"`, `"sm"`, `"default"`, `"lg"` | `"default"` |  |
+| `tone` | `"primary" \| "neutral"`: `"neutral"`, `"primary"` | `"primary"` | `primary` (default): the primary container. |
 | `online` | `boolean` | `false` | Shows a success-colored presence dot (with an sr-only status text). |
 | `onlineLabel` | `string` | `"online"` | Screen-reader text of the presence dot. |
 
@@ -53,7 +54,7 @@ A surface that holds one item: a topic in a grid, a step in a guide, a row in a 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `size` | `"default" \| "sm"`: `"sm"`, `"default"` | `"default"` | The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside. |
+| `size` | `"default" \| "sm" \| "xs"`: `"xs"`, `"sm"`, `"default"` | `"default"` | The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside. |
 | `interactive` | `boolean` | `false` | Hover highlight for clickable cards — recolors the border, no movement, so nothing around it shifts. |
 | `accent` | `boolean` | `false` | Left accent border (steps, callouts, list rows) in `accentColor`, else primary. |
 | `accentColor` | `string` |  | The card's colour (any CSS colour, usually a category's) for the band glow, the hairline and `accent`/`tint`. |
@@ -488,6 +489,7 @@ A board of columns whose cards move within and between columns, and whose column
 | `accessibility` | `React.ComponentProps<typeof DndContext>["accessibility"]` |  |  |
 | `asChild` | `boolean` | `false` |  |
 | `modifiers` | `Modifiers` |  |  |
+| `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): the board is a canvas with a dot grid under the columns, and the columns (also the one being dragged) take a calmer surface. |
 
 Also takes the props of: `react`.
 
@@ -498,7 +500,6 @@ Also takes the props of: `react`.
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `asChild` | `boolean` | `false` |  |
-| `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): a canvas with a dot grid under the columns. |
 
 Also takes the props of: `react`.
 

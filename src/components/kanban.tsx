@@ -54,7 +54,10 @@ import * as Slot from "@radix-ui/react-slot"
 import { createPortal } from "react-dom"
 
 import { cn } from "../lib/utils"
-import { kanbanBoardVariants } from "./kanban-variants"
+import { kanbanBoardVariants, kanbanColumnSurface } from "./kanban-variants"
+
+/** The board's surface (DS addition): set on `Kanban`, read by `KanbanBoard` and `KanbanOverlay`. */
+const KanbanBackgroundContext = createContext<"dots" | "none">("dots")
 
 interface KanbanContextProps<T> {
   columns: Record<string, T[]>
@@ -182,6 +185,11 @@ export interface KanbanRootProps<T> extends Omit<
   accessibility?: React.ComponentProps<typeof DndContext>["accessibility"]
   asChild?: boolean
   modifiers?: Modifiers
+  /**
+   * `dots` (default): the board is a canvas with a dot grid under the columns, and the columns
+   * (also the one being dragged) take a calmer surface. `none`: upstream's bare grid. (DS)
+   */
+  background?: "dots" | "none"
 }
 
 function Kanban<T>({
@@ -199,6 +207,7 @@ function Kanban<T>({
   onDragCancel,
   accessibility,
   modifiers,
+  background = "dots",
   ...props
 }: KanbanRootProps<T>) {
   const columns = value
@@ -633,6 +642,7 @@ function Kanban<T>({
 
   return (
     <KanbanContext.Provider value={contextValue}>
+      <KanbanBackgroundContext.Provider value={background}>
       <DndContext
         sensors={sensors}
         modifiers={modifiers}
@@ -653,24 +663,23 @@ function Kanban<T>({
           {children}
         </Comp>
       </DndContext>
+      </KanbanBackgroundContext.Provider>
     </KanbanContext.Provider>
   )
 }
 
 export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   asChild?: boolean
-  /** `dots` (default): a canvas with a dot grid under the columns. `none`: the bare grid. (DS) */
-  background?: "dots" | "none"
 }
 
 function KanbanBoard({
   className,
   asChild = false,
-  background = "dots",
   children,
   ...props
 }: KanbanBoardProps) {
   const { columnIds } = useContext(KanbanContext)
+  const background = useContext(KanbanBackgroundContext)
   const Comp = asChild ? Slot.Root : "div"
 
   return (
@@ -983,6 +992,7 @@ export interface KanbanOverlayProps extends Omit<
 
 function KanbanOverlay({ children, className, ...props }: KanbanOverlayProps) {
   const { activeId, isColumn, modifiers } = useContext(KanbanContext)
+  const background = useContext(KanbanBackgroundContext)
   const mounted = useSyncExternalStore(
     subscribeToNothing,
     getIsMounted,
@@ -1004,7 +1014,7 @@ function KanbanOverlay({ children, className, ...props }: KanbanOverlayProps) {
     <DragOverlay
       dropAnimation={dropAnimationConfig}
       modifiers={modifiers}
-      className={cn("z-50", activeId && "cursor-grabbing", className)}
+      className={cn("z-50", activeId && "cursor-grabbing", background === "dots" && kanbanColumnSurface, className)}
       {...props}
     >
       <IsOverlayContext.Provider value={true}>
