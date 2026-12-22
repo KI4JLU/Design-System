@@ -1,7 +1,7 @@
 ---
 id: CMP-08
 title: A state changes colour, not type
-status: proposed
+status: accepted
 rule: An element's states (muted, active, selected, checked, current, disabled, hover, focus) change
   its colour, fill, border or opacity, never its letter spacing, font size or weight. The one
   exception is the chosen entry of a list (active, selected, checked), which may also be medium weight.
@@ -17,6 +17,8 @@ enforcementNote: "Proposed: a lint rule `design-system/state-keeps-type` that fl
   `aria-selected:`, `aria-current:`, `data-[active]:`) passes; behind any other state it is
   flagged. A class chosen by a prop in a ternary (`active ? … : …`) is not visible to it; that
   part stays review-only."
+decided: 2026-12-22
+decidedIn: "#262"
 ---
 
 A muted, selected or current entry is the same element as its neighbours in another state. It
