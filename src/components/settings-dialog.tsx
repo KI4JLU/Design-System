@@ -546,7 +546,7 @@ function SettingsDialog({
                       // group stands off the search by 16px; later groups, 10px (the title's margin).
                       className="mt-4 flex flex-col gap-0.5 [&:not(:first-child)]:mt-2.5"
                     >
-                      <div id={labelId} className="flex min-h-6 items-center px-2.5 text-[13px] font-medium text-outline">
+                      <div id={labelId} className="flex min-h-6 items-center px-2.5 text-xs font-semibold tracking-[0.04em] text-outline">
                         {run.group}
                       </div>
                       {rows}
