@@ -156,7 +156,7 @@ A row across the whole card, flush with its edges and divided from the rest by a
 |---|---|---|---|
 | `tone` | `"raised" \| "plain" \| "muted"` |  |  |
 | `size` | `"sm" \| "default"` |  |  |
-| `divider` | `"top" \| "bottom"` |  |  |
+| `divider` | `"none" \| "top" \| "bottom"` |  |  |
 
 Also takes the props of: `react`.
 
@@ -223,7 +223,7 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
 | `label` | `string` | `"Next slide"` | Screen-reader text of the button. |
@@ -236,7 +236,7 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
 | `label` | `string` | `"Previous slide"` | Screen-reader text of the button. |
@@ -643,9 +643,7 @@ The pipeline: a row of `PipelineStage`s, one column each, as many as the workflo
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `current` | `string` |  | The `value` of the stage the workflow is at. |
-| `working` | `boolean` | `true` | Whether the current stage is working (a spinner) or waits (its number). |
-| `workingLabel` | `string` | `"Working"` | The spinner's name for screen readers. |
+| `current` | `string` |  | The `value` of the stage the workflow is at, in a single-card lane: the stages before it are done (a check). |
 | `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): the dotted canvas. |
 | `children` (required) | `ReactNode` |  | `PipelineStage`s, in order. |
 
@@ -663,6 +661,9 @@ A card in a stage: a muted `Item` tile on the canvas colour, so the dots stop at
 | `title` (required) | `ReactNode` |  |  |
 | `time` | `ReactNode` |  | How long the card has been in the workflow, with a clock, in its footer. |
 | `children` | `ReactNode` |  | More in the footer, before the time: a label `Badge`, an `Avatar`. |
+| `working` | `boolean` | `false` | The card is being worked on: an arc runs round its 1px ring, slowly (a turn a minute), standing still with reduced motion. |
+| `workingLabel` | `string` | `"Working"` | What a working card says to screen readers. |
+| `minutes` | `number` |  | How long the card has been at work, in minutes. |
 
 Also takes the props of: `react`.
 
@@ -890,7 +891,7 @@ The grip of a sortable item: its keyboard handle.
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `label` (required) | `string` |  | Accessible name ("Verschieben: Biochemie"). |
 | `vertical` | `boolean` | `false` | A vertical grip (beside a list row) instead of the horizontal one (over a card). |
 

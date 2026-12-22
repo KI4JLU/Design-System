@@ -724,6 +724,18 @@ export {
   type PipelineStageProps,
   type PipelineCardProps,
 } from "./components/pipeline";
+/**
+ * Pipeline helpers: the tone of a card's time at work (`pipelineTimeTone`, blue → red) and its
+ * colour, the lane card's surface around a pipeline, and the pipeline's hairline inset in it.
+ */
+export {
+  pipelineTimeTone,
+  pipelineTimeSteps,
+  pipelineTimeColor,
+  pipelineLaneSurface,
+  pipelineInLane,
+  type PipelineTimeTone,
+} from "./components/pipeline-variants";
 /** Edit a short text in place (imported from the Dice UI registry). */
 export {
   Editable,

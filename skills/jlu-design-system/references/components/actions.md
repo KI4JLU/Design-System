@@ -15,7 +15,7 @@ The ⋮ overflow menu of a card or list row: a ghost icon trigger and a dropdown
 | `actions` (required) | `ActionMenuItem[]` |  |  |
 | `label` (required) | `string` |  | Accessible name of the ⋮ trigger. |
 | `triggerClassName` | `string` |  | Classes for the trigger button (size, shape). |
-| `variant` | `ButtonProps["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The trigger's Button variant; `ghost` by default. |
+| `variant` | `ButtonProps["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The trigger's Button variant; `ghost` by default. |
 | `align` | `"start" \| "center" \| "end"`: `"center"`, `"start"`, `"end"` |  |  |
 
 ## Button
@@ -26,7 +26,7 @@ The system's button — a `<button>` with the variants from `buttonVariants`, an
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` | `false` | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` |  |  |
 
@@ -180,7 +180,7 @@ Copies a text to the clipboard.
 | `onCopied` | `(text: string) => void` |  | Called with the text once it is on the clipboard (`onCopy` stays the DOM's copy-event handler). |
 | `onCopyError` | `() => void` |  | Called when the text could not be written (the app says so, e.g. with a toast). |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` |  |  |
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` |  | The look, and with it the weight: one `default` per area, and a delete is always red. |
 
 Also takes the props of: `react`.
 

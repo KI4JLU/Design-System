@@ -124,6 +124,16 @@ A strong colour for text, icons and dots, and a soft `container` for a message o
 | `bg-info-container` | The soft fill of a notice or a pending badge. |
 | `text-on-info-container` | Text and icons on `info-container`. |
 
+### Pipeline
+
+The colours of a pipeline card's time at work and of the lane round a pipeline.
+
+| Use | For |
+|---|---|
+| `var(--color-elapsed-warning)` | The time a pipeline card has been at work, its yellow step (15–30 min): set further apart from orange than `warning` is from `caution`, which sit close together in light. |
+| `var(--color-elapsed-caution)` | Its orange step (30–60 min): between the yellow and `error`'s red. |
+| `bg-surface-lane` | The lane card round a pipeline: the card's own white in light, a step darker in dark. |
+
 ### Brand
 
 The platform wordmark; use `Logo`. It follows `primary`, so also the user's accent and the dark theme.

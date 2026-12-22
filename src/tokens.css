@@ -633,6 +633,19 @@
   --color-info-container: var(--p-blue-100);
   --color-on-info-container: var(--p-blue-800);
 
+  /** @group Pipeline
+   * The colours of a pipeline card's time at work and of the lane round a pipeline. */
+  /** The time a pipeline card has been at work, its yellow step (15–30 min): set further apart
+   * from orange than `warning` is from `caution`, which sit close together in light.
+   * @use var(--color-elapsed-warning) */
+  --color-elapsed-warning: var(--p-amber-400);
+  /** Its orange step (30–60 min): between the yellow and `error`'s red.
+   * @use var(--color-elapsed-caution) */
+  --color-elapsed-caution: var(--p-amber-500);
+  /** The lane card round a pipeline: the card's own white in light, a step darker in dark.
+   * @use bg-surface-lane */
+  --color-surface-lane: var(--color-surface-container-lowest);
+
   /** @group Brand
    * The platform wordmark; use `Logo`. It follows `primary`, so also the user's accent and
    * the dark theme. */
@@ -822,6 +835,13 @@
     --color-on-info: var(--p-night-900);
     --color-info-container: color-mix(in oklab, var(--p-blue-600) 28%, var(--p-night-950));
     --color-on-info-container: var(--p-blue-300);
+
+    /* Pipeline: the night yellow and the deeper night orange (the night `caution` sits close to
+       the yellow); the lane half-way from a card to the page, the tone of a kanban column
+       (about #1e1e1e), still above the dotted canvas (#161616). */
+    --color-elapsed-warning: var(--p-night-yellow);
+    --color-elapsed-caution: var(--p-night-yellow-deep);
+    --color-surface-lane: color-mix(in oklab, var(--p-night-860), var(--p-night-940) 50%);
 
     /* Primary kehrt sich um: im Dunkeln ist die Primärfarbe ein HELLER Akzent
        mit dunkler Schrift darauf (M3). Vorher blieb --color-primary in beiden

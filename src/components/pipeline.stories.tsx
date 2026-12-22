@@ -4,10 +4,22 @@ import { expect, within } from "storybook/test";
 import { Check } from "lucide-react";
 import { Badge } from "./badge";
 import { Button } from "./button";
-import { Card, CardContent, CardHeader, CardMeta, CardTitle } from "./card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardMeta,
+  CardStrip,
+  CardTitle,
+} from "./card";
 import { Eyebrow } from "./eyebrow";
 import { Pipeline, PipelineCard, PipelineStage } from "./pipeline";
-import { Spinner } from "./spinner";
+import {
+  pipelineInLane,
+  pipelineLaneSurface,
+  pipelineTimeColor,
+  type PipelineTimeTone,
+} from "./pipeline-variants";
 import {
   Stepper,
   StepperDescription,
@@ -21,7 +33,8 @@ import {
 /**
  * A pipeline: one workflow's stages in order, as many as it has, each with its own label and the
  * cards it holds — stacked when it holds more than one. The system moves the cards; the view shows
- * where each one is, which stage is working and for how long.
+ * where each one is, which card is at work and for how long: an arc runs slowly round a working
+ * card, in a colour that goes from blue to red as its time grows.
  *
  * `Pipeline` is the track view on the dotted canvas (`PipelineStage` per stage, `PipelineCard` per
  * card). In the info sidebar of an opened card, the same stages run as a vertical `Stepper`
@@ -50,19 +63,26 @@ const feature = (
   </Badge>
 );
 
-/** The lane: the workflow's name, state, facts and controls over its pipeline. */
+/**
+ * The lane: the workflow's name, state, facts and controls in a strip over its pipeline. No current
+ * step among the facts: the cards show where the work is, and several can be at work at once.
+ */
 function Lane({
   name = "Release pipeline",
-  step,
   children,
 }: {
   name?: string;
-  step: string;
   children: ReactNode;
 }) {
   return (
-    <Card>
-      <CardHeader className="flex-row flex-wrap items-start justify-between gap-4">
+    <Card className={pipelineLaneSurface}>
+      {/* The head is a compact strip, no hairline (the canvas's edge divides): the name, state and facts at the start, the
+          controls at the end, centred on them. */}
+      <CardStrip
+        divider="none"
+        size="sm"
+        className="flex flex-wrap items-center justify-between gap-4"
+      >
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <Eyebrow tone="muted">Workflow</Eyebrow>
@@ -76,8 +96,6 @@ function Lane({
           <CardMeta>
             <span>done 0</span>
             <span aria-hidden>·</span>
-            <span>step {step}</span>
-            <span aria-hidden>·</span>
             <span>since Dec 22, 4:51 PM</span>
           </CardMeta>
         </div>
@@ -88,12 +106,13 @@ function Lane({
           <Button size="sm" variant="outline">
             Stop after card
           </Button>
-          <Button size="sm" variant="ghost-destructive">
+          <Button size="sm" variant="destructive-tonal">
             Stop now
           </Button>
         </div>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
+      </CardStrip>
+      {/* The canvas flush under the header, a hairline of the lane round it (pipelineInLane). */}
+      <CardContent className="p-0">{children}</CardContent>
     </Card>
   );
 }
@@ -114,11 +133,11 @@ async function expectStepsInLine(canvasElement: HTMLElement) {
   ).toEqual(stageEls.map((el) => Math.round(el.getBoundingClientRect().left)));
 }
 
-/** The pipeline view: one card, in Build, which is working; Qualify is done. */
+/** The pipeline view: one card, in Build, at work for 6 minutes; Qualify is done. */
 export const Track: Story = {
   render: () => (
-    <Lane step="Build">
-      <Pipeline current="build">
+    <Lane>
+      <Pipeline className={pipelineInLane} current="build">
         {stages.map((stage) => (
           <PipelineStage key={stage.value} {...stage}>
             {stage.value === "build" && (
@@ -126,6 +145,8 @@ export const Track: Story = {
                 code="APP-301"
                 title="Lock the entry grid inside the work step, not after it"
                 time="6 min"
+                minutes={6}
+                working
               >
                 {feature}
               </PipelineCard>
@@ -144,10 +165,11 @@ export const Track: Story = {
       "[aria-current=step]",
     )!;
     await expect(current).toHaveAttribute("data-value", "build");
-    await expect(current).toHaveAttribute("data-loading");
-    await expect(within(current).getByRole("status")).toHaveTextContent(
-      "Working",
-    );
+    // No spinner on the step: it shows its number; the card shows the work.
+    await expect(current).not.toHaveAttribute("data-loading");
+    await expect(
+      current.querySelector("[data-slot=stepper-indicator]"),
+    ).toHaveTextContent("2");
     await expect(
       canvasElement.querySelector("[data-value=qualify]"),
     ).toHaveAttribute("data-state", "completed");
@@ -158,8 +180,8 @@ export const Track: Story = {
 /** Two cards in one stage at once stack in its column, the first to arrive on top. */
 export const Stacked: Story = {
   render: () => (
-    <Lane step="Qualify">
-      <Pipeline current="qualify">
+    <Lane>
+      <Pipeline className={pipelineInLane} current="qualify">
         {stages.map((stage) => (
           <PipelineStage key={stage.value} {...stage}>
             {stage.value === "qualify" && [
@@ -168,6 +190,8 @@ export const Stacked: Story = {
                 code="APP-302"
                 title="Retry a refused step once before failing the run"
                 time="1 min"
+                minutes={1}
+                working
               >
                 {feature}
               </PipelineCard>,
@@ -197,12 +221,144 @@ export const Stacked: Story = {
   },
 };
 
+/** Cards at work in parallel, one per stage, at different times. */
+const timed = [
+  {
+    stage: "qualify",
+    code: "APP-311",
+    title: "Check the request has an owner",
+    time: "2 min",
+    minutes: 2,
+  },
+  {
+    stage: "build",
+    code: "APP-312",
+    title: "Lock the entry grid inside the work step",
+    time: "9 min",
+    minutes: 9,
+  },
+  {
+    stage: "review",
+    code: "APP-313",
+    title: "Retry a refused step once",
+    time: "22 min",
+    minutes: 22,
+  },
+  {
+    stage: "test",
+    code: "APP-314",
+    title: "Show the stage's last error",
+    time: "41 min",
+    minutes: 41,
+  },
+  {
+    stage: "deliver",
+    code: "APP-315",
+    title: "Export the run log as PDF",
+    time: "1 h 12 min",
+    minutes: 72,
+  },
+];
+
+/**
+ * The time on a working card: its arc and its time badge take one colour as the time grows — blue
+ * under 5 min, green under 15, yellow under 30, orange under 60, red from 60. Cards work in
+ * parallel, each with its own arc; with more than one card no stage is current and none is done,
+ * so the steps keep their numbers. The waiting card below has no arc.
+ */
+export const TimeOnCard: Story = {
+  name: "Time on a card",
+  render: () => (
+    <Lane>
+      <Pipeline className={pipelineInLane}>
+        {[
+          ...stages.slice(0, 3),
+          { value: "test", label: "Test" },
+          stages[3]!,
+        ].map((stage) => {
+          const card = timed.find((c) => c.stage === stage.value)!;
+          return (
+            <PipelineStage key={stage.value} {...stage}>
+              <PipelineCard
+                code={card.code}
+                title={card.title}
+                time={card.time}
+                minutes={card.minutes}
+                working
+              />
+              {stage.value === "build" && (
+                <PipelineCard
+                  code="APP-316"
+                  title="Retry a refused step once before failing the run"
+                  time="1 min"
+                />
+              )}
+            </PipelineStage>
+          );
+        })}
+      </Pipeline>
+    </Lane>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("status")).toBeNull();
+    // Several cards: no stage is done or current.
+    await expect(
+      canvasElement.querySelector("[data-state=completed]"),
+    ).toBeNull();
+    await expect(canvasElement.querySelector("[aria-current]")).toBeNull();
+    const cards = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>(
+        "[data-slot=pipeline-card][data-working]",
+      ),
+    );
+    // Arc and badge share the tone, blue to red.
+    await expect(
+      cards.map((c) =>
+        c.querySelector("[data-tone]")!.getAttribute("data-tone"),
+      ),
+    ).toEqual(["info", "success", "warning", "caution", "error"]);
+    for (const card of cards) {
+      const arc = card.querySelector<HTMLElement>(
+        "[data-slot=pipeline-card-arc-spin]",
+      )!;
+      // A turn a minute; standing still when the system asks for reduced motion.
+      const motion = window.matchMedia(
+        "(prefers-reduced-motion: no-preference)",
+      ).matches;
+      await expect(getComputedStyle(arc).animationName).toBe(
+        motion ? "spin" : "none",
+      );
+      if (motion)
+        await expect(getComputedStyle(arc).animationDuration).toBe("60s");
+      // The hairline's glow: the ring blurred and faint, as on a topic card.
+      const glow = card.querySelector<HTMLElement>(
+        "[data-slot=pipeline-card-glow]",
+      )!;
+      await expect(getComputedStyle(glow).filter).toMatch(/^blur\(/);
+      await expect(Number(getComputedStyle(glow).opacity)).toBeLessThan(1);
+      const tone = card
+        .querySelector("[data-tone]")!
+        .getAttribute("data-tone") as PipelineTimeTone;
+      await expect(card.className).toContain(pipelineTimeColor[tone]);
+    }
+    await expect(cards[0]).toHaveTextContent("Working");
+    // The waiting card has no arc.
+    const waiting = within(
+      canvas.getByRole("list", { name: "Build" }),
+    ).getAllByRole("listitem")[1]!;
+    await expect(
+      waiting.querySelector("[data-slot=pipeline-card-arc]"),
+    ).toBeNull();
+  },
+};
+
 /** Six stages with the workflow's own labels: the columns follow; past what fits, the row scrolls. */
 export const SixStages: Story = {
   name: "Any stages",
   render: () => (
-    <Lane name="Content review" step="Fact check">
-      <Pipeline current="facts">
+    <Lane name="Content review">
+      <Pipeline className={pipelineInLane} current="facts">
         <PipelineStage value="intake" label="Intake" />
         <PipelineStage value="draft" label="Draft" />
         <PipelineStage value="facts" label="Fact check">
@@ -230,10 +386,9 @@ export const SixStages: Story = {
   },
 };
 
-/** Done stages show a check, the working one a spinner; the others their number. */
+/** Done stages show a check; the others, the current one too, their number. */
 const indicators = {
   completed: <Check aria-hidden className="size-3.5" />,
-  loading: <Spinner size="sm" label="Working" />,
 };
 
 /** The opened card is in Build (step 2). */
@@ -249,7 +404,7 @@ const progress: Record<string, string> = {
 
 /**
  * In a card: the pipeline as a vertical track in the info sidebar of an opened card — where this
- * card stands, done stages with how long they took, the working one with a spinner.
+ * card stands, done stages with how long they took, the current one with its time.
  */
 export const InCard: Story = {
   name: "In a card",
@@ -294,7 +449,6 @@ export const InCard: Story = {
                 <StepperItem
                   key={stage.value}
                   step={i + 1}
-                  loading={i + 1 === inCardStep}
                   aria-current={i + 1 === inCardStep ? "step" : undefined}
                   className="items-start"
                 >

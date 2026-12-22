@@ -205,6 +205,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -371,6 +372,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -415,6 +417,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -1703,6 +1706,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -2023,7 +2027,7 @@
         },
         {
           "name": "divider",
-          "type": "\"top\" | \"bottom\"",
+          "type": "\"none\" | \"top\" | \"bottom\"",
           "required": false,
           "description": ""
         }
@@ -2215,6 +2219,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -2271,6 +2276,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -3838,6 +3844,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -6155,6 +6162,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -6755,6 +6763,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -7911,6 +7920,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -8052,6 +8062,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -8139,6 +8150,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -8294,6 +8306,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -9583,21 +9596,7 @@
           "name": "current",
           "type": "string",
           "required": false,
-          "description": "The `value` of the stage the workflow is at."
-        },
-        {
-          "name": "working",
-          "type": "boolean",
-          "required": false,
-          "description": "Whether the current stage is working (a spinner) or waits (its number).",
-          "default": "true"
-        },
-        {
-          "name": "workingLabel",
-          "type": "string",
-          "required": false,
-          "description": "The spinner's name for screen readers.",
-          "default": "\"Working\""
+          "description": "The `value` of the stage the workflow is at, in a single-card lane: the stages before it are done (a check)."
         },
         {
           "name": "background",
@@ -9651,6 +9650,26 @@
           "type": "ReactNode",
           "required": false,
           "description": "More in the footer, before the time: a label `Badge`, an `Avatar`."
+        },
+        {
+          "name": "working",
+          "type": "boolean",
+          "required": false,
+          "description": "The card is being worked on: an arc runs round its 1px ring, slowly (a turn a minute), standing still with reduced motion.",
+          "default": "false"
+        },
+        {
+          "name": "workingLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a working card says to screen readers.",
+          "default": "\"Working\""
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "required": false,
+          "description": "How long the card has been at work, in minutes."
         }
       ],
       "inherits": [
@@ -9707,6 +9726,13 @@
       "kind": "type",
       "description": "",
       "source": "src/components/pipeline.tsx"
+    },
+    {
+      "name": "PipelineTimeTone",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "How long a `PipelineCard` has been at work, as a status tone: under 5 min `info` (blue), under 15 `success` (green), under 30 `warning` (yellow), under 60 `caution` (orange), from 60 `error` (red).",
+      "source": "src/components/pipeline-variants.ts"
     },
     {
       "name": "PlayingIndicator",
@@ -10491,6 +10517,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -10710,6 +10737,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -11604,6 +11632,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -11670,6 +11699,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -13719,6 +13749,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -14926,6 +14957,7 @@
             "\"success-outline\"",
             "\"primary-outline\"",
             "\"ghost-destructive\"",
+            "\"destructive-tonal\"",
             "\"dashed\"",
             "\"chip\"",
             "\"bare\"",
@@ -17960,6 +17992,41 @@
       "source": "src/lib/legible-color.ts"
     },
     {
+      "name": "pipelineInLane",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "A pipeline in a lane: flush with the lane card under its header, 2px in from the card's edge, so the lane shows round the canvas as a hairline only; its corners follow the card's (its radius less the 2px).",
+      "source": "src/components/pipeline-variants.ts"
+    },
+    {
+      "name": "pipelineLaneSurface",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The lane around a pipeline (the `Card` with the workflow's header and controls): `surface-lane` (tokens.css) — the card's white in light, a step darker in dark, still above the dotted canvas.",
+      "source": "src/components/pipeline-variants.ts"
+    },
+    {
+      "name": "pipelineTimeColor",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "The time's colour, per tone, as `--pipeline-time`: the arc's head and the time badge's colour (`Badge color`, whose text mix keeps 4.5:1).",
+      "source": "src/components/pipeline-variants.ts"
+    },
+    {
+      "name": "pipelineTimeSteps",
+      "from": "@ki4jlu/design-system",
+      "kind": "constant",
+      "description": "",
+      "source": "src/components/pipeline-variants.ts"
+    },
+    {
+      "name": "pipelineTimeTone",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "",
+      "source": "src/components/pipeline-variants.ts"
+    },
+    {
       "name": "playExclusively",
       "from": "@ki4jlu/design-system",
       "kind": "function",
@@ -19032,6 +19099,33 @@
         "text-on-info-container"
       ],
       "on": "--color-info-container"
+    },
+    {
+      "name": "--color-elapsed-warning",
+      "section": "Colours",
+      "group": "Pipeline",
+      "purpose": "The time a pipeline card has been at work, its yellow step (15–30 min): set further apart from orange than `warning` is from `caution`, which sit close together in light.",
+      "use": [
+        "var(--color-elapsed-warning)"
+      ]
+    },
+    {
+      "name": "--color-elapsed-caution",
+      "section": "Colours",
+      "group": "Pipeline",
+      "purpose": "Its orange step (30–60 min): between the yellow and `error`'s red.",
+      "use": [
+        "var(--color-elapsed-caution)"
+      ]
+    },
+    {
+      "name": "--color-surface-lane",
+      "section": "Colours",
+      "group": "Pipeline",
+      "purpose": "The lane card round a pipeline: the card's own white in light, a step darker in dark.",
+      "use": [
+        "bg-surface-lane"
+      ]
     },
     {
       "name": "--color-brand",

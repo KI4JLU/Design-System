@@ -35,9 +35,9 @@ describe("Pipeline", () => {
     ).toBeNull();
   });
 
-  it("marks the stages before the current one done and the current one working", () => {
+  it("marks the stages before the current one done and the current one current, by its number", () => {
     const { container } = render(
-      <Pipeline current="b" workingLabel="Läuft">
+      <Pipeline current="b">
         <PipelineStage value="a" label="A" />
         <PipelineStage value="b" label="B" />
         <PipelineStage value="c" label="C" />
@@ -52,25 +52,48 @@ describe("Pipeline", () => {
       "[aria-current=step]",
     )!;
     expect(current).toHaveAttribute("data-value", "b");
-    expect(screen.getByRole("status")).toHaveTextContent("Läuft");
-  });
-
-  it("keeps a waiting current stage current, by its number instead of a spinner", () => {
-    const { container, rerender } = render(
-      <Pipeline current="b" working={false}>
-        <PipelineStage value="a" label="A" />
-        <PipelineStage value="b" label="B" />
-      </Pipeline>,
-    );
+    // No spinner on a step: the cards show the work.
     expect(screen.queryByRole("status")).toBeNull();
-    const current = container.querySelector<HTMLElement>(
-      "[aria-current=step]",
-    )!;
-    expect(current).toHaveAttribute("data-value", "b");
     expect(
       current.querySelector("[data-slot=stepper-indicator]"),
     ).toHaveTextContent("2");
-    rerender(
+  });
+
+  it("marks no stage done or current with more than one card in the pipeline", () => {
+    const { container } = render(
+      <Pipeline current="c">
+        <PipelineStage value="a" label="A">
+          <PipelineCard title="One" working />
+        </PipelineStage>
+        <PipelineStage value="b" label="B" />
+        <PipelineStage value="c" label="C">
+          <PipelineCard title="Two" working />
+        </PipelineStage>
+      </Pipeline>,
+    );
+    expect(stagesOf(container).map((s) => s.dataset.state)).toEqual([
+      "inactive",
+      "inactive",
+      "inactive",
+    ]);
+    expect(container.querySelector("[aria-current]")).toBeNull();
+  });
+
+  it("frames a working card in a system colour under forced colours", () => {
+    const { container } = render(
+      <Pipeline>
+        <PipelineStage value="a" label="A">
+          <PipelineCard title="One" working />
+        </PipelineStage>
+      </Pipeline>,
+    );
+    expect(container.querySelector("[data-slot=pipeline-card]")).toHaveClass(
+      "forced-colors:outline-[color:Highlight]",
+    );
+  });
+
+  it("marks no stage without a current one", () => {
+    const { container } = render(
       <Pipeline>
         <PipelineStage value="a" label="A" />
         <PipelineStage value="b" label="B" />
@@ -131,6 +154,64 @@ describe("Pipeline", () => {
     ).toEqual(["First", "Second"]);
     expect(screen.getAllByRole("list")).toHaveLength(1);
     expect(screen.getByText("1 min")).toBeInTheDocument();
+  });
+
+  it("runs an arc round a working card, in its time's tone, its time badge alike", () => {
+    const { container } = render(
+      <Pipeline current="a">
+        <PipelineStage value="a" label="A">
+          <PipelineCard
+            title="Fresh"
+            time="2 min"
+            minutes={2}
+            working
+            workingLabel="At work"
+          />
+          <PipelineCard title="Long" time="45 min" minutes={45} working />
+          <PipelineCard title="Over an hour" time="1 h" minutes={60} working />
+          <PipelineCard title="Untimed" working />
+          <PipelineCard title="Waiting" time="1 min" />
+        </PipelineStage>
+      </Pipeline>,
+    );
+    const cards = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-slot=pipeline-card]"),
+    );
+    const arc = (card: HTMLElement) =>
+      card.querySelector("[data-slot=pipeline-card-arc]");
+    expect(cards[0]).toHaveClass("[--pipeline-time:var(--color-info)]");
+    expect(cards[0]!.querySelector("[data-tone]")).toHaveAttribute(
+      "data-tone",
+      "info",
+    );
+    expect(cards[0]).toHaveTextContent("At work");
+    expect(cards[1]).toHaveClass(
+      "[--pipeline-time:var(--color-elapsed-caution)]",
+    );
+    expect(cards[1]!.querySelector("[data-tone]")).toHaveAttribute(
+      "data-tone",
+      "caution",
+    );
+    expect(cards[2]).toHaveClass("[--pipeline-time:var(--color-error)]");
+    expect(cards[3]).toHaveClass("[--pipeline-time:var(--color-primary)]");
+    // The badge takes the same colour as the arc.
+    expect(
+      cards[0]!.querySelector<HTMLElement>("[data-tone]")!.style.color,
+    ).toContain("var(--pipeline-time)");
+    expect(
+      cards[0]!.querySelector("[data-slot=pipeline-card-glow]"),
+    ).toHaveClass(
+      "blur-(--card-rule-glow-blur)",
+      "opacity-(--card-rule-glow-strength)",
+    );
+    expect(
+      cards[0]!.querySelector("[data-slot=pipeline-card-arc-spin]"),
+    ).toHaveClass(
+      "animate-[spin_60s_linear_infinite]",
+      "motion-reduce:animate-none",
+    );
+    expect(arc(cards[4]!)).toBeNull();
+    expect(cards[4]!.querySelector("[data-tone]")).toBeNull();
   });
 
   it("is a group on the dotted canvas, or bare", () => {

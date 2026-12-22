@@ -69,6 +69,7 @@ Exports that are not components. Types are in the manifest.
 - `navItemVariants` (`@ki4jlu/design-system`) — NavItem style variants (cva).
 - `normalizeHex` (`@ki4jlu/design-system`) — `#RRGGBB` in upper case, or null when `raw` is not a six-digit hex colour.
 - `onColor` (`@ki4jlu/design-system`) — Black or white for a glyph on `color` as a background — the icon on a tile in a role's colour, the check on a colour swatch.
+- `pipelineTimeTone` (`@ki4jlu/design-system`)
 - `playExclusively` (`@ki4jlu/design-system`) — One sound at a time across the page: call it when `element` starts playing, and whatever else plays (another player, a sample) pauses.
 - `popoverContentVariants` (`@ki4jlu/design-system`)
 - `preloadPdfjs` (`@ki4jlu/design-system`) — Kick off the pdf.js import (and worker fetch) ahead of first use.
@@ -96,6 +97,10 @@ Exports that are not components. Types are in the manifest.
 - `SPEAKER_COLORS` (`@ki4jlu/design-system`) — The colours a speaker can wear (`SpeakerColorPicker`), as keys: the nine category hues, then the JLU brand blue (`--color-speaker-brand`, apart from the accent the user picks, so a key keeps its hue for everyone).
 - `cardNeutralAccent` (`@ki4jlu/design-system`) — The neutral accent — a list row without a category: the outline colour at 35 %, a quiet grey in both themes.
 - `itemTriggerLift` (`@ki4jlu/design-system`) — In an Item with an `ItemTrigger` (stretched over the row), `ItemMedia` and `ItemActions` let a click through to the row (an `IconTile`, a time) except on their controls, which sit above it.
+- `pipelineInLane` (`@ki4jlu/design-system`) — A pipeline in a lane: flush with the lane card under its header, 2px in from the card's edge, so the lane shows round the canvas as a hairline only; its corners follow the card's (its radius less the 2px).
+- `pipelineLaneSurface` (`@ki4jlu/design-system`) — The lane around a pipeline (the `Card` with the workflow's header and controls): `surface-lane` (tokens.css) — the card's white in light, a step darker in dark, still above the dotted canvas.
+- `pipelineTimeColor` (`@ki4jlu/design-system`) — The time's colour, per tone, as `--pipeline-time`: the arc's head and the time badge's colour (`Badge color`, whose text mix keeps 4.5:1).
+- `pipelineTimeSteps` (`@ki4jlu/design-system`)
 - `promptInputControlShape` (`@ki4jlu/design-system`) — Radius of a control inside the composer: a circle.
 - `selectableCardClassName` (`@ki4jlu/design-system`) — The pick target of `SelectableCard`: the `Card` surface as a button.
 - `sidebarRowInset` (`@ki4jlu/design-system`) — The row geometry of every side-panel row — cards, the primary action above them and the user-menu trigger below them — so their leading icons line up on one axis: a 10px side inset, then the icon slot (`sidebarIconTileVariants`).
