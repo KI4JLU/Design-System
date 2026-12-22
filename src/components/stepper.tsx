@@ -292,7 +292,9 @@ function StepperIndicator({
         className
       )}
     >
-      <div className="absolute">
+      {/* A flex box, not a line of text: an icon (a check, a spinner) sits in the middle instead of
+          on a 20px line's baseline, 2px high. */}
+      <div className="absolute flex items-center justify-center">
         {indicators &&
         ((isLoading && indicators.loading) ||
           (state === "completed" && indicators.completed) ||
