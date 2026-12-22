@@ -8,15 +8,14 @@ rule: An element's states (muted, active, selected, checked, current, disabled, 
 why: Type that changes with a state makes entries of one list look like different elements, and
   text that grows or tightens moves its neighbours and its own truncation point. The owner saw a
   muted row as more widely spaced than a normal one, which it was not.
-enforcement: review-only
-enforcementNote: "Proposed: a lint rule `design-system/state-keeps-type` that flags `tracking-*`,
-  `text-<size>` and `text-[…]` behind a state variant (`data-[state=…]:`, `aria-*:`,
-  `disabled:`, `hover:`, `group-data-[state=…]/…:`, …) in a className, built once the rule is
-  accepted. An arbitrary `text-[…]` counts only when its value is a length (`text-[13px]`), not
-  a colour (`text-[color:…]`). `font-medium` behind the chosen states (`data-[state=checked]:`,
-  `aria-selected:`, `aria-current:`, `data-[active]:`) passes; behind any other state it is
-  flagged. A class chosen by a prop in a ternary (`active ? … : …`) is not visible to it; that
-  part stays review-only."
+enforcement: lint
+lint: design-system/state-keeps-type
+severity: warn
+enforcementNote: "The lint rule flags `tracking-*`, a font size (`text-sm`, the DS scale, a
+  `text-[…]` length) and a weight behind a state variant (`hover:`, `aria-*:`,
+  `data-[state=…]:`, `group-…/…:`, …) in any string; `font-medium` behind a chosen state
+  (checked, selected, current, active, pressed) passes. A class chosen by a prop in a ternary
+  (`muted ? … : …`) is not visible to it and stays review."
 decided: 2026-12-22
 decidedIn: "#262"
 ---
