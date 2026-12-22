@@ -79,4 +79,17 @@ describe("Badge", () => {
     expect(badge.style.backgroundColor).toContain("var(--color-category-8) 18%");
     expect(badge.style.color).toContain("var(--color-category-8) 45%");
   });
+
+  it("tints a coloured badge and rings it in the colour only at raised contrast", () => {
+    render(<Badge data-testid="b" color="var(--color-category-3)">Feature</Badge>);
+    const badge = screen.getByTestId("b");
+    expect(badge.style.getPropertyValue("--badge-accent")).toBe("var(--color-category-3)");
+    expect(badge).toHaveClass("in-data-[contrast=medium]:inset-ring-1", "in-data-[contrast=more]:inset-ring-(--badge-accent)");
+    expect(badge.className).not.toMatch(/(^|\s)(border|ring-1)(\s|$)/);
+  });
+
+  it("has no contrast ring without a colour", () => {
+    render(<Badge data-testid="plain">Beta</Badge>);
+    expect(screen.getByTestId("plain").className).not.toContain("--badge-accent");
+  });
 });
