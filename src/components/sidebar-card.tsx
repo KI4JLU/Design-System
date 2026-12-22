@@ -120,8 +120,18 @@ const titleClass = "block w-full min-w-0 text-left text-sm text-on-surface";
 const titleTextClass = "block overflow-hidden whitespace-nowrap [mask-image:linear-gradient(to_right,#000_calc(100%_-_1.5rem),transparent)]";
 /** The current row's title: primary text, medium weight — as an active NavItem. */
 const activeTextClass = "font-medium text-primary";
-/** The same strength as a muted SidebarRailItem, so card and rail agree. */
-const mutedClass = "opacity-50";
+/**
+ * The same colour as a muted SidebarRailItem, so card and rail agree: every
+ * text in it `outline`, which still reads at 4.5:1. Not an opacity: half
+ * strength would fall below that.
+ */
+const mutedClass = "text-outline **:text-outline";
+/**
+ * Muted on the current row's raised fill (`activeTone="neutral"`), where
+ * `outline` falls short of 4.5:1 in dark: secondary text, still lighter than
+ * the row's normal text.
+ */
+const mutedCurrentClass = "text-on-surface-variant **:text-on-surface-variant";
 
 /**
  * The row's trailing column: every trailing control — the ⋯ trigger, an
@@ -253,6 +263,7 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
     const glyph = spinning
       ? <Loader2 className="animate-spin motion-reduce:animate-none" />
       : shownStatus && statusSlot === "icon" ? <SidebarStatusGlyph status={shownStatus} /> : (iconText ?? icon);
+    const mutedTone = muted && (active && activeTone === "neutral" ? mutedCurrentClass : mutedClass);
     const leadingStatus = statusSlot === "icon" ? shownStatus : undefined;
     const trailingStatus = shownStatus && statusSlot === "indicator" ? <SidebarStatusGlyph status={shownStatus} /> : undefined;
     // A conditional indicator (`done && <Check />`) that is off leaves the column to the glyph.
@@ -299,12 +310,12 @@ const SidebarCard = React.forwardRef<HTMLLIElement, SidebarCardProps>(
             aria-hidden="true"
             data-slot="sidebar-card-icon"
             data-status={leadingStatus ?? (spinning ? "running" : undefined)}
-            className={cn(sidebarIconTileVariants({ kind: iconText && !spinning && !leadingStatus ? "text" : "icon" }), active && activeTone === "primary" && "text-primary", interactive && "group-hover/sidebar-card:text-primary", muted && mutedClass)}
+            className={cn(sidebarIconTileVariants({ kind: iconText && !spinning && !leadingStatus ? "text" : "icon" }), active && activeTone === "primary" && "text-primary", interactive && "group-hover/sidebar-card:text-primary", mutedTone)}
           >
             {glyph}
           </span>
         )}
-        <div className={cn("min-w-0 flex-1", muted && mutedClass)}>
+        <div className={cn("min-w-0 flex-1", mutedTone)}>
           {titleIsButton ? (
             <button
               type="button"

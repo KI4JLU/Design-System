@@ -86,7 +86,7 @@ no arbitrary value (`p-[13px]`). Colours switch with light and dark on their own
 | `bg-inverse-surface` | A surface in the opposite tone of the theme: a tooltip, a selection bar. |  |
 | `text-inverse-on-surface` | Text and icons on `inverse-surface`. |  |
 | `text-inverse-primary` | The primary accent on `inverse-surface`, in both themes. |  |
-| `border-outline` | A border that has to be seen: a checkbox, an outlined control. |  |
+| `border-outline` `text-outline` | A border that has to be seen (a checkbox, an outlined control), and muted text: section labels, empty states, a muted row. At least 4.5:1 on every surface of its theme. |  |
 | `border-outline-variant` | The standard border and divider. |  |
 | `border-surface-edge` | The edge of a raised surface — card, popover, menu, dialog, sheet, side bubble, composer: the standard hairline; dark mode at normal contrast draws none, the change of surface is the edge. |  |
 | `border-hairline-raised` | A divider inside a raised surface (popover, floating card): the standard hairline, one step lighter in dark mode, where `outline-variant` is the floating surface's own grey. |  |

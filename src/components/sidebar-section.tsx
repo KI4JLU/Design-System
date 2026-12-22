@@ -171,7 +171,7 @@ const SidebarSection = React.forwardRef<HTMLLIElement, SidebarSectionProps>(
         )}
       >
         <div className={cn("flex items-center gap-1.5", renaming && "min-w-0 flex-1")}>
-        <h2 className={cn("m-0 text-[13px] font-medium text-outline", renaming && "min-w-0 flex-1")}>
+        <h2 className={cn("m-0 text-xs font-semibold tracking-[0.04em] text-outline", renaming && "min-w-0 flex-1")}>
           {renaming ? (
             <SectionNameField
               name={label}
@@ -276,7 +276,7 @@ function SidebarCardGroup({ label, className, children, ...props }: SidebarCardG
   return (
     <div data-slot="sidebar-card-group" className={cn("group/sidebar-card-group", className)} {...props}>
       {label != null && label !== "" && (
-        <h3 className="m-0 px-2.5 pt-3.5 pb-1 text-xs font-normal text-outline group-first/sidebar-card-group:pt-1">
+        <h3 className="m-0 px-2.5 pt-3.5 pb-1 text-xs font-medium text-outline group-first/sidebar-card-group:pt-1">
           {label}
         </h3>
       )}

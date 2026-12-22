@@ -18027,9 +18027,10 @@
       "name": "--color-outline",
       "section": "Colours",
       "group": "Surface and text",
-      "purpose": "A border that has to be seen: a checkbox, an outlined control.",
+      "purpose": "A border that has to be seen (a checkbox, an outlined control), and muted text: section labels, empty states, a muted row. At least 4.5:1 on every surface of its theme.",
       "use": [
-        "border-outline"
+        "border-outline",
+        "text-outline"
       ]
     },
     {

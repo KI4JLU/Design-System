@@ -63,19 +63,29 @@ const BUTTON_ONLY = [
 const SidebarRailItem = React.forwardRef<HTMLButtonElement, SidebarRailItemProps>(
   ({ active, muted, variant = "item", iconText, interactive = true, status, className, children, ...props }, ref) => {
     const content = status ? (
-      <span aria-hidden="true" data-status={status} className="flex size-[18px] items-center justify-center [&>svg]:size-[18px]">
+      // A status glyph keeps its own colour; muted, it fades instead. It is
+      // aria-hidden, and the state is in the entry's name.
+      <span aria-hidden="true" data-status={status} className={cn("flex size-[18px] items-center justify-center [&>svg]:size-[18px]", muted && "opacity-60")}>
         <SidebarStatusGlyph status={status} />
       </span>
     ) : iconText ? (
       <span
         aria-hidden="true"
-        className="flex h-5 w-[30px] items-center justify-center rounded-[var(--ui-radius-tile)] bg-surface-container text-[9px] font-semibold tracking-[0.02em] text-on-surface-variant"
+        className="flex h-5 w-[30px] items-center justify-center rounded-[var(--ui-radius-tile)] bg-surface-container text-[9px] font-semibold tracking-[0.02em]"
       >
         {iconText}
       </span>
+    ) : muted ? (
+      // An icon takes the muted colour; an emoji has colours of its own, so
+      // it loses them instead.
+      <span className="inline-flex grayscale [&>svg]:size-[18px]">{children}</span>
     ) : (
       children
     );
+
+    // Muted holds at rest, on hover and when active; only the fill changes.
+    const selected = variant === "item" && active;
+    const tone = cn(selected && "bg-selected", muted ? "text-outline" : selected ? "text-primary" : "text-on-surface");
 
     if (!interactive) {
       const spanProps: Record<string, unknown> = { ...props };
@@ -91,13 +101,8 @@ const SidebarRailItem = React.forwardRef<HTMLButtonElement, SidebarRailItemProps
           {...(spanProps as React.HTMLAttributes<HTMLSpanElement>)}
           className={cn(
             "inline-flex size-9 shrink-0 items-center justify-center text-[15px] leading-none [&>svg]:size-[18px]",
-            variant === "action"
-              ? "rounded-[var(--ui-radius-row)] text-on-surface [&>svg]:size-[18px]"
-              : cn(
-                  "rounded-[var(--ui-radius-row)]",
-                  active ? "bg-selected text-primary" : "text-on-surface-variant",
-                ),
-            muted && "opacity-50",
+            "rounded-[var(--ui-radius-row)]",
+            tone,
             className,
           )}
         >
@@ -116,15 +121,9 @@ const SidebarRailItem = React.forwardRef<HTMLButtonElement, SidebarRailItemProps
           "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center text-[15px] leading-none transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
           "[&>svg]:size-[18px]",
-          variant === "action"
-            ? "rounded-[var(--ui-radius-row)] text-on-surface hover:bg-hover [&>svg]:size-[18px]"
-            : cn(
-                "rounded-[var(--ui-radius-row)]",
-                active
-                  ? "bg-selected text-primary"
-                  : "text-on-surface-variant hover:bg-hover hover:text-on-surface focus-visible:bg-hover",
-              ),
-          muted && "opacity-50",
+          "rounded-[var(--ui-radius-row)]",
+          tone,
+          !selected && "hover:bg-hover focus-visible:bg-hover",
           className,
         )}
         {...props}
