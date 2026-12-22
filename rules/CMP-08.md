@@ -1,10 +1,10 @@
 ---
 id: CMP-08
-title: A state changes colour, never size or letter spacing
+title: A state changes colour, not type
 status: proposed
 rule: An element's states (muted, active, selected, checked, current, disabled, hover, focus) change
-  its colour, fill, border or opacity, never its letter spacing or font size; two entries of the
-  same kind set the same size and letter spacing (font weight is still open, see the record).
+  its colour, fill, border or opacity, never its letter spacing, font size or weight. The one
+  exception is the chosen entry of a list (active, selected, checked), which may also be medium weight.
 why: Type that changes with a state makes entries of one list look like different elements, and
   text that grows or tightens moves its neighbours and its own truncation point. The owner saw a
   muted row as more widely spaced than a normal one, which it was not.
@@ -13,7 +13,9 @@ enforcementNote: "Proposed: a lint rule `design-system/state-keeps-type` that fl
   `text-<size>` and `text-[…]` behind a state variant (`data-[state=…]:`, `aria-*:`,
   `disabled:`, `hover:`, `group-data-[state=…]/…:`, …) in a className, built once the rule is
   accepted. An arbitrary `text-[…]` counts only when its value is a length (`text-[13px]`), not
-  a colour (`text-[color:…]`). A class chosen by a prop in a ternary (`active ? … : …`) is not visible to it; that
+  a colour (`text-[color:…]`). `font-medium` behind the chosen states (`data-[state=checked]:`,
+  `aria-selected:`, `aria-current:`, `data-[active]:`) passes; behind any other state it is
+  flagged. A class chosen by a prop in a ternary (`active ? … : …`) is not visible to it; that
   part stays review-only."
 ---
 
@@ -35,10 +37,12 @@ and its type is its own whatever state the entries below it are in.
 **Not affected:** a size variant (`size="sm"`), which is a different element chosen by the call
 site, not a state.
 
-## Open: font weight
+## The exception: the chosen entry
 
-The rule leaves font weight out until the owner decides. Weight also changes a text's width, but
-five parts use it today to mark the chosen entry, next to its primary colour:
+The entry that is chosen — the current page, the open chat, the checked option — may be medium
+weight next to its primary colour, so the choice still shows where colour alone is weak (in high
+contrast, or for colour-blind readers). Only that state, and only `font-medium`: a muted, disabled
+or hovered entry keeps the weight of its neighbours. The parts that use it today:
 
 | Part | State | Classes |
 |---|---|---|
@@ -47,6 +51,3 @@ five parts use it today to mark the chosen entry, next to its primary colour:
 | `SegmentedControl` | selected option, `variant="nav"` | `font-medium text-primary` |
 | `SelectItem` | `data-[state=checked]` | `font-medium text-primary` |
 | `DropdownMenuRadioItem` | `data-[state=checked]` | `font-medium text-primary` |
-
-Either weight joins the rule, and these five mark the choice by colour (and the check mark) only,
-or the rule names weight as the one allowed exception for the chosen entry of a list.
