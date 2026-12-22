@@ -104,9 +104,10 @@
   --p-gray-250: #d7dadc;
   --p-gray-300: #bccac0;
   --p-gray-350: #c2c7cf;
+  --p-gray-400: #a1a6ae;
   --p-gray-450: #8c9199;
   --p-gray-475: #7f848c;
-  --p-gray-500: #6d7a72;
+  --p-gray-550: #5f6b64;
   --p-gray-700: #3d4a42;
   --p-gray-800: #2d3133;
   --p-gray-820: #43474e;
@@ -341,8 +342,12 @@
   /** The primary accent on `inverse-surface`, in both themes. @use text-inverse-primary */
   --color-inverse-primary: var(--p-blue-200);
 
-  /** A border that has to be seen: a checkbox, an outlined control. @use border-outline */
-  --color-outline: var(--p-gray-500);
+  /**
+   * A border that has to be seen (a checkbox, an outlined control), and muted
+   * text: section labels, empty states, a muted row. At least 4.5:1 on every
+   * surface of its theme. @use border-outline, text-outline
+   */
+  --color-outline: var(--p-gray-550);
   /** The standard border and divider. @use border-outline-variant */
   --color-outline-variant: var(--p-gray-100);
   /** The edge of a raised surface — card, popover, menu, dialog, sheet, side
@@ -778,7 +783,7 @@
      * accent block below sets its own. */
     --color-inverse-primary: var(--p-blue-700);
 
-    --color-outline: var(--p-gray-450);
+    --color-outline: var(--p-gray-400);
     /* Dividers: eine Spur heller als die Fläche — gedämpft, nie als helle
      * Linie auf dunklem Grund. */
     --color-outline-variant: var(--p-night-800);

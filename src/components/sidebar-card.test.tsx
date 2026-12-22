@@ -9,6 +9,9 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+/** The class a muted card part carries: every text in it `outline`. */
+const MUTED = '[class~="**:text-outline"]';
+
 const card = (props: Partial<React.ComponentProps<typeof SidebarCard>> = {}) => (
   <ul>
     <SidebarCard title="Budget" onOpen={"onOpen" in props ? props.onOpen : () => {}} {...props} />
@@ -57,8 +60,8 @@ describe("SidebarCard", () => {
   });
 
   // Oracle: the prop's contract — dimmed content, controls at full strength,
-  // behaviour unchanged. `opacity-50` is the muted SidebarRailItem's class,
-  // asserted by name so the two cannot drift apart unnoticed.
+  // behaviour unchanged. Muted is a colour (`outline`, 4.5:1), not an opacity,
+  // which would fall below that.
   it("muted dims tile, title and meta, but not the checkbox or menu, and still opens", async () => {
     const onOpen = vi.fn();
     const { container } = render(card({
@@ -67,12 +70,12 @@ describe("SidebarCard", () => {
     }));
     const li = container.querySelector("[data-slot=sidebar-card]")!;
     expect(li).toHaveAttribute("data-muted");
-    expect(li).not.toHaveClass("opacity-50");
-    expect(screen.getByRole("button", { name: "Budget" }).closest(".opacity-50")).not.toBeNull();
-    expect(screen.getByText("Ausgeschlossen").closest(".opacity-50")).not.toBeNull();
-    expect(li.querySelector("[aria-hidden=true]")).toHaveClass("opacity-50");
-    expect(screen.getByRole("checkbox", { name: "Auswählen Budget" }).closest(".opacity-50")).toBeNull();
-    expect(screen.getByRole("button", { name: "Aktionen für Budget" }).closest(".opacity-50")).toBeNull();
+    expect(li).not.toHaveClass("text-outline");
+    expect(screen.getByRole("button", { name: "Budget" }).closest(MUTED)).not.toBeNull();
+    expect(screen.getByText("Ausgeschlossen").closest(MUTED)).not.toBeNull();
+    expect(li.querySelector("[aria-hidden=true]")!.matches(MUTED)).toBe(true);
+    expect(screen.getByRole("checkbox", { name: "Auswählen Budget" }).closest(MUTED)).toBeNull();
+    expect(screen.getByRole("button", { name: "Aktionen für Budget" }).closest(MUTED)).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Budget" }));
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
@@ -219,9 +222,18 @@ describe("SidebarCard", () => {
     expect(screen.getByText("PDF")).toBeInTheDocument();
   });
 
+  // Oracle: `outline` on the raised fill of a neutral current row is 3.6:1 in dark.
+  it("muted on a neutral current row uses secondary text, which reads at 4.5:1 there", () => {
+    render(card({ muted: true, active: true, activeTone: "neutral", icon: <svg /> }));
+    const title = screen.getByRole("button", { name: "Budget" });
+    expect(title.closest('[class~="**:text-on-surface-variant"]')).not.toBeNull();
+    expect(title.closest(MUTED)).toBeNull();
+  });
+
   it("without muted carries no data-muted and no dimming", () => {
     const { container } = render(card());
     expect(container.querySelector("[data-slot=sidebar-card]")).not.toHaveAttribute("data-muted");
+    expect(container.querySelector(MUTED)).toBeNull();
     expect(container.querySelector(".opacity-50")).toBeNull();
   });
 
@@ -400,11 +412,29 @@ describe("SidebarRailItem / SidebarSelectionBar", () => {
     expect(item).not.toHaveAttribute("type");
     expect(item).not.toHaveAttribute("tabindex");
     expect(item).toHaveTextContent("PDF");
-    expect(item).toHaveClass("opacity-50");
+    expect(item).toHaveClass("text-outline");
     expect(item.className).not.toMatch(/hover:|focus-visible:/);
 
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "danach" })).toHaveFocus();
+  });
+
+  // Oracle: muted is a state of the entry, so no hover, variant or content may drop it.
+  it("muted holds on hover, on the action variant, on a status glyph and on an emoji", () => {
+    render(
+      <>
+        <SidebarRailItem aria-label="t.xlsx" iconText="XLSX" muted />
+        <SidebarRailItem aria-label="neu" variant="action" muted><svg /></SidebarRailItem>
+        <SidebarRailItem aria-label="s.pdf" status="failed" muted />
+        <SidebarRailItem aria-label="emoji" muted>📄</SidebarRailItem>
+      </>,
+    );
+    const tile = screen.getByRole("button", { name: "t.xlsx" });
+    expect(tile).toHaveClass("text-outline");
+    expect(tile.className).not.toMatch(/hover:text-/);
+    expect(screen.getByRole("button", { name: "neu" })).toHaveClass("text-outline");
+    expect(screen.getByRole("button", { name: "s.pdf" }).querySelector("[data-status]")).toHaveClass("opacity-60");
+    expect(screen.getByRole("button", { name: "emoji" }).querySelector(".grayscale")).toHaveTextContent("📄");
   });
 
   it("interactive={false} without a name stays out of the role tree", () => {

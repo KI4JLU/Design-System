@@ -88,7 +88,10 @@ export const Entries: Story = {
     await expect(staticEntry).not.toHaveFocus();
 
     const muted = canvas.getByRole("button", { name: "Termine.xlsx" });
-    await expect(Number(getComputedStyle(muted).opacity)).toBeLessThan(1);
+    // Muted is a colour, not an opacity: the tile's label reads lighter than a normal entry's.
+    const label = (name: string) => getComputedStyle(canvas.getByRole("button", { name }).querySelector("span")!).color;
+    await expect(Number(getComputedStyle(muted).opacity)).toBe(1);
+    await expect(label("Termine.xlsx")).not.toBe(label("Modulhandbuch_2026.pdf"));
 
     for (const entry of canvasElement.querySelectorAll("[data-slot='sidebar-rail-item']")) {
       await expect(entry.getBoundingClientRect().width).toBeLessThanOrEqual(SIDE_PANEL_RAIL_WIDTH);

@@ -83,7 +83,7 @@ const SidebarPanel = React.forwardRef<HTMLDivElement, SidebarPanelProps>(
             )}
             {title && (
               <div className="mt-2.5 flex min-h-6 items-center justify-between gap-2 px-2.5">
-                <h2 className="m-0 text-[13px] font-medium text-outline">{title}</h2>
+                <h2 className="m-0 text-xs font-semibold tracking-[0.04em] text-outline">{title}</h2>
                 {titleAside}
               </div>
             )}

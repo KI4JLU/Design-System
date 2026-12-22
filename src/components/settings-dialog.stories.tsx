@@ -345,10 +345,11 @@ export const Groups: Story = {
     await expect(within(kbs).getAllByRole("button").map((b) => b.textContent)).toEqual(["KB-Übersicht", "Öffentliche KBs"]);
     await expect(inDialog.getAllByRole("group")).toHaveLength(4);
 
-    // The label reads as the sidebar's list title does: 13px, outline grey,
+    // The label reads as the sidebar's list title does: 12px semibold, outline grey,
     // and its text starts where the rows' content starts (same box edge, same inset).
     const label = inDialog.getByText("Wissensbasen");
-    await expect(getComputedStyle(label).fontSize).toBe("13px");
+    await expect(getComputedStyle(label).fontSize).toBe("12px");
+    await expect(getComputedStyle(label).fontWeight).toBe("600");
     await expect(getComputedStyle(label).color).toBe(resolvedColor(canvasElement, "var(--color-outline)"));
     const row = within(kbs).getByRole("button", { name: "KB-Übersicht" });
     await expect(label.getBoundingClientRect().left).toBe(row.getBoundingClientRect().left);
