@@ -264,6 +264,17 @@ describe("Card size", () => {
   });
 });
 
+describe("CardContent", () => {
+  it("is inset at the top when it opens the card", () => {
+    render(
+      <Card size="xs">
+        <CardContent data-testid="content" />
+      </Card>,
+    );
+    expect(screen.getByTestId("content")).toHaveClass("first:[--card-content-top:var(--card-inset,--spacing(6))]");
+  });
+});
+
 describe("CardStrip", () => {
   it("is a flush row with a hairline below and no fill by default", () => {
     render(<CardStrip data-testid="strip">Vorschau</CardStrip>);

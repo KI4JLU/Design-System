@@ -372,7 +372,8 @@ const CardContent = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">
       className={cn(
         // The top inset comes through a variable the strip's next sibling sets, so a caller's
         // `p-0` (the flush pattern) or `pt-0` still replaces it; each content resets it for its own.
-        "p-[var(--card-inset,--spacing(6))] pt-[var(--card-content-top)] [--card-content-top:0px] [[data-slot=card-strip]+&]:[--card-content-top:var(--card-inset,--spacing(6))]",
+        // Content that opens the card (no header above it) is inset at the top like at its sides.
+        "p-[var(--card-inset,--spacing(6))] pt-[var(--card-content-top)] [--card-content-top:0px] first:[--card-content-top:var(--card-inset,--spacing(6))] [[data-slot=card-strip]+&]:[--card-content-top:var(--card-inset,--spacing(6))]",
         "group-has-[>[data-slot=card-band]]/card:flex-1 group-has-[>[data-slot=card-band]]/card:px-5 group-has-[>[data-slot=card-band]]/card:pb-4",
         className,
       )}
