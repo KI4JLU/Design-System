@@ -64,7 +64,7 @@ Props: [components/data-display.md](./components/data-display.md)
 - `Kbd` — Keyboard key hint ("⌘ K", "Esc"). Parts: `KbdGroup`, `KbdHints`.
 - `Logo` — Platform wordmark: prefix ("JLU") + product name in a brand badge — „JLU [RAG]", „JLU [API]".
 - `PersonList` — A framed list of people: members of a team or a topic, the users of an app. Parts: `PersonRow`.
-- `Pipeline` — The pipeline: a row of `PipelineStage`s, one column each, as many as the workflow has. Parts: `PipelineCard`, `PipelineStage`.
+- `Pipeline` — The pipeline: a row of `PipelineStage`s, one column each, as many as the workflow has. Parts: `PipelineCard`, `PipelineLane`, `PipelineLanes`, `PipelineStage`.
 - `ScrollingText` — One line of text that never wraps: cut with an ellipsis at rest, and shown in full by scrolling to its end while the pointer rests on it — or anywhere on the `Card` it is in — or while it holds the keyboard focus.
 - `Separator` — A thin rule between two blocks, or between two controls in a row. Parts: `LabeledSeparator`.
 - `SharingMembers` — Everyone holding a role: the owner as a badge, everyone else with a role picker and an actions menu. Parts: `SharingBulkAdd`, `SharingInviteLinks`, `SharingPending`, `SharingRoleSelect`.
