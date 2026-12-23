@@ -1833,9 +1833,15 @@
         },
         {
           "name": "interactive",
-          "type": "boolean",
+          "type": "boolean | \"border\" | \"fill\"",
           "required": false,
-          "description": "Hover highlight for clickable cards — recolors the border, no movement, so nothing around it shifts.",
+          "description": "Hover highlight for clickable cards, no movement, so nothing around it shifts.",
+          "values": [
+            "false",
+            "true",
+            "\"fill\"",
+            "\"border\""
+          ],
           "default": "false"
         },
         {
@@ -15573,6 +15579,77 @@
       "kind": "type",
       "description": "",
       "source": "src/components/stack.tsx"
+    },
+    {
+      "name": "StatCard",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "A figure of a dashboard's stats row (`DashboardLayout stats`, 0.149.0): a label over a large value, an optional line under it, an icon tile at the end in a status tone.",
+      "source": "src/components/stat-card.tsx",
+      "storybook": "Components/Data Display/StatCard",
+      "props": [
+        {
+          "name": "label",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": "What the figure counts (\"Runs today\"), small, over it."
+        },
+        {
+          "name": "value",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": "The figure itself, large (`text-stat-lg`)."
+        },
+        {
+          "name": "sub",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "A line under the figure: a trend `Badge`, a short note."
+        },
+        {
+          "name": "icon",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "An icon at the end, in a tile (`IconTile size=\"xl\"`)."
+        },
+        {
+          "name": "tone",
+          "type": "StatCardTone",
+          "required": false,
+          "description": "The status, in the icon's tile only — the card keeps its own surface (no fill in the tone).",
+          "values": [
+            "\"neutral\"",
+            "\"success\"",
+            "\"warning\"",
+            "\"error\"",
+            "\"caution\""
+          ],
+          "default": "\"neutral\""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "A clickable card that can't be pressed now (also passed on by a disabled Radix trigger)."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "StatCardProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stat-card.tsx"
+    },
+    {
+      "name": "StatCardTone",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/stat-card.tsx"
     },
     {
       "name": "StatusIndicator",

@@ -10,6 +10,7 @@ import { FilterMenu } from "../components/filter-menu";
 import { Grid } from "../components/grid";
 import { Input } from "../components/input";
 import { ListToolbar } from "../components/list-toolbar";
+import { StatCard } from "../components/stat-card";
 import { Slot, TemplateAnatomy } from "../docs/template-anatomy";
 import { showsEverySlot } from "../test/fixtures/anatomy";
 
@@ -29,17 +30,20 @@ export const Anatomy: Story = {
   render: () => (
     <TemplateAnatomy
       template={DashboardLayout}
-      views={[{ props: { stats: [1, 2, 3, 4].map((n) => <Slot key={n} name="stats" block />) } }]}
+      views={[
+        {
+          props: {
+            stats: [1, 2, 3, 4].map((n) => <Slot key={n} name="stats" block />),
+          },
+        },
+      ]}
     />
   ),
   play: showsEverySlot(DashboardLayout),
 };
 
 const figure = (label: string, value: string) => (
-  <Card key={label} className="flex flex-col gap-1 p-4">
-    <span className="text-sm text-on-surface-variant">{label}</span>
-    <span className="font-stat-lg text-stat-lg text-on-surface">{value}</span>
-  </Card>
+  <StatCard key={label} label={label} value={value} />
 );
 
 const project = (name: string, state: "Active" | "Paused", text: string) => (
@@ -47,7 +51,9 @@ const project = (name: string, state: "Active" | "Paused", text: string) => (
     <div className="flex items-start justify-between gap-2">
       {/* `h2`: the page title above is the `h1`. */}
       <h2 className="m-0 text-base font-semibold text-on-surface">{name}</h2>
-      <Badge dot tone={state === "Active" ? "primary" : "neutral"}>{state}</Badge>
+      <Badge dot tone={state === "Active" ? "primary" : "neutral"}>
+        {state}
+      </Badge>
     </div>
     <p className="m-0 text-sm text-on-surface-variant">{text}</p>
   </Card>
@@ -79,24 +85,39 @@ export const Example: Story = {
     description: "How your projects are doing this month.",
     toolbar: (
       <ListToolbar
-        search={<Input leadingIcon={<Search aria-hidden />} placeholder="Search projects…" aria-label="Search projects" />}
-        filters={
-          <StateFilter />
+        search={
+          <Input
+            leadingIcon={<Search aria-hidden />}
+            placeholder="Search projects…"
+            aria-label="Search projects"
+          />
         }
+        filters={<StateFilter />}
       />
     ),
     actions: <Button variant="outline">Export</Button>,
-    stats: [figure("Projects", "24"), figure("Documents", "318"), figure("People", "12"), figure("Open tasks", "7")],
+    stats: [
+      figure("Projects", "24"),
+      figure("Documents", "318"),
+      figure("People", "12"),
+      figure("Open tasks", "7"),
+    ],
     children: (
       <Grid cols={3}>
-        {project("Annual report", "Active", "12 documents, edited two hours ago")}
+        {project(
+          "Annual report",
+          "Active",
+          "12 documents, edited two hours ago",
+        )}
         {project("Budget", "Active", "4 documents, edited yesterday")}
         {project("Website", "Paused", "31 documents, edited in May")}
       </Grid>
     ),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Overview"]);
+    await expect(
+      canvas.getAllByRole("heading", { level: 1 }).map((h) => h.textContent),
+    ).toEqual(["Overview"]);
   },
 };
 
@@ -124,7 +145,9 @@ export const NestedInPageWithOwnHeading: Story = {
   render: (args) => (
     // The frame stands for the app's own page.
     <div className="flex flex-col gap-stack-md p-8">
-      <h1 className="m-0 font-headline-md text-display-lg text-on-surface">Administration</h1>
+      <h1 className="m-0 font-headline-md text-display-lg text-on-surface">
+        Administration
+      </h1>
       <p className="m-0 text-body-base text-on-surface-variant">
         The page around the template; the page heading is its own.
       </p>
@@ -135,9 +158,9 @@ export const NestedInPageWithOwnHeading: Story = {
     // Oracle: the document outline via the role layer (ARIA in HTML maps
     // h1–h6 to `heading` + `aria-level`) — no class names, no tag name.
     // Before `headingLevel` there were two elements at level 1 here.
-    const levels = [...canvasElement.querySelectorAll("h1, h2, h3, h4, h5, h6")].map(
-      (heading) => `${heading.tagName}:${heading.textContent}`,
-    );
+    const levels = [
+      ...canvasElement.querySelectorAll("h1, h2, h3, h4, h5, h6"),
+    ].map((heading) => `${heading.tagName}:${heading.textContent}`);
     await expect(levels).toEqual(["H1:Administration", "H2:System status"]);
   },
 };
