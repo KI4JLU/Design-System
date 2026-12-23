@@ -39,7 +39,10 @@ export const iconTileVariants = cva(
         // doubled (`[&&]:`) to beat the halo's own glyph mix on the same tile.
         primary:
           "bg-primary-container text-on-primary-container [&&]:[--icon-tile-halo:color-mix(in_oklab,var(--color-primary-container)_15%,transparent)]",
-        neutral: "bg-surface-container-high text-on-surface-variant",
+        // `fill`, not `surface-container-high`: in dark mode that is the hover tone itself
+        // (night-750), so a neutral tile vanished on a hovered card or row. `fill` is the same
+        // value in light, a step lighter in dark (0.149.0, reported by the factory board).
+        neutral: "bg-fill text-on-surface-variant",
         solid: "bg-primary text-on-primary [&&]:[--icon-tile-halo:color-mix(in_oklab,var(--color-primary)_15%,transparent)]",
         accent:
           "bg-[var(--card-accent,var(--color-primary))] text-[var(--card-on-accent,var(--color-on-primary))] [&&]:[--icon-tile-halo:color-mix(in_oklab,var(--card-accent,var(--color-primary))_15%,transparent)]",

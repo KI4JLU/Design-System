@@ -246,6 +246,8 @@ export { Notice, type NoticeProps, type NoticeTone } from "./components/notice";
 export { PageHeader, type PageHeaderProps, type PageHeaderHome } from "./components/page-header";
 export { SubViewHeader, type SubViewHeaderBack, type SubViewHeaderProps } from "./components/sub-view-header";
 export { PageToolbar, type PageToolbarProps } from "./components/page-toolbar";
+/** A figure of a dashboard's stats row: label, large value, an icon tile in a status tone (0.149.0). */
+export { StatCard, type StatCardProps, type StatCardTone } from "./components/stat-card";
 export {
   Popover,
   PopoverTrigger,

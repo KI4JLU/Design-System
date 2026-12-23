@@ -69,6 +69,7 @@ Props: [components/data-display.md](./components/data-display.md)
 - `Separator` — A thin rule between two blocks, or between two controls in a row. Parts: `LabeledSeparator`.
 - `SharingMembers` — Everyone holding a role: the owner as a badge, everyone else with a role picker and an actions menu. Parts: `SharingBulkAdd`, `SharingInviteLinks`, `SharingPending`, `SharingRoleSelect`.
 - `Sortable` — Drag-to-reorder in groups: sort inside a group, outline the other group, commit on drop. Parts: `SortableDropZone`, `SortableGroup`, `SortableGroupHandle`, `SortableItem`, `SortableItemHandle`, `SortableOverlay`.
+- `StatCard` — A figure of a dashboard's stats row (`DashboardLayout stats`, 0.149.0): a label over a large value, an optional line under it, an icon tile at the end in a status tone.
 
 ## Feedback
 

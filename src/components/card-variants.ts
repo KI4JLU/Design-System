@@ -96,3 +96,11 @@ export const cardAccentStyle = (
  */
 export const cardNeutralAccent =
   "color-mix(in oklab, var(--color-outline) 35%, transparent)";
+
+/**
+ * The flat hover of a clickable card (`Card interactive="fill"`, `StatCard` with `onClick`): the
+ * hover fill of a nav row or a ghost button, kept while a popover it opens is open
+ * (`data-state="open"`). It clears a `tint`'s gradient in those states, which would cover it.
+ */
+export const cardFillHoverClassName =
+  "transition-colors hover:bg-hover hover:bg-none data-[state=open]:bg-hover data-[state=open]:bg-none";

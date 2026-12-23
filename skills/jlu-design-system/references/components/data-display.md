@@ -55,7 +55,7 @@ A surface that holds one item: a topic in a grid, a step in a guide, a row in a 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `size` | `"default" \| "sm" \| "xs"`: `"xs"`, `"sm"`, `"default"` | `"default"` | The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside. |
-| `interactive` | `boolean` | `false` | Hover highlight for clickable cards — recolors the border, no movement, so nothing around it shifts. |
+| `interactive` | `boolean \| "border" \| "fill"`: `false`, `true`, `"fill"`, `"border"` | `false` | Hover highlight for clickable cards, no movement, so nothing around it shifts. |
 | `accent` | `boolean` | `false` | Left accent border (steps, callouts, list rows) in `accentColor`, else primary. |
 | `accentColor` | `string` |  | The card's colour (any CSS colour, usually a category's) for the band glow, the hairline and `accent`/`tint`. |
 | `tint` | `boolean` | `false` | The accent colour faded in from the left edge. |
@@ -940,3 +940,20 @@ The carried item, in a layer of its own on `<body>`: lifted — a little larger,
 | `children` (required) | `(params: { value: string }) => React.ReactNode` |  | The carried item, by its id. |
 | `lift` | `"card" \| "row"`: `"row"`, `"card"` | `"card"` | How much the carried copy is lifted: a card more than a full-width row. |
 | `className` | `string` |  |  |
+
+## StatCard
+
+A figure of a dashboard's stats row (`DashboardLayout stats`, 0.149.0): a label over a large value, an optional line under it, an icon tile at the end in a status tone.
+
+`import { StatCard } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-data-display-statcard--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `label` (required) | `React.ReactNode` |  | What the figure counts ("Runs today"), small, over it. |
+| `value` (required) | `React.ReactNode` |  | The figure itself, large (`text-stat-lg`). |
+| `sub` | `React.ReactNode` |  | A line under the figure: a trend `Badge`, a short note. |
+| `icon` | `React.ReactNode` |  | An icon at the end, in a tile (`IconTile size="xl"`). |
+| `tone` | `StatCardTone`: `"neutral"`, `"success"`, `"warning"`, `"error"`, `"caution"` | `"neutral"` | The status, in the icon's tile only — the card keeps its own surface (no fill in the tone). |
+| `disabled` | `boolean` |  | A clickable card that can't be pressed now (also passed on by a disabled Radix trigger). |
+
+Also takes the props of: `react`.
