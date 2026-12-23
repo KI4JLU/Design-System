@@ -23,6 +23,7 @@ import {
 import {
   pipelineInLane,
   pipelineLaneSurface,
+  pipelineStepTone,
   pipelineTimeColor,
   type PipelineTimeTone,
 } from "./pipeline-variants";
@@ -214,15 +215,18 @@ const inCardStep = 2;
 
 /** Where the opened card stands in its workflow: a stage's state, or how long it took. */
 const progress: Record<string, string> = {
-  qualify: "done in 1 min 46 s",
-  build: "working · 4 min 14 s",
+  qualify: "done in 9 min",
+  build: "working · 22 min",
   review: "next",
   deliver: "—",
 };
+/** The same times in minutes: the done and the current stage's step take the time's colour. */
+const progressMinutes: Record<string, number> = { qualify: 9, build: 22 };
 
 /**
  * In a card: the pipeline as a vertical track in the info sidebar of an opened card — where this
- * card stands, done stages with how long they took, the current one with its time.
+ * card stands, done stages with how long they took, the current one with its time; their steps
+ * take the time's colour, as in the track (`pipelineStepTone`).
  */
 export const InCard: Story = {
   name: "In a card",
@@ -272,7 +276,15 @@ export const InCard: Story = {
                 >
                   <div className="grid w-full grid-cols-[auto_1fr] gap-x-3">
                     <div className="flex flex-col items-center">
-                      <StepperIndicator>{i + 1}</StepperIndicator>
+                      <StepperIndicator
+                        className={
+                          progressMinutes[stage.value] != null
+                            ? pipelineStepTone(progressMinutes[stage.value]!)
+                            : undefined
+                        }
+                      >
+                        {i + 1}
+                      </StepperIndicator>
                       {i < stages.length - 1 && (
                         <StepperSeparator className="min-h-4 flex-1" />
                       )}
@@ -304,7 +316,14 @@ export const InCard: Story = {
       ),
     ).toEqual(["Qualify", "Build", "Review", "Deliver"]);
     const current = sidebar.querySelector<HTMLElement>("[aria-current=step]")!;
-    await expect(current).toHaveTextContent("working · 4 min 14 s");
+    await expect(current).toHaveTextContent("working · 22 min");
+    // The done and the current stage's steps take their time's colour: 9 min green, 22 min yellow.
+    const steps = Array.from(
+      sidebar.querySelectorAll("[data-slot=stepper-indicator]"),
+    );
+    await expect(steps[0]!.className).toContain(pipelineTimeColor.success);
+    await expect(steps[1]!.className).toContain(pipelineTimeColor.warning);
+    await expect(steps[2]!.className).not.toContain("--pipeline-time");
   },
 };
 
