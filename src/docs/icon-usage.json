@@ -39,6 +39,7 @@
       "filter-menu",
       "image-viewer",
       "inline-confirm",
+      "pipeline",
       "rich-text-editor",
       "select",
       "sidebar-filter-menu",
@@ -101,6 +102,7 @@
       "token-input"
     ],
     "Clock": [
+      "pipeline",
       "sharing"
     ],
     "CloudUpload": [

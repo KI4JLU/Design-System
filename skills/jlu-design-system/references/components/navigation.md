@@ -169,7 +169,7 @@ A side panel's primary action row ("Neuer Chat"): a flat, full-width 38px row �
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` |  |  |
 | `icon` (required) | `React.ReactNode` |  | Leading icon, 18px, on the same axis as the rows' icons below it. |
@@ -389,6 +389,92 @@ The user menu in the sidebar footer: an initials avatar, the name above the role
 | `name` (required) | `React.ReactNode` |  | Display name — the emphasized first line. |
 | `role` | `React.ReactNode` |  | Secondary line under the name (role, e-mail, tenant …). |
 | `children` (required) | `React.ReactNode` |  | Menu entries — `DropdownMenuItem`s (use `asChild` for links). |
+
+## Stepper
+
+Steps in order, horizontal or vertical, each active, completed, inactive or loading (ReUI `stepper`): a wizard's steps, or the stages of a pipeline.
+
+`import { Stepper } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-navigation-stepper--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `defaultValue` | `number` | `1` |  |
+| `value` | `number` |  |  |
+| `onValueChange` | `(value: number) => void` |  |  |
+| `orientation` | `StepperOrientation`: `"horizontal"`, `"vertical"` | `"horizontal"` |  |
+| `indicators` | `StepIndicators` | `{}` |  |
+
+Also takes the props of: `react`.
+
+### StepperContent
+
+`import { StepperContent } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `number` |  |  |
+| `forceMount` | `boolean` |  |  |
+
+Also takes the props of: `react`.
+
+### StepperDescription
+
+`import { StepperDescription } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### StepperIndicator
+
+`import { StepperIndicator } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### StepperItem
+
+`import { StepperItem } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `step` (required) | `number` |  |  |
+| `completed` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` |  |
+| `loading` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### StepperNav
+
+`import { StepperNav } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### StepperPanel
+
+`import { StepperPanel } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### StepperSeparator
+
+`import { StepperSeparator } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### StepperTitle
+
+`import { StepperTitle } from "@ki4jlu/design-system";`
+
+Also takes the props of: `react`.
+
+### StepperTrigger
+
+`import { StepperTrigger } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
 
 ## Tabs
 

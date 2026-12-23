@@ -49,6 +49,12 @@ const twMerge = extendTailwindMerge({
       mb: [{ mb: spacingTokens }],
       ml: [{ ml: spacingTokens }],
     },
+    // `px-*` / `mx-*` set both inline sides, so a later one replaces an earlier logical start or
+    // end (`ps-*`, `pe-*`): `cn("ps-6 pe-3", "px-0")` is flush (CardHeader, 0.147.0).
+    conflictingClassGroups: {
+      px: ["ps", "pe"],
+      mx: ["ms", "me"],
+    },
   },
 })
 

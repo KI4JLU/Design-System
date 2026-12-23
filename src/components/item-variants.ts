@@ -25,7 +25,9 @@ export const itemVariants = cva(
       variant: {
         default: "bg-transparent",
         outline: "border-outline-variant",
-        muted: "bg-surface-container/50",
+        // Flat at normal contrast; at raised contrast (`medium`, `more`) the tile is outlined, as
+        // every raised surface is there (0.147.0).
+        muted: "bg-surface-container/50 in-data-[contrast=medium]:border-outline-variant in-data-[contrast=more]:border-outline-variant",
         highlight: "bg-primary/[0.035]",
         selected: "border-primary bg-primary/10",
         tinted: "bg-primary/10 has-[[data-slot=item-trigger]]:hover:bg-primary/15",

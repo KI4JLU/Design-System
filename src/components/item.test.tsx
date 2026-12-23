@@ -131,4 +131,10 @@ describe("ItemTrigger", () => {
     expect(link).toHaveAttribute("data-slot", "item-trigger");
     expect(link).not.toHaveAttribute("type");
   });
+
+  it("outlines a muted tile only at raised contrast", () => {
+    render(<Item data-testid="tile" variant="muted" />);
+    const tile = screen.getByTestId("tile");
+    expect(tile).toHaveClass("border-transparent", "in-data-[contrast=medium]:border-outline-variant", "in-data-[contrast=more]:border-outline-variant");
+  });
 });

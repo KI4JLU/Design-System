@@ -117,6 +117,14 @@ no arbitrary value (`p-[13px]`). Colours switch with light and dark on their own
 | `bg-info-container` | The soft fill of a notice or a pending badge. |  |
 | `text-on-info-container` | Text and icons on `info-container`. |  |
 
+### Pipeline
+
+| Use | For | Value |
+|---|---|---|
+| `var(--color-elapsed-warning)` | The time a pipeline card has been at work, its yellow step (15–30 min): set further apart from orange than `warning` is from `caution`, which sit close together in light. |  |
+| `var(--color-elapsed-caution)` | Its orange step (30–60 min): between the yellow and `error`'s red. |  |
+| `bg-surface-lane` | The lane card round a pipeline: the card's own white in light, a step darker in dark. |  |
+
 ### Brand
 
 | Use | For | Value |

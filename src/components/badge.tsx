@@ -21,9 +21,18 @@ export interface BadgeProps
    * the category palette. Fill: the colour at 18 % over the surface (as an
    * active `FilterChips` chip); text: the colour at 45 % over `on-surface`, so
    * the 12px label keeps 4.5:1 in light and dark, hovered too. Overrides `tone`.
+   * No border in the colour by default, so the badge works flat; at raised contrast
+   * (`data-contrast` `medium` or `more`) a 1px ring in the colour inside its edge (0.147.0).
    */
   color?: string;
 }
+
+/**
+ * Raised contrast only: a coloured badge's colour as a ring inside its edge. An inset ring, apart
+ * from `ring-*`, so a clickable badge's focus ring stays outside it.
+ */
+const badgeContrastRing =
+  "in-data-[contrast=medium]:inset-ring-1 in-data-[contrast=medium]:inset-ring-(--badge-accent) in-data-[contrast=more]:inset-ring-1 in-data-[contrast=more]:inset-ring-(--badge-accent)";
 
 /**
  * A short label for a state or a property: „Öffentlich", „Beta", „Fehler", a
@@ -42,6 +51,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
         ? {
             backgroundColor: `color-mix(in oklab, ${color} 18%, var(--color-surface-container-lowest))`,
             color: `color-mix(in oklab, ${color} 45%, var(--color-on-surface))`,
+            "--badge-accent": color,
             ...style,
           }
         : color
@@ -51,7 +61,12 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       <Comp
         ref={ref}
         data-slot="badge"
-        className={cn(badgeVariants({ appearance, tone: color ? null : tone, className }))}
+        className={cn(
+          badgeVariants({ appearance, tone: color ? null : tone }),
+          // Raised contrast only: the colour as a ring inside the edge (no size change).
+          color && appearance !== "text" && badgeContrastRing,
+          className,
+        )}
         style={colored}
         {...props}
       >

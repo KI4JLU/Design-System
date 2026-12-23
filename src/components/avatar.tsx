@@ -20,6 +20,11 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** 1–2 characters, e.g. "SK". Longer strings are not truncated — keep them short. */
   initials: string;
   size?: keyof typeof avatarSizes;
+  /**
+   * `primary` (default): the primary container. `neutral` (0.147.0): a grey circle, for many
+   * people in a dense view (the assignees on a board's cards), where blue on every card is noise.
+   */
+  tone?: "primary" | "neutral";
   /** Shows a success-colored presence dot (with an sr-only status text). */
   online?: boolean;
   /** Screen-reader text of the presence dot. Default "online". */
@@ -38,7 +43,7 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
  */
 const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
   (
-    { className, initials, size = "default", online = false, onlineLabel = "online", ...props },
+    { className, initials, size = "default", tone = "primary", online = false, onlineLabel = "online", ...props },
     ref,
   ) => (
     <span
@@ -50,7 +55,8 @@ const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
       <span
         aria-hidden="true"
         className={cn(
-          "flex items-center justify-center rounded-full bg-primary-container font-semibold uppercase text-on-primary-container select-none",
+          "flex items-center justify-center rounded-full font-semibold uppercase select-none",
+          tone === "neutral" ? "bg-surface-container-highest text-on-surface" : "bg-primary-container text-on-primary-container",
           avatarSizes[size],
         )}
       >

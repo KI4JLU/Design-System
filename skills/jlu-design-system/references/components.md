@@ -60,9 +60,11 @@ Props: [components/data-display.md](./components/data-display.md)
 - `FileTile` — A file as a portrait tile in a grid (the „Raster" of a file browser): a 5:6 preview, then the name and one meta line.
 - `IconTile` — A square field around one icon, tinted in a tone: a role's icon, the media of an `Item` (`<ItemMedia><IconTile tone="warning"><Star /></IconTile></ItemMedia>`), a card's emblem on its hairline.
 - `Item` — One entry of a list or a menu as a row: media at the start (an icon, an avatar), a title and a description, actions at the end. Parts: `ItemActions`, `ItemContent`, `ItemDescription`, `ItemFooter`, `ItemGroup`, `ItemHeader`, `ItemMedia`, `ItemSeparator`, `ItemSkeleton`, `ItemTitle`, `ItemTrigger`.
+- `Kanban` — A board of columns whose cards move within and between columns, and whose columns reorder, by pointer and keyboard (ReUI `kanban`). Parts: `KanbanBoard`, `KanbanColumn`, `KanbanColumnContent`, `KanbanColumnHandle`, `KanbanItem`, `KanbanItemHandle`, `KanbanOverlay`.
 - `Kbd` — Keyboard key hint ("⌘ K", "Esc"). Parts: `KbdGroup`, `KbdHints`.
 - `Logo` — Platform wordmark: prefix ("JLU") + product name in a brand badge — „JLU [RAG]", „JLU [API]".
 - `PersonList` — A framed list of people: members of a team or a topic, the users of an app. Parts: `PersonRow`.
+- `Pipeline` — The pipeline: a row of `PipelineStage`s, one column each, as many as the workflow has. Parts: `PipelineCard`, `PipelineStage`.
 - `ScrollingText` — One line of text that never wraps: cut with an ellipsis at rest, and shown in full by scrolling to its end while the pointer rests on it — or anywhere on the `Card` it is in — or while it holds the keyboard focus.
 - `Separator` — A thin rule between two blocks, or between two controls in a row. Parts: `LabeledSeparator`.
 - `SharingMembers` — Everyone holding a role: the owner as a badge, everyone else with a role picker and an actions menu. Parts: `SharingBulkAdd`, `SharingInviteLinks`, `SharingPending`, `SharingRoleSelect`.
@@ -161,6 +163,7 @@ Props: [components/navigation.md](./components/navigation.md)
 - `SidebarScrollArea` — The scrolling part of a side panel (a chat list, a source list) under a fixed head: `min-h-0 flex-1 overflow-y-auto`, with the scrollbar kept in the right gutter (`useScrollbarGutter`) so cards are exactly as wide as the controls above them, and content fading out at an edge with more to scroll instead of a hard crop (`useScrollFade`).
 - `SidebarSection` — A named, foldable section of a side panel's list ("Angepinnt", a section of the user's own, "Verlauf"): the heading — typeset like `SidebarPanel`'s title — folds the rows below it; controls beside it stay out of sight until the heading is hovered. Parts: `SidebarCardGroup`, `SidebarCardPreview`, `SidebarSectionButton`.
 - `SidebarUserMenu` — The user menu in the sidebar footer: an initials avatar, the name above the role, a chevron — the whole row is the trigger of a `DropdownMenu`.
+- `Stepper` — Steps in order, horizontal or vertical, each active, completed, inactive or loading (ReUI `stepper`): a wizard's steps, or the stages of a pipeline. Parts: `StepperContent`, `StepperDescription`, `StepperIndicator`, `StepperItem`, `StepperNav`, `StepperPanel`, `StepperSeparator`, `StepperTitle`, `StepperTrigger`.
 - `Tabs` — A strip of tabs and the panel of the chosen one. Parts: `TabsContent`, `TabsList`, `TabsTrigger`.
 
 ## Overlays

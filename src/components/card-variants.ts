@@ -12,20 +12,25 @@ import { legibleColor, onColor } from "../lib/legible-color";
  * The surface every card shares. `group/card` lets the parts read the card. A
  * hairline card (one with a `CardBand`) becomes a flex column, so its footer
  * can sit at the bottom; any other card keeps the layout its call site gives it.
- * `--card-inset` is the parts' side inset (`CardHeader`, `CardStrip`, `CardContent`,
- * `CardFooter`): 24px, 12px in a `size="sm"` card (`data-size="sm"`). Set on every card, so a
- * card inside a small one has its own.
+ * `--card-inset` is the parts' inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`):
+ * 24px, 12px in a `size="sm"` card (`data-size="sm"`). `--card-head-inset` is the side inset of
+ * the head (`CardHeader`, `CardStrip`), the same unless the card is `size="xs"`: a column of tiles
+ * (a board's column of `Item`s), whose content sits 8px from the edge while the head keeps 24px, so
+ * its title lines up with the tiles' text (an `Item`'s 16px), and its end 12px, so the glyph of a
+ * trailing icon button (its own 12px around it) lines up with the tiles' end. Set on every card, so
+ * a card inside a small one has its own.
  */
 export const cardSurfaceClassName =
-  "group/card rounded-xl border border-surface-edge bg-surface-container-lowest text-on-surface shadow-card has-[>[data-slot=card-band]]:flex has-[>[data-slot=card-band]]:flex-col [--card-inset:--spacing(6)] data-[size=sm]:[--card-inset:--spacing(3)]";
+  "group/card rounded-xl border border-surface-edge bg-surface-container-lowest text-on-surface shadow-card has-[>[data-slot=card-band]]:flex has-[>[data-slot=card-band]]:flex-col [--card-inset:--spacing(6)] [--card-head-inset:var(--card-inset)] [--card-head-end:var(--card-head-inset)] data-[size=sm]:[--card-inset:--spacing(3)] data-[size=xs]:[--card-inset:--spacing(2)] data-[size=xs]:[--card-head-inset:--spacing(6)] data-[size=xs]:[--card-head-end:--spacing(3)]";
 
 /**
  * `CardStrip`: a row across the whole card, flush with its edges, a hairline on one side.
  * `divider`: `bottom` for a strip at the head of what follows (a title, a player), `top` for one at
- * the foot (the actions). `tone`: `plain` (the card's surface), `muted` (a quiet band: a group's
+ * the foot (the actions), `none` for a head that a surface of its own follows (a pipeline's dotted
+ * canvas: its edge divides already; 0.147.0). `tone`: `plain` (the card's surface), `muted` (a quiet band: a group's
  * row, the foot), `raised` (a band that holds a control: a player). `size`: `default` (16px top
- * and bottom inset) or `sm` (12px). The side inset is the card's (`--card-inset`: 24px, 12px in a
- * `size="sm"` card).
+ * and bottom inset) or `sm` (12px). The side inset is the card's head inset (`--card-head-inset`:
+ * 24px, 12px in a `size="sm"` card).
  *
  * The first strip of a card takes the card's top corners, the last its bottom corners
  * (`rounded-[inherit]`, like `CardBand`): a tinted strip at the head or the foot stays inside the
@@ -36,13 +41,14 @@ export const cardSurfaceClassName =
  * `ghost` control on it stays visible while hovered instead of merging with the strip (0.136.0).
  */
 export const cardStripVariants = cva(
-  "shrink-0 px-[var(--card-inset,--spacing(6))] border-outline-variant first:rounded-t-[inherit] last:rounded-b-[inherit]",
+  "shrink-0 px-[var(--card-head-inset,--spacing(6))] border-outline-variant first:rounded-t-[inherit] last:rounded-b-[inherit]",
   {
     variants: {
-      divider: { bottom: "border-b", top: "border-t" },
+      divider: { bottom: "border-b", top: "border-t", none: "" },
       tone: {
         plain: "",
-        muted: "bg-surface-container-low [--color-hover:var(--color-hover-raised)]",
+        muted:
+          "bg-surface-container-low [--color-hover:var(--color-hover-raised)]",
         raised: "bg-surface-container",
       },
       size: { default: "py-4", sm: "py-3" },
@@ -88,4 +94,5 @@ export const cardAccentStyle = (
  * `accent` edge. (A hairline card without a colour draws its rule in the
  * card's border colour instead, see `CardHairline`.)
  */
-export const cardNeutralAccent = "color-mix(in oklab, var(--color-outline) 35%, transparent)";
+export const cardNeutralAccent =
+  "color-mix(in oklab, var(--color-outline) 35%, transparent)";

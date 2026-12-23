@@ -40,6 +40,7 @@ A person as a circle with their initials.
 |---|---|---|---|
 | `initials` (required) | `string` |  | 1–2 characters, e.g. "SK". |
 | `size` | `keyof typeof avatarSizes`: `"xs"`, `"sm"`, `"default"`, `"lg"` | `"default"` |  |
+| `tone` | `"primary" \| "neutral"`: `"neutral"`, `"primary"` | `"primary"` | `primary` (default): the primary container. |
 | `online` | `boolean` | `false` | Shows a success-colored presence dot (with an sr-only status text). |
 | `onlineLabel` | `string` | `"online"` | Screen-reader text of the presence dot. |
 
@@ -53,7 +54,7 @@ A surface that holds one item: a topic in a grid, a step in a guide, a row in a 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `size` | `"default" \| "sm"`: `"sm"`, `"default"` | `"default"` | The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside. |
+| `size` | `"default" \| "sm" \| "xs"`: `"xs"`, `"sm"`, `"default"` | `"default"` | The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside. |
 | `interactive` | `boolean` | `false` | Hover highlight for clickable cards — recolors the border, no movement, so nothing around it shifts. |
 | `accent` | `boolean` | `false` | Left accent border (steps, callouts, list rows) in `accentColor`, else primary. |
 | `accentColor` | `string` |  | The card's colour (any CSS colour, usually a category's) for the band glow, the hairline and `accent`/`tint`. |
@@ -155,7 +156,7 @@ A row across the whole card, flush with its edges and divided from the rest by a
 |---|---|---|---|
 | `tone` | `"raised" \| "plain" \| "muted"` |  |  |
 | `size` | `"sm" \| "default"` |  |  |
-| `divider` | `"top" \| "bottom"` |  |  |
+| `divider` | `"none" \| "top" \| "bottom"` |  |  |
 
 Also takes the props of: `react`.
 
@@ -222,7 +223,7 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
 | `label` | `string` | `"Next slide"` | Screen-reader text of the button. |
@@ -235,7 +236,7 @@ Also takes the props of: `react`.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"outline"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
 | `label` | `string` | `"Previous slide"` | Screen-reader text of the button. |
@@ -467,6 +468,108 @@ DS addition: the row's main action, as its title text (inside `ItemTitle`).
 
 Also takes the props of: `react`.
 
+## Kanban
+
+A board of columns whose cards move within and between columns, and whose columns reorder, by pointer and keyboard (ReUI `kanban`).
+
+`import { Kanban } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-data-display-kanban--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `Record<string, T[]>` |  |  |
+| `onValueChange` (required) | `(value: Record<string, T[]>) => void` |  |  |
+| `getItemValue` (required) | `(item: T) => string` |  |  |
+| `children` (required) | `ReactNode` |  |  |
+| `onMove` | `(event: KanbanMoveEvent) => void` |  |  |
+| `onValueCommit` | `( value: Record<string, T[]>, meta: KanbanCommitMeta<T> ) => void` |  |  |
+| `restoreOnCancel` | `boolean` | `false` |  |
+| `onDragStart` | `(event: DragStartEvent) => void` |  |  |
+| `onDragEnd` | `(event: DragEndEvent) => void` |  |  |
+| `onDragCancel` | `(event: DragCancelEvent) => void` |  |  |
+| `accessibility` | `React.ComponentProps<typeof DndContext>["accessibility"]` |  |  |
+| `asChild` | `boolean` | `false` |  |
+| `modifiers` | `Modifiers` |  |  |
+| `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): the board is a canvas with a dot grid under the columns, and the columns (also the one being dragged) take a calmer surface. |
+
+Also takes the props of: `react`.
+
+### KanbanBoard
+
+`import { KanbanBoard } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanColumn
+
+`import { KanbanColumn } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  |  |
+| `disabled` | `boolean` |  |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanColumnContent
+
+`import { KanbanColumnContent } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanColumnHandle
+
+`import { KanbanColumnHandle } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `cursor` | `boolean` | `true` |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanItem
+
+`import { KanbanItem } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  |  |
+| `disabled` | `boolean` |  |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanItemHandle
+
+`import { KanbanItemHandle } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `cursor` | `boolean` | `true` |  |
+| `asChild` | `boolean` | `false` |  |
+
+Also takes the props of: `react`.
+
+### KanbanOverlay
+
+`import { KanbanOverlay } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `children` | `\| ReactNode \| ((params: { value: UniqueIdentifier variant: "column" \| "item" }) => ReactNode)` |  |  |
+
+Also takes the props of: `@dnd-kit/core`.
+
 ## Kbd
 
 Keyboard key hint ("⌘ K", "Esc").
@@ -529,6 +632,53 @@ The avatar, the name over the
 | `initials` (required) | `string` |  | One or two characters for the avatar, e.g. „AL". |
 | `name` (required) | `string` |  | The name shown, e.g. „Ada Lovelace"; the app decides how a name is put together. |
 | `username` (required) | `string` |  | The account name, shown after an „@". |
+
+Also takes the props of: `react`.
+
+## Pipeline
+
+The pipeline: a row of `PipelineStage`s, one column each, as many as the workflow has.
+
+`import { Pipeline } from "@ki4jlu/design-system";` · [Storybook](https://ki4jlu.github.io/Design-System/?path=/docs/components-data-display-pipeline--docs)
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `current` | `string` |  | The `value` of the stage the workflow is at, in a single-card lane: the stages before it are done (a check). |
+| `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): the dotted canvas. |
+| `children` (required) | `ReactNode` |  | `PipelineStage`s, in order. |
+
+Also takes the props of: `react`.
+
+### PipelineCard
+
+A card in a stage: a muted `Item` tile on the canvas colour, so the dots stop at its edge and its tone is the board's (the muted tile is see-through, made for a column).
+
+`import { PipelineCard } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `code` | `ReactNode` |  | The card's key (`APP-301`), above its title. |
+| `title` (required) | `ReactNode` |  |  |
+| `time` | `ReactNode` |  | How long the card has been in the workflow, with a clock, in its footer. |
+| `children` | `ReactNode` |  | More in the footer, before the time: a label `Badge`, an `Avatar`. |
+| `working` | `boolean` | `false` | The card is being worked on: an arc runs round its 1px ring, slowly (a turn a minute), standing still with reduced motion. |
+| `workingLabel` | `string` | `"Working"` | What a working card says to screen readers. |
+| `minutes` | `number` |  | How long the card has been at work, in minutes. |
+
+Also takes the props of: `react`.
+
+### PipelineStage
+
+A stage: its step on the track, its label, and the cards it holds, stacked.
+
+`import { PipelineStage } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `value` (required) | `string` |  | The stage's id, as `Pipeline current` names it. |
+| `label` (required) | `ReactNode` |  | The stage's name, under its step (an h3). |
+| `time` | `ReactNode` |  | The time in the stage, on its label's line: how long a done stage took, how long the current one has run ("1 min 46 s"). |
+| `children` | `ReactNode` |  | The `PipelineCard`s in the stage, the first to arrive first; they stack. |
 
 Also takes the props of: `react`.
 
@@ -742,7 +892,7 @@ The grip of a sortable item: its keyboard handle.
 |---|---|---|---|
 | `asChild` | `boolean` |  | Render the single child with the button's look. |
 | `size` | `"icon" \| "sm" \| "default" \| "lg" \| "field" \| "control" \| "toolbar" \| "icon-sm"` | `"icon"` |  |
-| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
+| `variant` | `VariantProps<typeof buttonVariants>["variant"]`: `"default"`, `"secondary"`, `"outline"`, `"tonal"`, `"ghost"`, `"ghost-primary"`, `"destructive"`, `"destructive-outline"`, `"success-outline"`, `"primary-outline"`, `"ghost-destructive"`, `"destructive-tonal"`, `"dashed"`, `"chip"`, `"bare"`, `"link"` | `"ghost"` | The look, and with it the weight: one `default` per area, and a delete is always red. |
 | `label` (required) | `string` |  | Accessible name ("Verschieben: Biochemie"). |
 | `vertical` | `boolean` | `false` | A vertical grip (beside a list row) instead of the horizontal one (over a card). |
 

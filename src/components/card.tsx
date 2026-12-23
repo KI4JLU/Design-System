@@ -26,10 +26,12 @@ export interface CardProps extends React.ComponentProps<"div"> {
   /**
    * The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default`
    * 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on
-   * each side leaves too little for the rows inside. The top and bottom inset of a strip is its
-   * own `size`. Not for the hairline card: `CardBand` keeps its 20px.
+   * each side leaves too little for the rows inside. `xs`: a column of tiles (a board's column of
+   * `Item`s): the content 8px from the edge, the head 24px at the sides and 8px above and below,
+   * so its title lines up with the tiles' text. The top and bottom inset of a strip is its own
+   * `size`. Not for the hairline card: `CardBand` keeps its 20px.
    */
-  size?: "default" | "sm";
+  size?: "default" | "sm" | "xs";
 }
 
 /**
@@ -182,7 +184,7 @@ CardStrip.displayName = "CardStrip";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col gap-1.5 p-[var(--card-inset,--spacing(6))]", className)} {...props} />
+    <div ref={ref} className={cn("flex flex-col gap-1.5 ps-[var(--card-head-inset,--spacing(6))] pe-[var(--card-head-end,var(--card-head-inset,--spacing(6)))] py-[var(--card-inset,--spacing(6))]", className)} {...props} />
   ),
 );
 CardHeader.displayName = "CardHeader";
@@ -370,7 +372,8 @@ const CardContent = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">
       className={cn(
         // The top inset comes through a variable the strip's next sibling sets, so a caller's
         // `p-0` (the flush pattern) or `pt-0` still replaces it; each content resets it for its own.
-        "p-[var(--card-inset,--spacing(6))] pt-[var(--card-content-top)] [--card-content-top:0px] [[data-slot=card-strip]+&]:[--card-content-top:var(--card-inset,--spacing(6))]",
+        // Content that opens the card (no header above it) is inset at the top like at its sides.
+        "p-[var(--card-inset,--spacing(6))] pt-[var(--card-content-top)] [--card-content-top:0px] first:[--card-content-top:var(--card-inset,--spacing(6))] [[data-slot=card-strip]+&]:[--card-content-top:var(--card-inset,--spacing(6))]",
         "group-has-[>[data-slot=card-band]]/card:flex-1 group-has-[>[data-slot=card-band]]/card:px-5 group-has-[>[data-slot=card-band]]/card:pb-4",
         className,
       )}

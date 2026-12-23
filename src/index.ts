@@ -661,6 +661,81 @@ export {
   type SortableDropZoneProps,
   type SortableOverlayProps,
 } from "./components/sortable";
+/**
+ * A board of columns whose cards move within and between columns, and whose columns reorder, by
+ * pointer and keyboard (ReUI `kanban`). Columns are `Card size="sm"`, cards `Item`.
+ */
+export {
+  Kanban,
+  KanbanBoard,
+  KanbanColumn,
+  KanbanColumnHandle,
+  KanbanColumnContent,
+  KanbanItem,
+  KanbanItemHandle,
+  KanbanOverlay,
+  type KanbanRootProps,
+  type KanbanBoardProps,
+  type KanbanColumnProps,
+  type KanbanColumnHandleProps,
+  type KanbanColumnContentProps,
+  type KanbanItemProps,
+  type KanbanItemHandleProps,
+  type KanbanOverlayProps,
+  type KanbanMoveEvent,
+  type KanbanCommitMeta,
+} from "./components/kanban";
+/**
+ * Steps in order, horizontal or vertical, each active, completed, inactive or loading (ReUI
+ * `stepper`): a wizard's steps, or the stages of a pipeline.
+ */
+export {
+  Stepper,
+  StepperItem,
+  StepperTrigger,
+  StepperIndicator,
+  StepperSeparator,
+  StepperTitle,
+  StepperDescription,
+  StepperPanel,
+  StepperContent,
+  StepperNav,
+  type StepperProps,
+  type StepperItemProps,
+  type StepperTriggerProps,
+  type StepperContentProps,
+} from "./components/stepper";
+export {
+  useStepper,
+  useStepItem,
+  type StepState,
+  type StepperOrientation,
+  type StepIndicators,
+} from "./components/stepper-context";
+/**
+ * Pipeline (DS composition on Stepper and Item): a workflow's stages, as many as it has, each with
+ * its label and the cards it holds, stacked; on the dotted canvas.
+ */
+export {
+  Pipeline,
+  PipelineStage,
+  PipelineCard,
+  type PipelineProps,
+  type PipelineStageProps,
+  type PipelineCardProps,
+} from "./components/pipeline";
+/**
+ * Pipeline helpers: the tone of a card's time at work (`pipelineTimeTone`, blue → red) and its
+ * colour, the lane card's surface around a pipeline, and the pipeline's hairline inset in it.
+ */
+export {
+  pipelineTimeTone,
+  pipelineTimeSteps,
+  pipelineTimeColor,
+  pipelineLaneSurface,
+  pipelineInLane,
+  type PipelineTimeTone,
+} from "./components/pipeline-variants";
 /** Edit a short text in place (imported from the Dice UI registry). */
 export {
   Editable,
