@@ -18118,6 +18118,13 @@
       "source": "src/components/pipeline-variants.ts"
     },
     {
+      "name": "pipelineStepTone",
+      "from": "@ki4jlu/design-system",
+      "kind": "function",
+      "description": "A step's indicator in the tone of the time its stage took or has run.",
+      "source": "src/components/pipeline-variants.ts"
+    },
+    {
       "name": "pipelineTimeColor",
       "from": "@ki4jlu/design-system",
       "kind": "constant",

@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import * as pkg from "../index";
+import * as pipeline from "./pipeline";
+import * as variants from "./pipeline-variants";
 import { pipelineTimeTone } from "./pipeline-variants";
 
 describe("pipelineTimeTone", () => {
@@ -17,5 +20,16 @@ describe("pipelineTimeTone", () => {
       "error",
       "error",
     ]);
+  });
+});
+
+// Oracle: the source files themselves. A helper the stories and docs use but the package leaves
+// out breaks an app's import (`pipelineStepTone` in 0.148.0, reported by the factory board).
+describe("the package's exports", () => {
+  it("include every runtime export of pipeline.tsx and pipeline-variants.ts", () => {
+    const missing = [...Object.keys(pipeline), ...Object.keys(variants)].filter(
+      (name) => !(name in pkg),
+    );
+    expect(missing).toEqual([]);
   });
 });
