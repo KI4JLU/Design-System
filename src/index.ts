@@ -731,12 +731,15 @@ export {
 } from "./components/pipeline";
 /**
  * Pipeline helpers: the tone of a card's time at work (`pipelineTimeTone`, blue → red) and its
- * colour, the lane card's surface around a pipeline, and the pipeline's hairline inset in it.
+ * colour, a step's indicator in that tone (`pipelineStepTone`, for a `StepperIndicator` built by
+ * hand, as in an opened card's sidebar), the lane card's surface around a pipeline, and the
+ * pipeline's hairline inset in it.
  */
 export {
   pipelineTimeTone,
   pipelineTimeSteps,
   pipelineTimeColor,
+  pipelineStepTone,
   pipelineLaneSurface,
   pipelineInLane,
   type PipelineTimeTone,

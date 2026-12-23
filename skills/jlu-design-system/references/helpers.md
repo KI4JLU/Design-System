@@ -69,6 +69,7 @@ Exports that are not components. Types are in the manifest.
 - `navItemVariants` (`@ki4jlu/design-system`) — NavItem style variants (cva).
 - `normalizeHex` (`@ki4jlu/design-system`) — `#RRGGBB` in upper case, or null when `raw` is not a six-digit hex colour.
 - `onColor` (`@ki4jlu/design-system`) — Black or white for a glyph on `color` as a background — the icon on a tile in a role's colour, the check on a colour swatch.
+- `pipelineStepTone` (`@ki4jlu/design-system`) — A step's indicator in the tone of the time its stage took or has run.
 - `pipelineTimeTone` (`@ki4jlu/design-system`)
 - `playExclusively` (`@ki4jlu/design-system`) — One sound at a time across the page: call it when `element` starts playing, and whatever else plays (another player, a sample) pauses.
 - `popoverContentVariants` (`@ki4jlu/design-system`)
