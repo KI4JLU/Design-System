@@ -264,7 +264,9 @@ function ArcRing({
         "pointer-events-none absolute inset-0 rounded-[inherit] border-solid border-transparent [mask:linear-gradient(#000_0_0)_padding-box_exclude,linear-gradient(#000_0_0)]",
         "[--arc-rest:25%] in-data-[contrast=medium]:[--arc-rest:70%] in-data-[contrast=more]:[--arc-rest:70%]",
         "[background:conic-gradient(from_var(--pipeline-arc-angle),color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0turn,color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0.5turn,var(--pipeline-time)_0.85turn,var(--pipeline-time)_1turn)_border-box]",
-        "animate-[pipeline-arc_60s_linear_infinite] motion-reduce:animate-none",
+        // 360 steps, a degree each: it moves too slowly to see the steps, and the gradient is
+        // painted six times a second instead of every frame.
+        "animate-[pipeline-arc_60s_steps(360)_infinite] motion-reduce:animate-none",
         width,
       )}
     />
@@ -423,29 +425,34 @@ function PipelineLanes({
         // Focusable, so the keyboard can scroll lanes too wide for the view (Safari does not).
         tabIndex={0}
         className={cn(
-          "flex flex-col gap-4 overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          "overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
           background === "dots" && dotCanvas,
           className,
         )}
         {...props}
       >
-        {/* The stages' names, once, over the lanes' columns (each lane names its own steps for
+        {/* The head and the lanes share one width, all their columns' (at least the view's): a
+            lane's divider runs to the last column, and its pinned label has the whole track to
+            travel along. */}
+        <div className="flex w-max min-w-full flex-col gap-4">
+          {/* The stages' names, once, over the lanes' columns (each lane names its own steps for
             screen readers). */}
-        <div
-          data-slot="pipeline-lanes-head"
-          aria-hidden
-          className={laneColumns}
-        >
-          {stages.map((stage) => (
-            <p
-              key={stage.value}
-              className="m-0 truncate text-sm leading-5 font-medium text-on-surface"
-            >
-              {stage.label}
-            </p>
-          ))}
+          <div
+            data-slot="pipeline-lanes-head"
+            aria-hidden
+            className={laneColumns}
+          >
+            {stages.map((stage) => (
+              <p
+                key={stage.value}
+                className="m-0 truncate text-sm leading-5 font-medium text-on-surface"
+              >
+                {stage.label}
+              </p>
+            ))}
+          </div>
+          {children}
         </div>
-        {children}
       </div>
     </LanesContext.Provider>
   );
@@ -517,6 +524,9 @@ function PipelineLane({
               data-value={stage.value}
               className="min-w-0 items-stretch justify-start gap-2 group-data-[orientation=horizontal]/stepper-nav:flex-col"
             >
+              {/* The stage's name for screen readers, first, so its time and card follow it; the
+                  visible one stands once, over the lanes. */}
+              <StepperTitle className="sr-only">{stage.label}</StepperTitle>
               <div className="flex min-w-0 items-center gap-2">
                 <StepperIndicator
                   className={
@@ -538,8 +548,6 @@ function PipelineLane({
                   )}
                 {i < stages.length - 1 && <StepperSeparator />}
               </div>
-              {/* The stage's name for screen readers; the visible one stands once, over the lanes. */}
-              <StepperTitle className="sr-only">{stage.label}</StepperTitle>
               {i === index && children}
             </StepperItem>
           ))}

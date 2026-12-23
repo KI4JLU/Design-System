@@ -482,8 +482,13 @@ export const Lanes: Story = {
       await expect(getComputedStyle(arc).animationName).toBe(
         motion ? "pipeline-arc" : "none",
       );
-      if (motion)
+      if (motion) {
         await expect(getComputedStyle(arc).animationDuration).toBe("60s");
+        // In degree steps: the gradient is repainted six times a second, not every frame.
+        await expect(getComputedStyle(arc).animationTimingFunction).toContain(
+          "steps(360",
+        );
+      }
       // The hairline's glow: the ring blurred and faint, as on a topic card.
       const glow = card.querySelector<HTMLElement>(
         "[data-slot=pipeline-card-glow]",
@@ -494,19 +499,39 @@ export const Lanes: Story = {
     await expect(cards[0]).toHaveTextContent("Working");
     // The lanes are regions, not navigation: no step track is a landmark.
     await expect(canvas.queryAllByRole("navigation")).toHaveLength(0);
-    // Scrolled to the end, each lane's label stays at the start of the view.
+    // On a view narrower than two columns, scrolled to the end, each lane's label stays at the
+    // start of the view and the lane's divider runs to the last column.
     const root = canvasElement.querySelector<HTMLElement>(
       "[data-slot=pipeline-lanes]",
     )!;
+    root.style.width = "20rem";
     root.scrollLeft = root.scrollWidth;
-    const label = within(lanes[0]!).getByRole("heading", {
+    const label = within(lanes[1]!).getByRole("heading", {
       level: 3,
-      name: "Agent 1",
+      name: "Agent 2",
     });
+    const view = root.getBoundingClientRect();
     await expect(label.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-      root.getBoundingClientRect().left,
+      view.left,
+    );
+    await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+      view.right,
+    );
+    const headRight = canvasElement
+      .querySelector("[data-slot=pipeline-lanes-head]")!
+      .getBoundingClientRect().right;
+    await expect(Math.round(lanes[1]!.getBoundingClientRect().right)).toBe(
+      Math.round(headRight),
     );
     root.scrollLeft = 0;
+    root.style.width = "";
+    // Each stage's name comes first in its column, before its time and card.
+    for (const item of lanes[0]!.querySelectorAll("[data-slot=stepper-item]")) {
+      await expect(item.firstElementChild).toHaveAttribute(
+        "data-slot",
+        "stepper-title",
+      );
+    }
     // A step takes the tone of its own time: Agent 4 spent 41 min in Build (orange).
     const build4 = lanes[3]!.querySelector(
       "[data-value=build] [data-slot=stepper-indicator]",

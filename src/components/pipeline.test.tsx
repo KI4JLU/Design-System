@@ -169,7 +169,7 @@ describe("Pipeline", () => {
     expect(arc).toHaveClass(
       "border",
       "rounded-[inherit]",
-      "animate-[pipeline-arc_60s_linear_infinite]",
+      "animate-[pipeline-arc_60s_steps(360)_infinite]",
     );
     expect(arc.className).toContain("from_var(--pipeline-arc-angle)");
     // No clip on the card: a clipped rotating layer renders stepped corners.
@@ -304,7 +304,7 @@ describe("Pipeline", () => {
     expect(
       cards[0]!.querySelector("[data-slot=pipeline-card-arc]"),
     ).toHaveClass(
-      "animate-[pipeline-arc_60s_linear_infinite]",
+      "animate-[pipeline-arc_60s_steps(360)_infinite]",
       "motion-reduce:animate-none",
     );
     expect(arc(cards[4]!)).toBeNull();
