@@ -224,12 +224,36 @@ describe("CardMetaItem", () => {
   });
 });
 
+describe("Card size", () => {
+  it("sets the parts' inset: 24px by default, 12px when sm", () => {
+    const { rerender } = render(<Card data-testid="card" />);
+    const card = screen.getByTestId("card");
+    expect(card).toHaveAttribute("data-size", "default");
+    expect(card).toHaveClass("[--card-inset:--spacing(6)]", "data-[size=sm]:[--card-inset:--spacing(3)]");
+    rerender(<Card data-testid="card" size="sm" />);
+    expect(card).toHaveAttribute("data-size", "sm");
+  });
+
+  it("is read by the strip, the content and the footer", () => {
+    render(
+      <Card size="sm">
+        <CardStrip data-testid="strip" />
+        <CardContent data-testid="content" />
+        <CardFooter data-testid="footer" />
+      </Card>,
+    );
+    expect(screen.getByTestId("strip")).toHaveClass("px-[var(--card-inset,--spacing(6))]");
+    expect(screen.getByTestId("content")).toHaveClass("p-[var(--card-inset,--spacing(6))]");
+    expect(screen.getByTestId("footer")).toHaveClass("p-[var(--card-inset,--spacing(6))]");
+  });
+});
+
 describe("CardStrip", () => {
   it("is a flush row with a hairline below and no fill by default", () => {
     render(<CardStrip data-testid="strip">Vorschau</CardStrip>);
     const strip = screen.getByTestId("strip");
     expect(strip).toHaveAttribute("data-slot", "card-strip");
-    expect(strip).toHaveClass("px-6", "py-4", "border-b");
+    expect(strip).toHaveClass("px-[var(--card-inset,--spacing(6))]", "py-4", "border-b");
     expect(strip.className).not.toMatch(/\bbg-/);
   });
 
@@ -245,6 +269,37 @@ describe("CardStrip", () => {
     expect(screen.getByTestId("strip")).toHaveClass("[--color-hover:var(--color-hover-raised)]");
     render(<CardStrip data-testid="plain" />);
     expect(screen.getByTestId("plain").className).not.toContain("--color-hover");
+  });
+
+  it("takes the card's corners when it is the first or the last part", () => {
+    render(<CardStrip data-testid="strip" tone="muted" />);
+    expect(screen.getByTestId("strip")).toHaveClass("first:rounded-t-[inherit]", "last:rounded-b-[inherit]");
+  });
+
+  it("is followed by content with the card's inset on top", () => {
+    render(
+      <Card>
+        <CardStrip />
+        <CardContent data-testid="content" />
+      </Card>,
+    );
+    expect(screen.getByTestId("content")).toHaveClass(
+      "pt-[var(--card-content-top)]",
+      "[--card-content-top:0px]",
+      "[[data-slot=card-strip]+&]:[--card-content-top:var(--card-inset,--spacing(6))]",
+    );
+  });
+
+  it("stays flush after a strip with p-0", () => {
+    render(
+      <Card>
+        <CardStrip />
+        <CardContent data-testid="content" className="p-0" />
+      </Card>,
+    );
+    const content = screen.getByTestId("content");
+    expect(content).toHaveClass("p-0");
+    expect(content.className).not.toMatch(/(?:^|\s)pt-\[/);
   });
 
   it("takes the raised tone for a band that holds a control", () => {

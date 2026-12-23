@@ -1805,6 +1805,17 @@
       "storybook": "Components/Data Display/Card",
       "props": [
         {
+          "name": "size",
+          "type": "\"default\" | \"sm\"",
+          "required": false,
+          "description": "The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside.",
+          "values": [
+            "\"sm\"",
+            "\"default\""
+          ],
+          "default": "\"default\""
+        },
+        {
           "name": "interactive",
           "type": "boolean",
           "required": false,
@@ -1851,7 +1862,7 @@
       "name": "CardContent",
       "from": "@ki4jlu/design-system",
       "kind": "component",
-      "description": "The card's body.",
+      "description": "The card's body, at the card's inset (24px, 12px in a `size=\"sm\"` card) on the sides and the bottom.",
       "source": "src/components/card.tsx",
       "props": [],
       "inherits": [

@@ -10,7 +10,9 @@ enforcement: lint
 lint: design-system/layout-only-classname
 severity: warn
 enforcementNote: The lint rule flags symmetric paddings, font sizes and families, line height,
-  tracking and wrapping or clipping classes on the controls it knows (warn). It does not see
+  tracking and wrapping or clipping classes on the controls it knows and on the card's parts
+  (`CardStrip`, `CardHeader`, `CardContent`, `CardFooter`, `CardBand`, `CardHairline`; warn).
+  It does not see `Card` itself, whose padding is the call site's when it has no parts, nor
   composition components such as `Container`.
 decided: 2026-07-16
 decidedIn: c18f3fe

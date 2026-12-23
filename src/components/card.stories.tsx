@@ -24,6 +24,7 @@ import { Badge } from "./badge";
 import { ActionMenu } from "./action-menu";
 import { Eyebrow } from "./eyebrow";
 import { PageHeader } from "./page-header";
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "./item";
 
 const meta = {
   title: "Components/Data Display/Card",
@@ -234,8 +235,8 @@ export const HairlineGlow: Story = {
                 </Button>
               </CardBand>
               <CardHairline>{topic.category && <CategoryPill name={topic.category} />}</CardHairline>
-              <CardContent className="flex flex-col gap-1 text-sm text-on-surface-variant">
-                <span className="flex items-center gap-2"><Clock aria-hidden="true" className="size-4" /> Genutzt <b className="text-on-surface">vor 7 Tagen</b></span>
+              <CardContent>
+                <CardDescription className="flex items-center gap-2"><Clock aria-hidden="true" className="size-4" /> Genutzt <b className="text-on-surface">vor 7 Tagen</b></CardDescription>
               </CardContent>
               <CardFooter>
                 <Badge tone="neutral" className="ml-auto"><User aria-hidden="true" className="size-3" /> Privat</Badge>
@@ -295,7 +296,7 @@ export const LegibleAccent: Story = {
                   <User aria-hidden="true" className="size-[18px]" />
                 </span>
               </CardHairline>
-              <CardContent className="text-sm text-on-surface-variant">{s.color}</CardContent>
+              <CardContent><CardDescription>{s.color}</CardDescription></CardContent>
             </Card>
           ))}
         </div>
@@ -337,7 +338,7 @@ export const HairlineContrast: Story = {
           <Card accentColor="#EE4589" data-testid={`card-${contrast}`}>
             <CardBand><CardTitle>Einführung in die Statistik</CardTitle></CardBand>
             <CardHairline />
-            <CardContent className="text-sm text-on-surface-variant">Kontrast: {contrast}</CardContent>
+            <CardContent><CardDescription>Kontrast: {contrast}</CardDescription></CardContent>
           </Card>
         </div>
       ))}
@@ -370,7 +371,7 @@ export const HairlineReducedColors: Story = {
           <Card accentColor="#EE4589" data-testid={`card-${contrast}`}>
             <CardBand><CardTitle>Einführung in die Statistik</CardTitle></CardBand>
             <CardHairline />
-            <CardContent className="text-sm text-on-surface-variant">Farben: reduziert</CardContent>
+            <CardContent><CardDescription>Farben: reduziert</CardDescription></CardContent>
           </Card>
         </div>
       ))}
@@ -632,11 +633,13 @@ export const Row: Story = {
 /**
  * `CardStrip`: rows across the whole card. A plain strip at the head names the content (`Eyebrow`
  * as the card's heading), a raised band holds a control, the foot is `divider="top"` in the muted
- * tone. The strips are flush with the card's edges; the card clips them to its corners.
+ * tone. The strips are flush with the card's edges; the first and the last take the card's rounded
+ * corners, without `overflow-hidden` on the card. The `CardContent` between them keeps the card's
+ * inset on top, below the strip's hairline.
  */
 export const Strips: Story = {
   render: () => (
-    <Card className="max-w-xl overflow-hidden">
+    <Card className="max-w-xl">
       <CardStrip>
         <Eyebrow asChild>
           <h2>Vorschau</h2>
@@ -645,7 +648,7 @@ export const Strips: Story = {
       <CardStrip tone="raised" size="sm">
         <div className="h-10 rounded-md bg-surface-container-highest" />
       </CardStrip>
-      <div className="p-6 text-sm">Der Inhalt der Karte steht zwischen den Streifen.</div>
+      <CardContent><CardDescription>Der Inhalt der Karte steht zwischen den Streifen.</CardDescription></CardContent>
       <CardStrip divider="top" tone="muted" className="flex items-center justify-between gap-3">
         <Eyebrow tone="muted">Herunterladen als</Eyebrow>
         <Button size="sm">Herunterladen</Button>
@@ -662,6 +665,18 @@ export const Strips: Story = {
     // Flush with the card: as wide as its inner box (the card's 1px border on each side).
     const inner = card.getBoundingClientRect().width - 2;
     for (const strip of strips) await expect(Math.round(strip.getBoundingClientRect().width)).toBe(Math.round(inner));
+    // The first strip takes the card's top corners, the last its bottom corners; a strip between
+    // them stays square. No overflow-hidden needed.
+    const radius = getComputedStyle(card).borderTopLeftRadius;
+    await expect(radius).not.toBe("0px");
+    await expect(getComputedStyle(strips[0]!).borderTopLeftRadius).toBe(radius);
+    await expect(getComputedStyle(strips[0]!).borderBottomLeftRadius).toBe("0px");
+    await expect(getComputedStyle(strips[1]!).borderTopLeftRadius).toBe("0px");
+    await expect(getComputedStyle(strips[2]!).borderBottomRightRadius).toBe(radius);
+    await expect(getComputedStyle(card).overflow).toBe("visible");
+    // The content after a strip keeps the card's inset on top, below the hairline.
+    const content = canvasElement.querySelector<HTMLElement>("[data-slot=card-content]")!;
+    await expect(getComputedStyle(content).paddingTop).toBe("24px");
     // The muted strip is the hover tone itself: inside it the hover is one step above (hover-raised),
     // so a hovered control on it stays visible.
     // The fill a hovered outline/ghost control paints (`bg-hover`, `var(--color-hover)`), resolved inside
@@ -678,5 +693,62 @@ export const Strips: Story = {
     const hovered = fill(muted, "var(--color-hover)");
     await expect(hovered).toBe(fill(document.body, "var(--color-hover-raised)"));
     await expect(hovered).not.toBe(getComputedStyle(muted).backgroundColor);
+  },
+};
+
+const columns = [
+  { name: "Offen", rows: [["Login-Seite", "Formular und Validierung"], ["Suche", "Filter nach Datum"]] },
+  { name: "In Arbeit", rows: [["Export", "CSV und PDF"]] },
+  { name: "Prüfung", rows: [["Benachrichtigungen", "E-Mail bei neuen Kommentaren"]] },
+  { name: "Erledigt", rows: [["Profil", "Bild und Anzeigename"], ["Hilfe", "Erste Schritte"]] },
+  { name: "Archiv", rows: [] as string[][] },
+];
+
+/**
+ * `size="sm"`: the parts' side inset is 12px instead of 24px — a card in a narrow column, here the
+ * five columns of a board. Each column is a `Card` with a `CardStrip` as its head and a
+ * `CardContent` with the rows; the strip, the content and the rows' edges line up at 12px. The
+ * strip's top and bottom inset is its own `size`.
+ */
+export const Compact: Story = {
+  render: () => (
+    <div className="grid grid-cols-[repeat(5,minmax(10rem,1fr))] gap-3 overflow-x-auto">
+      {columns.map((column, index) => (
+        <Card key={column.name} size="sm">
+          <CardStrip tone={index === 1 ? "raised" : "muted"} size="sm">
+            <Eyebrow asChild>
+              <h2>
+                {column.name} · {column.rows.length}
+              </h2>
+            </Eyebrow>
+          </CardStrip>
+          <CardContent>
+            <ItemGroup className="gap-2">
+              {column.rows.map(([title, description]) => (
+                <Item key={title} size="sm" variant="outline">
+                  <ItemContent>
+                    <ItemTitle>{title}</ItemTitle>
+                    <ItemDescription>{description}</ItemDescription>
+                  </ItemContent>
+                </Item>
+              ))}
+            </ItemGroup>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector<HTMLElement>("[data-slot=card]")!;
+    await expect(card).toHaveAttribute("data-size", "sm");
+    const strip = card.querySelector<HTMLElement>("[data-slot=card-strip]")!;
+    const content = card.querySelector<HTMLElement>("[data-slot=card-content]")!;
+    // 12px on every side of the content, the strip's sides too.
+    for (const side of ["Left", "Right", "Top", "Bottom"] as const)
+      await expect(getComputedStyle(content)[`padding${side}`]).toBe("12px");
+    await expect(getComputedStyle(strip).paddingLeft).toBe("12px");
+    await expect(getComputedStyle(strip).paddingRight).toBe("12px");
+    // The strip's tinted fill follows the card's corners.
+    await expect(getComputedStyle(strip).borderTopLeftRadius).toBe(getComputedStyle(card).borderTopLeftRadius);
   },
 };

@@ -53,6 +53,7 @@ A surface that holds one item: a topic in a grid, a step in a guide, a row in a 
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
+| `size` | `"default" \| "sm"`: `"sm"`, `"default"` | `"default"` | The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default` 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on each side leaves too little for the rows inside. |
 | `interactive` | `boolean` | `false` | Hover highlight for clickable cards — recolors the border, no movement, so nothing around it shifts. |
 | `accent` | `boolean` | `false` | Left accent border (steps, callouts, list rows) in `accentColor`, else primary. |
 | `accentColor` | `string` |  | The card's colour (any CSS colour, usually a category's) for the band glow, the hairline and `accent`/`tint`. |
@@ -68,7 +69,7 @@ Also takes the props of: `react`.
 
 ### CardContent
 
-The card's body.
+The card's body, at the card's inset (24px, 12px in a `size="sm"` card) on the sides and the bottom.
 
 `import { CardContent } from "@ki4jlu/design-system";`
 

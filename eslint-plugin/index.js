@@ -144,6 +144,13 @@ const DS_CONTROLS = [
   "CodeBlock",
 ];
 
+// The card's parts (0.146.0) bring their own inset (`Card size`), so the same contract applies to
+// them: `<CardContent className="px-3">` re-skins the part. `Card` itself is not listed: it has no
+// padding, and a card without parts takes its padding from the call site (story PaddedContainer).
+// Matched by import, not by spelling: the package's export (also renamed or through a namespace),
+// or inside this repo the export of `./card`; an app's own `CardContent` is not the part.
+const CARD_PARTS = ["CardBand", "CardHairline", "CardStrip", "CardHeader", "CardContent", "CardFooter"];
+
 // Positive SYMMETRIC paddings (p-2, px-1.5, p-[3px] — not p-0): the
 // shrink-to-fit hack. Single-side paddings (pl-9, pr-10) are layout insets
 // for overlaid icons/affordances and stay allowed. Font sizes (text-xs,
@@ -197,9 +204,30 @@ const layoutOnlyClassname = {
           break;
       }
     };
+    const dsExport = dsExportOf(context);
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const cardPartOf = (name, node) => {
+      const exported = dsExport(name, node);
+      if (exported) return CARD_PARTS.includes(exported) ? exported : undefined;
+      if (name.type !== "JSXIdentifier") return undefined;
+      for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+        const variable = scope.set.get(name.name);
+        if (!variable) continue;
+        const def = variable.defs[0];
+        if (!def || def.type !== "ImportBinding" || def.node.type !== "ImportSpecifier") return undefined;
+        if (!/^\.{1,2}\/(?:.*\/)?card$/.test(def.parent.source.value)) return undefined;
+        const imported = def.node.imported.name ?? def.node.imported.value;
+        return CARD_PARTS.includes(imported) ? imported : undefined;
+      }
+      return undefined;
+    };
     return {
       JSXOpeningElement(node) {
-        if (node.name.type !== "JSXIdentifier" || !DS_CONTROLS.includes(node.name.name)) return;
+        const component =
+          node.name.type === "JSXIdentifier" && DS_CONTROLS.includes(node.name.name)
+            ? node.name.name
+            : cardPartOf(node.name, node);
+        if (!component) return;
         const attrs = node.attributes.filter((a) => a.type === "JSXAttribute");
         const classNameAttr = attrs.find((a) => a.name.name === "className");
         if (!classNameAttr || !classNameAttr.value) return;
@@ -211,7 +239,7 @@ const layoutOnlyClassname = {
           !!variantAttr.value &&
           variantAttr.value.type === "Literal" &&
           variantAttr.value.value === "inline";
-        visit(classNameAttr.value, node.name.name, classNameAttr, allowPadding);
+        visit(classNameAttr.value, component, classNameAttr, allowPadding);
       },
     };
   },

@@ -23,6 +23,13 @@ export interface CardProps extends React.ComponentProps<"div"> {
   accentColor?: string;
   /** The accent colour faded in from the left edge. Needs `accentColor`. */
   tint?: boolean;
+  /**
+   * The parts' side inset (`CardHeader`, `CardStrip`, `CardContent`, `CardFooter`): `default`
+   * 24px, `sm` 12px — a card in a narrow column (a board's column, a side rail), where 24px on
+   * each side leaves too little for the rows inside. The top and bottom inset of a strip is its
+   * own `size`. Not for the hairline card: `CardBand` keeps its 20px.
+   */
+  size?: "default" | "sm";
 }
 
 /**
@@ -41,10 +48,11 @@ export interface CardProps extends React.ComponentProps<"div"> {
  * band. The parts carry their own sizes, so a call site writes none.
  */
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, interactive = false, accent = false, accentColor, tint = false, style, onPointerEnter, ...props }, ref) => (
+  ({ className, interactive = false, accent = false, accentColor, tint = false, size = "default", style, onPointerEnter, ...props }, ref) => (
     <div
       ref={ref}
       data-slot="card"
+      data-size={size}
       // A scrolling line in the card (a band's title) moves while the pointer
       // is anywhere on the card, so the card measures it on the way in.
       onPointerEnter={(e) => {
@@ -161,9 +169,9 @@ export interface CardStripProps extends React.ComponentProps<"div">, VariantProp
  * strip at the head of a card that names its content („VORSCHAU", with an `Eyebrow`), a band that
  * holds a control (a player, `tone="raised"`), a group's row in a list (`tone="muted"`), or the
  * foot with the actions (`divider="top"`, usually `tone="muted"`). Put the card's content between
- * the strips; give the card `overflow-hidden` so a tinted strip keeps its rounded corners. The
- * strip sets only its inset, hairline and fill: the layout inside it (a row with an action at the
- * end, a column) is the call site's.
+ * the strips, in a `CardContent`: after a strip it keeps the card's inset on top too. The first
+ * and the last strip take the card's rounded corners. The strip sets only its inset, hairline and
+ * fill: the layout inside it (a row with an action at the end, a column) is the call site's.
  */
 const CardStrip = React.forwardRef<HTMLDivElement, CardStripProps>(
   ({ className, divider, tone, size, ...props }, ref) => (
@@ -174,7 +182,7 @@ CardStrip.displayName = "CardStrip";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col gap-1.5 p-6", className)} {...props} />
+    <div ref={ref} className={cn("flex flex-col gap-1.5 p-[var(--card-inset,--spacing(6))]", className)} {...props} />
   ),
 );
 CardHeader.displayName = "CardHeader";
@@ -348,8 +356,11 @@ const CardMetaValue = React.forwardRef<HTMLSpanElement, React.ComponentProps<"sp
 CardMetaValue.displayName = "CardMetaValue";
 
 /**
- * The card's body. In a hairline card (one with a `CardBand`) it takes the
- * band's side inset (20px) and grows, so the `CardFooter` sits at the bottom.
+ * The card's body, at the card's inset (24px, 12px in a `size="sm"` card) on the sides and the
+ * bottom. On top it has none under a `CardHeader`, which brings its own, and the card's inset
+ * after a `CardStrip`, whose hairline would otherwise touch the content (0.146.0). In a hairline
+ * card (one with a `CardBand`) it takes the band's side inset (20px) and grows, so the
+ * `CardFooter` sits at the bottom.
  */
 const CardContent = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
@@ -357,7 +368,9 @@ const CardContent = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">
       ref={ref}
       data-slot="card-content"
       className={cn(
-        "p-6 pt-0",
+        // The top inset comes through a variable the strip's next sibling sets, so a caller's
+        // `p-0` (the flush pattern) or `pt-0` still replaces it; each content resets it for its own.
+        "p-[var(--card-inset,--spacing(6))] pt-[var(--card-content-top)] [--card-content-top:0px] [[data-slot=card-strip]+&]:[--card-content-top:var(--card-inset,--spacing(6))]",
         "group-has-[>[data-slot=card-band]]/card:flex-1 group-has-[>[data-slot=card-band]]/card:px-5 group-has-[>[data-slot=card-band]]/card:pb-4",
         className,
       )}
@@ -373,7 +386,7 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>
       ref={ref}
       data-slot="card-footer"
       className={cn(
-        "flex items-center p-6 pt-0",
+        "flex items-center p-[var(--card-inset,--spacing(6))] pt-0",
         "group-has-[>[data-slot=card-band]]/card:mt-auto group-has-[>[data-slot=card-band]]/card:gap-2 group-has-[>[data-slot=card-band]]/card:px-5 group-has-[>[data-slot=card-band]]/card:pb-4",
         className,
       )}
