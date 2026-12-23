@@ -3,16 +3,18 @@ import { Slot } from "@radix-ui/react-slot";
 import { measureScrollingText, measureScrollingTextIn, scrollingTextAttribute, scrollingTextClassName } from "../lib/scrolling-text";
 import { cn } from "../lib/utils";
 import { type VariantProps } from "class-variance-authority";
-import { cardAccentStyle, cardStripVariants, cardSurfaceClassName } from "./card-variants";
+import { cardAccentStyle, cardFillHoverClassName, cardStripVariants, cardSurfaceClassName } from "./card-variants";
 
 export interface CardProps extends React.ComponentProps<"div"> {
   /**
-   * Hover highlight for clickable cards — recolors the border, no movement, so
-   * nothing around it shifts. The hover is for the pointer only: put a real link
-   * or button in the card (the title is the usual place) and let a click on the
-   * card do the same; the card itself is not a button.
+   * Hover highlight for clickable cards, no movement, so nothing around it shifts. `true` /
+   * `"border"`: recolors the border. `"fill"` (0.149.0): the flat hover of a nav row or a ghost
+   * button — the card takes the hover fill (`bg-hover`), and keeps it while a popover it opens is
+   * open (`data-state="open"`, as a Radix trigger sets it). The hover is for the pointer only:
+   * put a real link or button in the card (the title is the usual place) and let a click on the
+   * card do the same, or make the whole card the control (`StatCard` with `onClick`).
    */
-  interactive?: boolean;
+  interactive?: boolean | "border" | "fill";
   /** Left accent border (steps, callouts, list rows) in `accentColor`, else primary. */
   accent?: boolean;
   /**
@@ -64,7 +66,9 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       style={cardAccentStyle(accentColor, style)}
       className={cn(
         cardSurfaceClassName,
-        interactive && "transition-colors hover:border-primary",
+        (interactive === true || interactive === "border") && "transition-colors hover:border-primary",
+        // The flat hover replaces a `tint`'s gradient while it shows, so it is seen on a tinted card too.
+        interactive === "fill" && cardFillHoverClassName,
         accent && "border-l-4 border-l-[var(--card-accent,var(--color-primary))]",
         // An unset --card-accent makes the whole gradient invalid: no tint.
         tint &&

@@ -112,6 +112,36 @@ export const Interactive: Story = {
   ),
 };
 
+/**
+ * `interactive="fill"`: the flat hover of a nav row or a ghost button — the card takes the hover
+ * fill, also on a tinted card (the tint gives way while it shows), and keeps it while a popover it
+ * opens is open. Hover the cards.
+ */
+export const InteractiveFill: Story = {
+  name: "Interactive fill",
+  render: () => (
+    <div className="grid max-w-2xl grid-cols-2 gap-4">
+      <Card interactive="fill">
+        <CardHeader>
+          <CardTitle className="text-body-base">Plain</CardTitle>
+          <CardDescription>Hover: the flat fill</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card interactive="fill" tint accentColor="var(--color-category-3)">
+        <CardHeader>
+          <CardTitle className="text-body-base">Tinted</CardTitle>
+          <CardDescription>Hover: the fill over the tint</CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [plain, tinted] = Array.from(canvasElement.querySelectorAll<HTMLElement>("[data-slot=card]"));
+    await expect(plain!.className).toContain("hover:bg-hover");
+    await expect(tinted!.className).toContain("hover:bg-none");
+  },
+};
+
 /** Step/callout card with a left accent border (`accent`). */
 export const Accent: Story = {
   render: () => (
