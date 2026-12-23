@@ -54,17 +54,18 @@ export const pipelineInLane =
   "m-0.5 w-auto rounded-[calc(var(--radius-xl)-2px)]";
 
 /**
- * A step's indicator in the tone of the time its stage took or has run: the check of a done stage
- * and the number of the current one take a tint of the time's colour with the colour as text (as
- * the time badge, `Badge color`: 4.5:1), the current one framed in it besides.
+ * A step's indicator in the tone of the time its stage took or has run. A done stage's check is a
+ * tint of the time's colour with the colour as text (as the time badge, `Badge color`: 4.5:1); the
+ * current stage's number turns the two round — the colour as fill, the tint as text — so it stands
+ * out, at the same contrast.
  */
 export function pipelineStepTone(minutes: number): string {
+  // Written out whole: Tailwind builds only the classes it finds as literals in the source.
   return [
     pipelineTimeColor[pipelineTimeTone(minutes)],
     "data-[state=completed]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_22%,var(--color-surface-container-lowest))]",
-    "data-[state=active]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_22%,var(--color-surface-container-lowest))]",
     "data-[state=completed]:text-[color:color-mix(in_oklab,var(--pipeline-time)_45%,var(--color-on-surface))]",
-    "data-[state=active]:text-[color:color-mix(in_oklab,var(--pipeline-time)_45%,var(--color-on-surface))]",
-    "data-[state=active]:inset-ring-1 data-[state=active]:inset-ring-(--pipeline-time)",
+    "data-[state=active]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_45%,var(--color-on-surface))]",
+    "data-[state=active]:text-[color:color-mix(in_oklab,var(--pipeline-time)_22%,var(--color-surface-container-lowest))]",
   ].join(" ");
 }
