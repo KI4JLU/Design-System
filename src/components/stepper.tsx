@@ -363,11 +363,18 @@ function StepperDescription({
   )
 }
 
-function StepperNav({ children, className }: React.ComponentProps<"nav">) {
+// Fix: upstream dropped every prop but `className` (a `role`, an `aria-label` never reached the
+// nav), so a read-only track could not leave the landmarks.
+function StepperNav({
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"nav">) {
   const { activeStep, orientation } = useStepper()
 
   return (
     <nav
+      {...props}
       data-slot="stepper-nav"
       data-state={activeStep}
       data-orientation={orientation}

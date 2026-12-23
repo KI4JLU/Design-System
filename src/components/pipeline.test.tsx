@@ -1,7 +1,13 @@
 import { Fragment } from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Pipeline, PipelineCard, PipelineStage } from "./pipeline";
+import {
+  Pipeline,
+  PipelineCard,
+  PipelineLane,
+  PipelineLanes,
+  PipelineStage,
+} from "./pipeline";
 
 function stagesOf(container: HTMLElement) {
   return Array.from(
@@ -127,6 +133,17 @@ describe("Pipeline", () => {
     expect(screen.queryByText("1 min 46 s")).toBeNull();
   });
 
+  it("colours a step by its stage's time in a single-card lane", () => {
+    const { container } = render(
+      <Pipeline current="a">
+        <PipelineStage value="a" label="A" time="22 min" minutes={22} />
+      </Pipeline>,
+    );
+    expect(
+      container.querySelector("[data-slot=stepper-indicator]"),
+    ).toHaveClass("[--pipeline-time:var(--color-elapsed-warning)]");
+  });
+
   it("tells a stage's time under its label", () => {
     render(
       <Pipeline current="a">
@@ -139,7 +156,7 @@ describe("Pipeline", () => {
     );
   });
 
-  it("sizes the arc by the card's width and height together, so a tall card has no gap", () => {
+  it("draws the arc as a ring on the card's edge, turning its gradient, not a rotated, clipped layer", () => {
     const { container } = render(
       <Pipeline>
         <PipelineStage value="a" label="A">
@@ -147,12 +164,16 @@ describe("Pipeline", () => {
         </PipelineStage>
       </Pipeline>,
     );
-    expect(
-      container.querySelector("[data-slot=pipeline-card-arc-spin]"),
-    ).toHaveClass("w-[calc(100cqw+100cqh)]");
-    expect(
-      container.querySelector("[data-slot=pipeline-card-arc]"),
-    ).toHaveClass("[container-type:size]");
+    const card = container.querySelector("[data-slot=pipeline-card]")!;
+    const arc = card.querySelector("[data-slot=pipeline-card-arc]")!;
+    expect(arc).toHaveClass(
+      "border",
+      "rounded-[inherit]",
+      "animate-[pipeline-arc_60s_steps(360)_infinite]",
+    );
+    expect(arc.className).toContain("from_var(--pipeline-arc-angle)");
+    // No clip on the card: a clipped rotating layer renders stepped corners.
+    expect(card).not.toHaveClass("overflow-hidden");
   });
 
   it("frames a working card in a system colour under forced colours", () => {
@@ -281,9 +302,9 @@ describe("Pipeline", () => {
       "opacity-(--card-rule-glow-strength)",
     );
     expect(
-      cards[0]!.querySelector("[data-slot=pipeline-card-arc-spin]"),
+      cards[0]!.querySelector("[data-slot=pipeline-card-arc]"),
     ).toHaveClass(
-      "animate-[spin_60s_linear_infinite]",
+      "animate-[pipeline-arc_60s_steps(360)_infinite]",
       "motion-reduce:animate-none",
     );
     expect(arc(cards[4]!)).toBeNull();
@@ -308,5 +329,155 @@ describe("Pipeline", () => {
     expect(
       container.querySelector<HTMLElement>("[data-slot=pipeline]")!.className,
     ).not.toContain("radial-gradient");
+  });
+});
+
+describe("PipelineLanes", () => {
+  const stages = [
+    { value: "plan", label: "Plan" },
+    { value: "build", label: "Build" },
+    { value: "ship", label: "Ship" },
+  ];
+
+  it("names the stages once and gives every lane its label, a heading", () => {
+    const { container } = render(
+      <PipelineLanes stages={stages}>
+        <PipelineLane label="Agent 1" current="build" />
+        <PipelineLane label="Agent 2" current="plan" />
+      </PipelineLanes>,
+    );
+    expect(
+      container.querySelector("[data-slot=pipeline-lanes-head]"),
+    ).toHaveTextContent("PlanBuildShip");
+    expect(
+      screen.getAllByRole("region").map((r) => r.getAttribute("aria-label")),
+    ).toEqual(["Agent 1", "Agent 2"]);
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Agent 1" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Agent 2: stages" }),
+    ).toBeInTheDocument();
+  });
+
+  it("is a single-card track per lane: done stages, their times, the card in its stage", () => {
+    render(
+      <PipelineLanes stages={stages}>
+        <PipelineLane
+          label="Agent 1"
+          current="build"
+          times={{ plan: "40 s", build: "9 min" }}
+        >
+          <PipelineCard
+            code="APP-1"
+            title="One"
+            working
+            minutes={9}
+            time="10 min"
+          />
+        </PipelineLane>
+      </PipelineLanes>,
+    );
+    const lane = screen.getByRole("region", { name: "Agent 1" });
+    const items = Array.from(
+      lane.querySelectorAll<HTMLElement>("[data-slot=stepper-item]"),
+    );
+    expect(items.map((i) => i.dataset.state)).toEqual([
+      "completed",
+      "active",
+      "inactive",
+    ]);
+    expect(items[0]).toHaveTextContent("40 s");
+    expect(items[1]).toHaveAttribute("aria-current", "step");
+    expect(items[1]).toHaveTextContent("APP-1");
+    expect(items[2]!.querySelector("[data-slot=pipeline-card]")).toBeNull();
+    // The last stage runs on to nothing.
+    expect(items[2]!.querySelector("[data-slot=stepper-separator]")).toBeNull();
+  });
+
+  it("names each lane's steps for screen readers, though the visible names stand once", () => {
+    render(
+      <PipelineLanes stages={stages}>
+        <PipelineLane label="Agent 1" current="plan" />
+      </PipelineLanes>,
+    );
+    const lane = screen.getByRole("region", { name: "Agent 1" });
+    expect(
+      Array.from(
+        lane.querySelectorAll("[data-slot=stepper-title]"),
+        (t) => t.textContent,
+      ),
+    ).toEqual(["Plan", "Build", "Ship"]);
+  });
+
+  it("is on the dotted canvas, or bare", () => {
+    const { container, rerender } = render(
+      <PipelineLanes stages={stages}>{null}</PipelineLanes>,
+    );
+    expect(
+      container.querySelector<HTMLElement>("[data-slot=pipeline-lanes]")!
+        .className,
+    ).toContain("radial-gradient");
+    rerender(
+      <PipelineLanes stages={stages} background="none">
+        {null}
+      </PipelineLanes>,
+    );
+    expect(
+      container.querySelector<HTMLElement>("[data-slot=pipeline-lanes]")!
+        .className,
+    ).not.toContain("radial-gradient");
+  });
+
+  it("colours each step by the time in its stage, and keeps an unnamed time out", () => {
+    render(
+      <PipelineLanes stages={[...stages, { value: "__proto__", label: "Odd" }]}>
+        <PipelineLane
+          label="Agent 1"
+          current="build"
+          times={{ plan: "40 s" }}
+          minutes={{ plan: 0.7, build: 41 }}
+        />
+      </PipelineLanes>,
+    );
+    const lane = screen.getByRole("region", { name: "Agent 1" });
+    const indicator = (value: string) =>
+      lane.querySelector(
+        `[data-value="${value}"] [data-slot=stepper-indicator]`,
+      )!;
+    expect(indicator("plan")).toHaveClass(
+      "[--pipeline-time:var(--color-info)]",
+    );
+    expect(indicator("build")).toHaveClass(
+      "[--pipeline-time:var(--color-elapsed-caution)]",
+    );
+    expect(indicator("ship").className).not.toContain("--pipeline-time");
+    // A stage named like an Object member has no time unless one is given.
+    expect(
+      lane.querySelector(
+        '[data-value="__proto__"] [data-slot=stepper-description]',
+      ),
+    ).toBeNull();
+  });
+
+  it("is a focusable, named group, so the keyboard can scroll it", () => {
+    const { container } = render(
+      <PipelineLanes stages={stages}>{null}</PipelineLanes>,
+    );
+    const root = container.querySelector("[data-slot=pipeline-lanes]")!;
+    expect(root).toHaveAttribute("tabindex", "0");
+    expect(root).toHaveAttribute("role", "group");
+    expect(root).toHaveAccessibleName("Lanes");
+    expect(
+      screen
+        .getAllByRole("group")
+        .every((g) => !g.hasAttribute("aria-orientation")),
+    ).toBe(true);
+  });
+
+  it("needs PipelineLanes around a PipelineLane", () => {
+    expect(() => render(<PipelineLane label="Agent 1" />)).toThrow(
+      "PipelineLane must be used within PipelineLanes",
+    );
   });
 });

@@ -9684,6 +9684,106 @@
       "source": "src/components/pipeline.tsx"
     },
     {
+      "name": "PipelineLane",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "One lane: its label over its steps, the steps on the lanes' columns, and its card in the stage it is in.",
+      "source": "src/components/pipeline.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Who runs the lane (\"Agent 1\"): over its steps, its heading (an h3) and its name."
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "description": "The `value` of the stage its card is in."
+        },
+        {
+          "name": "times",
+          "type": "Partial<Record<string, ReactNode>>",
+          "required": false,
+          "description": "How long each stage took, or has run (the current one), by the stage's `value`.",
+          "default": "{}"
+        },
+        {
+          "name": "minutes",
+          "type": "Partial<Record<string, number>>",
+          "required": false,
+          "description": "The same in minutes: each stage's check or number takes the time's colour (`pipelineTimeTone`).",
+          "default": "{}"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The lane's card, a `PipelineCard`; it stands in the current stage's column."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PipelineLaneProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/pipeline.tsx"
+    },
+    {
+      "name": "PipelineLaneStage",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "A stage of the lanes: its id and its name, once over all the lanes.",
+      "source": "src/components/pipeline.tsx"
+    },
+    {
+      "name": "PipelineLanes",
+      "from": "@ki4jlu/design-system",
+      "kind": "component",
+      "description": "Pipeline lanes (DS composition, 0.148.0): several cards running through a workflow's stages in parallel, one lane each — a swimlane per agent or worker.",
+      "source": "src/components/pipeline.tsx",
+      "props": [
+        {
+          "name": "stages",
+          "type": "readonly PipelineLaneStage[]",
+          "required": true,
+          "description": "The workflow's stages, in order, as many as it has."
+        },
+        {
+          "name": "background",
+          "type": "\"dots\" | \"none\"",
+          "required": false,
+          "description": "`dots` (default): the dotted canvas.",
+          "values": [
+            "\"none\"",
+            "\"dots\""
+          ],
+          "default": "\"dots\""
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "`PipelineLane`s, one per card in the workflow."
+        }
+      ],
+      "inherits": [
+        "react"
+      ]
+    },
+    {
+      "name": "PipelineLanesProps",
+      "from": "@ki4jlu/design-system",
+      "kind": "type",
+      "description": "",
+      "source": "src/components/pipeline.tsx"
+    },
+    {
       "name": "PipelineProps",
       "from": "@ki4jlu/design-system",
       "kind": "type",
@@ -9714,6 +9814,12 @@
           "type": "ReactNode",
           "required": false,
           "description": "The time in the stage, on its label's line: how long a done stage took, how long the current one has run (\"1 min 46 s\")."
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "required": false,
+          "description": "The time in the stage in minutes: its check or number takes the time's colour (`pipelineTimeTone`)."
         },
         {
           "name": "children",

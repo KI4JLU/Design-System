@@ -667,6 +667,36 @@ A card in a stage: a muted `Item` tile on the canvas colour, so the dots stop at
 
 Also takes the props of: `react`.
 
+### PipelineLane
+
+One lane: its label over its steps, the steps on the lanes' columns, and its card in the stage it is in.
+
+`import { PipelineLane } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `label` (required) | `string` |  | Who runs the lane ("Agent 1"): over its steps, its heading (an h3) and its name. |
+| `current` | `string` |  | The `value` of the stage its card is in. |
+| `times` | `Partial<Record<string, ReactNode>>` | `{}` | How long each stage took, or has run (the current one), by the stage's `value`. |
+| `minutes` | `Partial<Record<string, number>>` | `{}` | The same in minutes: each stage's check or number takes the time's colour (`pipelineTimeTone`). |
+| `children` | `ReactNode` |  | The lane's card, a `PipelineCard`; it stands in the current stage's column. |
+
+Also takes the props of: `react`.
+
+### PipelineLanes
+
+Pipeline lanes (DS composition, 0.148.0): several cards running through a workflow's stages in parallel, one lane each — a swimlane per agent or worker.
+
+`import { PipelineLanes } from "@ki4jlu/design-system";`
+
+| Prop | Type | Default | What it is |
+|---|---|---|---|
+| `stages` (required) | `readonly PipelineLaneStage[]` |  | The workflow's stages, in order, as many as it has. |
+| `background` | `"dots" \| "none"`: `"none"`, `"dots"` | `"dots"` | `dots` (default): the dotted canvas. |
+| `children` (required) | `ReactNode` |  | `PipelineLane`s, one per card in the workflow. |
+
+Also takes the props of: `react`.
+
 ### PipelineStage
 
 A stage: its step on the track, its label, and the cards it holds, stacked.
@@ -678,6 +708,7 @@ A stage: its step on the track, its label, and the cards it holds, stacked.
 | `value` (required) | `string` |  | The stage's id, as `Pipeline current` names it. |
 | `label` (required) | `ReactNode` |  | The stage's name, under its step (an h3). |
 | `time` | `ReactNode` |  | The time in the stage, on its label's line: how long a done stage took, how long the current one has run ("1 min 46 s"). |
+| `minutes` | `number` |  | The time in the stage in minutes: its check or number takes the time's colour (`pipelineTimeTone`). |
 | `children` | `ReactNode` |  | The `PipelineCard`s in the stage, the first to arrive first; they stack. |
 
 Also takes the props of: `react`.

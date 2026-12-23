@@ -12,6 +12,7 @@ import {
 import { Check, Clock } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Badge } from "./badge";
+import { Eyebrow } from "./eyebrow";
 import {
   Item,
   ItemContent,
@@ -20,7 +21,11 @@ import {
   ItemTitle,
 } from "./item";
 import { dotCanvas } from "./kanban-variants";
-import { pipelineTimeColor, pipelineTimeTone } from "./pipeline-variants";
+import {
+  pipelineStepTone,
+  pipelineTimeColor,
+  pipelineTimeTone,
+} from "./pipeline-variants";
 import {
   Stepper,
   StepperIndicator,
@@ -118,18 +123,26 @@ function Pipeline({
       value={index + 1}
       indicators={{ completed: <Check aria-hidden className="size-3.5" /> }}
       // No step is a tab to choose: the system moves the cards, the track only shows where they are.
+      // A group has no orientation (the layout reads `data-orientation`).
       role="group"
+      aria-orientation={undefined}
       aria-label={ariaLabel}
+      // Focusable, so the keyboard can scroll a row too wide for the view (Safari does not).
+      tabIndex={0}
       data-slot="pipeline"
       data-background={background}
       className={cn(
-        "overflow-x-auto",
+        "overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
         background === "dots" && dotCanvas,
         className,
       )}
       {...props}
     >
-      <StepperNav className="grid auto-cols-[minmax(12rem,1fr)] grid-flow-col gap-3">
+      {/* A read-only track, not navigation: no landmark (the group names it). */}
+      <StepperNav
+        role="none"
+        className="grid auto-cols-[minmax(12rem,1fr)] grid-flow-col gap-3"
+      >
         {stages.map((stage, i) => (
           <StageContext.Provider
             // The value, not the element's key: stages out of fragments can share a key.
@@ -160,6 +173,8 @@ interface PipelineStageProps extends Omit<ComponentProps<"div">, "children"> {
    * tell it.
    */
   time?: ReactNode;
+  /** The time in the stage in minutes: its check or number takes the time's colour (`pipelineTimeTone`). */
+  minutes?: number;
   /** The `PipelineCard`s in the stage, the first to arrive first; they stack. None: the column stays empty. */
   children?: ReactNode;
 }
@@ -169,6 +184,7 @@ function PipelineStage({
   value,
   label,
   time,
+  minutes,
   className,
   children,
   ...props
@@ -191,7 +207,13 @@ function PipelineStage({
       {...props}
     >
       <div className="flex items-center gap-2">
-        <StepperIndicator>{step}</StepperIndicator>
+        <StepperIndicator
+          className={
+            single && minutes != null ? pipelineStepTone(minutes) : undefined
+          }
+        >
+          {step}
+        </StepperIndicator>
         {!last && <StepperSeparator />}
       </div>
       {/* One line: the stage's name, then its time (a long name gives way; the time stays whole). */}
@@ -220,28 +242,34 @@ function PipelineStage({
 }
 
 /**
- * The arc: a conic gradient on a square as wide as the card's width and height together (more
- * than its diagonal, so it covers a tall card too, at any angle), turned about the card's
- * centre once a minute (standing still with reduced motion), seen only through a ring at the card's
- * edge — `width` is the ring's padding, cut out of the middle by a mask. Its head is the time's
- * colour, the rest of the ring a quarter of it, so the whole card reads as working; at raised
- * contrast (`medium`, `more`) the rest is 70 %, a coloured frame in place of the tile's outline.
+ * The arc: a ring on the card's rounded edge — `width` its border width, the middle masked out —
+ * filled with a conic gradient whose start angle turns once a minute (`pipeline-arc`, tokens.css;
+ * still with reduced motion). No layer is rotated and none clipped, so the corners stay smooth.
+ * Its head is the time's colour, the rest of the ring a quarter of it, so the whole card reads as
+ * working; at raised contrast (`medium`, `more`) the rest is 70 %, a coloured frame in place of the
+ * tile's outline.
  */
-function ArcRing({ width, slot }: { width: "p-px" | "p-1"; slot?: string }) {
+function ArcRing({
+  width,
+  slot,
+}: {
+  width: "border" | "border-4";
+  slot?: string;
+}) {
   return (
     <span
       aria-hidden
       data-slot={slot}
       className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [container-type:size] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]",
+        "pointer-events-none absolute inset-0 rounded-[inherit] border-solid border-transparent [mask:linear-gradient(#000_0_0)_padding-box_exclude,linear-gradient(#000_0_0)]",
+        "[--arc-rest:25%] in-data-[contrast=medium]:[--arc-rest:70%] in-data-[contrast=more]:[--arc-rest:70%]",
+        "[background:conic-gradient(from_var(--pipeline-arc-angle),color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0turn,color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0.5turn,var(--pipeline-time)_0.85turn,var(--pipeline-time)_1turn)_border-box]",
+        // 360 steps, a degree each: it moves too slowly to see the steps, and the gradient is
+        // painted six times a second instead of every frame.
+        "animate-[pipeline-arc_60s_steps(360)_infinite] motion-reduce:animate-none",
         width,
       )}
-    >
-      <span
-        data-slot={slot && `${slot}-spin`}
-        className="absolute top-1/2 left-1/2 aspect-square w-[calc(100cqw+100cqh)] -translate-x-1/2 -translate-y-1/2 animate-[spin_60s_linear_infinite] [--arc-rest:25%] in-data-[contrast=medium]:[--arc-rest:70%] in-data-[contrast=more]:[--arc-rest:70%] bg-[conic-gradient(color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0turn,color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0.5turn,var(--pipeline-time)_0.85turn,var(--pipeline-time)_1turn)] motion-reduce:animate-none"
-      />
-    </span>
+    />
   );
 }
 
@@ -294,7 +322,6 @@ function PipelineCard({
       className={cn(
         "relative rounded-xl bg-surface",
         (working || tone) && pipelineTimeColor[tone ?? "primary"],
-        working && "overflow-hidden",
         // Forced colours drop the arc's gradient: a system-colour frame keeps a working card apart.
         working &&
           "forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
@@ -304,16 +331,20 @@ function PipelineCard({
     >
       {working && (
         <>
-          {/* The glow: the same ring, blurred, as the hairline's halo on a topic card
+          {/* The glow: the same ring, wider and blurred, as the hairline's halo on a topic card
               (`CardHairline`: `--card-rule-glow-blur`, `--card-rule-glow-strength`, stronger in
-              dark mode). The card clips it, so the light falls inwards only; none with reduced
-              colours. */}
+              dark mode). The outer mask keeps it inside the card's rounded edge, so the light
+              falls inwards only; none with reduced colours. */}
           <span
             aria-hidden
-            data-slot="pipeline-card-glow"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-(--card-rule-glow-strength) blur-(--card-rule-glow-blur) in-data-[colors=reduced]:hidden"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] [mask:linear-gradient(#000_0_0)] in-data-[colors=reduced]:hidden"
           >
-            <ArcRing width="p-1" />
+            <span
+              data-slot="pipeline-card-glow"
+              className="absolute inset-0 rounded-[inherit] opacity-(--card-rule-glow-strength) blur-(--card-rule-glow-blur)"
+            >
+              <ArcRing width="border-4" />
+            </span>
           </span>
           <span className="sr-only">{workingLabel}</span>
         </>
@@ -336,12 +367,202 @@ function PipelineCard({
       </Item>
       {/* The line over the tile, so it also covers the outline a muted tile takes at raised
           contrast (`data-contrast` `medium`, `more`). */}
-      {working && <ArcRing width="p-px" slot="pipeline-card-arc" />}
+      {working && <ArcRing width="border" slot="pipeline-card-arc" />}
     </div>
   );
 }
 
+/* ---- PipelineLanes: one lane per card ---- */
+
+interface LanesContextValue {
+  stages: readonly PipelineLaneStage[];
+}
+
+const LanesContext = createContext<LanesContextValue | null>(null);
+
+/** A stage of the lanes: its id and its name, once over all the lanes. */
+interface PipelineLaneStage {
+  value: string;
+  /** Text only: it stands once, visible, and again in every lane for screen readers. */
+  label: string;
+}
+
+/** The lanes' shared columns: one per stage, at least 12rem, the same in the head and every lane. */
+const laneColumns = "grid auto-cols-[minmax(12rem,1fr)] grid-flow-col gap-3";
+
+interface PipelineLanesProps extends Omit<ComponentProps<"div">, "children"> {
+  /** The workflow's stages, in order, as many as it has. Their names stand once, over the lanes. */
+  stages: readonly PipelineLaneStage[];
+  /** `dots` (default): the dotted canvas. `none`: bare, for lanes inside a surface of their own. */
+  background?: "dots" | "none";
+  /** `PipelineLane`s, one per card in the workflow. */
+  children: ReactNode;
+}
+
+/**
+ * Pipeline lanes (DS composition, 0.148.0): several cards running through a workflow's stages in
+ * parallel, one lane each — a swimlane per agent or worker. The stages' names stand once, over
+ * the lanes, and every lane keeps the same columns, so a stage is one column down the view. Each
+ * lane is a single-card track: the stages its card has done show a check and how long each took,
+ * the one it is in its number, its time and the card itself, the ones ahead their number. Too
+ * many stages to fit, the lanes scroll sideways together.
+ */
+function PipelineLanes({
+  stages,
+  background = "dots",
+  className,
+  children,
+  "aria-label": ariaLabel = "Lanes",
+  ...props
+}: PipelineLanesProps) {
+  return (
+    <LanesContext.Provider value={{ stages }}>
+      <div
+        data-slot="pipeline-lanes"
+        data-background={background}
+        role="group"
+        aria-label={ariaLabel}
+        // Focusable, so the keyboard can scroll lanes too wide for the view (Safari does not).
+        tabIndex={0}
+        className={cn(
+          "overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          background === "dots" && dotCanvas,
+          className,
+        )}
+        {...props}
+      >
+        {/* The head and the lanes share one width, all their columns' (at least the view's): a
+            lane's divider runs to the last column, and its pinned label has the whole track to
+            travel along. */}
+        <div className="flex w-max min-w-full flex-col gap-4">
+          {/* The stages' names, once, over the lanes' columns (each lane names its own steps for
+            screen readers). */}
+          <div
+            data-slot="pipeline-lanes-head"
+            aria-hidden
+            className={laneColumns}
+          >
+            {stages.map((stage) => (
+              <p
+                key={stage.value}
+                className="m-0 truncate text-sm leading-5 font-medium text-on-surface"
+              >
+                {stage.label}
+              </p>
+            ))}
+          </div>
+          {children}
+        </div>
+      </div>
+    </LanesContext.Provider>
+  );
+}
+
+interface PipelineLaneProps extends Omit<
+  ComponentProps<"section">,
+  "children"
+> {
+  /** Who runs the lane ("Agent 1"): over its steps, its heading (an h3) and its name. */
+  label: string;
+  /** The `value` of the stage its card is in. The stages before it are done; none given, none is. */
+  current?: string;
+  /** How long each stage took, or has run (the current one), by the stage's `value`. */
+  times?: Partial<Record<string, ReactNode>>;
+  /** The same in minutes: each stage's check or number takes the time's colour (`pipelineTimeTone`). */
+  minutes?: Partial<Record<string, number>>;
+  /** The lane's card, a `PipelineCard`; it stands in the current stage's column. */
+  children?: ReactNode;
+}
+
+/**
+ * One lane: its label over its steps, the steps on the lanes' columns, and its card in the stage it
+ * is in. Lanes after the first are divided from the one above by a hairline.
+ */
+function PipelineLane({
+  label,
+  current,
+  times = {},
+  minutes = {},
+  className,
+  children,
+  ...props
+}: PipelineLaneProps) {
+  const ctx = useContext(LanesContext);
+  if (!ctx) throw new Error("PipelineLane must be used within PipelineLanes");
+  const { stages } = ctx;
+  const index = stages.findIndex((stage) => stage.value === current);
+
+  return (
+    <section
+      aria-label={label}
+      data-slot="pipeline-lane"
+      className={cn(
+        "flex flex-col gap-2 [[data-slot=pipeline-lane]+&]:border-t [[data-slot=pipeline-lane]+&]:border-outline-variant [[data-slot=pipeline-lane]+&]:pt-3",
+        className,
+      )}
+      {...props}
+    >
+      {/* Over its steps, not in a column of its own: the stages keep the lanes' full width. */}
+      {/* Pinned to the start while the lanes scroll sideways, so a card's agent stays in view. */}
+      <Eyebrow tone="muted" asChild>
+        <h3 className="sticky start-0 w-fit">{label}</h3>
+      </Eyebrow>
+      <Stepper
+        value={index + 1}
+        indicators={{ completed: <Check aria-hidden className="size-3.5" /> }}
+        role="group"
+        aria-orientation={undefined}
+        aria-label={`${label}: stages`}
+      >
+        {/* A read-only track, not navigation: no landmark (the lane's region names it). */}
+        <StepperNav role="none" className={laneColumns}>
+          {stages.map((stage, i) => (
+            <StepperItem
+              key={stage.value}
+              step={i + 1}
+              aria-current={i === index ? "step" : undefined}
+              data-value={stage.value}
+              className="min-w-0 items-stretch justify-start gap-2 group-data-[orientation=horizontal]/stepper-nav:flex-col"
+            >
+              {/* The stage's name for screen readers, first, so its time and card follow it; the
+                  visible one stands once, over the lanes. */}
+              <StepperTitle className="sr-only">{stage.label}</StepperTitle>
+              <div className="flex min-w-0 items-center gap-2">
+                <StepperIndicator
+                  className={
+                    Object.hasOwn(minutes, stage.value) &&
+                    minutes[stage.value] != null
+                      ? pipelineStepTone(minutes[stage.value]!)
+                      : undefined
+                  }
+                >
+                  {i + 1}
+                </StepperIndicator>
+                {/* Own entries only: a stage named like an Object member is not a time. A long time
+                    wraps in its column; the number keeps its size. */}
+                {Object.hasOwn(times, stage.value) &&
+                  times[stage.value] != null && (
+                    <StepperDescription className="min-w-0">
+                      {times[stage.value]}
+                    </StepperDescription>
+                  )}
+                {i < stages.length - 1 && <StepperSeparator />}
+              </div>
+              {i === index && children}
+            </StepperItem>
+          ))}
+        </StepperNav>
+      </Stepper>
+    </section>
+  );
+}
+
 export {
+  PipelineLanes,
+  PipelineLane,
+  type PipelineLanesProps,
+  type PipelineLaneProps,
+  type PipelineLaneStage,
   Pipeline,
   PipelineStage,
   PipelineCard,
