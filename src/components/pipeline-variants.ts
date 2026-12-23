@@ -55,17 +55,23 @@ export const pipelineInLane =
 
 /**
  * A step's indicator in the tone of the time its stage took or has run. A done stage's check is a
- * tint of the time's colour with the colour as text (as the time badge, `Badge color`: 4.5:1); the
- * current stage's number turns the two round — the colour as fill, the tint as text — so it stands
- * out, at the same contrast.
+ * tint of the time's colour with the colour as text (as the time badge, `Badge color`: 4.5:1). The
+ * current stage's number is filled in the colour, toned as the card's arc beside it reads, its
+ * digit medium (CMP-08: the current entry's weight): white on a shaded fill in light, dark on a
+ * dimmed fill in dark, 4.5:1 on every tone (the light yellow shaded further).
  */
 export function pipelineStepTone(minutes: number): string {
+  const tone = pipelineTimeTone(minutes);
   // Written out whole: Tailwind builds only the classes it finds as literals in the source.
   return [
-    pipelineTimeColor[pipelineTimeTone(minutes)],
+    pipelineTimeColor[tone],
     "data-[state=completed]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_22%,var(--color-surface-container-lowest))]",
     "data-[state=completed]:text-[color:color-mix(in_oklab,var(--pipeline-time)_45%,var(--color-on-surface))]",
-    "data-[state=active]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_45%,var(--color-on-surface))]",
-    "data-[state=active]:text-[color:color-mix(in_oklab,var(--pipeline-time)_22%,var(--color-surface-container-lowest))]",
+    // The light yellow needs more shade under a white digit than the other tones.
+    tone === "warning"
+      ? "data-[state=active]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_55%,var(--color-on-surface))]"
+      : "data-[state=active]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_80%,var(--color-on-surface))]",
+    "in-data-[theme=dark]:data-[state=active]:bg-[color:color-mix(in_oklab,var(--pipeline-time)_88%,var(--color-surface-container-lowest))]",
+    "data-[state=active]:font-medium data-[state=active]:text-surface-container-lowest in-data-[theme=dark]:data-[state=active]:text-surface",
   ].join(" ");
 }
