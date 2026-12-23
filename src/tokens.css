@@ -1349,3 +1349,18 @@ html[data-shell="native"] body {
     animation: jlu-skeleton-sweep 1.8s ease-in-out infinite;
   }
 }
+
+/* Pipeline: a working card's arc. The ring follows the card's rounded edge and turns only its
+ * gradient's start angle, so the browser draws it as a border, smooth at the corners (a rotated
+ * layer clipped to the corners renders stepped). The angle is registered so it can animate;
+ * `PipelineCard` runs it a turn a minute (`pipeline-arc`), still with reduced motion. */
+@property --pipeline-arc-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0turn;
+}
+@keyframes pipeline-arc {
+  to {
+    --pipeline-arc-angle: 1turn;
+  }
+}

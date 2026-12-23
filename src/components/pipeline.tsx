@@ -242,28 +242,32 @@ function PipelineStage({
 }
 
 /**
- * The arc: a conic gradient on a square as wide as the card's width and height together (more
- * than its diagonal, so it covers a tall card too, at any angle), turned about the card's
- * centre once a minute (standing still with reduced motion), seen only through a ring at the card's
- * edge — `width` is the ring's padding, cut out of the middle by a mask. Its head is the time's
- * colour, the rest of the ring a quarter of it, so the whole card reads as working; at raised
- * contrast (`medium`, `more`) the rest is 70 %, a coloured frame in place of the tile's outline.
+ * The arc: a ring on the card's rounded edge — `width` its border width, the middle masked out —
+ * filled with a conic gradient whose start angle turns once a minute (`pipeline-arc`, tokens.css;
+ * still with reduced motion). No layer is rotated and none clipped, so the corners stay smooth.
+ * Its head is the time's colour, the rest of the ring a quarter of it, so the whole card reads as
+ * working; at raised contrast (`medium`, `more`) the rest is 70 %, a coloured frame in place of the
+ * tile's outline.
  */
-function ArcRing({ width, slot }: { width: "p-px" | "p-1"; slot?: string }) {
+function ArcRing({
+  width,
+  slot,
+}: {
+  width: "border" | "border-4";
+  slot?: string;
+}) {
   return (
     <span
       aria-hidden
       data-slot={slot}
       className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [container-type:size] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]",
+        "pointer-events-none absolute inset-0 rounded-[inherit] border-solid border-transparent [mask:linear-gradient(#000_0_0)_padding-box_exclude,linear-gradient(#000_0_0)]",
+        "[--arc-rest:25%] in-data-[contrast=medium]:[--arc-rest:70%] in-data-[contrast=more]:[--arc-rest:70%]",
+        "[background:conic-gradient(from_var(--pipeline-arc-angle),color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0turn,color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0.5turn,var(--pipeline-time)_0.85turn,var(--pipeline-time)_1turn)_border-box]",
+        "animate-[pipeline-arc_60s_linear_infinite] motion-reduce:animate-none",
         width,
       )}
-    >
-      <span
-        data-slot={slot && `${slot}-spin`}
-        className="absolute top-1/2 left-1/2 aspect-square w-[calc(100cqw+100cqh)] -translate-x-1/2 -translate-y-1/2 animate-[spin_60s_linear_infinite] [--arc-rest:25%] in-data-[contrast=medium]:[--arc-rest:70%] in-data-[contrast=more]:[--arc-rest:70%] bg-[conic-gradient(color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0turn,color-mix(in_oklch,var(--pipeline-time)_var(--arc-rest),transparent)_0.5turn,var(--pipeline-time)_0.85turn,var(--pipeline-time)_1turn)] motion-reduce:animate-none"
-      />
-    </span>
+    />
   );
 }
 
@@ -316,7 +320,6 @@ function PipelineCard({
       className={cn(
         "relative rounded-xl bg-surface",
         (working || tone) && pipelineTimeColor[tone ?? "primary"],
-        working && "overflow-hidden",
         // Forced colours drop the arc's gradient: a system-colour frame keeps a working card apart.
         working &&
           "forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
@@ -326,16 +329,20 @@ function PipelineCard({
     >
       {working && (
         <>
-          {/* The glow: the same ring, blurred, as the hairline's halo on a topic card
+          {/* The glow: the same ring, wider and blurred, as the hairline's halo on a topic card
               (`CardHairline`: `--card-rule-glow-blur`, `--card-rule-glow-strength`, stronger in
-              dark mode). The card clips it, so the light falls inwards only; none with reduced
-              colours. */}
+              dark mode). The outer mask keeps it inside the card's rounded edge, so the light
+              falls inwards only; none with reduced colours. */}
           <span
             aria-hidden
-            data-slot="pipeline-card-glow"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-(--card-rule-glow-strength) blur-(--card-rule-glow-blur) in-data-[colors=reduced]:hidden"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] [mask:linear-gradient(#000_0_0)] in-data-[colors=reduced]:hidden"
           >
-            <ArcRing width="p-1" />
+            <span
+              data-slot="pipeline-card-glow"
+              className="absolute inset-0 rounded-[inherit] opacity-(--card-rule-glow-strength) blur-(--card-rule-glow-blur)"
+            >
+              <ArcRing width="border-4" />
+            </span>
           </span>
           <span className="sr-only">{workingLabel}</span>
         </>
@@ -358,7 +365,7 @@ function PipelineCard({
       </Item>
       {/* The line over the tile, so it also covers the outline a muted tile takes at raised
           contrast (`data-contrast` `medium`, `more`). */}
-      {working && <ArcRing width="p-px" slot="pipeline-card-arc" />}
+      {working && <ArcRing width="border" slot="pipeline-card-arc" />}
     </div>
   );
 }

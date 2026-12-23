@@ -156,7 +156,7 @@ describe("Pipeline", () => {
     );
   });
 
-  it("sizes the arc by the card's width and height together, so a tall card has no gap", () => {
+  it("draws the arc as a ring on the card's edge, turning its gradient, not a rotated, clipped layer", () => {
     const { container } = render(
       <Pipeline>
         <PipelineStage value="a" label="A">
@@ -164,12 +164,16 @@ describe("Pipeline", () => {
         </PipelineStage>
       </Pipeline>,
     );
-    expect(
-      container.querySelector("[data-slot=pipeline-card-arc-spin]"),
-    ).toHaveClass("w-[calc(100cqw+100cqh)]");
-    expect(
-      container.querySelector("[data-slot=pipeline-card-arc]"),
-    ).toHaveClass("[container-type:size]");
+    const card = container.querySelector("[data-slot=pipeline-card]")!;
+    const arc = card.querySelector("[data-slot=pipeline-card-arc]")!;
+    expect(arc).toHaveClass(
+      "border",
+      "rounded-[inherit]",
+      "animate-[pipeline-arc_60s_linear_infinite]",
+    );
+    expect(arc.className).toContain("from_var(--pipeline-arc-angle)");
+    // No clip on the card: a clipped rotating layer renders stepped corners.
+    expect(card).not.toHaveClass("overflow-hidden");
   });
 
   it("frames a working card in a system colour under forced colours", () => {
@@ -298,9 +302,9 @@ describe("Pipeline", () => {
       "opacity-(--card-rule-glow-strength)",
     );
     expect(
-      cards[0]!.querySelector("[data-slot=pipeline-card-arc-spin]"),
+      cards[0]!.querySelector("[data-slot=pipeline-card-arc]"),
     ).toHaveClass(
-      "animate-[spin_60s_linear_infinite]",
+      "animate-[pipeline-arc_60s_linear_infinite]",
       "motion-reduce:animate-none",
     );
     expect(arc(cards[4]!)).toBeNull();

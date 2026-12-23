@@ -477,10 +477,10 @@ export const Lanes: Story = {
       await expect(card.className).toContain(pipelineTimeColor[tone]);
       // A turn a minute; standing still when the system asks for reduced motion.
       const arc = card.querySelector<HTMLElement>(
-        "[data-slot=pipeline-card-arc-spin]",
+        "[data-slot=pipeline-card-arc]",
       )!;
       await expect(getComputedStyle(arc).animationName).toBe(
-        motion ? "spin" : "none",
+        motion ? "pipeline-arc" : "none",
       );
       if (motion)
         await expect(getComputedStyle(arc).animationDuration).toBe("60s");
